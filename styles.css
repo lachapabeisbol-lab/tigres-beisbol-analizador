@@ -1,0 +1,106 @@
+
+:root {
+  --fondo: #101010;
+  --panel: #1c1c1c;
+  --naranja: #f07818;
+  --dorado: #e8b84a;
+  --texto: #ffffff;
+  --secundario: #bbbbbb;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: Arial, sans-serif;
+}
+
+.header {
+  background: #080808;
+  border-bottom: 3px solid var(--naranja);
+  text-align: center;
+  padding: 25px 12px;
+}
+
+.header h1 {
+  color: var(--dorado);
+  font-size: 23px;
+  margin: 5px;
+}
+
+.header p {
+  color: var(--naranja);
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+
+main {
+  padding: 15px;
+  max-width: 750px;
+  margin: auto;
+}
+
+.welcome {
+  background: linear-gradient(135deg, #292018, #171717);
+  border: 1px solid var(--naranja);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 22px;
+}
+
+.welcome h2 {
+  color: var(--dorado);
+}
+
+.modules {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.modules button {
+  background: var(--panel);
+  color: var(--texto);
+  border: 1px solid var(--naranja);
+  border-radius: 10px;
+  min-height: 75px;
+  padding: 12px 5px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.modules button:active {
+  background: var(--naranja);
+  color: #000;
+}
+
+#contenido {
+  margin-top: 22px;
+  padding: 18px;
+  min-height: 130px;
+  background: var(--panel);
+  border-radius: 12px;
+  border-left: 4px solid var(--dorado);
+}
+
+#contenido h2 {
+  color: var(--dorado);
+}
+
+footer {
+  text-align: center;
+  padding: 20px;
+  color: var(--secundario);
+  border-top: 1px solid #333;
+  margin-top: 30px;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
