@@ -1,0 +1,17 @@
+
+{
+  "name": "Tigres de Marianao BC Analizador",
+  "short_name": "Tigres BC",
+  "description": "Sistema de análisis y anotación de béisbol",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#101010",
+  "theme_color": "#101010",
+  "categories": [
+    "sports",
+    "utilities"
+  ]
+}
