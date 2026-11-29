@@ -197,4 +197,12 @@ document.querySelectorAll("[data-module]").forEach(boton => {
 
 console.log("Tigres de Marianao BC: sistema iniciado.");
 console.log("Almacenamiento local preparado.");
-      
+    
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .then(() => console.log("Tigres: modo offline preparado"))
+      .catch(error => console.error("Error offline:", error));
+  });
+}
+
