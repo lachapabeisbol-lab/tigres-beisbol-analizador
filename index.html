@@ -1,0 +1,54 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111111">
+  <meta name="description" content="Analizador de béisbol Tigres de Marianao BC">
+  <title>Tigres de Marianao BC Analizador</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <header class="header">
+    <h1>🐯 TIGRES DE MARIANAO BC</h1>
+    <p>ANALIZADOR DE BÉISBOL</p>
+  </header>
+
+  <main id="app">
+
+    <section class="welcome">
+      <h2>Panel principal</h2>
+      <p>Sistema de gestión y análisis de béisbol</p>
+    </section>
+
+    <section class="modules">
+
+      <button data-module="equipos">Equipos</button>
+      <button data-module="jugadores">Jugadores</button>
+      <button data-module="partidos">Partidos</button>
+      <button data-module="anotacion">Anotación</button>
+      <button data-module="estadisticas">Estadísticas</button>
+      <button data-module="lanzadores">Lanzadores</button>
+      <button data-module="reglamentos">Reglamentos</button>
+      <button data-module="respaldo">Respaldo de datos</button>
+
+    </section>
+
+    <section id="contenido">
+      <h2>Bienvenido</h2>
+      <p>Selecciona un módulo para comenzar.</p>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>Tigres de Marianao BC</p>
+    <p>Sistema local de béisbol</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
