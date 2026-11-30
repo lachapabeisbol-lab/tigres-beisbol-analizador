@@ -364,7 +364,18 @@ function mostrarRespaldo(c) {
     const url = URL.createObjectURL(archivo);
     const enlace = document.createElement("a");
     enlace.href = url;
-    enlace.download = "tigres-respaldo.json";
+    const ahora = new Date();
+const dos = numero => String(numero).padStart(2, "0");
+
+const fecha = ahora.getFullYear() + "-" +
+  dos(ahora.getMonth() + 1) + "-" +
+  dos(ahora.getDate());
+
+const hora = dos(ahora.getHours()) + "-" +
+  dos(ahora.getMinutes());
+
+enlace.download = "Tigres_BC_Respaldo_" +
+  fecha + "_" + hora + ".json";
     enlace.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
