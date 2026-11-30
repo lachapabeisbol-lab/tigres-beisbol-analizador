@@ -58,7 +58,7 @@
   }
 
   const positivas = new Set([
-    "hit", "double", "triple", "home_run", "rbi", "stolen_base",
+    "hit", "single", "double", "triple", "home_run", "rbi", "stolen_base",
     "sacrifice_fly", "productive_out", "sacrifice_bunt"
   ]);
   const negativas = new Set([
@@ -88,7 +88,8 @@
         : evento.jugadorId;
       const fila = obtener(id);
       if (!fila) return;
-      if (positivas.has(tipo)) fila.positivos += 1;
+      if (positivas.has(tipo)) fila.positivos += tipo === "rbi"
+        ? Math.max(1, n(evento.cantidad)) : 1;
       if (negativas.has(tipo)) fila.negativos += 1;
     });
 
