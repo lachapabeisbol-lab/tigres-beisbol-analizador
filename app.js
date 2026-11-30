@@ -34,14 +34,41 @@ const BASE = {
   version: 1
 };
 
+let errorCargaDatos = false;
+
 function cargarDatos() {
+  const guardado = localStorage.getItem(DB_KEY);
   let datos;
-  try {
-    datos = {
-      ...BASE,
-      ...JSON.parse(localStorage.getItem(DB_KEY) || "{}")
-    };
-  } catch (error) {
+
+  if (guardado) {
+    try {
+      const leido = JSON.parse(guardado);
+      if (!leido || typeof leido !== "object" || Array.isArray(leido)) {
+        throw new Error("Formato de respaldo inválido");
+      }
+      datos = { ...BASE, ...leido };
+      for (const clave of Object.keys(BASE)) {
+        if (clave !== "version" && !Array.isArray(datos[clave])) {
+          throw new Error("Estructura inválida en " + clave);
+        }
+      }
+    } catch (error) {
+      // Protección: nunca reemplazar automáticamente datos existentes dañados.
+      errorCargaDatos = true;
+      return {
+        ...BASE,
+        equipos: [{
+          id: "tigres-marianao",
+          nombre: "TIGRES DE MARIANAO BC",
+          localidad: "Marianao"
+        }],
+        jugadores: NOMINA_TIGRES.map((nombre, i) => ({
+          id: "tigres-" + (i + 1), nombre,
+          equipoId: "tigres-marianao", numero: "", posicion: ""
+        }))
+      };
+    }
+  } else {
     datos = { ...BASE };
   }
 
@@ -69,7 +96,9 @@ function cargarDatos() {
     }));
   }
 
-  localStorage.setItem(DB_KEY, JSON.stringify(datos));
+  if (!errorCargaDatos) {
+    localStorage.setItem(DB_KEY, JSON.stringify(datos));
+  }
   return datos;
 }
 
@@ -80,6 +109,7 @@ let editandoJugador = null;
 function guardarDatos() {
   try {
     localStorage.setItem(DB_KEY, JSON.stringify(datos));
+    errorCargaDatos = false;
     return true;
   } catch (error) {
     alert("No se pudieron guardar los datos.");
@@ -110,6 +140,18 @@ function nombreEquipo(id) {
 function mostrarModulo(nombre) {
   const contenido = document.getElementById("contenido");
   if (!contenido) return;
+
+  if (errorCargaDatos && nombre !== "respaldo") {
+    contenido.innerHTML = `
+      <h2>Protección de datos activada</h2>
+      <p>La información guardada no pudo leerse correctamente. No se ha borrado ni reemplazado.</p>
+      <p>Entra en Respaldo de datos e importa una copia JSON válida para recuperar el funcionamiento.</p>
+      <button id="abrirRespaldoSeguro">Abrir recuperación</button>
+    `;
+    document.getElementById("abrirRespaldoSeguro").onclick =
+      () => mostrarModulo("respaldo");
+    return;
+  }
 
   if (nombre === "equipos") {
     mostrarEquipos(contenido);
@@ -350,6 +392,7 @@ function mostrarJugadores(c) {
 function mostrarRespaldo(c) {
   c.innerHTML = `
     <h2>Respaldo de datos</h2>
+    ${errorCargaDatos ? "<p role='alert'>Modo recuperación: los datos originales permanecen intactos hasta importar un respaldo válido.</p>" : ""}
     <button id="exportarDatos">Exportar respaldo JSON</button>
     <button id="importarDatos">Importar respaldo JSON</button>
     <input id="archivoJSON" type="file"
