@@ -137,6 +137,138 @@ function nombreEquipo(id) {
   return encontrado ? encontrado.nombre : "Sin equipo";
 }
 
+
+function jugadoresTigres() {
+  return datos.jugadores.filter(j => {
+    const e = datos.equipos.find(x => x.id === j.equipoId);
+    return j.equipoId === "tigres-marianao" || (e && /tigres/i.test(e.nombre));
+  });
+}
+function textoJugador(id) {
+  const j = datos.jugadores.find(x => x.id === id);
+  return j ? j.nombre : "Jugador no encontrado";
+}
+function mostrarPartidos(c) {
+  const js = jugadoresTigres();
+  c.innerHTML = "<h2>Partidos</h2>" +
+    '<form id="formPartido"><label>Rival <input id="rivalPartido" required></label>' +
+    '<label>Fecha <input id="fechaPartido" type="date" required></label>' +
+    '<label>Entradas <input id="entradasPartido" type="number" min="1" max="20" value="9"></label>' +
+    "<fieldset><legend>Participantes Tigres</legend>" +
+    js.map(j => '<label><input type="checkbox" name="participantes" value="' + escapar(j.id) + '" checked> ' + escapar(j.nombre) + "</label>").join("") +
+    '</fieldset><button type="submit">Crear partido</button></form><h3>Partidos registrados</h3>' +
+    datos.partidos.map(p => '<article><b>Tigres vs. ' + escapar(p.rival) + '</b><p>' + escapar(p.fecha) + ' · ' + (p.estado==="finalizado"?"Finalizado":"En curso") + '</p><p>Marcador: ' + (p.carrerasTigres||0) + " - " + (p.carrerasRival||0) + '</p><button data-abrir-partido="' + escapar(p.id) + '">Abrir</button>' +
+      (p.estado==="finalizado"?"":' <button data-finalizar-partido="' + escapar(p.id) + '">Finalizar</button>') + "</article>").join("") || "<p>Aún no hay partidos.</p>";
+  document.getElementById("fechaPartido").value = new Date().toISOString().slice(0,10);
+  document.getElementById("formPartido").onsubmit = ev => {
+    ev.preventDefault();
+    const p={id:nuevoId(),rival:document.getElementById("rivalPartido").value.trim(),fecha:document.getElementById("fechaPartido").value,
+      entradas:Number(document.getElementById("entradasPartido").value)||9,estado:"en_curso",
+      carrerasTigres:0,carrerasRival:0,
+      participantesTigres:[...c.querySelectorAll('[name="participantes"]:checked')].map(x=>x.value),eventos:[],ajustesDT:[]};
+    if(!p.rival)return; datos.partidos.push(p); if(guardarDatos())mostrarPartidos(c);
+  };
+  c.querySelectorAll("[data-abrir-partido]").forEach(b=>b.onclick=()=>mostrarDetallePartido(c,datos.partidos.find(p=>p.id===b.dataset.abrirPartido)));
+  c.querySelectorAll("[data-finalizar-partido]").forEach(b=>b.onclick=()=>{
+    const p=datos.partidos.find(x=>x.id===b.dataset.finalizarPartido);
+    if(p&&confirm("¿Finalizar el partido?")){p.estado="finalizado";if(guardarDatos())mostrarPartidos(c);}
+  });
+}
+function mostrarDetallePartido(c,p) {
+  if(!p)return;
+  const m=window.TigresStats.calcularMVP(p.eventos||[],p.ajustesDT||[],p.participantesTigres||[]);
+  c.innerHTML="<h2>Tigres vs. "+escapar(p.rival)+"</h2><p>"+escapar(p.fecha)+" · "+p.estado+"</p>"+
+    '<form id="formMarcador"><label>Carreras Tigres <input id="ct" type="number" min="0" value="'+(p.carrerasTigres||0)+'"></label><label>Carreras rival <input id="cr" type="number" min="0" value="'+(p.carrerasRival||0)+'"></label><button>Guardar marcador</button></form>'+
+    "<h3>MVP del partido</h3><p>"+(m.mvp.map(x=>escapar(textoJugador(x.jugadorId))+" ("+x.total+")").join(", ")||"Sin acciones anotadas")+"</p>"+
+    "<ol>"+m.tabla.map(x=>"<li>"+escapar(textoJugador(x.jugadorId))+": "+x.total+" puntos; +"+x.positivos+" / -"+x.negativos+" / DT "+x.ajustesDT+"</li>").join("")+"</ol>"+
+    '<h3>Ajuste del director técnico</h3><form id="formAjuste"><select id="ajJugador">'+(p.participantesTigres||[]).map(id=>'<option value="'+escapar(id)+'">'+escapar(textoJugador(id))+"</option>").join("")+'</select><input id="ajPuntos" type="number" step="1" placeholder="Puntos +/-" required><input id="ajMotivo" placeholder="Justificación" required><button>Guardar ajuste</button></form>'+
+    "<ul>"+(p.ajustesDT||[]).map(a=>"<li>"+escapar(textoJugador(a.jugadorId))+": "+a.puntos+" — "+escapar(a.motivo)+"</li>").join("")+"</ul>"+
+    '<button id="detalleAnotar">Anotar acciones</button> <button id="volverPartidos">Volver</button>';
+  document.getElementById("formMarcador").onsubmit=ev=>{ev.preventDefault();p.carrerasTigres=Number(document.getElementById("ct").value)||0;p.carrerasRival=Number(document.getElementById("cr").value)||0;if(guardarDatos())mostrarDetallePartido(c,p);};
+  document.getElementById("formAjuste").onsubmit=ev=>{ev.preventDefault();p.ajustesDT=p.ajustesDT||[];p.ajustesDT.push({id:nuevoId(),jugadorId:document.getElementById("ajJugador").value,puntos:Number(document.getElementById("ajPuntos").value),motivo:document.getElementById("ajMotivo").value.trim()});if(guardarDatos())mostrarDetallePartido(c,p);};
+  document.getElementById("detalleAnotar").onclick=()=>mostrarAnotacion(c,p.id);
+  document.getElementById("volverPartidos").onclick=()=>mostrarPartidos(c);
+}
+const TIPOS_EVENTO=[
+ ["single","Hit sencillo (+1 MVP)"],["double","Doble (+1 MVP)"],["triple","Triple (+1 MVP)"],["home_run","Jonrón (+1 MVP)"],
+ ["walk","Base por bolas"],["intentional_walk","Base intencional"],["hit_by_pitch","Golpeado"],["strikeout","Ponche (-1 MVP)"],
+ ["out","Out normal (0 MVP)"],["productive_out","Out productivo (+1 MVP)"],["sacrifice_fly","Fly sacrificio (+1 MVP)"],
+ ["sacrifice_bunt","Toque sacrificio (+1 MVP)"],["stolen_base","Base robada (+1 MVP)"],["caught_stealing","Cogido robando"],
+ ["fielding_error","Error defensivo (-1 MVP)"],["baserunning_out","Out por descuido (-1 MVP)"],
+ ["earned_run_allowed","Carrera limpia permitida (-1 MVP)"],["run_scored","Carrera anotada"],["rbi","Carrera impulsada (+1 por carrera)"],
+ ["putout","Out de fildeo"],["assist","Asistencia"],["pitching_out","Out de lanzador"],["pitch_hit","Hit permitido"],
+ ["pitch_walk","Base por bolas permitida"],["pitch_strikeout","Ponche propinado"]
+];
+function mostrarAnotacion(c,partidoId) {
+  const p=datos.partidos.find(x=>x.id===partidoId)||datos.partidos.find(x=>x.estado!=="finalizado");
+  if(!p){c.innerHTML='<h2>Anotación</h2><p>Primero crea un partido.</p><button id="irPartidos">Ir a Partidos</button>';document.getElementById("irPartidos").onclick=()=>mostrarPartidos(c);return;}
+  const js=(p.participantesTigres||[]).map(id=>datos.jugadores.find(j=>j.id===id)).filter(Boolean);
+  c.innerHTML="<h2>Anotación · Tigres vs. "+escapar(p.rival)+"</h2>"+
+    '<label>Partido <select id="selPartido">'+datos.partidos.filter(x=>x.estado!=="finalizado").map(x=>'<option value="'+escapar(x.id)+'" '+(x.id===p.id?"selected":"")+'>'+escapar(x.fecha+" vs. "+x.rival)+"</option>").join("")+"</select></label>"+
+    (p.estado==="finalizado"?"<p>Partido finalizado: no admite nuevas acciones.</p>":
+    '<form id="formEvento"><label>Acción <select id="tipoEvento">'+TIPOS_EVENTO.map(t=>'<option value="'+t[0]+'">'+t[1]+"</option>").join("")+'</select></label>'+
+    '<label>Jugador Tigres <select id="jugEvento"><option value="">Seleccionar jugador</option>'+js.map(j=>'<option value="'+escapar(j.id)+'">'+escapar(j.nombre)+"</option>").join("")+'</select></label>'+
+    '<label>Lanzador Tigres <select id="lanEvento"><option value="">Seleccionar lanzador</option>'+js.map(j=>'<option value="'+escapar(j.id)+'">'+escapar(j.nombre)+"</option>").join("")+'</select></label>'+
+    '<label>Cantidad (RBI/carreras) <input id="cantEvento" type="number" min="1" max="10" value="1"></label><button>Registrar acción</button></form>')+
+    "<h3>Acciones registradas</h3><ol>"+(p.eventos||[]).map(ev=>'<li>'+escapar((TIPOS_EVENTO.find(t=>t[0]===ev.tipo)||[ev.tipo,ev.tipo])[1])+" — "+escapar(textoJugador(ev.jugadorId||ev.lanzadorId))+
+    ' <button data-quitar="'+escapar(ev.id)+'">Quitar</button></li>').join("")+"</ol>"+
+    '<button id="verMvp">Ver resumen y MVP</button>';
+  document.getElementById("selPartido").onchange=ev=>mostrarAnotacion(c,ev.target.value);
+  const form=document.getElementById("formEvento");
+  if(form)form.onsubmit=ev=>{
+    ev.preventDefault();const tipo=document.getElementById("tipoEvento").value,jugadorId=document.getElementById("jugEvento").value,lanzadorId=document.getElementById("lanEvento").value;
+    if(!jugadorId&&!lanzadorId){alert("Selecciona el jugador que intervino.");return;}
+    if(tipo==="earned_run_allowed"&&!lanzadorId){alert("Selecciona el lanzador.");return;}
+    p.eventos=p.eventos||[];p.eventos.push({id:nuevoId(),tipo,jugadorId:jugadorId||null,lanzadorId:lanzadorId||null,cantidad:Math.max(1,Number(document.getElementById("cantEvento").value)||1)});
+    if(guardarDatos())mostrarAnotacion(c,p.id);
+  };
+  c.querySelectorAll("[data-quitar]").forEach(b=>b.onclick=()=>{if(confirm("¿Quitar esta acción?")){p.eventos=p.eventos.filter(x=>x.id!==b.dataset.quitar);if(guardarDatos())mostrarAnotacion(c,p.id);}});
+  document.getElementById("verMvp").onclick=()=>mostrarDetallePartido(c,p);
+}
+function calcularEstadisticasTigres() {
+  const mapa=new Map(),get=id=>{if(!mapa.has(id))mapa.set(id,{jugadorId:id,PJ:0,bateo:{},fildeo:{},pitcheo:{}});return mapa.get(id);};
+  datos.partidos.filter(p=>p.estado==="finalizado").forEach(p=>{
+    (p.participantesTigres||[]).forEach(id=>get(id).PJ++);
+    (p.eventos||[]).forEach(ev=>{
+      const add=(o,k,v=1)=>o[k]=(Number(o[k])||0)+v, id=ev.jugadorId, q=Math.max(1,Number(ev.cantidad)||1);
+      if(id){const f=get(id),b=f.bateo,d=f.fildeo;
+        if(["single","double","triple","home_run"].includes(ev.tipo)){add(b,"CB");add(b,"VB");add(b,"H");if(ev.tipo==="double")add(b,"2B");if(ev.tipo==="triple")add(b,"3B");if(ev.tipo==="home_run")add(b,"HR");}
+        else if(["out","strikeout","productive_out"].includes(ev.tipo)){add(b,"CB");add(b,"VB");if(ev.tipo==="strikeout")add(b,"K");}
+        else if(ev.tipo==="walk"){add(b,"CB");add(b,"BB");}
+        else if(ev.tipo==="intentional_walk"){add(b,"CB");add(b,"IO");}
+        else if(ev.tipo==="hit_by_pitch"){add(b,"CB");add(b,"DB");}
+        else if(ev.tipo==="sacrifice_fly"){add(b,"CB");add(b,"SF");}
+        else if(ev.tipo==="sacrifice_bunt"){add(b,"CB");add(b,"SH");}
+        else if(ev.tipo==="stolen_base")add(b,"BR");
+        else if(ev.tipo==="caught_stealing")add(b,"CR");
+        else if(ev.tipo==="rbi")add(b,"CI",q);
+        else if(ev.tipo==="run_scored")add(b,"C",q);
+        else if(ev.tipo==="putout")add(d,"O");
+        else if(ev.tipo==="assist")add(d,"A");
+        else if(ev.tipo==="fielding_error")add(d,"E");
+      }
+      const pid=ev.lanzadorId||(ev.tipo==="earned_run_allowed"?ev.jugadorId:null);
+      if(pid){const pit=get(pid).pitcheo;if(ev.tipo==="earned_run_allowed")add(pit,"CL",q);if(ev.tipo==="pitch_hit")add(pit,"H");if(ev.tipo==="pitch_walk")add(pit,"BB");if(ev.tipo==="pitch_strikeout")add(pit,"K");if(ev.tipo==="pitching_out")add(pit,"outs",q);}
+    });
+  });
+  return [...mapa.values()].map(f=>{const outs=f.pitcheo.outs||0;f.pitcheo.EL=Math.floor(outs/3)+"."+outs%3;f.calcB=window.TigresStats.bateo(f.bateo);f.calcF=window.TigresStats.fildeo(f.fildeo);f.calcP=window.TigresStats.pitcheo(f.pitcheo);return f;});
+}
+function mostrarEstadisticas(c) {
+  const fs=calcularEstadisticasTigres(),mvp=window.TigresStats.calcularMVPTemporada(datos.partidos);
+  c.innerHTML="<h2>Estadísticas de Tigres</h2><p>Solo jugadores Tigres y partidos finalizados. Cálculos derivados de las acciones anotadas.</p>"+
+    "<h3>Bateo</h3><div class='tabla-responsive'><table><thead><tr><th>Jugador</th><th>PJ</th><th>CB</th><th>VB</th><th>C</th><th>H</th><th>2B</th><th>3B</th><th>HR</th><th>CI</th><th>BR</th><th>AVE</th><th>SLU</th><th>OBP</th><th>OPS</th></tr></thead><tbody>"+
+    fs.map(f=>{const b=f.bateo,x=f.calcB;return "<tr><td>"+escapar(textoJugador(f.jugadorId))+"</td><td>"+f.PJ+"</td><td>"+(b.CB||0)+"</td><td>"+(b.VB||0)+"</td><td>"+(b.C||0)+"</td><td>"+(b.H||0)+"</td><td>"+(b["2B"]||0)+"</td><td>"+(b["3B"]||0)+"</td><td>"+(b.HR||0)+"</td><td>"+(b.CI||0)+"</td><td>"+(b.BR||0)+"</td><td>"+(x.AVE??"—")+"</td><td>"+(x.SLU??"—")+"</td><td>"+(x.OBP??"—")+"</td><td>"+(x.OPS??"—")+"</td></tr>";}).join("")+"</tbody></table></div>"+
+    "<h3>Fildeo y pitcheo</h3><div class='tabla-responsive'><table><thead><tr><th>Jugador</th><th>O</th><th>A</th><th>E</th><th>PFLD</th><th>EL</th><th>CL</th><th>K</th><th>BB</th><th>PCL</th><th>WHIP</th><th>PRO</th></tr></thead><tbody>"+
+    fs.map(f=>"<tr><td>"+escapar(textoJugador(f.jugadorId))+"</td><td>"+(f.fildeo.O||0)+"</td><td>"+(f.fildeo.A||0)+"</td><td>"+(f.fildeo.E||0)+"</td><td>"+(f.calcF.PFLD??"—")+"</td><td>"+f.pitcheo.EL+"</td><td>"+(f.pitcheo.CL||0)+"</td><td>"+(f.pitcheo.K||0)+"</td><td>"+(f.pitcheo.BB||0)+"</td><td>"+(f.calcP.PCL??"—")+"</td><td>"+(f.calcP.WHIP??"—")+"</td><td>"+(f.calcP.PRO??"—")+"</td></tr>").join("")+"</tbody></table></div>"+
+    "<h3>MVP de temporada</h3><p>Acumulado de partidos finalizados y ajustes DT.</p><div class='tabla-responsive'><table><thead><tr><th>Pos.</th><th>Jugador</th><th>PJ</th><th>Positivos</th><th>Negativos</th><th>Ajustes DT</th><th>Total</th></tr></thead><tbody>"+
+    (mvp.map(f=>"<tr><td>"+f.posicion+"</td><td>"+escapar(textoJugador(f.jugadorId))+"</td><td>"+f.partidosJugados+"</td><td>"+f.positivos+"</td><td>"+f.negativos+"</td><td>"+f.ajustesDT+"</td><td>"+f.total+"</td></tr>").join("")||"<tr><td colspan='7'>Todavía no hay partidos finalizados.</td></tr>")+"</tbody></table></div>";
+}
+function mostrarLanzadores(c) {
+  const fs=calcularEstadisticasTigres();
+  c.innerHTML="<h2>Lanzadores Tigres</h2><p>Registra desde Anotación: outs de lanzador, hits y bases por bolas permitidas, ponches propinados y carreras limpias. 5.2 EL equivale a 5 entradas y 2 outs.</p><div class='tabla-responsive'><table><thead><tr><th>Lanzador</th><th>EL</th><th>CL</th><th>H</th><th>BB</th><th>K</th><th>PCL</th><th>WHIP</th><th>PRO</th></tr></thead><tbody>"+
+    (fs.filter(f=>Object.keys(f.pitcheo).length>1).map(f=>"<tr><td>"+escapar(textoJugador(f.jugadorId))+"</td><td>"+f.pitcheo.EL+"</td><td>"+(f.pitcheo.CL||0)+"</td><td>"+(f.pitcheo.H||0)+"</td><td>"+(f.pitcheo.BB||0)+"</td><td>"+(f.pitcheo.K||0)+"</td><td>"+(f.calcP.PCL??"—")+"</td><td>"+(f.calcP.WHIP??"—")+"</td><td>"+(f.calcP.PRO??"—")+"</td></tr>").join("")||"<tr><td colspan='9'>No hay acciones de pitcheo registradas.</td></tr>")+"</tbody></table></div><p>PCL, WHIP y PRO son fórmulas estándar propuestas y pendientes de validar con el criterio del torneo.</p>";
+}
+
 function mostrarModulo(nombre) {
   const contenido = document.getElementById("contenido");
   if (!contenido) return;
@@ -157,6 +289,14 @@ function mostrarModulo(nombre) {
     mostrarEquipos(contenido);
   } else if (nombre === "jugadores") {
     mostrarJugadores(contenido);
+  } else if (nombre === "partidos") {
+    mostrarPartidos(contenido);
+  } else if (nombre === "anotacion") {
+    mostrarAnotacion(contenido);
+  } else if (nombre === "estadisticas") {
+    mostrarEstadisticas(contenido);
+  } else if (nombre === "lanzadores") {
+    mostrarLanzadores(contenido);
   } else if (nombre === "respaldo") {
     mostrarRespaldo(contenido);
   } else {
