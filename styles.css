@@ -104,3 +104,49 @@ footer {
 button {
   -webkit-tap-highlight-color: transparent;
 }
+
+
+/* Formularios y tablas de los módulos de juego */
+#contenido form { display:grid; gap:12px; margin:14px 0 22px; }
+#contenido label { display:grid; gap:6px; color:var(--dorado); font-weight:600; }
+#contenido input, #contenido select {
+  width:100%; min-width:0; min-height:42px; padding:9px 10px;
+  border:1px solid #666; border-radius:7px; background:#101010;
+  color:#fff; font:inherit;
+}
+#contenido input[type="checkbox"] { width:18px; min-height:18px; accent-color:var(--naranja); }
+#contenido fieldset { border:1px solid #555; border-radius:8px; padding:12px; }
+#contenido legend { color:var(--dorado); padding:0 6px; }
+.lista-seleccion {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  gap:8px; max-height:260px; overflow:auto;
+}
+.lista-seleccion label {
+  display:flex !important; align-items:center; gap:8px !important;
+  color:var(--texto) !important; font-weight:normal !important;
+}
+#contenido button {
+  min-height:40px; padding:9px 13px; border:1px solid var(--naranja);
+  border-radius:8px; background:#292018; color:#fff; font-weight:700;
+}
+#contenido article {
+  margin:10px 0; padding:12px; border:1px solid #484848;
+  border-radius:9px; overflow-wrap:anywhere;
+}
+.tabla-responsive {
+  width:100%; overflow-x:auto; margin:10px 0 22px;
+  -webkit-overflow-scrolling:touch;
+}
+.tabla-responsive table {
+  width:100%; min-width:720px; border-collapse:collapse; font-size:13px;
+}
+.tabla-responsive th, .tabla-responsive td {
+  padding:8px; border:1px solid #444; text-align:center; white-space:nowrap;
+}
+.tabla-responsive th { background:#302318; color:var(--dorado); }
+.tabla-responsive td:first-child, .tabla-responsive th:first-child { text-align:left; }
+@media (max-width:520px) {
+  main { padding:10px; }
+  #contenido { padding:12px; }
+  .header h1 { font-size:19px; }
+}
