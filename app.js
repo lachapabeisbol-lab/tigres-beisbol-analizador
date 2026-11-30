@@ -400,8 +400,11 @@ function mostrarRespaldo(c) {
   `;
 
   document.getElementById("exportarDatos").onclick = () => {
+    const contenidoRespaldo = errorCargaDatos
+      ? (localStorage.getItem(DB_KEY) || "")
+      : JSON.stringify(datos, null, 2);
     const archivo = new Blob(
-      [JSON.stringify(datos, null, 2)],
+      [contenidoRespaldo],
       { type: "application/json" }
     );
     const url = URL.createObjectURL(archivo);
@@ -417,7 +420,7 @@ const fecha = ahora.getFullYear() + "-" +
 const hora = dos(ahora.getHours()) + "-" +
   dos(ahora.getMinutes());
 
-enlace.download = "Tigres_BC_Respaldo_" +
+enlace.download = (errorCargaDatos ? "Tigres_BC_Respaldo_Original_" : "Tigres_BC_Respaldo_") +
   fecha + "_" + hora + ".json";
     enlace.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
