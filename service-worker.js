@@ -1,11 +1,12 @@
 
-const CACHE_NAME = "tigres-bc-v2";
+const CACHE_NAME = "tigres-bc-v3";
 
 const ARCHIVOS = [
   "./",
   "./index.html",
   "./styles.css",
   "./app.js",
+  "./motor-estadisticas.js",
   "./manifest.json"
 ];
 
