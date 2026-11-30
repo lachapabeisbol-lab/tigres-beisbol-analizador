@@ -195,7 +195,7 @@ const TIPOS_EVENTO=[
  ["out","Out normal (0 MVP)"],["productive_out","Out productivo (+1 MVP)"],["sacrifice_fly","Fly sacrificio (+1 MVP)"],
  ["sacrifice_bunt","Toque sacrificio (+1 MVP)"],["stolen_base","Base robada (+1 MVP)"],["caught_stealing","Cogido robando"],
  ["fielding_error","Error defensivo (-1 MVP)"],["baserunning_out","Out por descuido (-1 MVP)"],
- ["earned_run_allowed","Carrera limpia permitida (-1 MVP)"],["run_scored","Carrera anotada"],["rbi","Carrera impulsada (+1 por carrera)"],
+ ["earned_run_allowed","Carrera limpia permitida (-1 MVP)"],["run_scored","Carrera anotada por Tigres"],["rival_run_scored","Carrera anotada por rival"],["rbi","Carrera impulsada (+1 por carrera)"],
  ["putout","Out de fildeo"],["assist","Asistencia"],["pitching_out","Out de lanzador"],["pitch_hit","Hit permitido"],
  ["pitch_walk","Base por bolas permitida"],["pitch_strikeout","Ponche propinado"],["pitch_win","Victoria del lanzador"],["pitch_loss","Derrota del lanzador"]
 ];
@@ -219,11 +219,14 @@ function mostrarAnotacion(c,partidoId) {
     ev.preventDefault();const tipo=document.getElementById("tipoEvento").value,jugadorId=document.getElementById("jugEvento").value,lanzadorId=document.getElementById("lanEvento").value;
     const tiposPitcheo=["earned_run_allowed","pitching_out","pitch_hit","pitch_walk","pitch_strikeout","pitch_win","pitch_loss"];
     if(tiposPitcheo.includes(tipo)&&!lanzadorId){alert("Selecciona el lanzador Tigres.");return;}
-    if(!tiposPitcheo.includes(tipo)&&!jugadorId){alert("Selecciona el jugador Tigres.");return;}
-    p.eventos=p.eventos||[];p.eventos.push({id:nuevoId(),tipo,jugadorId:jugadorId||null,lanzadorId:lanzadorId||null,cantidad:Math.max(1,Number(document.getElementById("cantEvento").value)||1)});
+    if(!tiposPitcheo.includes(tipo)&&tipo!=="rival_run_scored"&&!jugadorId){alert("Selecciona el jugador Tigres.");return;}
+    const cantidad=Math.max(1,Number(document.getElementById("cantEvento").value)||1);
+    p.eventos=p.eventos||[];p.eventos.push({id:nuevoId(),tipo,jugadorId:jugadorId||null,lanzadorId:lanzadorId||null,cantidad});
+    if(tipo==="run_scored")p.carrerasTigres=(Number(p.carrerasTigres)||0)+cantidad;
+    if(tipo==="rival_run_scored")p.carrerasRival=(Number(p.carrerasRival)||0)+cantidad;
     if(guardarDatos())mostrarAnotacion(c,p.id);
   };
-  c.querySelectorAll("[data-quitar]").forEach(b=>b.onclick=()=>{if(confirm("¿Quitar esta acción?")){p.eventos=p.eventos.filter(x=>x.id!==b.dataset.quitar);if(guardarDatos())mostrarAnotacion(c,p.id);}});
+  c.querySelectorAll("[data-quitar]").forEach(b=>b.onclick=()=>{if(confirm("¿Quitar esta acción?")){const quitar=p.eventos.find(x=>x.id===b.dataset.quitar);if(quitar&&quitar.tipo==="run_scored")p.carrerasTigres=Math.max(0,(Number(p.carrerasTigres)||0)-(Number(quitar.cantidad)||1));if(quitar&&quitar.tipo==="rival_run_scored")p.carrerasRival=Math.max(0,(Number(p.carrerasRival)||0)-(Number(quitar.cantidad)||1));p.eventos=p.eventos.filter(x=>x.id!==b.dataset.quitar);if(guardarDatos())mostrarAnotacion(c,p.id);}});
   document.getElementById("verMvp").onclick=()=>mostrarDetallePartido(c,p);
 }
 function calcularEstadisticasTigres() {
