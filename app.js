@@ -1,5 +1,5 @@
 
-const DB_KEY = "tigres_beisbol_datos_v1";
+const DB_KEY = "tigres_beisbol_datos_v3";
 
 const NOMINA_TIGRES = [
   "Eduardo R. Rodríguez Betancourt",
