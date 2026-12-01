@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "tigres-bc-v15";
+const CACHE_NAME = "tigres-bc-v16";
 
 const ARCHIVOS = [
   "./",
@@ -10,7 +10,8 @@ const ARCHIVOS = [
   "./reglas-mlb.js",
   "./motor-estadisticas.js",
   "./manifest.json",
-  "./lector-pdf.js"
+  "./lector-pdf.js",
+  "./buscador-jugadores-grupo.js"
 ];
 
 const PDFJS_ARCHIVOS = [
