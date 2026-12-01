@@ -388,10 +388,11 @@ function mostrarReglamentoInterno(c) {
     </div>
     <p id="estadoBusquedaMLB" aria-live="polite"></p>
     <div id="resultadosReglasMLB"></div>
-    <h3>Documentos oficiales para consultar</h3>
-    <p><a href="https://img.mlbstatic.com/milb-images/image/upload/milb/otmwuk6io7g0xwisdl2x.pdf" target="_blank" rel="noopener">Abrir / descargar Reglas Oficiales del Béisbol MLB 2023 en español (PDF)</a></p>
-    <p><a href="https://mktg.mlbstatic.com/mlb/official-information/2026-official-baseball-rules.pdf" target="_blank" rel="noopener">Consultar Reglas Oficiales MLB 2026 (PDF en inglés, edición vigente)</a></p>
-    <p><small>Importante: la edición en español localizada es 2023. Para cambios posteriores, consulta la edición oficial 2026 en inglés. El índice en español contiene resúmenes de consulta y referencias; no sustituye el texto oficial ni las reglas particulares del torneo.</small></p>
+    <h3>Documentos oficiales y ediciones</h3>
+    <p><b>MLB — Español:</b> <a href="https://img.mlbstatic.com/milb-images/image/upload/milb/otmwuk6io7g0xwisdl2x.pdf" target="_blank" rel="noopener">Abrir / descargar Reglas Oficiales MLB 2023 en español (PDF)</a></p>
+    <p><b>MLB — Edición vigente 2026:</b> <a href="https://mktg.mlbstatic.com/mlb/official-information/2026-official-baseball-rules.pdf" target="_blank" rel="noopener">Abrir Reglas Oficiales MLB 2026 en inglés (PDF)</a></p>
+    <p><b>WBSC — Español 2025-2026:</b> <a href="https://static.wbsc.org/uploads/federations/279/documents/7ea3ade8-c4eb-de5e-0659-cdd38fef64f6.pdf" target="_blank" rel="noopener">Abrir / descargar Reglas Oficiales WBSC 2025-2026 en español (PDF)</a></p>
+    <p><small>Estado de las fuentes: la edición MLB en español más reciente que se ha podido localizar es 2023; MLB publica la edición 2026 en inglés. La WBSC 2025-2026 sí está en español, pero es un reglamento de otra organización y no debe presentarse como el libro MLB. El buscador MLB de arriba funciona sin conexión con resúmenes y referencias locales. Los PDF enlazados requieren conexión para abrirse o descargarse; no se incorpora el libro completo de MLB al almacenamiento de la PWA sin autorización escrita de sus titulares.</small></p>
   `;
   pintarBuscadorReglamento(c, reglas, {
     campo:"buscarReglamentoInterno", resultados:"resultadosReglamentoInterno",
