@@ -301,3 +301,57 @@ body {
   margin: 0 !important;
   text-align: center !important;
 }
+
+
+/* Presentación de identidad: nombre arriba, emblema protagonista y crédito debajo. */
+.header {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 8px !important;
+  min-height: 0 !important;
+  padding: 18px 12px 20px !important;
+  text-align: center !important;
+}
+.header h1 {
+  display: block !important;
+  color: var(--dorado) !important;
+  font-size: clamp(19px, 5.2vw, 27px) !important;
+  line-height: 1.15 !important;
+  font-weight: 900 !important;
+  letter-spacing: .8px !important;
+  margin: 0 !important;
+  text-align: center !important;
+  text-shadow: 0 0 10px rgba(232,184,74,.28);
+}
+.header .header-subtitle {
+  display: block !important;
+  color: var(--naranja) !important;
+  font-size: clamp(14px, 4vw, 18px) !important;
+  line-height: 1.2 !important;
+  font-weight: 900 !important;
+  letter-spacing: 1.7px !important;
+  margin: 0 0 5px !important;
+  text-align: center !important;
+}
+.header .header-logo {
+  display: block !important;
+  width: min(76vw, 300px) !important;
+  height: auto !important;
+  max-height: 300px !important;
+  object-fit: contain !important;
+  margin: 0 auto 2px !important;
+  filter: drop-shadow(0 0 13px rgba(240,120,24,.58)) !important;
+}
+.header .header-credit {
+  display: block !important;
+  color: var(--dorado) !important;
+  font-size: 13px !important;
+  line-height: 1.2 !important;
+  font-weight: 600 !important;
+  letter-spacing: 1px !important;
+  margin: 3px 0 0 !important;
+  text-align: center !important;
+  opacity: .9;
+}
