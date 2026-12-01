@@ -98,7 +98,7 @@
       if (!fila) return;
       const puntos = n(puntosMVP[tipo]);
       const cantidad = Math.max(0, n(evento.cantidad));
-      const multiplicador = cantidad > 0 ? cantidad : 1;
+      const multiplicador = evento.multiplicar ? cantidad : (["rbi", "run_scored", "rival_run_scored"].includes(tipo) ? cantidad : 1);
       const total = puntos * multiplicador;
       if (total > 0) fila.positivos += total;
       if (total < 0) fila.negativos += Math.abs(total);
