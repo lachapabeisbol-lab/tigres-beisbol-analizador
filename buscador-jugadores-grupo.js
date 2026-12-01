@@ -82,6 +82,94 @@
       "Yordan Rivero Pozo","Vicente Gonzalez Fonseca","Juan Manuel de Leon Gonzalez","Cristian Morales Rodriguez",
       "Jose Angel More Mendieta","Frank Dueñas Graces","Yoset Oceguera Vega"
     ]}
+
+    { equipo: "La Hermandad", jugadores: [
+      "Lazaro Livan Basulta La Rosa","Angel Rolando Rodriguez Arevalo","Yariel Mozo Pita",
+      "Yordanis Portales Rodriguez","Angel Felix Fernandez Despaigne","Rolando Pedro Herrera Adan",
+      "Jairon Padron Barrios","Yosette Barbaro Hernandez Negrete","Amed Daniel Chinicle Olivera",
+      "Edisbel Aldana Riera","Yan Pablo Marichal Izaguirre","Ramses Josvany Gonzales Villalon",
+      "Alejandro Naranjo Medina","Luis Angel Silva Bravo","Frank Roberto Ferrer Perez",
+      "Josue Manuel Curbelo Portela","Ramon Irochy Zuñiga","Yuriesny Romero Ricano",
+      "Jonathan Brook","Cristian Adriano Hernandez Gutierrez"
+    ]},
+    { equipo: "Royals del Cerro", jugadores: [
+      "José Jarvey Riesgo Padrón","David Quiala Roa","William Galdo Gonzalez","Alejandro Boza Batista",
+      "Pablo Rodríguez Amado","Nolan Guerra Fernández","Abraham Rodríguez Barnet","Diovis Figueredo Gonzalez",
+      "José Carlos Martínez","Hugo Fajardo Hernández","Yasiel Rodríguez Valdez","Leandro Valdez Herrera",
+      "Lester David Balón Villalon","Yohany Farres Núñez","Vince Torres Serra","Alexeis Linares Zaldivar",
+      "Yoasan Guillen Roowok","Oreste Miranda González","Lázaro Torres Mons","Hector Alvarez Lesesma",
+      "Luis Addiel Batle Pasilla","Hansel Peres Escalona","Freddy Santana González",
+      "Miguel Ángel Muñiz Morales","Liosbel Figueroa Delgado","Raudel Goicochea Menéndez",
+      "Yadiel Pérez Martínez","Ángel Alexander Díaz Matos"
+    ]},
+    { equipo: "Guerreros de Centro Habana", jugadores: [
+      "Geovanni González Soliva","Luis Alberto Lopez","Rafael Alfonzo García","Cristian Lopez García",
+      "Lázaro G Mesa Domínguez","Alexander Navas Rodríguez","Reinier Domínguez Martínez",
+      "Yosniel Vizcaino González","Yoandy Masamuto Pérez","Yosbani Carvajal Matamoros",
+      "Raicel Hernerson Armenteros","Gabriel Pérez Díaz","Yilber Guerrero Céspedes",
+      "Reymi Jiménez Fundora","Amirka E Sevillana","Jorge Luiz Echevarría García",
+      "Marlon Andrez Rodriguez","Hinley Pérez Pérez","Ruben Dariel Jr Milhet Labori",
+      "Naychell Valentin Quiñones","Sergio Castillo Domínguez","Edson Rodriguez Berrios",
+      "Maikel Caldozo Alfonzo","Jhoan Cristian Limonta Martinez",
+      "Juhannier Díaz Santiesteban","Roibel Escobar Rodriguez","Yimi Oliver Dorticos",
+      "Juan Xavier Peñalver A","Yasser Julio González Castro A","Yunior Alayo Alvarez"
+    ]},
+    { equipo: "Titanes", jugadores: [
+      "Osvaldo Brismat Remedios","Guillermo González Morales","Gelbis Flores Valdés",
+      "Yorelsi Córdoba Ramires","Julio Cesar Yero Tomes","Raul Abdel González","Rafael Enrique",
+      "Yosbel Chao Leyva","Lazaro Suarez Ramires","Alejandro Marcos Ralcon","Fidel Lopez Quintana",
+      "Arian Álvarez de Armas","Jose Antonio Pillo","Eddy Dariel Rodriguez","Javier Milanes Aguila",
+      "Adriel Figueredo Torres","Sean Rangel Garcia","Yosmani Cordero Perera","Alejandro Chang Piedra",
+      "Leonardo Rene Monteagudo","Alexis Calderin Columbie","Antonio Cabrera Rodriguez",
+      "Franco Fabelo Fernández","Olaf Hernández Estrada","Anthoni Marrero Velasquez",
+      "Daniel Baez Camacho","Alexis Pineda Pita","Victor Manuel Menendez Fernández"
+    ]},
+    { equipo: "Tiburones", jugadores: [
+      "Ernesto Armando Romero","Maykel Arzola Erasti","Yoensi Blondin","Yoan Valdés",
+      "Jorge Luis Pereira","Julio Company","Yoan Sotolongo","Miguel Guerra","Yusniel Veliz",
+      "Jose Carlos Garzon","Yasmany Vital","Alfredo Aballi","Ismel Cardenas","Roylan Pedroso",
+      "Leonel Peralta","Kike Hernández","Lazaro Baguer","Yuriel Lagart Román","Manuel",
+      "Rafael Arias Puebla","Osciel Oscar Flores","Alejandro Pacheco Prieto"
+    ]},
+    { equipo: "Juveniles", jugadores: [
+      "Pedro Daniel Remolar León","Yosami Lopez Jimenes","Yunier Vera Guiarte","Cristian González",
+      "Rolando Ruiz Abrante","Issac Saleros León","Cesar Moran González","Yasiel Bicet Palido",
+      "Gerardo Arias Gusman","Alexei Torres Faure","Miguel Carreras","Josue Hernandez",
+      "Oslay Luis Pie Díaz","Randy Álvarez Mulgado","Estarlen Ascuy","Eddy Guillén Rodriguez",
+      "Yamil Rayes","Onabis Sosa","Oslay Jorge Pie Díaz","Yaniel Suarez Hernández",
+      "Alejandro Guerrero Guerrero Reyes","Sandy Daniel Capote","Eduardo Edil Izquierdo Sosa",
+      "Ariel Mayari","Michel Muñoz"
+    ]},
+    { equipo: "La Farándula", jugadores: [
+      "Edian David Castro","Yordan David Castro","Yanloy Smith De Armas","Xavier González Rodriguez",
+      "Yarrizon Iglesias Reyes","Miguel Alejandro SanLias","Lazaro Ramos Cartaya","Heriberto Reyes Campos",
+      "Jesus Alejandro Rodriguez","Yael Díaz Ofarrie","Etian Madrazo Lafecte","Leroy Ramires Arzola",
+      "Julio Rodriguez Duran","Yariel Garcia Morejon","Sariel Prieto Rodriguez","Ronal Benites Rodriguez",
+      "Manuel Jasan Roca","Reinol Reinosa Gonzales","Leonardo Valdés Rodriguez","Yoelkis Fuentes Díaz",
+      "Osmani Angel Castro","Leonardo Rodriguez Damas","Yunier Alejandro Tejo Viera",
+      "Luis Cabrera Alfonso","Alejandro Reyes Nuñez","Sergio Rodriguez Herrera",
+      "Carlos Alberto Luben Pacheco","Luis Adrian Vega Enriquez","Joandre Arnaldo Morejon Lopez",
+      "Humberto Jorge Sandoval"
+    ]},
+    { equipo: "Indios", jugadores: [
+      "Leonardo Antonio Figueroa Rivero","Pablo Cárdenas Bottino","Oslien Sosa Pérez",
+      "Luis Pérez Cordoba","Arisdel Oses Amey","Carlos Ali Valdés Fleites","Daniel Castro Ferrer",
+      "Ariel Hechevarria Calvo","Orlando Terry Agramonte","Julio Antonio Fernández Leal",
+      "Yankiel Diaz","Rudi Navarro Marin","Bryan Javier Gonzalez Baños","Eryk Javier Garcia Saez",
+      "Pedro Pablo Pompa Leyva","Overlandy Martínez Villa","Oscar Padron Lopez",
+      "Arturo Lázaro Valdez Madariaga","Piter Gamez Medero","Wilfredo Cordovi Bazan",
+      "Renier Leyva Lopez","Richard Orlando Luis Castro","Yusiel Rodriguez","Marlon Veitia Urrutia",
+      "Lirdo Alejandro Flores","Daniel Mojena Viña","Guillermo Cuevas","Gardy Daniel Nuñez Roque",
+      "Jesús Betancourt Iturralde","Oscar Bencomo Rodríguez"
+    ]},
+    { equipo: "SwuinHavana", jugadores: [
+      "Denys Rodríguez Iglesias","Reynier Hechavarria Montalvo","Jhannier Diaz Santiesteban",
+      "Hamsell Bravo Quintero","Jandy Pineda Manso","Alain Julio Pérez Pedro","Leonel Romero Vazquez",
+      "Lazaro Vallin Martinez","Kevin Enrique Acosta López","Raydel Feliciano Herrera",
+      "Raynier Fraga Ceballos","Michel Goas Pineda","Ariel Alcalá Olivera",
+      "Juan Gilberto Navarro Torres","Alien Rouseaux Matos","Emilio Peraza González",
+      "Luís Angel Cerulia Campos","Fabio Martínez","Carlos Ariel Navarro Torres"
+    ]},
   ];
 
   function normalizar(valor) {
