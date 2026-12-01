@@ -31,6 +31,7 @@ const BASE = {
   anotaciones: [],
   lanzadores: [],
   reglamentos: [],
+  calendarioTorneo: [],
   version: 1
 };
 
@@ -435,6 +436,8 @@ function mostrarModulo(nombre) {
     mostrarLanzadores(contenido);
   } else if (nombre === "reglamentos") {
     mostrarReglamentoInterno(contenido);
+  } else if (nombre === "calendario") {
+    if (window.mostrarCalendarioTorneo) window.mostrarCalendarioTorneo(contenido);
   } else if (nombre === "respaldo") {
     mostrarRespaldo(contenido);
   } else {
@@ -725,6 +728,8 @@ enlace.download = (errorCargaDatos ? "Tigres_BC_Respaldo_Original_" : "Tigres_BC
         ]) {
           if (!Array.isArray(nuevos[clave])) throw new Error();
         }
+
+        if (!Array.isArray(nuevos.calendarioTorneo)) nuevos.calendarioTorneo = [];
 
         if (confirm("¿Reemplazar los datos actuales?")) {
           datos = { ...BASE, ...nuevos };
