@@ -183,7 +183,7 @@ function mostrarDetallePartido(c,p) {
     "<ol>"+m.tabla.map(x=>"<li>"+escapar(textoJugador(x.jugadorId))+": "+x.total+" puntos; +"+x.positivos+" / -"+x.negativos+" / DT "+x.ajustesDT+"</li>").join("")+"</ol>"+
     '<h3>Ajuste del director técnico</h3><form id="formAjuste"><select id="ajJugador">'+(p.participantesTigres||[]).map(id=>'<option value="'+escapar(id)+'">'+escapar(textoJugador(id))+"</option>").join("")+'</select><input id="ajPuntos" type="number" step="1" placeholder="Puntos +/-" required><input id="ajMotivo" placeholder="Justificación" required><button>Guardar ajuste</button></form>'+
     "<ul>"+(p.ajustesDT||[]).map(a=>"<li>"+escapar(textoJugador(a.jugadorId))+": "+a.puntos+" — "+escapar(a.motivo)+"</li>").join("")+"</ul>"+
-    '<button id="detalleAnotar">Anotar acciones</button> <button id="volverPartidos">Volver</button>';
+    '<button id="detalleAnotar" class="boton-anotacion-rapida">⚾ ABRIR ANOTACIÓN RÁPIDA</button> <button id="volverPartidos">Volver</button>';
   document.getElementById("formMarcador").onsubmit=ev=>{ev.preventDefault();p.carrerasTigres=Number(document.getElementById("ct").value)||0;p.carrerasRival=Number(document.getElementById("cr").value)||0;if(guardarDatos())mostrarDetallePartido(c,p);};
   document.getElementById("formAjuste").onsubmit=ev=>{ev.preventDefault();p.ajustesDT=p.ajustesDT||[];p.ajustesDT.push({id:nuevoId(),jugadorId:document.getElementById("ajJugador").value,puntos:Number(document.getElementById("ajPuntos").value),motivo:document.getElementById("ajMotivo").value.trim()});if(guardarDatos())mostrarDetallePartido(c,p);};
   document.getElementById("detalleAnotar").onclick=()=>mostrarAnotacion(c,p.id);
@@ -203,7 +203,10 @@ const TIPOS_EVENTO=[
 function mostrarAnotacion(c,partidoId) {
   const p=datos.partidos.find(x=>x.id===partidoId)||datos.partidos.find(x=>x.estado!=="finalizado");
   if(!p){c.innerHTML='<h2>Anotación rápida</h2><p>Primero crea un partido.</p><button id="irPartidos">Ir a Partidos</button>';document.getElementById("irPartidos").onclick=()=>mostrarPartidos(c);return;}
-  const js=(p.participantesTigres||[]).map(id=>datos.jugadores.find(j=>j.id===id)).filter(Boolean);
+  const idsParticipantes = Array.isArray(p.participantesTigres) && p.participantesTigres.length
+    ? p.participantesTigres
+    : jugadoresTigres().map(j => j.id);
+  const js = idsParticipantes.map(id => datos.jugadores.find(j => j.id === id)).filter(Boolean);
   const acciones=[
     ["Bateo",[
       ["single","Hit sencillo",1],["double","Doble",1],["triple","Triple",1],["home_run","Jonrón",1],
@@ -239,7 +242,7 @@ function mostrarAnotacion(c,partidoId) {
       '<p><b>Grupo de acciones</b></p><div class="acciones-grupo">'+acciones.map(x=>'<button type="button" data-grupo="'+x[0]+'" '+(grupo===x[0]?'aria-pressed="true"':'')+'>'+x[0]+'</button>').join(" ")+'</div>'+
       '<p><b>Cantidad</b></p><div class="acciones-cantidad">'+[1,2,3,4,5,6,7,8,9,10,12].map(n=>'<button type="button" data-cantidad="'+n+'" '+(cantidad===n?'aria-pressed="true"':'')+'>'+n+'</button>').join(" ")+'</div>'+
       '<label>Otra cantidad <input id="cantidadManual" type="number" min="1" max="99" value="'+cantidad+'"></label>'+
-      '<h3>Acciones · '+grupo+'</h3><div class="acciones-botones">'+porGrupo().map(x=>'<button type="button" data-accion="'+x[0]+'">'+x[1]+' <small>('+((x[2]>0?"+":"")+x[2]+' MVP por unidad')+')</small></button>').join("")+'</div>'+
+      '<h3>ACCIONES RÁPIDAS · '+grupo+'</h3><div class="acciones-botones">'+porGrupo().map(x=>'<button type="button" data-accion="'+x[0]+'">'+x[1]+' <small>('+((x[2]>0?"+":"")+x[2]+' MVP por unidad')+')</small></button>').join("")+'</div>'+
       '<p>Seleccionado: <b>'+(persona?escapar(persona.nombre):"Ninguno")+'</b></p>')+
       '<h3>Marcador</h3><p>Tigres '+(p.carrerasTigres||0)+' — '+(p.carrerasRival||0)+' Rival</p>'+
       "<h3>Resumen MVP del partido</h3><ol>"+m.tabla.map(x=>"<li>"+escapar(textoJugador(x.jugadorId))+": "+x.total+" puntos (+"+x.positivos+" / -"+x.negativos+" / DT "+x.ajustesDT+")</li>").join("")+"</ol>"+
@@ -260,6 +263,8 @@ function mostrarAnotacion(c,partidoId) {
       if(!personaId){alert("Busca y selecciona primero el jugador o lanzador.");return;}
       const esPitcheo=["earned_run_allowed","pitching_out","pitch_hit","pitch_walk","pitch_strikeout","pitch_win","pitch_loss","rival_run_scored","scoreless_inning"].includes(tipo);
       const evento={id:nuevoId(),tipo,jugadorId:esPitcheo?null:personaId,lanzadorId:esPitcheo?personaId:null,cantidad,multiplicar:true};
+      p.participantesTigres = p.participantesTigres || [];
+      if (!p.participantesTigres.includes(personaId)) p.participantesTigres.push(personaId);
       p.eventos=p.eventos||[];p.eventos.push(evento);
       if(tipo==="run_scored")p.carrerasTigres=(Number(p.carrerasTigres)||0)+cantidad;
       if(tipo==="rival_run_scored")p.carrerasRival=(Number(p.carrerasRival)||0)+cantidad;
