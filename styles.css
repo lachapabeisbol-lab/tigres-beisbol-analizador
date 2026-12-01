@@ -355,3 +355,26 @@ body {
   text-align: center !important;
   opacity: .9;
 }
+
+
+/* Cartel oficial de presentación y nuevo icono de acceso directo. */
+.header {
+  display: block !important;
+  width: 100%;
+  min-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 auto;
+  background: #050505 !important;
+  border-bottom: 3px solid var(--naranja);
+  overflow: hidden;
+}
+.header .header-poster {
+  display: block !important;
+  width: 100% !important;
+  max-width: 760px !important;
+  max-height: none !important;
+  height: auto !important;
+  margin: 0 auto !important;
+  object-fit: contain !important;
+  filter: none !important;
+}
