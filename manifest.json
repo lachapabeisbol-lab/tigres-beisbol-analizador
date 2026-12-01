@@ -19,6 +19,12 @@
       "sizes": "384x384",
       "type": "image/webp",
       "purpose": "any"
+    },
+    {
+      "src": "assets/tigres-neon-icon.webp",
+      "sizes": "384x384",
+      "type": "image/webp",
+      "purpose": "maskable"
     }
   ]
 }
