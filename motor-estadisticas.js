@@ -51,18 +51,26 @@
     const G = n(x.G), P = n(x.P);
     return {
       EL: entradas,
-      PCL: entradas > 0 ? round3(CL * 9 / entradas) : null,
+      PCL: entradas > 0 ? round3(CL * 7 / entradas) : null,
       WHIP: entradas > 0 ? round3((H + BB) / entradas) : null,
       PRO: G + P > 0 ? round3(G / (G + P)) : null
     };
   }
 
-  const positivas = new Set([
-    "hit", "single", "double", "triple", "home_run", "rbi", "stolen_base",
-    "sacrifice_fly", "productive_out", "sacrifice_bunt"
-  ]);
-  const negativas = new Set([
-    "strikeout", "fielding_error", "baserunning_out", "earned_run_allowed"
+  // Puntuación MVP del torneo. Los eventos no incluidos conservan 0 puntos.
+  const puntosMVP = {
+    hit: 1, single: 1, double: 1, triple: 1, home_run: 1, rbi: 1,
+    stolen_base: 1, sacrifice_fly: 1, productive_out: 1, sacrifice_bunt: 1,
+    walk: 2, intentional_walk: 1, hit_by_pitch: 1, caught_stealing: -3,
+    run_scored: 1, rival_run_scored: -1, putout: 1, assist: 1,
+    pitching_out: 1, pitch_hit: -1, pitch_walk: -1, pitch_strikeout: 2,
+    pitch_win: 2, pitch_loss: -1, scoreless_inning: 1,
+    strikeout: -1, fielding_error: -1, baserunning_out: -1,
+    earned_run_allowed: -1
+  };
+  const eventosDeLanzador = new Set([
+    "earned_run_allowed", "rival_run_scored", "pitching_out", "pitch_hit",
+    "pitch_walk", "pitch_strikeout", "pitch_win", "pitch_loss", "scoreless_inning"
   ]);
 
   function calcularMVP(eventos = [], ajustes = [], participantes = []) {
@@ -83,14 +91,18 @@
 
     eventos.forEach(evento => {
       const tipo = evento.tipo;
-      const id = tipo === "earned_run_allowed"
+      const id = eventosDeLanzador.has(tipo)
         ? (evento.lanzadorId || evento.jugadorId)
         : evento.jugadorId;
       const fila = obtener(id);
       if (!fila) return;
-      if (positivas.has(tipo)) fila.positivos += tipo === "rbi"
-        ? Math.max(1, n(evento.cantidad)) : 1;
-      if (negativas.has(tipo)) fila.negativos += 1;
+      const puntos = n(puntosMVP[tipo]);
+      const cantidad = Math.max(0, n(evento.cantidad));
+      const multiplicador = ["rbi", "run_scored", "rival_run_scored"].includes(tipo)
+        ? cantidad : 1;
+      const total = puntos * multiplicador;
+      if (total > 0) fila.positivos += total;
+      if (total < 0) fila.negativos += Math.abs(total);
     });
 
     ajustes.forEach(ajuste => {
