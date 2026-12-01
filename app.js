@@ -231,7 +231,7 @@ function mostrarAnotacion(c,partidoId) {
 }
 function calcularEstadisticasTigres() {
   const mapa=new Map(),get=id=>{if(!mapa.has(id))mapa.set(id,{jugadorId:id,PJ:0,bateo:{},fildeo:{},pitcheo:{}});return mapa.get(id);};
-  datos.partidos.filter(p=>p.estado==="finalizado").forEach(p=>{
+  datos.partidos.forEach(p=>{
     (p.participantesTigres||[]).forEach(id=>get(id).PJ++);
     (p.eventos||[]).forEach(ev=>{
       const add=(o,k,v=1)=>o[k]=(Number(o[k])||0)+v, id=ev.jugadorId, q=Math.max(0,Number(ev.cantidad)||0);
@@ -259,7 +259,7 @@ function calcularEstadisticasTigres() {
 }
 function mostrarEstadisticas(c) {
   const fs=calcularEstadisticasTigres(),mvp=window.TigresStats.calcularMVPTemporada(datos.partidos);
-  c.innerHTML="<h2>Estadísticas de Tigres</h2><p>Solo jugadores Tigres y partidos finalizados. Cálculos derivados de las acciones anotadas.</p>"+
+  c.innerHTML="<h2>Estadísticas de Tigres</h2><p>Solo jugadores Tigres. Las estadísticas se actualizan con las acciones anotadas, incluso durante partidos en curso.</p>"+
     "<h3>Bateo</h3><div class='tabla-responsive'><table><thead><tr><th>Jugador</th><th>PJ</th><th>CB</th><th>VB</th><th>C</th><th>H</th><th>2B</th><th>3B</th><th>HR</th><th>CI</th><th>BR</th><th>AVE</th><th>SLU</th><th>OBP</th><th>OPS</th></tr></thead><tbody>"+
     fs.map(f=>{const b=f.bateo,x=f.calcB;return "<tr><td>"+escapar(textoJugador(f.jugadorId))+"</td><td>"+f.PJ+"</td><td>"+(b.CB||0)+"</td><td>"+(b.VB||0)+"</td><td>"+(b.C||0)+"</td><td>"+(b.H||0)+"</td><td>"+(b["2B"]||0)+"</td><td>"+(b["3B"]||0)+"</td><td>"+(b.HR||0)+"</td><td>"+(b.CI||0)+"</td><td>"+(b.BR||0)+"</td><td>"+(x.AVE??"—")+"</td><td>"+(x.SLU??"—")+"</td><td>"+(x.OBP??"—")+"</td><td>"+(x.OPS??"—")+"</td></tr>";}).join("")+"</tbody></table></div>"+
     "<h3>Fildeo y pitcheo</h3><div class='tabla-responsive'><table><thead><tr><th>Jugador</th><th>O</th><th>A</th><th>E</th><th>PFLD</th><th>EL</th><th>CL</th><th>K</th><th>BB</th><th>PCL (7 inn.)</th><th>WHIP</th><th>PRO</th></tr></thead><tbody>"+
@@ -270,7 +270,7 @@ function mostrarEstadisticas(c) {
 function mostrarLanzadores(c) {
   const fs=calcularEstadisticasTigres();
   c.innerHTML="<h2>Lanzadores Tigres</h2><p>Registra desde Anotación: outs de lanzador, hits y bases por bolas permitidas, ponches propinados y carreras limpias. PCL del torneo: carreras limpias × 7 ÷ entradas lanzadas. 5.2 EL equivale a 5 entradas y 2 outs.</p><div class='tabla-responsive'><table><thead><tr><th>Lanzador</th><th>EL</th><th>CL</th><th>H</th><th>BB</th><th>K</th><th>PCL (7 inn.)</th><th>WHIP</th><th>PRO</th></tr></thead><tbody>"+
-    (fs.filter(f=>Object.keys(f.pitcheo).length>1).map(f=>"<tr><td>"+escapar(textoJugador(f.jugadorId))+"</td><td>"+f.pitcheo.EL+"</td><td>"+(f.pitcheo.CL||0)+"</td><td>"+(f.pitcheo.H||0)+"</td><td>"+(f.pitcheo.BB||0)+"</td><td>"+(f.pitcheo.K||0)+"</td><td>"+(f.calcP.PCL??"—")+"</td><td>"+(f.calcP.WHIP??"—")+"</td><td>"+(f.calcP.PRO??"—")+"</td></tr>").join("")||"<tr><td colspan='9'>No hay acciones de pitcheo registradas.</td></tr>")+"</tbody></table></div><p>PCL calculado para el formato de 7 entradas del torneo: carreras limpias × 7 ÷ entradas lanzadas.</p>";
+    (fs.filter(f=>["outs","CL","H","BB","K","G","P"].some(k=>Number(f.pitcheo[k])>0)).map(f=>"<tr><td>"+escapar(textoJugador(f.jugadorId))+"</td><td>"+f.pitcheo.EL+"</td><td>"+(f.pitcheo.CL||0)+"</td><td>"+(f.pitcheo.H||0)+"</td><td>"+(f.pitcheo.BB||0)+"</td><td>"+(f.pitcheo.K||0)+"</td><td>"+(f.calcP.PCL??"—")+"</td><td>"+(f.calcP.WHIP??"—")+"</td><td>"+(f.calcP.PRO??"—")+"</td></tr>").join("")||"<tr><td colspan='9'>No hay acciones de pitcheo registradas.</td></tr>")+"</tbody></table></div><p>PCL calculado para el formato de 7 entradas del torneo: carreras limpias × 7 ÷ entradas lanzadas.</p>";
 }
 
 function mostrarModulo(nombre) {
