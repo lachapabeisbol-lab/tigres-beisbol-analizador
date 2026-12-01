@@ -50,10 +50,10 @@ function desemp(n,imp){
 function ranking(g){
  let a=G[g].map(n=>stats(g,n)).sort((x,y)=>y.G-x.G||y.AVG-x.AVG||x.P-y.P),i=0;
  while(i<a.length){let j=i+1;while(j<a.length&&a[j].G===a[i].G&&Math.abs(a[j].AVG-a[i].AVG)<1e-10&&a[j].P===a[i].P)j++;
- if(j-i>1){let names=a.slice(i,j).map(x=>x.n),block=a.slice(i,j).sort((x,y)=>{let a1=desemp(x.n,names),b1=desemp(y.n,names);for(let k=0;k<a1.length;k++)if(a1[k]!==b1[k])return b1[k]-a1[k];return x.n.localeCompare(y.n,"es");});a.splice(i,j-i,...block);}i=j;
+ if(j-i>1){let names=a.slice(i,j).map(x=>x.n),keys=names.map(n=>desemp(n,names).join("|")),pending=keys.every(k=>k===keys[0]),block=a.slice(i,j).sort((x,y)=>{let a1=desemp(x.n,names),b1=desemp(y.n,names);for(let k=0;k<a1.length;k++)if(a1[k]!==b1[k])return b1[k]-a1[k];return 0;});block.forEach(x=>x.empatePendiente=pending);a.splice(i,j-i,...block);}i=j;
  }return a;
 }
-function tabla(g){return "<h3>Grupo "+g+"</h3><div class='tabla-responsive'><table><thead><tr><th>Pos.</th><th>Equipo</th><th>JJ</th><th>G</th><th>AVG</th><th>P</th><th>CA</th><th>CP</th><th>DIF</th></tr></thead><tbody>"+ranking(g).map((x,i)=>"<tr><td>"+(i+1)+"</td><td>"+esc(x.n)+"</td><td>"+x.JJ+"</td><td>"+x.G+"</td><td>"+x.AVG.toFixed(3).replace(/^0/,"")+"</td><td>"+x.P+"</td><td>"+x.CA+"</td><td>"+x.CP+"</td><td>"+(x.DIF>0?"+":"")+x.DIF+"</td></tr>").join("")+"</tbody></table></div>";}
+function tabla(g){return "<h3>Grupo "+g+"</h3><div class='tabla-responsive'><table><thead><tr><th>Pos.</th><th>Equipo</th><th>JJ</th><th>G</th><th>AVG</th><th>P</th><th>CA</th><th>CP</th><th>DIF</th></tr></thead><tbody>"+ranking(g).map((x,i)=>"<tr><td>"+(i+1)+(x.empatePendiente?"*":"")+"</td><td>"+esc(x.n)+"</td><td>"+x.JJ+"</td><td>"+x.G+"</td><td>"+x.AVG.toFixed(3).replace(/^0/,"")+"</td><td>"+x.P+"</td><td>"+x.CA+"</td><td>"+x.CP+"</td><td>"+(x.DIF>0?"+":"")+x.DIF+"</td></tr>").join("")+"</tbody></table></div>";}
 function mostrarCalendarioTorneo(c){
  init();if(!guardarDatos())return;
  c.innerHTML="<h2>⚾ Calendario del Torneo</h2><p>11.º Torneo «Wilmer Chadi» · 2026-2027</p><div class='acciones-grupo'><button id='calLista'>Calendario y resultados</button><button id='calPos'>Tablas de posiciones</button></div><section id='calPanel'></section>";
@@ -72,7 +72,7 @@ function mostrarCalendarioTorneo(c){
  panel.querySelector("#calCancel").onclick=lista;
  panel.querySelector("#calForm").onsubmit=e=>{e.preventDefault();let a=Number(panel.querySelector("#calA").value),b=Number(panel.querySelector("#calB").value);if(!Number.isInteger(a)||!Number.isInteger(b)||a<0||b<0){alert("Introduce carreras enteras no negativas.");return;}if(a===b){alert("El marcador final no puede quedar empatado.");return;}p.carrerasLocal=a;p.carrerasVisitante=b;p.estado="finalizado";p.actualizadoEn=new Date().toISOString();if(guardarDatos()){alert("Resultado guardado. Las posiciones se actualizaron automáticamente.");lista();}};
  }
- function posiciones(){panel.innerHTML=tabla("A")+tabla("B")+"<p><small>AVG = G ÷ (G + P). DIF = CA − CP. Los partidos entre grupos diferentes y el Juego de las Estrellas no cuentan para las posiciones.</small></p><p><small>Desempates según artículo IX.1: resultados particulares; diferencia de carreras en esos juegos; carreras anotadas en esos juegos; diferencia de carreras en todos los partidos; carreras anotadas en todos los partidos. Si persiste, artículo IX.2: celebrar un juego.</small></p>";}
+ function posiciones(){panel.innerHTML=tabla("A")+tabla("B")+"<p><small>* = empate que continúa después del artículo IX.1 y requiere juego según IX.2. AVG = G ÷ (G + P). DIF = CA − CP. Los partidos entre grupos diferentes y el Juego de las Estrellas no cuentan para las posiciones.</small></p><p><small>Desempates según artículo IX.1: resultados particulares; diferencia de carreras en esos juegos; carreras anotadas en esos juegos; diferencia de carreras en todos los partidos; carreras anotadas en todos los partidos. Si persiste, artículo IX.2: celebrar un juego.</small></p>";}
  c.querySelector("#calLista").onclick=lista;c.querySelector("#calPos").onclick=posiciones;lista();
 }
 window.mostrarCalendarioTorneo=mostrarCalendarioTorneo;
