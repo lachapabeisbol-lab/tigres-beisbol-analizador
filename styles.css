@@ -150,3 +150,32 @@ button {
   #contenido { padding:12px; }
   .header h1 { font-size:19px; }
 }
+
+
+/* Anotación rápida: botones visibles y cómodos en móvil */
+#contenido .boton-anotacion-rapida {
+  display: block; width: 100%; min-height: 54px; margin: 16px 0;
+  background: var(--naranja); color: #111; border: 2px solid var(--dorado);
+  font-size: 17px;
+}
+#contenido .acciones-grupo,
+#contenido .acciones-cantidad,
+#contenido .acciones-botones {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px; margin: 10px 0 18px;
+}
+#contenido .acciones-grupo button,
+#contenido .acciones-cantidad button,
+#contenido .acciones-botones button {
+  width: 100%; min-height: 48px; white-space: normal; overflow-wrap: anywhere;
+}
+#contenido .acciones-grupo button[aria-pressed="true"],
+#contenido .acciones-cantidad button[aria-pressed="true"] {
+  background: var(--naranja); color: #111; border: 2px solid var(--dorado);
+}
+#contenido .acciones-botones button {
+  min-height: 58px; background: #352315; border: 2px solid var(--naranja);
+}
+@media (min-width: 520px) {
+  #contenido .acciones-botones { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
