@@ -260,3 +260,44 @@ body {
   position: relative;
   z-index: 2;
 }
+
+
+/* Encabezado principal: logotipo y nombre siempre visibles. */
+.header {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 7px !important;
+  min-height: 0 !important;
+  padding: 16px 12px 18px !important;
+  text-align: center !important;
+}
+.header .header-logo {
+  display: block !important;
+  width: min(42vw, 155px) !important;
+  height: auto !important;
+  max-height: 155px !important;
+  object-fit: contain !important;
+  margin: 0 auto 4px !important;
+}
+.header h1 {
+  display: block !important;
+  color: var(--dorado) !important;
+  font-size: clamp(18px, 5vw, 25px) !important;
+  line-height: 1.2 !important;
+  font-weight: 800 !important;
+  letter-spacing: .7px !important;
+  margin: 0 !important;
+  text-align: center !important;
+}
+.header p {
+  display: block !important;
+  color: var(--naranja) !important;
+  font-size: clamp(13px, 3.8vw, 17px) !important;
+  line-height: 1.25 !important;
+  font-weight: 800 !important;
+  letter-spacing: 1.5px !important;
+  margin: 0 !important;
+  text-align: center !important;
+}
