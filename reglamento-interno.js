@@ -14,7 +14,7 @@ window.REGLAMENTO_INTERNO = [
 {articulo:"II.9",seccion:"Reglamento disciplinario",texto:"Queda a consideración del árbitro la expulsión de los jugadores y directores por protestar indebidamente o por cualquier otro mal comportamiento dentro del terreno de juego."},
 {articulo:"II.10",seccion:"Reglamento disciplinario",texto:"En dependencia de la gravedad de la infracción cometida, los jugadores y directores podrán ser expulsados de la Copa."},
 {articulo:"III.1",seccion:"Sobre los equipos",texto:"La nómina de los equipos será de un máximo de 30 peloteros."},
-{articulo:"III.3",seccion:"Sobre los equipos",texto:"Se permiten jugadores que hayan sido o sean nacionales o provinciales siempre y cuando cumplan con la disciplina del torneo (2 nacionales activos y 2 nacionales retirados)."},
+{articulo:"III.3",seccion:"Sobre los equipos",texto:"Se permiten jugadores que hayan sido o sean nacionales o provinciales siempre y cuando cumplan con la disciplina del torneo (2 nacnacionales activos y 2 nacionales retirados)."},
 {articulo:"III.4-A",seccion:"Sobre los equipos",texto:"Las nóminas de los equipos se entregarán antes del congresillo."},
 {articulo:"III.4-B",seccion:"Sobre los equipos",texto:"No se admitirá el cambio de jugadores de un equipo a otro una vez iniciado el torneo."},
 {articulo:"III.5",seccion:"Sobre los equipos",texto:"El Director Técnico de cada equipo es el responsable de la integridad reglamentaria de su nómina y de su disciplina; de violar dicha integridad será sancionado y puede ser expulsado del torneo."},
