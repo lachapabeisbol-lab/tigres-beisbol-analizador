@@ -245,3 +245,18 @@ body {
   .header { min-height: 145px; padding: 8px 12px; }
   .header-logo { width: min(100%, 215px); }
 }
+
+
+/* Refuerzo de visibilidad del logotipo principal en Android y escritorio. */
+.header .header-logo {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  width: min(88vw, 270px) !important;
+  height: auto !important;
+  max-height: 270px !important;
+  object-fit: contain;
+  margin: 0 auto;
+  position: relative;
+  z-index: 2;
+}
