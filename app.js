@@ -328,6 +328,52 @@ function mostrarLanzadores(c) {
     (fs.filter(f=>["outs","CL","H","BB","K","G","P"].some(k=>Number(f.pitcheo[k])>0)).map(f=>"<tr><td>"+escapar(textoJugador(f.jugadorId))+"</td><td>"+f.pitcheo.EL+"</td><td>"+(f.pitcheo.CL||0)+"</td><td>"+(f.pitcheo.H||0)+"</td><td>"+(f.pitcheo.BB||0)+"</td><td>"+(f.pitcheo.K||0)+"</td><td>"+(f.calcP.PCL??"—")+"</td><td>"+(f.calcP.WHIP??"—")+"</td><td>"+(f.calcP.PRO??"—")+"</td></tr>").join("")||"<tr><td colspan='9'>No hay acciones de pitcheo registradas.</td></tr>")+"</tbody></table></div><p>PCL calculado para el formato de 7 entradas del torneo: carreras limpias × 7 ÷ entradas lanzadas.</p>";
 }
 
+
+function normalizarTextoReglamento(valor) {
+  return String(valor || "").toLocaleLowerCase("es")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9.]+/g, " ").trim();
+}
+function mostrarReglamentoInterno(c) {
+  const reglas = window.REGLAMENTO_INTERNO || [];
+  c.innerHTML = `
+    <h2>Reglamento interno del torneo</h2>
+    <p><b>Edición 2026/2027</b> · Proyecto Comunitario Recreativo de Béisbol a la Chapa Wilmer Chadi In Memoriam</p>
+    <p>Busca por palabra, frase o número de artículo. La consulta funciona sin conexión.</p>
+    <label for="buscarReglamentoInterno">¿Qué situación quieres consultar?</label>
+    <input id="buscarReglamentoInterno" type="search" placeholder="Ej.: pelotazo, nómina, III.3, forfait">
+    <div class="acciones-reglamento">
+      <button type="button" id="ejecutarBusquedaReglamento">Buscar</button>
+      <button type="button" id="mostrarTodoReglamento">Mostrar todo</button>
+    </div>
+    <p id="estadoBusquedaReglamento" aria-live="polite"></p>
+    <div id="resultadosReglamentoInterno"></div>
+    <p><small>La redacción se basa en el documento entregado. La regla supletoria indica acudir a las reglas generales del béisbol cuando el reglamento interno no contemple el caso.</small></p>
+  `;
+  const campo = c.querySelector("#buscarReglamentoInterno");
+  const resultados = c.querySelector("#resultadosReglamentoInterno");
+  const estado = c.querySelector("#estadoBusquedaReglamento");
+  function pintar(filtro) {
+    const q = normalizarTextoReglamento(filtro);
+    const encontrados = !q ? reglas : reglas.filter(r => {
+      const base = normalizarTextoReglamento(r.articulo + " " + r.seccion + " " + r.texto);
+      return base.includes(q) || q.split(" ").filter(Boolean).every(p => base.includes(p));
+    });
+    estado.textContent = encontrados.length + (encontrados.length === 1 ? " artículo encontrado." : " artículos encontrados.");
+    resultados.innerHTML = encontrados.map(r => `
+      <article class="resultado-reglamento">
+        <h3>Artículo ${escapar(r.articulo)}</h3>
+        <p><b>${escapar(r.seccion)}</b></p>
+        <p>${escapar(r.texto)}</p>
+      </article>
+    `).join("") || "<p>No se encontraron coincidencias. Prueba con otra palabra o con el número del artículo.</p>";
+  }
+  c.querySelector("#ejecutarBusquedaReglamento").onclick = () => pintar(campo.value);
+  c.querySelector("#mostrarTodoReglamento").onclick = () => { campo.value = ""; pintar(""); };
+  campo.onkeydown = evento => { if (evento.key === "Enter") pintar(campo.value); };
+  pintar("");
+}
+
 function mostrarModulo(nombre) {
   const contenido = document.getElementById("contenido");
   if (!contenido) return;
@@ -356,6 +402,8 @@ function mostrarModulo(nombre) {
     mostrarEstadisticas(contenido);
   } else if (nombre === "lanzadores") {
     mostrarLanzadores(contenido);
+  } else if (nombre === "reglamentos") {
+    mostrarReglamentoInterno(contenido);
   } else if (nombre === "respaldo") {
     mostrarRespaldo(contenido);
   } else {
