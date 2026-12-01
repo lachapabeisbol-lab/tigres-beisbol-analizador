@@ -334,8 +334,36 @@ function normalizarTextoReglamento(valor) {
     .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9.]+/g, " ").trim();
 }
+function pintarBuscadorReglamento(c, reglas, ids, tipo) {
+  const campo = c.querySelector("#" + ids.campo);
+  const resultados = c.querySelector("#" + ids.resultados);
+  const estado = c.querySelector("#" + ids.estado);
+  function pintar(filtro) {
+    const q = normalizarTextoReglamento(filtro);
+    const encontrados = !q ? reglas : reglas.filter(r => {
+      const base = normalizarTextoReglamento(
+        r.articulo + " " + r.seccion + " " + r.texto + " " + (r.claves || "")
+      );
+      return base.includes(q) || q.split(" ").filter(Boolean).every(p => base.includes(p));
+    });
+    estado.textContent = encontrados.length +
+      (encontrados.length === 1 ? " resultado encontrado." : " resultados encontrados.");
+    resultados.innerHTML = encontrados.map(r => `
+      <article class="resultado-reglamento">
+        <h3>Regla ${escapar(r.articulo)}</h3>
+        <p><b>${escapar(r.seccion)}</b></p>
+        <p>${escapar(r.texto)}</p>
+      </article>
+    `).join("") || "<p>No se encontraron coincidencias. Prueba con otra palabra o número de regla.</p>";
+  }
+  c.querySelector("#" + ids.buscar).onclick = () => pintar(campo.value);
+  c.querySelector("#" + ids.todo).onclick = () => { campo.value = ""; pintar(""); };
+  campo.onkeydown = evento => { if (evento.key === "Enter") pintar(campo.value); };
+  pintar("");
+}
 function mostrarReglamentoInterno(c) {
   const reglas = window.REGLAMENTO_INTERNO || [];
+  const mlb = window.REGLAS_MLB || [];
   c.innerHTML = `
     <h2>Reglamento interno del torneo</h2>
     <p><b>Edición 2026/2027</b> · Proyecto Comunitario Recreativo de Béisbol a la Chapa Wilmer Chadi In Memoriam</p>
@@ -349,29 +377,31 @@ function mostrarReglamentoInterno(c) {
     <p id="estadoBusquedaReglamento" aria-live="polite"></p>
     <div id="resultadosReglamentoInterno"></div>
     <p><small>La redacción se basa en el documento entregado. La regla supletoria indica acudir a las reglas generales del béisbol cuando el reglamento interno no contemple el caso.</small></p>
+    <hr>
+    <h2>Reglas de la MLB</h2>
+    <p>Buscador por palabra, situación de juego o número de regla. El índice de consulta en español queda disponible sin conexión.</p>
+    <label for="buscarReglasMLB">¿Qué regla deseas consultar?</label>
+    <input id="buscarReglasMLB" type="search" placeholder="Ej.: balk, interferencia, base robada, 5.06">
+    <div class="acciones-reglamento">
+      <button type="button" id="ejecutarBusquedaMLB">Buscar</button>
+      <button type="button" id="mostrarTodoMLB">Mostrar todas</button>
+    </div>
+    <p id="estadoBusquedaMLB" aria-live="polite"></p>
+    <div id="resultadosReglasMLB"></div>
+    <h3>Documentos oficiales para consultar</h3>
+    <p><a href="https://img.mlbstatic.com/milb-images/image/upload/milb/otmwuk6io7g0xwisdl2x.pdf" target="_blank" rel="noopener">Abrir / descargar Reglas Oficiales del Béisbol MLB 2023 en español (PDF)</a></p>
+    <p><a href="https://mktg.mlbstatic.com/mlb/official-information/2026-official-baseball-rules.pdf" target="_blank" rel="noopener">Consultar Reglas Oficiales MLB 2026 (PDF en inglés, edición vigente)</a></p>
+    <p><small>Importante: la edición en español localizada es 2023. Para cambios posteriores, consulta la edición oficial 2026 en inglés. El índice en español contiene resúmenes de consulta y referencias; no sustituye el texto oficial ni las reglas particulares del torneo.</small></p>
   `;
-  const campo = c.querySelector("#buscarReglamentoInterno");
-  const resultados = c.querySelector("#resultadosReglamentoInterno");
-  const estado = c.querySelector("#estadoBusquedaReglamento");
-  function pintar(filtro) {
-    const q = normalizarTextoReglamento(filtro);
-    const encontrados = !q ? reglas : reglas.filter(r => {
-      const base = normalizarTextoReglamento(r.articulo + " " + r.seccion + " " + r.texto);
-      return base.includes(q) || q.split(" ").filter(Boolean).every(p => base.includes(p));
-    });
-    estado.textContent = encontrados.length + (encontrados.length === 1 ? " artículo encontrado." : " artículos encontrados.");
-    resultados.innerHTML = encontrados.map(r => `
-      <article class="resultado-reglamento">
-        <h3>Artículo ${escapar(r.articulo)}</h3>
-        <p><b>${escapar(r.seccion)}</b></p>
-        <p>${escapar(r.texto)}</p>
-      </article>
-    `).join("") || "<p>No se encontraron coincidencias. Prueba con otra palabra o con el número del artículo.</p>";
-  }
-  c.querySelector("#ejecutarBusquedaReglamento").onclick = () => pintar(campo.value);
-  c.querySelector("#mostrarTodoReglamento").onclick = () => { campo.value = ""; pintar(""); };
-  campo.onkeydown = evento => { if (evento.key === "Enter") pintar(campo.value); };
-  pintar("");
+  pintarBuscadorReglamento(c, reglas, {
+    campo:"buscarReglamentoInterno", resultados:"resultadosReglamentoInterno",
+    estado:"estadoBusquedaReglamento", buscar:"ejecutarBusquedaReglamento",
+    todo:"mostrarTodoReglamento"
+  }, "interno");
+  pintarBuscadorReglamento(c, mlb, {
+    campo:"buscarReglasMLB", resultados:"resultadosReglasMLB",
+    estado:"estadoBusquedaMLB", buscar:"ejecutarBusquedaMLB", todo:"mostrarTodoMLB"
+  }, "mlb");
 }
 
 function mostrarModulo(nombre) {
