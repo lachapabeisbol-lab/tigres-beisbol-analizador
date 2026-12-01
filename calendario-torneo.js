@@ -4,7 +4,7 @@
 const G={A:["Varona","Carlos P.S","Calle 13","Tigres","Habana Vieja","Santa Fe","La Unión","Guardianes","La Familia","Piratas"],B:["Royals","Guerreros","Titanes","Swing Habana","Juveniles","La Farándula","Tiburones","Indios","Hermandad"]};
 const H=["09:00 - 10:20","10:30 - 11:50","12:00 - 13:20","13:30 - 14:50","15:00 - 16:20"];
 const J=[
-["2026-11-07","A",[["Habana Vieja","Varona"],["Santa Fe","Carlos P.S"],["La Unión","Tigres"],["Guardianes","Piratas"],["La Familia","Calle 13"]],"Titanes"],
+["2026-11-07","A",[["Habana Vieja","Varona"],["Santa Fe","Carlos P.S"],["La Unión","Tigres"],["Guardianes","Piratas"],["La Familia","Calle 13"]],""],
 ["2026-11-08","B",[["Swing Habana","Tiburones"],["Indios","Juveniles"],["Guerreros","La Farándula"],["Hermandad","Royals"],["Piratas","Habana Vieja"]],"Titanes"],
 ["2026-11-14","B",[["Guerreros","Hermandad"],["Royals","Tiburones"],["Swing Habana","Indios"],["Titanes","Juveniles"],["Varona","Calle 13"]],"La Farándula"],
 ["2026-11-15","A",[["Piratas","La Familia"],["Calle 13","Tigres"],["Varona","Carlos P.S"],["Guardianes","Habana Vieja"],["Santa Fe","La Unión"]],""],
@@ -29,6 +29,7 @@ function init(){
  J.forEach(([f,g,js,desc])=>{
   if(f==="2026-11-29"){out.push(datos.calendarioTorneo.find(p=>p.fecha===f&&p.tipo==="evento")||{id:"allstars-20261129",fecha:f,grupo:"Especial",tipo:"evento",evento:"Juego de las Estrellas",estado:"especial"});return;}
   js.forEach(([l,v],i)=>{let id=f+"-"+(i+1);out.push(old.get(id)||{id,fecha:f,grupo:g,hora:H[i],local:l,visitante:v,estado:"pendiente",carrerasLocal:null,carrerasVisitante:null});});
+  if(desc)out.push({id:"descanso-"+f,fecha:f,grupo:ge(desc),tipo:"descanso",equipo:desc,estado:"descanso"});
  });
  datos.calendarioTorneo=out;
 }
@@ -61,8 +62,8 @@ function mostrarCalendarioTorneo(c){
  panel.innerHTML="<label>Buscar equipo<input id='calBuscar' type='search' placeholder='Tigres, Piratas...'></label><label>Grupo<select id='calGrupo'><option value=''>Todos</option><option>A</option><option>B</option><option>Especial</option></select></label><label>Fecha<input id='calFecha' type='date'></label><div id='calItems'></div>";
  let items=panel.querySelector("#calItems");
  function filtrar(){let q=panel.querySelector("#calBuscar").value.toLocaleLowerCase("es"),g=panel.querySelector("#calGrupo").value,f=panel.querySelector("#calFecha").value;
- let arr=datos.calendarioTorneo.filter(p=>(!q||((p.local||"")+" "+(p.visitante||"")+" "+(p.evento||"")).toLocaleLowerCase("es").includes(q))&&(!g||p.grupo===g||(g==="A"&&ge(p.local)==="A"&&ge(p.visitante)==="A")||(g==="B"&&ge(p.local)==="B"&&ge(p.visitante)==="B"))&&(!f||p.fecha===f));
- items.innerHTML=arr.map(p=>p.tipo==="evento"?"<article><b>"+fd(p.fecha)+" · "+esc(p.evento)+"</b><p>Evento especial; no cuenta para las posiciones.</p></article>":"<article><b>"+fd(p.fecha)+" · "+esc(p.hora)+"</b><p><b>"+esc(p.local)+"</b> vs <b>"+esc(p.visitante)+"</b></p><p>"+(p.estado==="finalizado"?"Resultado: "+p.carrerasLocal+" - "+p.carrerasVisitante:"Pendiente")+"</p><button data-edit='"+esc(p.id)+"'>"+(p.estado==="finalizado"?"Editar resultado":"Agregar resultado")+"</button></article>").join("")||"<p>Sin encuentros para esos filtros.</p>";
+ let arr=datos.calendarioTorneo.filter(p=>(!q||((p.local||"")+" "+(p.visitante||"")+" "+(p.evento||"")+" "+(p.equipo||"")).toLocaleLowerCase("es").includes(q))&&(!g||p.grupo===g||(g==="A"&&ge(p.local)==="A"&&ge(p.visitante)==="A")||(g==="B"&&ge(p.local)==="B"&&ge(p.visitante)==="B"))&&(!f||p.fecha===f));
+ items.innerHTML=arr.map(p=>p.tipo==="evento"?"<article><b>"+fd(p.fecha)+" · "+esc(p.evento)+"</b><p>Evento especial; no cuenta para las posiciones.</p></article>":p.tipo==="descanso"?"<article><b>"+fd(p.fecha)+" · Descansa: "+esc(p.equipo)+"</b></article>":"<article><b>"+fd(p.fecha)+" · "+esc(p.hora)+"</b><p><b>"+esc(p.local)+"</b> vs <b>"+esc(p.visitante)+"</b></p><p>"+(p.estado==="finalizado"?"Resultado: "+p.carrerasLocal+" - "+p.carrerasVisitante:"Pendiente")+"</p><button data-edit='"+esc(p.id)+"'>"+(p.estado==="finalizado"?"Editar resultado":"Agregar resultado")+"</button></article>").join("")||"<p>Sin encuentros para esos filtros.</p>";
  items.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>editar(b.dataset.edit));}
  ["calBuscar","calGrupo","calFecha"].forEach(id=>panel.querySelector("#"+id).addEventListener(id==="calBuscar"?"input":"change",filtrar));filtrar();
  }
