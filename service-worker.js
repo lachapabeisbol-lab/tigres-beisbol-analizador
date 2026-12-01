@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "tigres-bc-v8";
+const CACHE_NAME = "tigres-bc-v9";
 
 const ARCHIVOS = [
   "./",
