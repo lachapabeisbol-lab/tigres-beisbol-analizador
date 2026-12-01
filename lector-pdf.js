@@ -198,13 +198,25 @@
     cargarEstado();
   }
 
-  const mostrarOriginal = window.mostrarReglamentoInterno;
-  if (typeof mostrarOriginal === "function") {
-    window.mostrarReglamentoInterno = function(contenedor) {
-      mostrarOriginal.call(this, contenedor);
+  // Detecta el momento en que el usuario abre el módulo Reglamentos.
+  // Así no dependemos de que la función del módulo esté expuesta en window.
+  function buscarModuloReglamentos() {
+    const contenedor = document.getElementById("contenido");
+    if (contenedor && contenedor.querySelector("#resultadosReglasMLB")) {
       inicializar(contenedor);
-    };
-  } else {
-    console.error("No se encontró el módulo de reglamentos para conectar el lector PDF.");
+    }
   }
+
+  function activarObservador() {
+    buscarModuloReglamentos();
+    const contenedor = document.getElementById("contenido");
+    if (!contenedor) {
+      document.addEventListener("DOMContentLoaded", activarObservador, { once: true });
+      return;
+    }
+    const observador = new MutationObserver(() => buscarModuloReglamentos());
+    observador.observe(contenedor, { childList: true, subtree: true });
+  }
+
+  activarObservador();
 })();
