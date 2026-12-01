@@ -179,3 +179,46 @@ button {
 @media (min-width: 520px) {
   #contenido .acciones-botones { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+
+/* Identidad visual Tigres: arte del equipo como textura tenue, sin tapar datos. */
+body {
+  background-color: var(--fondo);
+  background-image: linear-gradient(rgba(10,10,10,.88), rgba(10,10,10,.93)),
+    url("./assets/tigres-identidad-fondo.webp");
+  background-position: center top, center 115px;
+  background-size: cover, 300px auto;
+  background-repeat: no-repeat, repeat-y;
+  background-attachment: fixed, fixed;
+}
+.header {
+  position: relative;
+  background: linear-gradient(rgba(5,5,5,.94), rgba(5,5,5,.88)),
+    url("./assets/tigres-identidad-fondo.webp") center 18% / 300px auto no-repeat;
+}
+.header::before {
+  content: "";
+  display: block;
+  width: 62px;
+  height: 62px;
+  margin: 0 auto 8px;
+  background: url("./assets/tigres-neon-icon.webp") center / contain no-repeat;
+  filter: drop-shadow(0 0 7px rgba(240,120,24,.45));
+}
+#contenido {
+  position: relative;
+  background: rgba(24,24,24,.91);
+  border: 1px solid rgba(232,184,74,.35);
+  border-left: 4px solid var(--dorado);
+  overflow: hidden;
+}
+#contenido::after {
+  content: "";
+  display: block;
+  height: 92px;
+  margin: 22px -8px -8px;
+  background: linear-gradient(rgba(16,16,16,.18), rgba(16,16,16,.45)),
+    url("./assets/tigres-identidad-fondo.webp") center 78% / 220px auto no-repeat;
+  opacity: .62;
+  pointer-events: none;
+}

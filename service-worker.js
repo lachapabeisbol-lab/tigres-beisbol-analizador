@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "tigres-bc-v16";
+const CACHE_NAME = "tigres-bc-v17";
 
 const ARCHIVOS = [
   "./",
@@ -11,7 +11,9 @@ const ARCHIVOS = [
   "./motor-estadisticas.js",
   "./manifest.json",
   "./lector-pdf.js",
-  "./buscador-jugadores-grupo.js"
+  "./buscador-jugadores-grupo.js",
+  "./assets/tigres-neon-icon.webp",
+  "./assets/tigres-identidad-fondo.webp"
 ];
 
 const PDFJS_ARCHIVOS = [
