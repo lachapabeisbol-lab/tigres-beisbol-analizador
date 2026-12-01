@@ -259,7 +259,7 @@ function mostrarAnotacion(c,partidoId) {
       const tipo=b.dataset.accion;
       if(!personaId){alert("Busca y selecciona primero el jugador o lanzador.");return;}
       const esPitcheo=["earned_run_allowed","pitching_out","pitch_hit","pitch_walk","pitch_strikeout","pitch_win","pitch_loss","rival_run_scored","scoreless_inning"].includes(tipo);
-      const evento={id:nuevoId(),tipo,jugadorId:esPitcheo?null:personaId,lanzadorId:esPitcheo?personaId:null,cantidad};
+      const evento={id:nuevoId(),tipo,jugadorId:esPitcheo?null:personaId,lanzadorId:esPitcheo?personaId:null,cantidad,multiplicar:true};
       p.eventos=p.eventos||[];p.eventos.push(evento);
       if(tipo==="run_scored")p.carrerasTigres=(Number(p.carrerasTigres)||0)+cantidad;
       if(tipo==="rival_run_scored")p.carrerasRival=(Number(p.carrerasRival)||0)+cantidad;
@@ -283,7 +283,7 @@ function calcularEstadisticasTigres() {
   datos.partidos.forEach(p=>{
     (p.participantesTigres||[]).forEach(id=>get(id).PJ++);
     (p.eventos||[]).forEach(ev=>{
-      const add=(o,k,v=1)=>o[k]=(Number(o[k])||0)+v, id=ev.jugadorId, q=Math.max(0,Number(ev.cantidad)||0);
+      const add=(o,k,v=1)=>o[k]=(Number(o[k])||0)+v, id=ev.jugadorId, q=ev.multiplicar?Math.max(0,Number(ev.cantidad)||0):(["rbi","run_scored","earned_run_allowed","pitching_out"].includes(ev.tipo)?Math.max(0,Number(ev.cantidad)||0):1);
       if(id){const f=get(id),b=f.bateo,d=f.fildeo;
         if(["single","double","triple","home_run"].includes(ev.tipo)){add(b,"CB",q);add(b,"VB",q);add(b,"H",q);if(ev.tipo==="double")add(b,"2B",q);if(ev.tipo==="triple")add(b,"3B",q);if(ev.tipo==="home_run")add(b,"HR",q);}
         else if(["out","strikeout","productive_out"].includes(ev.tipo)){add(b,"CB",q);add(b,"VB",q);if(ev.tipo==="strikeout")add(b,"K",q);}
