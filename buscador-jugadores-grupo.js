@@ -188,6 +188,10 @@
     seccion.id = "buscadorGrupoJugadores";
     seccion.innerHTML = `
       <hr>
+      <h3>Equipos del grupo</h3>
+      <div class="directorio-equipos-grupo">
+        ${NOMINAS_GRUPO.map(grupo => `<article class="resultado-reglamento"><b>${escapar(grupo.equipo)}</b><p>${grupo.jugadores.length} jugadores en el índice de consulta</p></article>`).join("")}
+      </div>
       <h3>Buscador de jugadores del grupo</h3>
       <p>Consulta por nombre, apellido o parte del nombre. Índice disponible sin conexión.</p>
       <label for="consultaJugadorGrupo">Nombre y/o apellido del jugador</label>
