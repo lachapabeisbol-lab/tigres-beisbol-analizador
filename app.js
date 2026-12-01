@@ -157,7 +157,7 @@ function mostrarPartidos(c) {
     "<fieldset><legend>Participantes Tigres</legend>" +
     js.map(j => '<label><input type="checkbox" name="participantes" value="' + escapar(j.id) + '" checked> ' + escapar(j.nombre) + "</label>").join("") +
     '</fieldset><button type="submit">Crear partido</button></form><h3>Partidos registrados</h3>' +
-    datos.partidos.map(p => '<article><b>Tigres vs. ' + escapar(p.rival) + '</b><p>' + escapar(p.fecha) + ' · ' + (p.estado==="finalizado"?"Finalizado":"En curso") + '</p><p>Marcador: ' + (p.carrerasTigres||0) + " - " + (p.carrerasRival||0) + '</p><button data-abrir-partido="' + escapar(p.id) + '">Abrir</button>' +
+    datos.partidos.map(p => '<article><b>Tigres vs. ' + escapar(p.rival) + '</b><p>' + escapar(p.fecha) + ' · ' + (p.estado==="finalizado"?"Finalizado":"En curso") + '</p><p>Marcador: ' + (p.carrerasTigres||0) + " - " + (p.carrerasRival||0) + '</p><button data-abrir-partido="' + escapar(p.id) + '">Abrir</button> <button class="boton-anotacion-rapida" data-anotar-partido="' + escapar(p.id) + '">⚾ Anotación rápida</button>' +
       (p.estado==="finalizado"?"":' <button data-finalizar-partido="' + escapar(p.id) + '">Finalizar</button>') + "</article>").join("") || "<p>Aún no hay partidos.</p>";
   document.getElementById("fechaPartido").value = new Date().toISOString().slice(0,10);
   document.getElementById("formPartido").onsubmit = ev => {
@@ -169,6 +169,7 @@ function mostrarPartidos(c) {
     if(!p.rival)return; datos.partidos.push(p); if(guardarDatos())mostrarPartidos(c);
   };
   c.querySelectorAll("[data-abrir-partido]").forEach(b=>b.onclick=()=>mostrarDetallePartido(c,datos.partidos.find(p=>p.id===b.dataset.abrirPartido)));
+  c.querySelectorAll("[data-anotar-partido]").forEach(b=>b.onclick=()=>mostrarAnotacion(c,b.dataset.anotarPartido));
   c.querySelectorAll("[data-finalizar-partido]").forEach(b=>b.onclick=()=>{
     const p=datos.partidos.find(x=>x.id===b.dataset.finalizarPartido);
     if(p&&confirm("¿Finalizar el partido?")){p.estado="finalizado";if(guardarDatos())mostrarPartidos(c);}
