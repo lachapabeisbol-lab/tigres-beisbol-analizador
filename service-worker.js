@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "tigres-bc-v13";
+const CACHE_NAME = "tigres-bc-v14";
 
 const ARCHIVOS = [
   "./",
@@ -9,13 +9,23 @@ const ARCHIVOS = [
   "./reglamento-interno.js",
   "./reglas-mlb.js",
   "./motor-estadisticas.js",
-  "./manifest.json"
+  "./manifest.json",
+  "./lector-pdf.js"
+];
+
+const PDFJS_ARCHIVOS = [
+  "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",
+  "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"
 ];
 
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(ARCHIVOS))
+      .then(async cache => {
+        await cache.addAll(ARCHIVOS);
+        // PDF.js se precarga cuando hay conexión, sin impedir la instalación si el CDN falla.
+        await Promise.allSettled(PDFJS_ARCHIVOS.map(url => cache.add(url)));
+      })
       .then(() => self.skipWaiting())
   );
 });
@@ -37,7 +47,24 @@ self.addEventListener("fetch", event => {
 
   const url = new URL(event.request.url);
 
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== self.location.origin) {
+    if (url.hostname === "cdnjs.cloudflare.com" &&
+        url.pathname.startsWith("/ajax/libs/pdf.js/3.11.174/")) {
+      event.respondWith(
+        caches.open(CACHE_NAME).then(async cache => {
+          const guardado = await cache.match(event.request);
+          if (guardado) return guardado;
+          const respuesta = await fetch(event.request);
+          if (respuesta.ok) await cache.put(event.request, respuesta.clone());
+          return respuesta;
+        }).catch(() => new Response("", {
+          status: 503,
+          statusText: "Lector PDF sin conexión"
+        }))
+      );
+    }
+    return;
+  }
 
   event.respondWith(
     caches.match(event.request).then(cached => {
