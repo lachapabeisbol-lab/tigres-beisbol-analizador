@@ -548,6 +548,9 @@ function mostrarEquipos(c) {
       }
     };
   });
+
+  // Buscador independiente: no modifica la base principal ni las nóminas registradas.
+  if (window.inicializarBuscadorGrupo) window.inicializarBuscadorGrupo(c);
 }
 
 function mostrarJugadores(c) {
