@@ -81,7 +81,7 @@
       "Jorge Luis Rivero Pozo","Alexander Martínez Pelegrin","Luis Nestor Mendez Calcedo","Fran Kiala Mendez",
       "Yordan Rivero Pozo","Vicente Gonzalez Fonseca","Juan Manuel de Leon Gonzalez","Cristian Morales Rodriguez",
       "Jose Angel More Mendieta","Frank Dueñas Graces","Yoset Oceguera Vega"
-    ]}
+    ]},
 
     { equipo: "La Hermandad", jugadores: [
       "Lazaro Livan Basulta La Rosa","Angel Rolando Rodriguez Arevalo","Yariel Mozo Pita",
