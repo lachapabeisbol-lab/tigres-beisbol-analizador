@@ -15,14 +15,14 @@
   ],
   "icons": [
     {
-      "src": "assets/tigres-neon-icon.webp",
-      "sizes": "384x384",
+      "src": "assets/tigres-icono-512(2).webp",
+      "sizes": "512x512",
       "type": "image/webp",
       "purpose": "any"
     },
     {
-      "src": "assets/tigres-neon-icon.webp",
-      "sizes": "384x384",
+      "src": "assets/tigres-icono-512(2).webp",
+      "sizes": "512x512",
       "type": "image/webp",
       "purpose": "maskable"
     }
