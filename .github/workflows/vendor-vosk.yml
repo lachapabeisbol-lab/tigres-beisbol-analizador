@@ -1,0 +1,35 @@
+name: Vendor Vosk browser engine
+
+on:
+  push:
+    paths:
+      - ".github/workflows/vendor-vosk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  vendor:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Download pinned Vosk Browser package
+        run: |
+          set -euo pipefail
+          mkdir -p narrador/vendor
+          curl -fL --retry 3 https://registry.npmjs.org/vosk-browser/-/vosk-browser-0.0.8.tgz -o /tmp/vosk-browser.tgz
+          tar -xzf /tmp/vosk-browser.tgz -C /tmp
+          test -s /tmp/package/dist/vosk.js
+          cp /tmp/package/dist/vosk.js narrador/vendor/vosk.js
+          cp /tmp/package/LICENSE narrador/vendor/VOSK-LICENSE.txt
+          test "$(wc -c < narrador/vendor/vosk.js)" -gt 5000000
+      - name: Commit vendored engine
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add narrador/vendor/vosk.js narrador/vendor/VOSK-LICENSE.txt
+          git commit -m "Add local Vosk browser engine for offline narration" || exit 0
+          git push
