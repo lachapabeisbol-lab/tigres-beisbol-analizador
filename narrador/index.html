@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111111">
+<meta name="description" content="Narrador independiente de partidos de béisbol Tigres">
+<title>Tigres Narrador</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="../assets/tigres-icono-512(2).webp">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header><img src="../assets/tigres-icono-512(2).webp" alt="Tigres"><div><h1>TIGRES NARRADOR</h1><p>Registro independiente de jugadas</p></div></header>
+<main>
+<section class="intro"><h2>Narrar el partido</h2><p>Graba o escribe cada jugada. Se conserva el relato original y la propuesta; nada modifica las estadísticas oficiales hasta que el DT lo valide en Administración.</p><span id="estadoConexion">Modo local disponible</span></section>
+<section class="panel">
+<h2>1. Partido</h2>
+<div class="acciones"><button id="importarPartido">Importar partido de Administración</button><button id="nuevoPartido">Crear ficha manual</button></div>
+<input id="archivoPartido" type="file" accept=".json,application/json" hidden>
+<div id="datosPartido"><p>Aún no hay un partido seleccionado.</p></div>
+</section>
+<section class="panel" id="panelNarracion" hidden>
+<h2>2. Narración</h2>
+<label>Nombre del narrador<input id="narrador" placeholder="Quién está narrando"></label>
+<label>Relato original<textarea id="relato" rows="4" placeholder="Ej.: Al bate Ewy, conecta una línea fuerte hacia el jardín derecho y es out."></textarea></label>
+<div class="acciones"><button id="iniciarVoz">🎙️ Dictar por voz</button><button id="detenerVoz" disabled>Detener</button></div>
+<p id="estadoVoz" aria-live="polite">También puedes escribir. El dictado depende del navegador y puede necesitar Internet.</p>
+<h3>3. Propuesta de jugada</h3>
+<label>Bateador / jugador principal<input id="jugador" placeholder="Nombre del jugador"></label>
+<label>Acción estadística propuesta<select id="tipoEvento">
+<option value="">Solo relato, sin evento estadístico</option>
+<option value="single">Hit sencillo</option><option value="double">Doble</option><option value="triple">Triple</option><option value="home_run">Jonrón</option>
+<option value="walk">Base por bolas</option><option value="strikeout">Ponche recibido</option><option value="out">Out</option><option value="productive_out">Out productivo</option>
+<option value="sacrifice_fly">Fly de sacrificio</option><option value="sacrifice_bunt">Toque de sacrificio</option><option value="stolen_base">Base robada</option><option value="caught_stealing">Cogido robando</option>
+<option value="run_scored">Carrera anotada por Tigres</option><option value="rbi">Carrera impulsada</option><option value="putout">Out de fildeo</option><option value="assist">Asistencia</option><option value="fielding_error">Error defensivo</option><option value="baserunning_out">Out por descuido</option>
+<option value="pitch_strikeout">Ponche propinado</option><option value="pitch_hit">Hit permitido</option><option value="pitch_walk">Base por bolas permitida</option><option value="earned_run_allowed">Carrera limpia permitida</option><option value="rival_run_scored">Carrera del rival</option><option value="pitching_out">Out de lanzador</option>
+</select></label>
+<label>Tipo de batazo<select id="tipoBatazo"><option value="">No aplica</option><option>Roletazo</option><option>Línea</option><option>Fly</option></select></label>
+<label>Dureza<select id="dureza"><option value="">No indicada</option><option>Suave</option><option>Dura</option></select></label>
+<label>Dirección / zona<select id="direccion"><option value="">No indicada</option><option>RF</option><option>CF</option><option>LF</option><option>1B</option><option>2B</option><option>SS</option><option>3B</option><option>Home</option></select></label>
+<label>Resultado<select id="resultado"><option value="">No indicado</option><option>Hit</option><option>Out</option><option>Error</option><option>Jonrón</option><option>Base por bolas</option><option>Otro</option></select></label>
+<label>Observaciones / corrección propuesta<textarea id="observaciones" rows="2" placeholder="Detalles adicionales"></textarea></label>
+<button class="principal" id="guardarJugada">Guardar jugada como borrador</button>
+</section>
+<section class="panel">
+<h2>4. Jugadas guardadas</h2><p id="contador">0 borradores</p><div id="listaJugadas"><p>No hay jugadas guardadas.</p></div>
+<div class="acciones"><button id="exportar">Exportar paquete para Administración</button><button id="borrarTodo" class="peligro">Borrar borradores de este dispositivo</button></div>
+</section>
+</main>
+<footer>Tigres Narrador · Funciona localmente sin conexión</footer>
+<script src="app.js"></script>
+</body></html>
