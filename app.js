@@ -760,15 +760,15 @@ enlace.download = (errorCargaDatos ? "Tigres_BC_Respaldo_Original_" : "Tigres_BC
 window.TigresNarraciones = {
   partidos: () => datos.partidos,
   jugadores: () => datos.jugadores,
-  prepararEvento: (partidoId, tipo, jugadorId, lanzadorId, narracionId) => {
+  prepararEvento: (partidoId, tipo, jugadorId, lanzadorId, narracionId, correccionDT) => {
     const p=datos.partidos.find(x=>x.id===partidoId);
-    if(!p || p.estado==="finalizado") return {ok:false,mensaje:"El partido no existe o está finalizado."};
+    if(!p) return {ok:false,mensaje:"El partido no existe."};
     const pitcheo=["pitch_strikeout","pitch_hit","pitch_walk","earned_run_allowed","rival_run_scored","pitching_out"].includes(tipo);
     if(pitcheo&&!lanzadorId)return {ok:false,mensaje:"Selecciona el lanzador responsable."};
     if(tipo&&!pitcheo&&!jugadorId)return {ok:false,mensaje:"Selecciona el jugador Tigres."};
     if(tipo){
       p.eventos=p.eventos||[];
-      p.eventos.push({id:nuevoId(),tipo,jugadorId:pitcheo?null:jugadorId,lanzadorId:pitcheo?lanzadorId:(tipo==="putout"?(lanzadorId||null):null),cantidad:1,multiplicar:true,origen:"narrador",narracionId});
+      p.eventos.push({id:nuevoId(),tipo,jugadorId:pitcheo?null:jugadorId,lanzadorId:pitcheo?lanzadorId:(tipo==="putout"?(lanzadorId||null):null),cantidad:1,multiplicar:true,origen:"narrador",narracionId,correccionDT:correccionDT||""});
       p.participantesTigres=p.participantesTigres||[];
       if(jugadorId&&!p.participantesTigres.includes(jugadorId))p.participantesTigres.push(jugadorId);
       if(tipo==="run_scored")p.carrerasTigres=(Number(p.carrerasTigres)||0)+1;
