@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs><clipPath id="c"><circle cx="256" cy="256" r="248"/></clipPath><linearGradient id="g" x2="0" y2="1"><stop stop-color="#ffd36a"/><stop offset="1" stop-color="#d95a08"/></linearGradient></defs>
+<circle cx="256" cy="256" r="252" fill="#080808" stroke="#f07818" stroke-width="8"/>
+<g clip-path="url(#c)"><image href="../assets/tigres-icono-512(2).webp" x="0" y="0" width="512" height="512" preserveAspectRatio="xMidYMid slice"/>
+<circle cx="390" cy="390" r="91" fill="#090909" stroke="#f07818" stroke-width="9"/>
+<path d="M357 343a33 33 0 0 1 66 0v39a33 33 0 0 1-66 0z" fill="url(#g)" stroke="#fff0bd" stroke-width="5"/>
+<path d="M343 378v10a47 47 0 0 0 94 0v-10M390 435v25m-29 0h58" fill="none" stroke="#f5bd50" stroke-width="12" stroke-linecap="round"/>
+<path d="M369 356h42m-42 16h42m-42 16h42" stroke="#6b2608" stroke-width="6" stroke-linecap="round"/>
+</g></svg>
