@@ -23,7 +23,10 @@ jobs:
           tar -xzf /tmp/vosk-browser.tgz -C /tmp
           test -s /tmp/package/dist/vosk.js
           cp /tmp/package/dist/vosk.js narrador/vendor/vosk.js
-          cp /tmp/package/LICENSE narrador/vendor/VOSK-LICENSE.txt
+          # The npm tarball does not include a LICENSE file. The package metadata
+          # declares Apache-2.0, so vendor the official Apache 2.0 license text.
+          curl -fL --retry 3 https://www.apache.org/licenses/LICENSE-2.0.txt -o narrador/vendor/VOSK-LICENSE.txt
+          test -s narrador/vendor/VOSK-LICENSE.txt
           test "$(wc -c < narrador/vendor/vosk.js)" -gt 5000000
       - name: Commit vendored engine
         run: |
