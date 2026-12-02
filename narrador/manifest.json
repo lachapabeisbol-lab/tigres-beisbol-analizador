@@ -1,0 +1,15 @@
+{
+  "name":"Tigres Narrador",
+  "short_name":"Tigres Narrador",
+  "description":"Aplicación independiente para narrar partidos y transferir borradores a Administración",
+  "lang":"es",
+  "start_url":"./",
+  "scope":"./",
+  "display":"standalone",
+  "orientation":"portrait",
+  "background_color":"#101010",
+  "theme_color":"#111111",
+  "icons":[
+    {"src":"../assets/tigres-icono-512(2).webp","sizes":"512x512","type":"image/webp","purpose":"any maskable"}
+  ]
+}
