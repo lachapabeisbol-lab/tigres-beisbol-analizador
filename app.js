@@ -275,10 +275,10 @@ function mostrarAnotacion(c,partidoId) {
     if(manual)manual.onchange=ev=>{cantidad=Math.max(1,Math.min(99,Number(ev.target.value)||1));pintar();};
     c.querySelectorAll("[data-accion]").forEach(b=>b.onclick=()=>{
       const tipo=b.dataset.accion;
-      if(!personaId){alert("Busca y selecciona primero el jugador o lanzador.");return;}
       const esPitcheo=["earned_run_allowed","pitching_out","pitch_hit","pitch_walk","pitch_strikeout","pitch_win","pitch_loss","rival_run_scored","scoreless_inning"].includes(tipo);
-      if(tipo==="putout"&&!p.lanzadorActivoId){alert("Selecciona primero el lanzador activo para acreditar este out defensivo.");return;}
-      const evento={id:nuevoId(),tipo,jugadorId:esPitcheo?null:personaId,lanzadorId:esPitcheo?personaId:(tipo==="putout"?p.lanzadorActivoId:null),cantidad,multiplicar:true};
+      if((esPitcheo||tipo==="putout")&&!p.lanzadorActivoId){alert("Selecciona primero el lanzador activo para registrar esta acción.");return;}
+      if(!esPitcheo&&!personaId){alert("Busca y selecciona primero el jugador que realizó la acción.");return;}
+      const evento={id:nuevoId(),tipo,jugadorId:esPitcheo?null:personaId,lanzadorId:esPitcheo?p.lanzadorActivoId:(tipo==="putout"?p.lanzadorActivoId:null),cantidad,multiplicar:true};
       p.participantesTigres = p.participantesTigres || [];
       if (!p.participantesTigres.includes(personaId)) p.participantesTigres.push(personaId);
       p.eventos=p.eventos||[];p.eventos.push(evento);
