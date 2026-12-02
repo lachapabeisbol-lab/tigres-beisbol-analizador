@@ -1,10 +1,11 @@
 {
+  "id": "/tigres-beisbol-analizador/manager/",
   "name": "Tigres de Marianao BC Analizador",
   "short_name": "Tigres BC",
   "description": "Sistema de análisis y anotación de béisbol",
   "lang": "es",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "/tigres-beisbol-analizador/",
+  "scope": "/tigres-beisbol-analizador/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#101010",
