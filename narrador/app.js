@@ -14,7 +14,7 @@ function interpretar(relato){
  if(/roletazo|rolling|rodado/.test(t))p.tipoBatazo="Roletazo";
  else if(/linea|lineazo/.test(t))p.tipoBatazo="Línea";
  else if(/\bfly\b|elevado|globo/.test(t))p.tipoBatazo="Fly";
- if(/duro|fuerte|solido|con fuerza/.test(t))p.dureza="Dura";
+ if(/dur[oa]|fuerte|solido|con fuerza/.test(t))p.dureza="Dura";
  else if(/suave|despacio|debil/.test(t))p.dureza="Suave";
  if(/jardin derecho|right field|\brf\b|hacia primera/.test(t))p.direccion="RF";
  else if(/jardin central|centro|\bcf\b/.test(t))p.direccion="CF";
