@@ -1,4 +1,4 @@
-const CACHE="tigres-narrador-v3";
+const CACHE="tigres-narrador-v4";
 
 const FILES=["./","./index.html","./styles.css","./app.js","./manifest.json","../assets/tigres-icono-512(2).webp"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
