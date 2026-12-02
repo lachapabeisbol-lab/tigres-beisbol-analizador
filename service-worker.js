@@ -6,6 +6,7 @@ const ARCHIVOS = [
   "./index.html",
   "./styles.css",
   "./app.js",
+  "./narraciones-admin.js",
   "./narrador/",
   "./narrador/index.html",
   "./narrador/styles.css",
