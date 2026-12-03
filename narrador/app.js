@@ -104,10 +104,10 @@ $("iniciarVosk").onclick=async()=>{
  try{
    if(!navigator.mediaDevices?.getUserMedia)throw new Error("El navegador no permite acceso al micrófono. Abre la app mediante HTTPS.");
    const modelo=await cargarModeloVosk();
-   voskStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,channelCount:1},video:false});
+   voskStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,channelCount:1,sampleRate:16000},video:false});
    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw new Error("AudioContext no está disponible.");
    voskAudioContext=new AC();await voskAudioContext.resume();
-   voskRecognizer=new modelo.KaldiRecognizer(voskAudioContext.sampleRate);
+   voskRecognizer=new modelo.KaldiRecognizer();
    voskRecognizer.on("result",m=>{const t=m?.result?.text||"";if(t){registrarTextoVoz(t);actualizarEstadoVoz("Offline Vosk: transcripción local activa.");}});
    voskRecognizer.on("partialresult",m=>{const t=m?.result?.partial||"";if(t)actualizarEstadoVoz("Offline Vosk escuchando: "+t);});
    voskSource=voskAudioContext.createMediaStreamSource(voskStream);
@@ -115,7 +115,7 @@ $("iniciarVosk").onclick=async()=>{
    voskGain=voskAudioContext.createGain();voskGain.gain.value=0;
    voskProcessor.onaudioprocess=e=>{if(!voskRecognizer)return;try{voskRecognizer.acceptWaveform(e.inputBuffer);}catch(err){actualizarEstadoVoz("Error procesando audio Vosk: "+err.message);}};
    voskSource.connect(voskProcessor);voskProcessor.connect(voskGain);voskGain.connect(voskAudioContext.destination);
-   iniciarPruebaVoz("OFFLINE · Vosk español");$("detenerVosk").disabled=false;actualizarEstadoVoz("Offline: Vosk español cargado; micrófono conectado y transcribiendo sin Chrome.");
+   iniciarPruebaVoz("OFFLINE · Vosk español");$("detenerVosk").disabled=false;actualizarEstadoVoz("Offline: Vosk español cargado; micrófono conectado. Habla para comprobar la transcripción.");
  }catch(err){await detenerVosk();actualizarEstadoVoz("No se pudo iniciar Vosk: "+err.message);$("iniciarVosk").disabled=false;}
 };
 $("detenerVosk").onclick=async()=>{await detenerVosk();actualizarEstadoVoz("Dictado offline detenido por el usuario.");};
