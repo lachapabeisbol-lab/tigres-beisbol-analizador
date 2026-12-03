@@ -28,7 +28,13 @@ jobs:
           curl -fL --retry 3 https://www.apache.org/licenses/LICENSE-2.0.txt -o narrador/vendor/VOSK-LICENSE.txt
           test -s narrador/vendor/VOSK-LICENSE.txt
           test "$(wc -c < narrador/vendor/vosk.js)" -gt 5000000
-      - name: Download and verify Spanish offline model\n        run: |\n          set -euo pipefail\n          mkdir -p narrador/model\n          curl -fL --retry 5 --retry-all-errors "https://huggingface.co/Andesprit/vosk-small/resolve/main/vosk-model-small-es-0.42.tar.gz" -o narrador/model/vosk-model-small-es-0.42.tar.gz\n          echo "357867a8d602f1ce7f605c8ccafadf42ab441e5b34c6b55ba3c65cdad2c28fa2  narrador/model/vosk-model-small-es-0.42.tar.gz" | sha256sum -c -\n          test "$(wc -c < narrador/model/vosk-model-small-es-0.42.tar.gz)" -gt 35000000\n      - name: Commit vendored engine
+      - name: Download and verify Spanish offline model
+        run: |
+          set -euo pipefail
+          mkdir -p narrador/model
+          curl -fL --retry 5 --retry-all-errors "https://huggingface.co/Andesprit/vosk-small/resolve/main/vosk-model-small-es-0.42.tar.gz" -o narrador/model/vosk-model-small-es-0.42.tar.gz
+          echo "357867a8d602f1ce7f605c8ccafadf42ab441e5b34c6b55ba3c65cdad2c28fa2  narrador/model/vosk-model-small-es-0.42.tar.gz" | sha256sum -c -
+          test "$(wc -c < narrador/model/vosk-model-small-es-0.42.tar.gz)" -gt 35000000\n      - name: Commit vendored engine
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
