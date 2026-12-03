@@ -8,7 +8,7 @@ function descargar(nombre,obj){const blob=new Blob([JSON.stringify(obj,null,2)],
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function normalizar(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();}
 function contarEventos(texto,patron){
- const re=new RegExp("(?:^|[\\s,;|])(?:(\\d+)\\s*)?"+patron+"(?:\\s*(\\d+))?(?=$|[\\s,;|.!])","giu");
+ const re=new RegExp("(?:^|[,;|.!])\\s*(?:(\\d+)\\s*)?"+patron+"(?:\\s*(\\d+))?(?=$|[\\s,;|.!])","giu");
  let total=0,m;
  while((m=re.exec(texto))!==null)total+=Number(m[1]||m[2]||1);
  return total;
@@ -30,7 +30,7 @@ function extraerResumenBateador(relato){
  const flies=contar("(?:fly|flies|elevado|elevados|globo|globos)");
  const ponches=contar("(?:ponche|ponches|strikeout|strikeouts)");
  const outsExplicitos=contar("(?:out|outs|retirado|retirados|puesto\\s+out)");
- const outs=flies+ponches+outsExplicitos;
+ const outs=Math.max(flies+ponches,outsExplicitos);
  const bb=contar("(?:bb|base\\s+por\\s+bolas|bases\\s+por\\s+bolas|boleto|boletos)");
  const pelotazos=contar("(?:pelotazo|pelotazos|golpeado\\s+por\\s+(?:el\\s+)?lanzador)");
  const asistencias=contar("(?:asistencia|asistencias|ast)");
