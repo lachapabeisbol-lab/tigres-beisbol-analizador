@@ -8,7 +8,7 @@ function descargar(nombre,obj){const blob=new Blob([JSON.stringify(obj,null,2)],
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function normalizar(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();}
 function contarEventos(texto,patron){
- const re=new RegExp("(?:^|[\\s,;|])(?:(\\d+)\\s*)?"+patron+"(?:\\s*(\\d+))?(?=$|[\\s,;|.!])","giu");
+ const re=new RegExp("(?:^|[\s,;|])(?:(\\d+)\s*)?"+patron+"(?:\s*(\\d+))?(?=$|[\s,;|.!])","giu");
  let total=0,m;
  while((m=re.exec(texto))!==null)total+=Number(m[1]||m[2]||1);
  return total;
@@ -29,10 +29,10 @@ function extraerResumenBateador(relato){
  const hitsDetalle=sencillos+dobles+triples+jonrones;
  const flies=contar("(?:fly|flies|elevado|elevados|globo|globos)");
  const ponches=contar("(?:ponche|ponches|strikeout|strikeouts)");
- const outsExplicitos=contar("(?:out|outs|retirado|retirados|puesto\\s+out)");
+ const outsExplicitos=contar("(?:out|outs|retirado|retirados|puesto\s+out)");
  const outs=flies+ponches+outsExplicitos;
- const bb=contar("(?:bb|base\\s+por\\s+bolas|bases\\s+por\\s+bolas|boleto|boletos)");
- const pelotazos=contar("(?:pelotazo|pelotazos|golpeado\\s+por\\s+el\\s+ lanzamiento)");
+ const bb=contar("(?:bb|base\s+por\s+bolas|bases\s+por\s+bolas|boleto|boletos)");
+ const pelotazos=contar("(?:pelotazo|pelotazos|golpeado\s+por\s+el\s+ lanzamiento)");
  const asistencias=contar("(?:asistencia|asistencias|ast)");
  const errores=contar("(?:error|errores)");
  const vecesAlBate=Number(cabecera[2]), hitsDeclarados=Number(cabecera[3]);
@@ -56,8 +56,8 @@ function interpretar(relato){
    p.observaciones=resumen.avisos.length?"Revisión necesaria: "+resumen.avisos.join(" "):"Resumen y detalle coinciden. Propuesta pendiente de validación del DT.";
    return p;
  }
- const bateador=String(relato).match(/(?:al\\s+bate|bateador(?:\\s+es)?|batea)\\s+([\\p{L}][\\p{L}'’-]*(?:\\s+[\\p{L}][\\p{L}'’-]*){0,2})/iu);
- if(bateador){let nombre=bateador[1].trim().replace(/\\s+(conecta|pega|da|bate|recibe|se|falla).*$/i,"").trim();const roster=(paquete?.jugadores||[]);const exact=roster.find(j=>normalizar(j.nombre)===normalizar(nombre));const parcial=roster.find(j=>normalizar(j.nombre).startsWith(normalizar(nombre))||normalizar(nombre).startsWith(normalizar(j.nombre)));p.jugadorNombre=(exact||parcial)?.nombre||nombre;}
+ const bateador=String(relato).match(/(?:al\s+bate|bateador(?:\s+es)?|batea)\s+([\p{L}][\p{L}'’-]*(?:\s+[\p{L}][\p{L}'’-]*){0,2})/iu);
+ if(bateador){let nombre=bateador[1].trim().replace(/\s+(conecta|pega|da|bate|recibe|se|falla).*$/i,"").trim();const roster=(paquete?.jugadores||[]);const exact=roster.find(j=>normalizar(j.nombre)===normalizar(nombre));const parcial=roster.find(j=>normalizar(j.nombre).startsWith(normalizar(nombre))||normalizar(nombre).startsWith(normalizar(j.nombre)));p.jugadorNombre=(exact||parcial)?.nombre||nombre;}
  if(/roletazo|rolling|rodado/.test(t))p.tipoBatazo="Roletazo";
  else if(/linea|lineazo/.test(t))p.tipoBatazo="Línea";
  else if(/\\bfly\\b|elevado|globo/.test(t))p.tipoBatazo="Fly";
@@ -102,7 +102,7 @@ $("archivoPartido").onchange=async e=>{const f=e.target.files[0];if(!f)return;tr
 $("nuevoPartido").onclick=()=>{const rival=prompt("Nombre del rival:");if(!rival)return;const fecha=prompt("Fecha del partido (AAAA-MM-DD):",new Date().toISOString().slice(0,10));if(!fecha)return;paquete={formato:"tigres-partido-narrador-v1",partido:{id:"manual-"+Date.now(),rival,fecha},jugadores:[]};pintarPartido();};
 $("relato").addEventListener("input",pintarInterpretacion);
 $("guardarJugada").onclick=()=>{if(!paquete)return;const relato=$("relato").value.trim();if(!relato){alert("Escribe o dicta la narración antes de guardar.");return;}const propuesta=interpretar(relato);const j={id:"nar-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),partidoId:paquete.partido.id,narrador:$("narrador").value.trim(),relatoOriginal:relato,propuesta,estado:"pendiente",creado:new Date().toISOString()};jugadas.push(j);guardar();$("relato").value="";pintarInterpretacion();pintarJugadas();};
-function pintarJugadas(){$("contador").textContent=jugadas.length+" borrador(es) guardado(s)";$("listaJugadas").innerHTML=jugadas.length?jugadas.map(j=>'<article class="jugada"><small>'+esc(j.estado)+' · '+esc(new Date(j.creado).toLocaleString())+'</small><p><b>Relato original:</b><br>'+esc(j.relatoOriginal)+'</p><p><b>Interpretación automática:</b> '+esc(j.propuesta.tipo||"Acción no identificada")+' · '+esc(j.propuesta.jugadorNombre||"Jugador no identificado")+' · '+esc([j.propuesta.tipoBatazo,j.propuesta.dureza,j.propuesta.direccion,j.propuesta.resultado].filter(Boolean).join(" / "))+'</p><p>'+esc(j.propuesta.observaciones)+'</p><button data-eliminar="'+esc(j.id)+'">Eliminar borrador</button></article>').join(""):"<p>No hay jugadas guardadas.</p>";document.querySelectorAll("[data-eliminar]").forEach(b=>b.onclick=()=>{jugadas=jugadas.filter(j=>j.id!==b.dataset.eliminar);guardar();pintarJugadas();});}
+function pintarJugadas(){$("contador").textContent=jugadas.length+" borrador(es) guardado(s)";$("listaJugadas").innerHTML=jugadas.length?jugadas.map(j=>{const r=j.propuesta?.resumenBateador;const resumen=r?"VB "+r.vecesAlBate+" · H "+r.hitsDeclarados+" · CA "+r.comparecencias+" · BB "+r.bb+" · Pelotazos "+r.pelotazos+" · AST "+r.asistencias+" · E "+r.errores:[j.propuesta.tipoBatazo,j.propuesta.dureza,j.propuesta.direccion,j.propuesta.resultado].filter(Boolean).join(" / ");return '<article class="jugada"><small>'+esc(j.estado)+' · '+esc(new Date(j.creado).toLocaleString())+'</small><p><b>Relato original:</b><br>'+esc(j.relatoOriginal)+'</p><p><b>Interpretación automática:</b> '+esc(j.propuesta.tipo||"Acción no identificada")+' · '+esc(j.propuesta.jugadorNombre||"Jugador no identificado")+' · '+esc(resumen)+'</p><p>'+esc(j.propuesta.observaciones)+'</p><button data-eliminar="'+esc(j.id)+'">Eliminar borrador</button></article>';}).join(""):"<p>No hay jugadas guardadas.</p>";document.querySelectorAll("[data-eliminar]").forEach(b=>b.onclick=()=>{jugadas=jugadas.filter(j=>j.id!==b.dataset.eliminar);guardar();pintarJugadas();});}
 $("exportar").onclick=()=>{if(!paquete){alert("Importa o crea primero la ficha del partido.");return;}const lista=jugadas.filter(j=>j.partidoId===paquete.partido.id).map(j=>{if(!j.propuesta?.metodo){j.propuesta=interpretar(j.relatoOriginal||"");}return j;});guardar();if(!lista.length){alert("No hay jugadas para transferir de este partido.");return;}const ahora=new Date();const dos=n=>String(n).padStart(2,"0");const fecha=String(paquete.partido.fecha||ahora.getFullYear()+"-"+dos(ahora.getMonth()+1)+"-"+dos(ahora.getDate())).replace(/[^0-9-]/g,"");const hora=dos(ahora.getHours())+"-"+dos(ahora.getMinutes());const rival=String(paquete.partido.rival||"Rival").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-zA-Z0-9]+/g,"_").replace(/^_|_$/g,"");const nombre="Tigres_vs_"+(rival||"Rival")+"_"+fecha+"_"+hora+".json";descargar(nombre,{formato:"tigres-narraciones-transferencia-v1",partido:paquete.partido,narraciones:lista,exportado:ahora.toISOString(),archivo:nombre});};
 $("borrarTodo").onclick=()=>{if(confirm("¿Borrar todos los borradores guardados en este dispositivo? Esta acción no se puede deshacer.")){jugadas=[];guardar();pintarJugadas();}};
 let vozActiva=false, reinicioVoz=null, intentosVoz=0;
