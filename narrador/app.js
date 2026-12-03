@@ -49,62 +49,77 @@ function pintarJugadas(){$("contador").textContent=jugadas.length+" borrador(es)
 $("exportar").onclick=()=>{if(!paquete){alert("Importa o crea primero la ficha del partido.");return;}const lista=jugadas.filter(j=>j.partidoId===paquete.partido.id).map(j=>{if(!j.propuesta?.metodo){j.propuesta=interpretar(j.relatoOriginal||"");}return j;});guardar();if(!lista.length){alert("No hay jugadas para transferir de este partido.");return;}const ahora=new Date();const dos=n=>String(n).padStart(2,"0");const fecha=String(paquete.partido.fecha||ahora.getFullYear()+"-"+dos(ahora.getMonth()+1)+"-"+dos(ahora.getDate())).replace(/[^0-9-]/g,"");const hora=dos(ahora.getHours())+"-"+dos(ahora.getMinutes());const rival=String(paquete.partido.rival||"Rival").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-zA-Z0-9]+/g,"_").replace(/^_|_$/g,"");const nombre="Tigres_vs_"+(rival||"Rival")+"_"+fecha+"_"+hora+".json";descargar(nombre,{formato:"tigres-narraciones-transferencia-v1",partido:paquete.partido,narraciones:lista,exportado:ahora.toISOString(),archivo:nombre});};
 $("borrarTodo").onclick=()=>{if(confirm("¿Borrar todos los borradores guardados en este dispositivo? Esta acción no se puede deshacer.")){jugadas=[];guardar();pintarJugadas();}};
 let vozActiva=false, reinicioVoz=null, intentosVoz=0;
+let voskModel=null, voskRecognizer=null, voskStream=null, voskAudioContext=null, voskProcessor=null, voskSource=null, voskGain=null, voskCargando=null;
+let vozTest={modo:"",inicio:0,fragmentos:0,propuestas:0,reinicios:0}, vozTestTimer=null;
 function actualizarEstadoVoz(mensaje){$("estadoVoz").textContent=mensaje;}
+function pintarPruebaVoz(){
+ const s=Math.max(0,Math.floor((Date.now()-vozTest.inicio)/1000)), mm=String(Math.floor(s/60)).padStart(2,"0"), ss=String(s%60).padStart(2,"0");
+ const etiqueta=vozTest.modo||"Sin prueba";
+ $("estadisticaVoz").textContent=etiqueta+" · "+mm+":"+ss+" · Fragmentos: "+vozTest.fragmentos+" · Propuestas: "+vozTest.propuestas+" · Reinicios online: "+vozTest.reinicios+(s>=300&&vozTest.fragmentos>0&&vozTest.propuestas>0?" · PRUEBA DE 5 MINUTOS CUMPLIDA":"");
+}
+function iniciarPruebaVoz(modo){if(vozTestTimer)clearInterval(vozTestTimer);vozTest={modo,inicio:Date.now(),fragmentos:0,propuestas:0,reinicios:0};pintarPruebaVoz();vozTestTimer=setInterval(pintarPruebaVoz,1000);}
+function registrarTextoVoz(texto){
+ texto=String(texto||"").trim();if(!texto)return;
+ const campo=$("relato");campo.value=(campo.value.trim()+" "+texto).trim();campo.dispatchEvent(new Event("input",{bubbles:true}));pintarInterpretacion();
+ vozTest.fragmentos++;vozTest.propuestas++;pintarPruebaVoz();
+}
 function detenerReconocimientoInterno(){
-  vozActiva=false;
-  if(reinicioVoz){clearTimeout(reinicioVoz);reinicioVoz=null;}
-  if(reconocimiento){try{reconocimiento.onend=null;reconocimiento.stop();}catch(e){} reconocimiento=null;}
-  $("iniciarVoz").disabled=false;
-  $("detenerVoz").disabled=true;
+ vozActiva=false;if(reinicioVoz){clearTimeout(reinicioVoz);reinicioVoz=null;}
+ if(reconocimiento){try{reconocimiento.onend=null;reconocimiento.stop();}catch(e){}reconocimiento=null;}
+ $("iniciarVoz").disabled=false;$("detenerVoz").disabled=true;
 }
 function iniciarSesionChrome(){
-  if(!vozActiva)return;
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){actualizarEstadoVoz("Este navegador no ofrece reconocimiento de voz online.");detenerReconocimientoInterno();return;}
-  const sesion=new SR(); reconocimiento=sesion;
-  sesion.lang="es-ES"; sesion.continuous=true; sesion.interimResults=false; sesion.maxAlternatives=1;
-  sesion.onresult=e=>{
-    let texto="";
-    for(let i=e.resultIndex;i<e.results.length;i++){
-      if(e.results[i].isFinal)texto+=(e.results[i][0].transcript||"").trim()+" ";
-    }
-    texto=texto.trim();
-    if(texto){
-      const campo=$("relato");
-      campo.value=(campo.value.trim()+" "+texto).trim();
-      campo.dispatchEvent(new Event("input",{bubbles:true}));
-      pintarInterpretacion();
-      actualizarEstadoVoz("Online: transcripción continua activa. Último fragmento: "+texto);
-    }
-  };
-  sesion.onerror=e=>{
-    const noRecuperable=["not-allowed","service-not-allowed","audio-capture"].includes(e.error);
-    actualizarEstadoVoz("Reconocimiento online: "+e.error+(noRecuperable?". Revisa permiso y micrófono.":". Reintentando…"));
-    if(noRecuperable)detenerReconocimientoInterno();
-  };
-  sesion.onend=()=>{
-    if(reconocimiento===sesion)reconocimiento=null;
-    if(!vozActiva)return;
-    intentosVoz++;
-    const espera=Math.min(2500,350+intentosVoz*250);
-    actualizarEstadoVoz("Chrome cerró una sesión; reiniciando reconocimiento en "+(espera/1000).toFixed(1)+" s…");
-    reinicioVoz=setTimeout(()=>{reinicioVoz=null;if(vozActiva)iniciarSesionChrome();},espera);
-  };
-  try{sesion.start();intentosVoz=0;actualizarEstadoVoz("Online: escuchando y transcribiendo en español…");}
-  catch(err){
-    if(vozActiva){intentosVoz++;const espera=Math.min(3000,500*intentosVoz);actualizarEstadoVoz("No se pudo reiniciar la sesión ("+err.message+"). Reintentando…");reinicioVoz=setTimeout(()=>{reinicioVoz=null;if(vozActiva)iniciarSesionChrome();},espera);}
-  }
+ if(!vozActiva)return;
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){actualizarEstadoVoz("Este navegador no ofrece reconocimiento online.");detenerReconocimientoInterno();return;}
+ const sesion=new SR();reconocimiento=sesion;sesion.lang="es-ES";sesion.continuous=true;sesion.interimResults=false;sesion.maxAlternatives=1;
+ sesion.onresult=e=>{let texto="";for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)texto+=(e.results[i][0].transcript||"").trim()+" ";if(texto){registrarTextoVoz(texto);actualizarEstadoVoz("Online: transcripción activa.");}};
+ sesion.onerror=e=>{const fatal=["not-allowed","service-not-allowed","audio-capture"].includes(e.error);actualizarEstadoVoz("Online: "+e.error+(fatal?". Revisa permisos y micrófono.":". Reiniciando…"));if(fatal)detenerReconocimientoInterno();};
+ sesion.onend=()=>{if(reconocimiento===sesion)reconocimiento=null;if(!vozActiva)return;intentosVoz++;vozTest.reinicios++;pintarPruebaVoz();const espera=Math.min(2500,350+intentosVoz*250);actualizarEstadoVoz("Chrome cerró la sesión; reinicio automático…");reinicioVoz=setTimeout(()=>{reinicioVoz=null;if(vozActiva)iniciarSesionChrome();},espera);};
+ try{sesion.start();intentosVoz=0;actualizarEstadoVoz("Online: escuchando y transcribiendo en español…");}
+ catch(err){intentosVoz++;const espera=Math.min(3000,500*intentosVoz);actualizarEstadoVoz("Reinicio online pendiente: "+err.message);reinicioVoz=setTimeout(()=>{reinicioVoz=null;if(vozActiva)iniciarSesionChrome();},espera);}
 }
-$("iniciarVoz").onclick=()=>{
-  if(vozActiva)return;
-  vozActiva=true;intentosVoz=0;
-  $("iniciarVoz").disabled=true;$("detenerVoz").disabled=false;
-  iniciarSesionChrome();
+$("iniciarVoz").onclick=()=>{if(vozActiva)return;vozActiva=true;intentosVoz=0;iniciarPruebaVoz("ONLINE · Chrome");$("iniciarVoz").disabled=true;$("detenerVoz").disabled=false;iniciarSesionChrome();};
+$("detenerVoz").onclick=()=>{detenerReconocimientoInterno();actualizarEstadoVoz("Dictado online detenido por el usuario.");};
+async function cargarModeloVosk(){
+ if(voskModel)return voskModel;if(voskCargando)return voskCargando;
+ voskCargando=(async()=>{
+   if(!window.Vosk||typeof window.Vosk.createModel!=="function")throw new Error("No se cargó el motor local Vosk (vendor/vosk.js).");
+   actualizarEstadoVoz("Offline: cargando modelo español local (primera carga puede tardar)…");
+   const modelo=await window.Vosk.createModel("./model/vosk-model-small-es-0.42.tar.gz");modelo.setLogLevel(-2);voskModel=modelo;return modelo;
+ })();
+ try{return await voskCargando;}finally{voskCargando=null;}
+}
+async function detenerVosk(){
+ $("iniciarVosk").disabled=false;$("detenerVosk").disabled=true;
+ if(voskProcessor){voskProcessor.onaudioprocess=null;try{voskProcessor.disconnect();}catch(e){}voskProcessor=null;}
+ if(voskSource){try{voskSource.disconnect();}catch(e){}voskSource=null;}
+ if(voskGain){try{voskGain.disconnect();}catch(e){}voskGain=null;}
+ if(voskStream){voskStream.getTracks().forEach(t=>t.stop());voskStream=null;}
+ if(voskAudioContext){try{await voskAudioContext.close();}catch(e){}voskAudioContext=null;}
+ if(voskRecognizer){try{voskRecognizer.remove();}catch(e){}voskRecognizer=null;}
+}
+$("iniciarVosk").onclick=async()=>{
+ $("iniciarVosk").disabled=true;
+ try{
+   if(!navigator.mediaDevices?.getUserMedia)throw new Error("El navegador no permite acceso al micrófono. Abre la app mediante HTTPS.");
+   const modelo=await cargarModeloVosk();
+   voskStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,channelCount:1},video:false});
+   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw new Error("AudioContext no está disponible.");
+   voskAudioContext=new AC();await voskAudioContext.resume();
+   voskRecognizer=new modelo.KaldiRecognizer(voskAudioContext.sampleRate);
+   voskRecognizer.on("result",m=>{const t=m?.result?.text||"";if(t){registrarTextoVoz(t);actualizarEstadoVoz("Offline Vosk: transcripción local activa.");}});
+   voskRecognizer.on("partialresult",m=>{const t=m?.result?.partial||"";if(t)actualizarEstadoVoz("Offline Vosk escuchando: "+t);});
+   voskSource=voskAudioContext.createMediaStreamSource(voskStream);
+   voskProcessor=voskAudioContext.createScriptProcessor(4096,1,1);
+   voskGain=voskAudioContext.createGain();voskGain.gain.value=0;
+   voskProcessor.onaudioprocess=e=>{if(!voskRecognizer)return;try{voskRecognizer.acceptWaveform(e.inputBuffer);}catch(err){actualizarEstadoVoz("Error procesando audio Vosk: "+err.message);}};
+   voskSource.connect(voskProcessor);voskProcessor.connect(voskGain);voskGain.connect(voskAudioContext.destination);
+   iniciarPruebaVoz("OFFLINE · Vosk español");$("detenerVosk").disabled=false;actualizarEstadoVoz("Offline: Vosk español cargado; micrófono conectado y transcribiendo sin Chrome.");
+ }catch(err){await detenerVosk();actualizarEstadoVoz("No se pudo iniciar Vosk: "+err.message);$("iniciarVosk").disabled=false;}
 };
-$("detenerVoz").onclick=()=>{
-  detenerReconocimientoInterno();
-  actualizarEstadoVoz("Dictado detenido por el usuario.");
-};
+$("detenerVosk").onclick=async()=>{await detenerVosk();actualizarEstadoVoz("Dictado offline detenido por el usuario.");};
+
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));
 $("estadoConexion").textContent=navigator.onLine?"Interpretación automática local disponible; conexión actual detectada.":"Sin Internet: narración e interpretación automática disponibles en este dispositivo.";
 window.addEventListener("online",()=>{$("estadoConexion").textContent="Conexión disponible; la interpretación sigue funcionando localmente.";});window.addEventListener("offline",()=>{$("estadoConexion").textContent="Sin Internet: narración e interpretación automática disponibles.";});
