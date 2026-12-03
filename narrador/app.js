@@ -29,7 +29,7 @@ function extraerResumenBateador(relato){
  const hitsDetalle=sencillos+dobles+triples+jonrones;
  const flies=contar("(?:fly|flies|elevado|elevados|globo|globos)");
  const ponches=contar("(?:ponche|ponches|strikeout|strikeouts)");
- const outsExplicitos=contar("(?:out|outs|retirado|retirados|puesto\s+out)");
+ const outsExplicitos=contar("(?:out|outs|retirado|retirados|puesto\\s+out)");
  const outs=flies+ponches+outsExplicitos;
  const bb=contar("(?:bb|base\\s+por\\s+bolas|bases\\s+por\\s+bolas|boleto|boletos)");
  const pelotazos=contar("(?:pelotazo|pelotazos|golpeado\\s+por\\s+(?:el\\s+)?lanzador)");
