@@ -79,7 +79,7 @@ function iniciarSesionChrome(){
  try{sesion.start();intentosVoz=0;actualizarEstadoVoz("Online: escuchando y transcribiendo en español…");}
  catch(err){intentosVoz++;const espera=Math.min(3000,500*intentosVoz);actualizarEstadoVoz("Reinicio online pendiente: "+err.message);reinicioVoz=setTimeout(()=>{reinicioVoz=null;if(vozActiva)iniciarSesionChrome();},espera);}
 }
-$("iniciarVoz").onclick=()=>{if(vozActiva)return;vozActiva=true;intentosVoz=0;iniciarPruebaVoz("ONLINE · Chrome");$("iniciarVoz").disabled=true;$("detenerVoz").disabled=false;iniciarSesionChrome();};
+$("iniciarVoz").onclick=async()=>{if(vozActiva)return;await detenerVosk();vozActiva=true;intentosVoz=0;iniciarPruebaVoz("ONLINE · Chrome");$("iniciarVoz").disabled=true;$("detenerVoz").disabled=false;iniciarSesionChrome();};
 $("detenerVoz").onclick=()=>{detenerReconocimientoInterno();actualizarEstadoVoz("Dictado online detenido por el usuario.");};
 async function cargarModeloVosk(){
  if(voskModel)return voskModel;if(voskCargando)return voskCargando;
@@ -100,7 +100,7 @@ async function detenerVosk(){
  if(voskRecognizer){try{voskRecognizer.remove();}catch(e){}voskRecognizer=null;}
 }
 $("iniciarVosk").onclick=async()=>{
- $("iniciarVosk").disabled=true;
+ detenerReconocimientoInterno();$("iniciarVosk").disabled=true;
  try{
    if(!navigator.mediaDevices?.getUserMedia)throw new Error("El navegador no permite acceso al micrófono. Abre la app mediante HTTPS.");
    const modelo=await cargarModeloVosk();
