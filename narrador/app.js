@@ -48,7 +48,63 @@ $("guardarJugada").onclick=()=>{if(!paquete)return;const relato=$("relato").valu
 function pintarJugadas(){$("contador").textContent=jugadas.length+" borrador(es) guardado(s)";$("listaJugadas").innerHTML=jugadas.length?jugadas.map(j=>'<article class="jugada"><small>'+esc(j.estado)+' · '+esc(new Date(j.creado).toLocaleString())+'</small><p><b>Relato original:</b><br>'+esc(j.relatoOriginal)+'</p><p><b>Interpretación automática:</b> '+esc(j.propuesta.tipo||"Acción no identificada")+' · '+esc(j.propuesta.jugadorNombre||"Jugador no identificado")+' · '+esc([j.propuesta.tipoBatazo,j.propuesta.dureza,j.propuesta.direccion,j.propuesta.resultado].filter(Boolean).join(" / "))+'</p><p>'+esc(j.propuesta.observaciones)+'</p><button data-eliminar="'+esc(j.id)+'">Eliminar borrador</button></article>').join(""):"<p>No hay jugadas guardadas.</p>";document.querySelectorAll("[data-eliminar]").forEach(b=>b.onclick=()=>{jugadas=jugadas.filter(j=>j.id!==b.dataset.eliminar);guardar();pintarJugadas();});}
 $("exportar").onclick=()=>{if(!paquete){alert("Importa o crea primero la ficha del partido.");return;}const lista=jugadas.filter(j=>j.partidoId===paquete.partido.id).map(j=>{if(!j.propuesta?.metodo){j.propuesta=interpretar(j.relatoOriginal||"");}return j;});guardar();if(!lista.length){alert("No hay jugadas para transferir de este partido.");return;}const ahora=new Date();const dos=n=>String(n).padStart(2,"0");const fecha=String(paquete.partido.fecha||ahora.getFullYear()+"-"+dos(ahora.getMonth()+1)+"-"+dos(ahora.getDate())).replace(/[^0-9-]/g,"");const hora=dos(ahora.getHours())+"-"+dos(ahora.getMinutes());const rival=String(paquete.partido.rival||"Rival").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-zA-Z0-9]+/g,"_").replace(/^_|_$/g,"");const nombre="Tigres_vs_"+(rival||"Rival")+"_"+fecha+"_"+hora+".json";descargar(nombre,{formato:"tigres-narraciones-transferencia-v1",partido:paquete.partido,narraciones:lista,exportado:ahora.toISOString(),archivo:nombre});};
 $("borrarTodo").onclick=()=>{if(confirm("¿Borrar todos los borradores guardados en este dispositivo? Esta acción no se puede deshacer.")){jugadas=[];guardar();pintarJugadas();}};
-$("iniciarVoz").onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$("estadoVoz").textContent="Este navegador no ofrece dictado por voz. Puedes escribir la narración.";return;}reconocimiento=new SR();reconocimiento.lang="es-ES";reconocimiento.continuous=true;reconocimiento.interimResults=false;reconocimiento.onresult=e=>{let texto="";for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)texto+=e.results[i][0].transcript+" ";$("relato").value=($("relato").value+" "+texto).trim();pintarInterpretacion();};reconocimiento.onerror=e=>$("estadoVoz").textContent="Dictado detenido: "+e.error+". Puedes continuar escribiendo.";reconocimiento.onend=()=>{$("iniciarVoz").disabled=false;$("detenerVoz").disabled=true;};try{reconocimiento.start();$("iniciarVoz").disabled=true;$("detenerVoz").disabled=false;$("estadoVoz").textContent="Escuchando…";}catch(e){$("estadoVoz").textContent="No se pudo iniciar el dictado. Escribe la narración.";}};$("detenerVoz").onclick=()=>{if(reconocimiento)reconocimiento.stop();};
+let vozActiva=false, reinicioVoz=null, intentosVoz=0;
+function actualizarEstadoVoz(mensaje){$("estadoVoz").textContent=mensaje;}
+function detenerReconocimientoInterno(){
+  vozActiva=false;
+  if(reinicioVoz){clearTimeout(reinicioVoz);reinicioVoz=null;}
+  if(reconocimiento){try{reconocimiento.onend=null;reconocimiento.stop();}catch(e){} reconocimiento=null;}
+  $("iniciarVoz").disabled=false;
+  $("detenerVoz").disabled=true;
+}
+function iniciarSesionChrome(){
+  if(!vozActiva)return;
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){actualizarEstadoVoz("Este navegador no ofrece reconocimiento de voz online.");detenerReconocimientoInterno();return;}
+  const sesion=new SR(); reconocimiento=sesion;
+  sesion.lang="es-ES"; sesion.continuous=true; sesion.interimResults=false; sesion.maxAlternatives=1;
+  sesion.onresult=e=>{
+    let texto="";
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      if(e.results[i].isFinal)texto+=(e.results[i][0].transcript||"").trim()+" ";
+    }
+    texto=texto.trim();
+    if(texto){
+      const campo=$("relato");
+      campo.value=(campo.value.trim()+" "+texto).trim();
+      campo.dispatchEvent(new Event("input",{bubbles:true}));
+      pintarInterpretacion();
+      actualizarEstadoVoz("Online: transcripción continua activa. Último fragmento: "+texto);
+    }
+  };
+  sesion.onerror=e=>{
+    const noRecuperable=["not-allowed","service-not-allowed","audio-capture"].includes(e.error);
+    actualizarEstadoVoz("Reconocimiento online: "+e.error+(noRecuperable?". Revisa permiso y micrófono.":". Reintentando…"));
+    if(noRecuperable)detenerReconocimientoInterno();
+  };
+  sesion.onend=()=>{
+    if(reconocimiento===sesion)reconocimiento=null;
+    if(!vozActiva)return;
+    intentosVoz++;
+    const espera=Math.min(2500,350+intentosVoz*250);
+    actualizarEstadoVoz("Chrome cerró una sesión; reiniciando reconocimiento en "+(espera/1000).toFixed(1)+" s…");
+    reinicioVoz=setTimeout(()=>{reinicioVoz=null;if(vozActiva)iniciarSesionChrome();},espera);
+  };
+  try{sesion.start();intentosVoz=0;actualizarEstadoVoz("Online: escuchando y transcribiendo en español…");}
+  catch(err){
+    if(vozActiva){intentosVoz++;const espera=Math.min(3000,500*intentosVoz);actualizarEstadoVoz("No se pudo reiniciar la sesión ("+err.message+"). Reintentando…");reinicioVoz=setTimeout(()=>{reinicioVoz=null;if(vozActiva)iniciarSesionChrome();},espera);}
+  }
+}
+$("iniciarVoz").onclick=()=>{
+  if(vozActiva)return;
+  vozActiva=true;intentosVoz=0;
+  $("iniciarVoz").disabled=true;$("detenerVoz").disabled=false;
+  iniciarSesionChrome();
+};
+$("detenerVoz").onclick=()=>{
+  detenerReconocimientoInterno();
+  actualizarEstadoVoz("Dictado detenido por el usuario.");
+};
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));
 $("estadoConexion").textContent=navigator.onLine?"Interpretación automática local disponible; conexión actual detectada.":"Sin Internet: narración e interpretación automática disponibles en este dispositivo.";
 window.addEventListener("online",()=>{$("estadoConexion").textContent="Conexión disponible; la interpretación sigue funcionando localmente.";});window.addEventListener("offline",()=>{$("estadoConexion").textContent="Sin Internet: narración e interpretación automática disponibles.";});
