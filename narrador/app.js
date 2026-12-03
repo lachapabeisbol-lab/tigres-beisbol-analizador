@@ -65,7 +65,7 @@ function registrarTextoVoz(texto){
 }
 function detenerReconocimientoInterno(){
  vozActiva=false;if(reinicioVoz){clearTimeout(reinicioVoz);reinicioVoz=null;}
- if(reconocimiento){try{reconocimiento.onend=null;reconocimiento.stop();}catch(e){}reconocimiento=null;}
+ if(reconocimiento){const sesion=reconocimiento;reconocimiento=null;try{sesion.onresult=null;sesion.onerror=null;sesion.onend=null;sesion.onstart=null;sesion.abort();}catch(e){try{sesion.stop();}catch(e2){}}}
  $("iniciarVoz").disabled=false;$("detenerVoz").disabled=true;
 }
 function iniciarSesionChrome(){
@@ -74,7 +74,7 @@ function iniciarSesionChrome(){
  if(!SR){actualizarEstadoVoz("Este navegador no ofrece reconocimiento online.");detenerReconocimientoInterno();return;}
  const sesion=new SR();reconocimiento=sesion;sesion.lang="es-ES";sesion.continuous=true;sesion.interimResults=false;sesion.maxAlternatives=1;
  sesion.onresult=e=>{let texto="";for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)texto+=(e.results[i][0].transcript||"").trim()+" ";if(texto){registrarTextoVoz(texto);actualizarEstadoVoz("Online: transcripción activa.");}};
- sesion.onerror=e=>{const fatal=["not-allowed","service-not-allowed","audio-capture"].includes(e.error);actualizarEstadoVoz("Online: "+e.error+(fatal?". Revisa permisos y micrófono.":". Reiniciando…"));if(fatal)detenerReconocimientoInterno();};
+ sesion.onerror=e=>{if(reconocimiento!==sesion||!vozActiva)return;const fatal=["not-allowed","service-not-allowed","audio-capture"].includes(e.error);actualizarEstadoVoz("Online: "+e.error+(fatal?". Revisa permisos y micrófono.":". Reintentando reconocimiento online…"));if(fatal)detenerReconocimientoInterno();};
  sesion.onend=()=>{if(reconocimiento===sesion)reconocimiento=null;if(!vozActiva)return;intentosVoz++;vozTest.reinicios++;pintarPruebaVoz();const espera=Math.min(2500,350+intentosVoz*250);actualizarEstadoVoz("Chrome cerró la sesión; reinicio automático…");reinicioVoz=setTimeout(()=>{reinicioVoz=null;if(vozActiva)iniciarSesionChrome();},espera);};
  try{sesion.start();intentosVoz=0;actualizarEstadoVoz("Online: escuchando y transcribiendo en español…");}
  catch(err){intentosVoz++;const espera=Math.min(3000,500*intentosVoz);actualizarEstadoVoz("Reinicio online pendiente: "+err.message);reinicioVoz=setTimeout(()=>{reinicioVoz=null;if(vozActiva)iniciarSesionChrome();},espera);}
