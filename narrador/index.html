@@ -25,8 +25,10 @@
 <h2>2. Narración</h2>
 <label>Nombre del narrador<input id="narrador" placeholder="Quién está narrando"></label>
 <label>Relato original<textarea id="relato" rows="4" placeholder="Ej.: Al bate Ewy, conecta una línea fuerte hacia el jardín derecho y es out."></textarea></label>
-<div class="acciones"><button id="iniciarVoz">🎙️ Dictar por voz</button><button id="detenerVoz" disabled>Detener</button></div>
-<p id="estadoVoz" aria-live="polite">También puedes escribir. El dictado depende del navegador y puede necesitar Internet.</p>
+<div class="acciones"><button id="iniciarVoz">🎙️ Dictar online</button><button id="detenerVoz" disabled>Detener online</button></div>
+<div class="acciones"><button id="iniciarVosk">🎙️ Dictar offline (Vosk)</button><button id="detenerVosk" disabled>Detener offline</button></div>
+<p id="estadisticaVoz" aria-live="polite">Sin prueba de reconocimiento iniciada.</p>
+<p id="estadoVoz" aria-live="polite">Online usa el servicio de voz del navegador. Offline usa Vosk y el modelo español almacenado localmente.</p>
 <h3>3. Interpretación automática de la jugada</h3><div id="propuestaAutomatica" class="jugada">Escribe o dicta una jugada para generar su interpretación automáticamente.</div>
 <button class="principal" id="guardarJugada">Guardar jugada como borrador</button>
 </section>
@@ -36,5 +38,6 @@
 </section>
 </main>
 <footer>Tigres Narrador · Aplicación independiente · Funciona localmente sin conexión</footer>
+<script src="vendor/vosk.js"></script>
 <script src="app.js"></script>
 </body></html>
