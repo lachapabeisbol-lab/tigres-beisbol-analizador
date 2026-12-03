@@ -20,7 +20,7 @@ function extraerResumenBateador(relato){
  let nombre=cabecera[1].replace(/^(?:al\s+bate|bateador(?:\s+es)?|jugador)\s+/i,"").trim();
  if(!nombre||/^(?:el|la|un|una)$/i.test(nombre))return null;
  const detalle=limpio.slice(cabecera.index+cabecera[0].length).trim().replace(/^[|:;,.-]+\s*/,"");
- const t=normalizar(detalle);
+ const t=detalle.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9,;|.! ]/g," ").replace(/\\s+/g," ").trim();
  const contar=(p)=>contarEventos(t,p);
  const sencillos=contar("(?:hit|hits|imparable|imparables|sencillo|sencillos)");
  const dobles=contar("(?:doble|dobles|2b)");
