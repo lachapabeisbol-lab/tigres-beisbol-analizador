@@ -48,15 +48,17 @@ function extraerResumenBateador(relato){
 function extraerCarreras(relato,jugador){
  const t=normalizar(relato);
  let impulsadas=0, anotadas=0, anotadores=[];
- const mImp=t.match(/(?:impulsa|remolca|produce|empuja)\s+(?:(\d+|una|un)\s+)?carrera(?:s)?/i);
- if(mImp)impulsadas=mImp[1]?({una:1,un:1}[mImp[1]]||Number(mImp[1])||1):1;
- const mAnota=t.match(/(?:anota|anot[aó]|cruza el home|llega al home)\s+(?:(\d+|una|un)\s+)?(?:carrera(?:s)?|el plato)/i);
- if(mAnota)anotadas=mAnota[1]?({una:1,un:1}[mAnota[1]]||Number(mAnota[1])||1):1;
- const mNombre=t.match(/(?:anota|anot[aó]|cruza el home|llega al home)\s+([a-záéíóúñ][a-záéíóúñ'-]*(?:\s+[a-záéíóúñ][a-záéíóúñ'-]*)?)(?=\s+(?:y|con|por|en|gracias)|[,;.]|$)/i);
+ const cantidad="(\\\\d+|una|uno|un|dos|tres|cuatro|cinco)";
+ const mImp=t.match(new RegExp("(?:impulsa|remolca|produce|empuja)\\\\s+"+cantidad+"?\\\\s*carrera(?:s)?","i"));
+ const numero=v=>({una:1,uno:1,un:1,dos:2,tres:3,cuatro:4,cinco:5}[v]||Number(v)||1);
+ if(mImp)impulsadas=numero(mImp[1]);
+ const mAnota=t.match(/(?:anota|anoto|cruza el home|llega al home)\\s+(?:(\\d+|una|uno|un|dos|tres)\\s+)?(?:carrera(?:s)?|el plato)/i);
+ if(mAnota)anotadas=mAnota[1]?numero(mAnota[1]):1;
+ const mNombre=t.match(/(?:anota|anoto)\\s+([a-z][a-z'-]*(?:\\s+[a-z][a-z'-]*)?)(?=\\s+(?:y|con|por|en|gracias)|[,;.]|$)/i);
  if(mNombre){anotadores=[mNombre[1].trim()];if(!anotadas)anotadas=1;}
- const propio=jugador&&anotadores.some(n=>normalizar(n)===normalizar(jugador));
- const jugadorAnota=/(?:el bateador|el propio jugador|él mismo|ella misma)\s+(?:anota|anot[aó]|cruza el home|llega al home)|(?:jonr[oó]n|cuadrangular|vuelacerca)/i.test(t);
+ const jugadorAnota=/(?:el bateador|el propio jugador|el mismo|ella misma)\\s+(?:anota|anoto|cruza el home|llega al home)|(?:jonron|cuadrangular|vuelacerca)/i.test(t)||/\\by anota\\s*$/.test(t);
  if(jugadorAnota&&!anotadas)anotadas=1;
+ const propio=jugador&&anotadores.some(n=>normalizar(n)===normalizar(jugador));
  return {carrerasImpulsadas:impulsadas,carrerasAnotadas:anotadas,anotadores,anotaJugador:!!(propio||jugadorAnota)};
 }
 function interpretar(relato){
