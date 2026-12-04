@@ -22,18 +22,26 @@
 <div id="datosPartido"><p>Aún no hay un partido seleccionado.</p></div>
 </section>
 <section class="panel" id="panelNarracion" hidden>
-<h2>2. Narración</h2>
+<h2>2. Registro individual del jugador</h2>
+<p>Registra un jugador sin completar el partido. Cada comparecencia ofensiva y cada intervención defensiva se guardan por separado.</p>
+<label>Jugador que se va a analizar<input id="jugadorRegistro" list="listaJugadores" placeholder="Nombre del jugador"><datalist id="listaJugadores"></datalist></label>
+<label>Área del registro<select id="areaRegistro"><option value="ofensiva">Ofensiva · comparecencia al bate</option><option value="defensiva">Defensiva · intervención en el terreno</option></select></label>
 <label>Nombre del narrador<input id="narrador" placeholder="Quién está narrando"></label>
-<label>Relato original<textarea id="relato" rows="4" placeholder="Ej.: Al bate Ewy, conecta una línea fuerte hacia el jardín derecho y es out."></textarea></label>
+<label>Relato de esta acción<textarea id="relato" rows="4" placeholder="Describe una sola comparecencia al bate o una intervención defensiva."></textarea></label>
 <div class="acciones"><button id="iniciarVoz">🎙️ Dictar online</button><button id="detenerVoz" disabled>Detener online</button></div>
 <div class="acciones"><button id="iniciarVosk">🎙️ Dictar offline (Vosk)</button><button id="detenerVosk" disabled>Detener offline</button></div>
 <p id="estadisticaVoz" aria-live="polite">Sin prueba de reconocimiento iniciada.</p>
 <p id="estadoVoz" aria-live="polite">Online usa el servicio de voz del navegador. Offline usa Vosk y el modelo español almacenado localmente.</p>
-<h3>3. Interpretación automática de la jugada</h3><div id="propuestaAutomatica" class="jugada">Escribe o dicta una jugada para generar su interpretación automáticamente.</div>
+<h3>Interpretación automática de esta acción</h3><div id="propuestaAutomatica" class="jugada">Escribe o dicta una jugada para generar su interpretación automáticamente.</div>
 <button class="principal" id="guardarJugada">Guardar jugada como borrador</button>
 </section>
 <section class="panel">
-<h2>4. Jugadas guardadas</h2><p id="contador">0 borradores</p><div id="listaJugadas"><p>No hay jugadas guardadas.</p></div>
+<h2>3. Mapas individuales</h2>
+<p>Los registros ofensivos y defensivos se agrupan por jugador y permanecen separados.</p>
+<div id="mapasJugador"><p>Selecciona un partido y registra acciones para construir los mapas.</p></div>
+</section>
+<section class="panel">
+<h2>4. Acciones guardadas</h2><p id="contador">0 borradores</p><div id="listaJugadas"><p>No hay jugadas guardadas.</p></div>
 <div class="acciones"><button id="exportar">Exportar paquete para Administración</button><button id="borrarTodo" class="peligro">Borrar borradores de este dispositivo</button></div>
 </section>
 </main>
