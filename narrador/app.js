@@ -44,15 +44,30 @@ function extraerResumenBateador(relato){
  if(hitsDetalle+outs<vecesAlBate)avisos.push("Faltan "+(vecesAlBate-hitsDetalle-outs)+" turno(s) al bate por describir.");
  return {jugadorNombre:nombre,vecesAlBate,hitsDeclarados,hitsDetalle,sencillos,dobles,triples,jonrones,outs,flies,ponches,bb,pelotazos,comparecencias,asistencias,errores,detalle,avisos,coincide:avisos.length===0};
 }
+
+function extraerCarreras(relato,jugador){
+ const t=normalizar(relato);
+ let impulsadas=0, anotadas=0, anotadores=[];
+ const mImp=t.match(/(?:impulsa|remolca|produce|empuja)\s+(?:(\d+|una|un)\s+)?carrera(?:s)?/i);
+ if(mImp)impulsadas=mImp[1]?({una:1,un:1}[mImp[1]]||Number(mImp[1])||1):1;
+ const mAnota=t.match(/(?:anota|anot[aó]|cruza el home|llega al home)\s+(?:(\d+|una|un)\s+)?(?:carrera(?:s)?|el plato)/i);
+ if(mAnota)anotadas=mAnota[1]?({una:1,un:1}[mAnota[1]]||Number(mAnota[1])||1):1;
+ const mNombre=t.match(/(?:anota|anot[aó]|cruza el home|llega al home)\s+([a-záéíóúñ][a-záéíóúñ'-]*(?:\s+[a-záéíóúñ][a-záéíóúñ'-]*)?)(?=\s+(?:y|con|por|en|gracias)|[,;.]|$)/i);
+ if(mNombre){anotadores=[mNombre[1].trim()];if(!anotadas)anotadas=1;}
+ const propio=jugador&&anotadores.some(n=>normalizar(n)===normalizar(jugador));
+ const jugadorAnota=/(?:el bateador|el propio jugador|él mismo|ella misma)\s+(?:anota|anot[aó]|cruza el home|llega al home)|(?:jonr[oó]n|cuadrangular|vuelacerca)/i.test(t);
+ if(jugadorAnota&&!anotadas)anotadas=1;
+ return {carrerasImpulsadas:impulsadas,carrerasAnotadas:anotadas,anotadores,anotaJugador:!!(propio||jugadorAnota)};
+}
 function interpretar(relato){
  const resumen=extraerResumenBateador(relato);
- const t=normalizar(relato), p={tipo:"",jugadorNombre:"",tipoBatazo:"",dureza:"",direccion:"",resultado:"",observaciones:"",metodo:"reglas-offline"};
+ const t=normalizar(relato), p={tipo:"",jugadorNombre:"",tipoBatazo:"",dureza:"",direccion:"",resultado:"",observaciones:"",metodo:"reglas-offline",carrerasImpulsadas:0,carrerasAnotadas:0,anotadores:[],anotaJugador:false};
  if(resumen){
    const roster=(paquete?.jugadores||[]);
    const exact=roster.find(j=>normalizar(j.nombre)===normalizar(resumen.jugadorNombre));
    const parcial=roster.find(j=>normalizar(j.nombre).startsWith(normalizar(resumen.jugadorNombre))||normalizar(resumen.jugadorNombre).startsWith(normalizar(j.nombre)));
    resumen.jugadorNombre=(exact||parcial)?.nombre||resumen.jugadorNombre;
-   p.tipo="resumen_bateador";p.jugadorNombre=resumen.jugadorNombre;p.resultado="Resumen ofensivo";p.resumenBateador=resumen;
+   p.tipo="resumen_bateador";p.jugadorNombre=resumen.jugadorNombre;p.resultado="Resumen ofensivo";p.resumenBateador=resumen;Object.assign(p,extraerCarreras(relato,resumen.jugadorNombre));
    p.observaciones=resumen.avisos.length?"Revisión necesaria: "+resumen.avisos.join(" "):"Resumen y detalle coinciden. Propuesta pendiente de validación del DT.";
    return p;
  }
@@ -81,6 +96,7 @@ function interpretar(relato){
  else if(/out|puesto out|es retirado|lo retiran|capturado/.test(t)){p.tipo="out";p.resultado="Out";}
  else if(/roba|base robada/.test(t)){p.tipo="stolen_base";p.resultado="Otro";}
  if(p.tipoBatazo&&!p.resultado&&/hit|imparable/.test(t)){p.tipo="single";p.resultado="Hit";}
+ Object.assign(p,extraerCarreras(relato,p.jugadorNombre));
  const faltan=[];if(!p.jugadorNombre)faltan.push("jugador");if(!p.tipo)faltan.push("acción o resultado");if(p.tipoBatazo&&!p.direccion)faltan.push("dirección");
  p.observaciones=faltan.length?"Revisión necesaria: no se pudo identificar "+faltan.join(", ")+".":"Interpretación automática inicial; requiere revisión del DT.";
  return p;
@@ -103,7 +119,7 @@ function pintarInterpretacion(){
  const relato=$("relato").value.trim(),p=interpretar(relato),r=p.resumenBateador;
  if(!relato){$("propuestaAutomatica").textContent="Escribe o dicta una jugada para generar su interpretación automáticamente.";return;}
  if(r){
-  const filas=[["Veces al bate",r.vecesAlBate],["Hits declarados",r.hitsDeclarados],["Hits identificados en el detalle",r.hitsDetalle],["Sencillos",r.sencillos],["Dobles",r.dobles],["Triples",r.triples],["Jonrones",r.jonrones],["Outs detallados",r.outs],["Fly / elevados",r.flies],["Bases por bolas (BB)",r.bb],["Pelotazos",r.pelotazos],["Comparecencias al bate",r.comparecencias],["Asistencias",r.asistencias],["Errores",r.errores]];
+  const filas=[["Veces al bate",r.vecesAlBate],["Hits declarados",r.hitsDeclarados],["Hits identificados en el detalle",r.hitsDetalle],["Sencillos",r.sencillos],["Dobles",r.dobles],["Triples",r.triples],["Jonrones",r.jonrones],["Outs detallados",r.outs],["Fly / elevados",r.flies],["Bases por bolas (BB)",r.bb],["Pelotazos",r.pelotazos],["Comparecencias al bate",r.comparecencias],["Asistencias",r.asistencias],["Errores",r.errores],["Carreras impulsadas en este relato",p.carrerasImpulsadas],["Carreras anotadas en este relato",p.carrerasAnotadas],["Anotadores identificados",p.anotadores.join(", ")||"No indicado"]];
   $("propuestaAutomatica").innerHTML='<b>Resumen ofensivo · '+esc(r.jugadorNombre)+'</b><ul>'+filas.map(x=>'<li>'+esc(x[0])+': <b>'+esc(x[1])+'</b></li>').join("")+'</ul><small>'+esc(r.coincide?"El resumen y el detalle coinciden.":r.avisos.join(" "))+'</small><p><small>BB y pelotazos suman comparecencias, pero no veces al bate. Asistencias y errores son registros defensivos separados.</small></p>';
   return;
  }
