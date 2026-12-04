@@ -55,8 +55,8 @@ function extraerCarreras(relato,jugador){
  const mAnota=t.match(/(?:anota|anoto|cruza el home|llega al home)\s+(?:(\d+|una|uno|un|dos|tres)\s+)?(?:carrera(?:s)?|el plato)/i);
  if(mAnota)anotadas=mAnota[1]?numero(mAnota[1]):1;
  const mNombre=t.match(/(?:anota|anoto)\s+([a-z][a-z'-]*(?:\s+[a-z][a-z'-]*)?)(?=\s+(?:y|con|por|en|gracias)|[,;.]|$)/i);
- if(mNombre){anotadores=[mNombre[1].trim()];if(!anotadas)anotadas=1;}
- const jugadorAnota=/(?:el bateador|el propio jugador|el mismo|ella misma)\s+(?:anota|anoto|cruza el home|llega al home)|(?:jonron|cuadrangular|vuelacerca)/i.test(t)||/\by anota\s*$/.test(t);
+ if(mNombre&&!/^(?:una|uno|un|dos|tres|cuatro|cinco|carrera|carreras|el|la|los|las)$/.test(mNombre[1].trim())){anotadores=[mNombre[1].trim()];if(!anotadas)anotadas=1;}
+ const impulsorDeJugador=/(?:impulsa|remolca|produce|empuja)\\s+a\\s+[a-z]/i.test(t);if(impulsorDeJugador&&!impulsadas)impulsadas=1;\n const jugadorAnota=/(?:el bateador|el propio jugador|el mismo|ella misma)\s+(?:anota|anoto|cruza el home|llega al home)|(?:jonron|cuadrangular|vuelacerca)/i.test(t)||/\by anota\s*$/.test(t);
  if(jugadorAnota&&!anotadas)anotadas=1;
  const propio=jugador&&anotadores.some(n=>normalizar(n)===normalizar(jugador));
  return {carrerasImpulsadas:impulsadas,carrerasAnotadas:anotadas,anotadores,anotaJugador:!!(propio||jugadorAnota)};
