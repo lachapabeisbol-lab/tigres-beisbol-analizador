@@ -48,15 +48,15 @@ function extraerResumenBateador(relato){
 function extraerCarreras(relato,jugador){
  const t=normalizar(relato);
  let impulsadas=0, anotadas=0, anotadores=[];
- const cantidad="(\\\\d+|una|uno|un|dos|tres|cuatro|cinco)";
- const mImp=t.match(new RegExp("(?:impulsa|remolca|produce|empuja)\\\\s+"+cantidad+"?\\\\s*carrera(?:s)?","i"));
+ const cantidad="(\\d+|una|uno|un|dos|tres|cuatro|cinco)";
+ const mImp=t.match(new RegExp("(?:impulsa|remolca|produce|empuja)\\s+"+cantidad+"?\\s*carrera(?:s)?","i"));
  const numero=v=>({una:1,uno:1,un:1,dos:2,tres:3,cuatro:4,cinco:5}[v]||Number(v)||1);
  if(mImp)impulsadas=numero(mImp[1]);
- const mAnota=t.match(/(?:anota|anoto|cruza el home|llega al home)\\s+(?:(\\d+|una|uno|un|dos|tres)\\s+)?(?:carrera(?:s)?|el plato)/i);
+ const mAnota=t.match(/(?:anota|anoto|cruza el home|llega al home)\s+(?:(\d+|una|uno|un|dos|tres)\s+)?(?:carrera(?:s)?|el plato)/i);
  if(mAnota)anotadas=mAnota[1]?numero(mAnota[1]):1;
- const mNombre=t.match(/(?:anota|anoto)\\s+([a-z][a-z'-]*(?:\\s+[a-z][a-z'-]*)?)(?=\\s+(?:y|con|por|en|gracias)|[,;.]|$)/i);
+ const mNombre=t.match(/(?:anota|anoto)\s+([a-z][a-z'-]*(?:\s+[a-z][a-z'-]*)?)(?=\s+(?:y|con|por|en|gracias)|[,;.]|$)/i);
  if(mNombre){anotadores=[mNombre[1].trim()];if(!anotadas)anotadas=1;}
- const jugadorAnota=/(?:el bateador|el propio jugador|el mismo|ella misma)\\s+(?:anota|anoto|cruza el home|llega al home)|(?:jonron|cuadrangular|vuelacerca)/i.test(t)||/\\by anota\\s*$/.test(t);
+ const jugadorAnota=/(?:el bateador|el propio jugador|el mismo|ella misma)\s+(?:anota|anoto|cruza el home|llega al home)|(?:jonron|cuadrangular|vuelacerca)/i.test(t)||/\by anota\s*$/.test(t);
  if(jugadorAnota&&!anotadas)anotadas=1;
  const propio=jugador&&anotadores.some(n=>normalizar(n)===normalizar(jugador));
  return {carrerasImpulsadas:impulsadas,carrerasAnotadas:anotadas,anotadores,anotaJugador:!!(propio||jugadorAnota)};
