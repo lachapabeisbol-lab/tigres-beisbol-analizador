@@ -46,24 +46,26 @@ function extraerResumenBateador(relato){
 }
 
 function extraerCarreras(relato,jugador){
- const t=normalizar(relato);
- let impulsadas=0, anotadas=0, anotadores=[];
- const nums={una:1,uno:1,un:1,dos:2,tres:3,cuatro:4,cinco:5};
- const mImp=t.match(/(?:impulsa|remolca|produce|empuja)\s+(?:(\d+|una|uno|un|dos|tres|cuatro|cinco)\s+)?carrera(?:s)?/i);
+ const t=normalizar(relato), nums={una:1,uno:1,un:1,dos:2,tres:3,cuatro:4,cinco:5};
+ let impulsadas=0, anotadas=0, anotadores=[], impulsorNombre="";
+ const mImp=t.match(/(?:impulsa|remolca|produce|empuja)\\s+(?:(\\d+|una|uno|un|dos|tres|cuatro|cinco)\\s+)?carrera(?:s)?/i);
  if(mImp)impulsadas=nums[mImp[1]]||Number(mImp[1])||1;
- else if(/(?:impulsa|remolca|produce|empuja)\s+a\s+[a-z]/i.test(t))impulsadas=1;
- const mAnota=t.match(/(?:anota|anoto|cruza el home|llega al home)\s+(?:(\d+|una|uno|un|dos|tres)\s+)?(?:carrera(?:s)?|el plato)/i);
+ else if(/(?:impulsa|remolca|produce|empuja)\\s+a\\s+[a-z]/i.test(t)||/impulsad[oa]\\s+por\\s+[a-z]/i.test(t))impulsadas=1;
+ const mAnota=t.match(/(?:anota|anoto|cruza el home|llega al home)\\s+(?:(\\d+|una|uno|un|dos|tres)\\s+)?(?:carrera(?:s)?|el plato)/i);
  if(mAnota)anotadas=nums[mAnota[1]]||Number(mAnota[1])||1;
- const mNombre=t.match(/(?:anota|anoto)\s+([a-z][a-z'-]*(?:\s+[a-z][a-z'-]*)?)(?=\s+(?:y|con|por|en|gracias)|[,;.]|$)/i);
- if(mNombre&&!/^(?:una|uno|un|dos|tres|cuatro|cinco|carrera|carreras|el|la|los|las)$/.test(mNombre[1].trim())){anotadores=[mNombre[1].trim()];if(!anotadas)anotadas=1;}
- const jugadorAnota=/(?:el bateador|el propio jugador|el mismo|ella misma)\s+(?:anota|anoto|cruza el home|llega al home)|(?:jonron|cuadrangular|vuelacerca)/i.test(t)||/\by anota\s*$/.test(t);
+ const valido=n=>n&&!/^(?:una|uno|un|dos|tres|cuatro|cinco|carrera|carreras|el|la|los|las|a|por)$/.test(n.trim());
+ const ma=t.match(/(?:anota|anoto)\\s+([a-z][a-z'-]*(?:\\s+[a-z][a-z'-]*)?)(?=\\s+(?:y|con|por|en|gracias)|[,;.]|$)/i);
+ if(ma&&valido(ma[1])){anotadores=[ma[1].trim()];if(!anotadas)anotadas=1;}
+ const mi=t.match(/(?:impulsad[oa]|remolcad[oa])\\s+por\\s+([a-z][a-z'-]*(?:\\s+[a-z][a-z'-]*)?)(?=\\s+(?:y|con|en|gracias)|[,;.]|$)/i)||t.match(/([a-z][a-z'-]*(?:\\s+[a-z][a-z'-]*)?)\\s+(?:impulsa|remolca)\\s+a\\s+[a-z][a-z'-]*/i);
+ if(mi&&valido(mi[1]))impulsorNombre=mi[1].trim();
+ const jugadorAnota=/(?:el bateador|el propio jugador|el mismo|ella misma)\\s+(?:anota|anoto|cruza el home|llega al home)|(?:jonron|cuadrangular|vuelacerca)/i.test(t)||/\\by anota\\s*$/.test(t);
  if(jugadorAnota&&!anotadas)anotadas=1;
  const propio=jugador&&anotadores.some(n=>normalizar(n)===normalizar(jugador));
- return {carrerasImpulsadas:impulsadas,carrerasAnotadas:anotadas,anotadores,anotaJugador:!!(propio||jugadorAnota)};
+ return {carrerasImpulsadas:impulsadas,carrerasAnotadas:anotadas,impulsorNombre,anotadores,anotaJugador:!!(propio||jugadorAnota)};
 }
 function interpretar(relato){
  const resumen=extraerResumenBateador(relato);
- const t=normalizar(relato), p={tipo:"",jugadorNombre:"",tipoBatazo:"",dureza:"",direccion:"",resultado:"",observaciones:"",metodo:"reglas-offline",carrerasImpulsadas:0,carrerasAnotadas:0,anotadores:[],anotaJugador:false};
+ const t=normalizar(relato), p={tipo:"",jugadorNombre:"",tipoBatazo:"",dureza:"",direccion:"",resultado:"",observaciones:"",metodo:"reglas-offline",carrerasImpulsadas:0,carrerasAnotadas:0,impulsorNombre:"",anotadores:[],anotaJugador:false};
  if(resumen){
    const roster=(paquete?.jugadores||[]);
    const exact=roster.find(j=>normalizar(j.nombre)===normalizar(resumen.jugadorNombre));
@@ -121,7 +123,7 @@ function pintarInterpretacion(){
  const relato=$("relato").value.trim(),p=interpretar(relato),r=p.resumenBateador;
  if(!relato){$("propuestaAutomatica").textContent="Escribe o dicta una jugada para generar su interpretación automáticamente.";return;}
  if(r){
-  const filas=[["Veces al bate",r.vecesAlBate],["Hits declarados",r.hitsDeclarados],["Hits identificados en el detalle",r.hitsDetalle],["Sencillos",r.sencillos],["Dobles",r.dobles],["Triples",r.triples],["Jonrones",r.jonrones],["Outs detallados",r.outs],["Fly / elevados",r.flies],["Bases por bolas (BB)",r.bb],["Pelotazos",r.pelotazos],["Comparecencias al bate",r.comparecencias],["Asistencias",r.asistencias],["Errores",r.errores],["Carreras impulsadas en este relato",p.carrerasImpulsadas],["Carreras anotadas en este relato",p.carrerasAnotadas],["Anotadores identificados",p.anotadores.join(", ")||"No indicado"]];
+  const filas=[["Veces al bate",r.vecesAlBate],["Hits declarados",r.hitsDeclarados],["Hits identificados en el detalle",r.hitsDetalle],["Sencillos",r.sencillos],["Dobles",r.dobles],["Triples",r.triples],["Jonrones",r.jonrones],["Outs detallados",r.outs],["Fly / elevados",r.flies],["Bases por bolas (BB)",r.bb],["Pelotazos",r.pelotazos],["Comparecencias al bate",r.comparecencias],["Asistencias",r.asistencias],["Errores",r.errores],["Carreras impulsadas en este relato",p.carrerasImpulsadas],["Carreras anotadas en este relato",p.carrerasAnotadas],["Impulsor identificado (CI)",p.impulsorNombre||"No indicado"],["Anotador identificado (CA)",p.anotadores.join(", ")||"No indicado"]];
   $("propuestaAutomatica").innerHTML='<b>Resumen ofensivo · '+esc(r.jugadorNombre)+'</b><ul>'+filas.map(x=>'<li>'+esc(x[0])+': <b>'+esc(x[1])+'</b></li>').join("")+'</ul><small>'+esc(r.coincide?"El resumen y el detalle coinciden.":r.avisos.join(" "))+'</small><p><small>BB y pelotazos suman comparecencias, pero no veces al bate. Asistencias y errores son registros defensivos separados.</small></p>';
   return;
  }
@@ -133,7 +135,21 @@ $("archivoPartido").onchange=async e=>{const f=e.target.files[0];if(!f)return;tr
 $("nuevoPartido").onclick=()=>{const rival=prompt("Nombre del rival:");if(!rival)return;const fecha=prompt("Fecha del partido (AAAA-MM-DD):",new Date().toISOString().slice(0,10));if(!fecha)return;paquete={formato:"tigres-partido-narrador-v1",partido:{id:"manual-"+Date.now(),rival,fecha},jugadores:[]};pintarPartido();actualizarJugadores();pintarMapas();};
 $("relato").addEventListener("input",pintarInterpretacion);
 $("guardarJugada").onclick=()=>{if(!paquete)return;const relato=$("relato").value.trim();if(!relato){alert("Escribe o dicta la narración antes de guardar.");return;}const propuesta=interpretar(relato);const area=$("areaRegistro").value;const jugadorNombre=$("jugadorRegistro").value.trim()||propuesta.jugadorNombre||"";const zona=(relato.match(/\b(?:CF|LF|RF|SS|2B|3B|1B|P|C)\b/i)||[])[0]||propuesta.direccion||"";if(!jugadorNombre){alert("Indica el jugador antes de guardar la acción.");return;}const j={id:"nar-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),partidoId:paquete.partido.id,area,jugadorNombre,zona,narrador:$("narrador").value.trim(),relatoOriginal:relato,propuesta,estado:"pendiente",creado:new Date().toISOString()};jugadas.push(j);guardar();$("relato").value="";pintarInterpretacion();pintarJugadas();pintarMapas();};
-function pintarJugadas(){let migradas=false;jugadas.forEach(j=>{if(!j.propuesta?.resumenBateador&&extraerResumenBateador(j.relatoOriginal)){j.propuesta=interpretar(j.relatoOriginal);migradas=true;}});if(migradas)guardar();$("contador").textContent=jugadas.length+" borrador(es) guardado(s)";$("listaJugadas").innerHTML=jugadas.length?jugadas.map(j=>{const r=j.propuesta?.resumenBateador;const resumen=r?"VB "+r.vecesAlBate+" · H "+r.hitsDeclarados+" · CA "+r.comparecencias+" · BB "+r.bb+" · Pelotazos "+r.pelotazos+" · AST "+r.asistencias+" · E "+r.errores:[j.propuesta.tipoBatazo,j.propuesta.dureza,j.propuesta.direccion,j.propuesta.resultado].filter(Boolean).join(" / ");return '<article class="jugada"><small>'+esc(j.area||"sin área")+' · '+esc(j.jugadorNombre||j.propuesta.jugadorNombre||"sin jugador")+' · '+esc(j.estado)+' · '+esc(new Date(j.creado).toLocaleString())+'</small><p><b>Relato original:</b><br>'+esc(j.relatoOriginal)+'</p><p><b>Interpretación automática:</b> '+esc(j.propuesta.tipo||"Acción no identificada")+' · '+esc(j.propuesta.jugadorNombre||"Jugador no identificado")+' · '+esc(resumen)+'</p><p><b>CI:</b> '+esc(j.propuesta.carrerasImpulsadas||0)+' · <b>CA:</b> '+esc(j.propuesta.carrerasAnotadas||0)+' · <b>Anotó:</b> '+esc((j.propuesta.anotadores||[]).join(", ")||(j.propuesta.anotaJugador?j.jugadorNombre:"No identificado"))+'</p><p>'+esc(j.propuesta.observaciones)+'</p><button data-eliminar="'+esc(j.id)+'">Eliminar borrador</button></article>';}).join(""):"<p>No hay jugadas guardadas.</p>";document.querySelectorAll("[data-eliminar]").forEach(b=>b.onclick=()=>{jugadas=jugadas.filter(j=>j.id!==b.dataset.eliminar);guardar();pintarJugadas();pintarMapas();});}
+function guardarAnotacionRapida(){
+ if(!paquete){alert("Importa o crea primero la ficha del partido.");return;}
+ const accion=$("accionRapida").value, jugador=$("jugadorRapido").value.trim(), ci=$("impulsorRapido").value.trim(), ca=$("anotadorRapido").value.trim();
+ if(!jugador){alert("Indica el jugador relacionado con la acción.");return;}
+ const nombres={single:"Hit sencillo",double:"Doble",triple:"Triple",home_run:"Jonrón",walk:"Base por bolas (BB)",hit_by_pitch:"Pelotazo",strikeout:"Ponche",out:"Out",ca:"Carrera anotada (CA)",ci:"Carrera impulsada (CI)",caci:"Carrera anotada e impulsada (CA+CI)"};
+ const esCA=["ca","caci"].includes(accion), esCI=["ci","caci"].includes(accion);
+ if(esCI&&!ci){alert("Indica quién impulsó la carrera (CI).");return;}
+ if(esCA&&!ca){alert("Indica quién anotó la carrera (CA).");return;}
+ const propuesta={tipo:accion,jugadorNombre:jugador,resultado:nombres[accion],carrerasImpulsadas:esCI?1:0,carrerasAnotadas:esCA?1:0,impulsorNombre:esCI?ci:"",anotadores:esCA?[ca]:[],anotaJugador:esCA&&normalizar(ca)===normalizar(jugador),observaciones:"Anotación rápida guardada como borrador; pendiente de validación del DT.",metodo:"anotacion-rapida"};
+ const relato="Anotación rápida: "+nombres[accion]+". Jugador: "+jugador+(esCI?". CI impulsada por: "+ci:"")+(esCA?". CA anotada por: "+ca:"");
+ jugadas.push({id:"nar-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),partidoId:paquete.partido.id,area:"ofensiva",jugadorNombre:jugador,zona:"",narrador:$("narrador").value.trim(),relatoOriginal:relato,propuesta,estado:"pendiente",creado:new Date().toISOString()});
+ guardar();pintarJugadas();pintarMapas();$("jugadorRapido").value="";$("impulsorRapido").value="";$("anotadorRapido").value="";
+}
+$("guardarRapido").onclick=guardarAnotacionRapida;
+function pintarJugadas(){let migradas=false;jugadas.forEach(j=>{if(!j.propuesta?.resumenBateador&&extraerResumenBateador(j.relatoOriginal)){j.propuesta=interpretar(j.relatoOriginal);migradas=true;}});if(migradas)guardar();$("contador").textContent=jugadas.length+" borrador(es) guardado(s)";$("listaJugadas").innerHTML=jugadas.length?jugadas.map(j=>{const r=j.propuesta?.resumenBateador;const resumen=r?"VB "+r.vecesAlBate+" · H "+r.hitsDeclarados+" · CA "+r.comparecencias+" · BB "+r.bb+" · Pelotazos "+r.pelotazos+" · AST "+r.asistencias+" · E "+r.errores:[j.propuesta.tipoBatazo,j.propuesta.dureza,j.propuesta.direccion,j.propuesta.resultado].filter(Boolean).join(" / ");return '<article class="jugada"><small>'+esc(j.area||"sin área")+' · '+esc(j.jugadorNombre||j.propuesta.jugadorNombre||"sin jugador")+' · '+esc(j.estado)+' · '+esc(new Date(j.creado).toLocaleString())+'</small><p><b>Relato original:</b><br>'+esc(j.relatoOriginal)+'</p><p><b>Interpretación automática:</b> '+esc(j.propuesta.tipo||"Acción no identificada")+' · '+esc(j.propuesta.jugadorNombre||"Jugador no identificado")+' · '+esc(resumen)+'</p><p><b>CI:</b> '+esc(j.propuesta.carrerasImpulsadas||0)+' · <b>Impulsor CI:</b> '+esc(j.propuesta.impulsorNombre||"No identificado")+' · <b>CA:</b> '+esc(j.propuesta.carrerasAnotadas||0)+' · <b>Anotador CA:</b> '+esc((j.propuesta.anotadores||[]).join(", ")||(j.propuesta.anotaJugador?j.jugadorNombre:"No identificado"))+'</p><p>'+esc(j.propuesta.observaciones)+'</p><button data-eliminar="'+esc(j.id)+'">Eliminar borrador</button></article>';}).join(""):"<p>No hay jugadas guardadas.</p>";document.querySelectorAll("[data-eliminar]").forEach(b=>b.onclick=()=>{jugadas=jugadas.filter(j=>j.id!==b.dataset.eliminar);guardar();pintarJugadas();pintarMapas();});}
 $("exportar").onclick=()=>{if(!paquete){alert("Importa o crea primero la ficha del partido.");return;}const lista=jugadas.filter(j=>j.partidoId===paquete.partido.id).map(j=>{if(!j.propuesta?.metodo){j.propuesta=interpretar(j.relatoOriginal||"");}return j;});guardar();if(!lista.length){alert("No hay jugadas para transferir de este partido.");return;}const ahora=new Date();const dos=n=>String(n).padStart(2,"0");const fecha=String(paquete.partido.fecha||ahora.getFullYear()+"-"+dos(ahora.getMonth()+1)+"-"+dos(ahora.getDate())).replace(/[^0-9-]/g,"");const hora=dos(ahora.getHours())+"-"+dos(ahora.getMinutes());const rival=String(paquete.partido.rival||"Rival").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-zA-Z0-9]+/g,"_").replace(/^_|_$/g,"");const nombre="Tigres_vs_"+(rival||"Rival")+"_"+fecha+"_"+hora+".json";descargar(nombre,{formato:"tigres-narraciones-transferencia-v1",partido:paquete.partido,narraciones:lista,exportado:ahora.toISOString(),archivo:nombre});};
 $("borrarTodo").onclick=()=>{if(confirm("¿Borrar todos los borradores guardados en este dispositivo? Esta acción no se puede deshacer.")){jugadas=[];guardar();pintarJugadas();}};
 let vozActiva=false, reinicioVoz=null, intentosVoz=0;
