@@ -99,7 +99,13 @@
       const puntos = n(puntosMVP[tipo]);
       const cantidad = Math.max(0, n(evento.cantidad));
       const multiplicador = evento.multiplicar ? cantidad : (["rbi", "run_scored", "rival_run_scored"].includes(tipo) ? cantidad : 1);
-      const total = puntos * multiplicador;
+      let total = puntos * multiplicador;
+      if (tipo === "plate_appearance") {
+        const lanzamientos = n(evento.lanzamientos);
+        if (lanzamientos > 6) total += 2;
+        if (n(evento.bolas) === 3 && n(evento.strikes) === 2) total += 1;
+        if (lanzamientos === 1 && !evento.exencionPrimerLanzamiento) total -= 1;
+      }
       if (total > 0) fila.positivos += total;
       if (total < 0) fila.negativos += Math.abs(total);
     });
