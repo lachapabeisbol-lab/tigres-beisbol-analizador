@@ -127,9 +127,9 @@ function pintarMapas(){
  const cont=$("mapasJugador");if(!cont)return;
  const nombre=$("jugadorRegistro")?.value.trim();
  const registros=accionesDelPartido().filter(j=>!nombre||normalizar(j.jugadorNombre||j.propuesta?.jugadorNombre)===normalizar(nombre));
- const ofensivas=registros.filter(j=>j.area==="ofensiva"), defensivas=registros.filter(j=>j.area==="defensiva");
+ const ofensivas=registros.filter(j=>j.area==="ofensiva"), defensivas=registros.filter(j=>j.area==="defensiva"), pitcheo=registros.filter(j=>j.area==="pitcheo");
  const bloque=(titulo,items)=>'<article class="jugada"><h3>'+titulo+'</h3><p>Acciones registradas: <b>'+items.length+'</b></p><p>Lanzamientos recibidos por CB: <b>'+items.reduce((s,j)=>s+(Number(j.propuesta?.lanzamientos)||0),0)+'</b> · Comparecencias 3-2: <b>'+items.filter(j=>Number(j.propuesta?.bolas)===3&&Number(j.propuesta?.strikes)===2).length+'</b></p>'+(items.length?'<ul>'+items.map(j=>'<li>'+esc(j.propuesta?.resultado||j.propuesta?.tipo||"Acción narrada")+' · '+(j.propuesta?.bolas??"—")+"-"+(j.propuesta?.strikes??"—")+' · '+(j.propuesta?.lanzamientos??0)+' lanzamientos · '+esc(j.zona||j.propuesta?.direccion||"Zona no especificada")+' — '+esc(j.relatoOriginal)+'</li>').join("")+'</ul>':"<p>Sin acciones todavía.</p>")+'</article>';
- cont.innerHTML='<p><b>'+(nombre?esc(nombre):"Todos los jugadores registrados")+'</b></p>'+bloque("Mapa ofensivo · comparecencias al bate",ofensivas)+bloque("Mapa defensivo · intervenciones",defensivas);
+ cont.innerHTML='<p><b>'+(nombre?esc(nombre):"Todos los jugadores registrados")+'</b></p>'+bloque("Mapa ofensivo · comparecencias al bate",ofensivas)+bloque("Mapa defensivo · intervenciones",defensivas)+bloque("Mapa de pitcheo",pitcheo);
 }
 $("jugadorRegistro").addEventListener("input",pintarMapas);
 function pintarInterpretacion(){
@@ -179,7 +179,7 @@ function guardarAnotacionRapida(){
  if(esCA&&!ca){alert("Indica quién anotó la carrera (CA).");return;}
  const propuesta={tipo:accion,jugadorNombre:jugador,resultado:nombres[accion],carrerasImpulsadas:esCI?cantidadRapida:0,carrerasAnotadas:esCA?cantidadRapida:0,impulsorNombre:esCI?ci:"",anotadores:esCA?Array(cantidadRapida).fill(ca):[],anotaJugador:esCA&&normalizar(ca)===normalizar(jugador),cantidad:cantidadRapida,bolas,strikes,lanzamientos ,exencionPrimerLanzamiento:false,observaciones:"Anotación rápida guardada como borrador; pendiente de validación del DT.",metodo:"anotacion-rapida"};
  const relato="Anotación rápida: "+nombres[accion]+". Jugador: "+jugador+(esCI?". CI impulsada por: "+ci:"")+(esCA?". CA anotada por: "+ca:"");
- jugadas.push({id:"nar-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),partidoId:paquete.partido.id,area:"ofensiva",jugadorNombre:jugador,zona:"",narrador:$("narrador").value.trim(),relatoOriginal:relato,propuesta,estado:"pendiente",creado:new Date().toISOString()});
+ jugadas.push({id:"nar-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),partidoId:paquete.partido.id,area:["putout","assist","fielding_error"].includes(accion)?"defensiva":["pitch_strikeout","pitch_hit","pitch_walk"].includes(accion)?"pitcheo":"ofensiva",jugadorNombre:jugador,zona:"",narrador:$("narrador").value.trim(),relatoOriginal:relato,propuesta,estado:"pendiente",creado:new Date().toISOString()});
  guardar();pintarJugadas();pintarMapas();cantidadRapida=1;$("cantidadNarrador").textContent="1";$("jugadorRapido").value="";$("impulsorRapido").value="";$("anotadorRapido").value="";
 }
 $("guardarRapido").onclick=guardarAnotacionRapida;
