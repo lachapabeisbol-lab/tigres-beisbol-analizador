@@ -407,3 +407,5 @@ body {
 #contenido .exencion-cb input{width:auto}
 #contenido #confirmarAccion{display:block;width:100%;min-height:58px;background:var(--naranja);color:#111;border:2px solid var(--dorado);font-size:17px;margin:12px 0}
 @media(max-width:520px){#contenido .campos-cb{grid-template-columns:1fr}}
+
+#contenido .acciones-botones button[aria-pressed="true"]{background:var(--naranja);color:#111;border:2px solid var(--dorado)}
