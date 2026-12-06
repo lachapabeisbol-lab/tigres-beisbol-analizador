@@ -151,23 +151,46 @@ function textoJugador(id) {
 }
 function mostrarPartidos(c) {
   const js = jugadoresTigres();
+  const pruebas = datos.partidos.filter(p => p.esPrueba === true);
   c.innerHTML = "<h2>Partidos</h2>" +
     '<form id="formPartido"><label>Rival <input id="rivalPartido" required></label>' +
     '<label>Fecha <input id="fechaPartido" type="date" required></label>' +
     '<label>Entradas <input id="entradasPartido" type="number" min="1" max="20" value="9"></label>' +
+    '<label class="aviso-prueba"><input id="nuevoEsPrueba" type="checkbox"> Crear como partido de PRUEBA</label>' +
     "<fieldset><legend>Participantes Tigres</legend>" +
     js.map(j => '<label><input type="checkbox" name="participantes" value="' + escapar(j.id) + '" checked> ' + escapar(j.nombre) + "</label>").join("") +
-    '</fieldset><button type="submit">Crear partido</button></form><h3>Partidos registrados</h3>' +
-    datos.partidos.map(p => '<article><b>Tigres vs. ' + escapar(p.rival) + '</b><p>' + escapar(p.fecha) + ' · ' + (p.estado==="finalizado"?"Finalizado":"En curso") + '</p><p>Marcador: ' + (p.carrerasTigres||0) + " - " + (p.carrerasRival||0) + '</p><button data-abrir-partido="' + escapar(p.id) + '">Abrir</button> <button class="boton-anotacion-rapida" data-anotar-partido="' + escapar(p.id) + '">⚾ Anotación rápida</button>' +
+    '</fieldset><button type="submit">Crear partido</button></form>' +
+    '<section class="gestion-pruebas"><h3>Partidos de prueba</h3><p>Solo se borrarán los partidos que estén marcados expresamente como prueba. Los partidos originales quedan protegidos.</p><p><b>' + pruebas.length + '</b> partido(s) marcado(s) como prueba.</p><button type="button" id="borrarPartidosPrueba" ' + (pruebas.length ? "" : "disabled") + '>Borrar partidos de prueba</button></section>' +
+    '<h3>Partidos registrados</h3>' +
+    datos.partidos.map(p => '<article><b>Tigres vs. ' + escapar(p.rival) + '</b> ' + (p.esPrueba ? '<strong class="etiqueta-prueba">PRUEBA</strong>' : '<strong class="etiqueta-original">ORIGINAL</strong>') +
+      '<p>' + escapar(p.fecha) + ' · ' + (p.estado==="finalizado"?"Finalizado":"En curso") + '</p><p>Marcador: ' + (p.carrerasTigres||0) + " - " + (p.carrerasRival||0) + '</p>' +
+      '<label><input type="checkbox" data-marcar-prueba="' + escapar(p.id) + '" ' + (p.esPrueba ? "checked" : "") + '> Marcar como partido de prueba</label><br>' +
+      '<button data-abrir-partido="' + escapar(p.id) + '">Abrir</button> <button class="boton-anotacion-rapida" data-anotar-partido="' + escapar(p.id) + '">⚾ Anotación rápida</button>' +
       (p.estado==="finalizado"?"":' <button data-finalizar-partido="' + escapar(p.id) + '">Finalizar</button>') + "</article>").join("") || "<p>Aún no hay partidos.</p>";
   document.getElementById("fechaPartido").value = new Date().toISOString().slice(0,10);
   document.getElementById("formPartido").onsubmit = ev => {
     ev.preventDefault();
     const p={id:nuevoId(),rival:document.getElementById("rivalPartido").value.trim(),fecha:document.getElementById("fechaPartido").value,
       entradas:Number(document.getElementById("entradasPartido").value)||9,estado:"en_curso",
+      esPrueba:document.getElementById("nuevoEsPrueba").checked,
       carrerasTigres:0,carrerasRival:0,
       participantesTigres:[...c.querySelectorAll('[name="participantes"]:checked')].map(x=>x.value),eventos:[],ajustesDT:[]};
     if(!p.rival)return; datos.partidos.push(p); if(guardarDatos())mostrarPartidos(c);
+  };
+  c.querySelectorAll("[data-marcar-prueba]").forEach(ch=>ch.onchange=()=>{
+    const p=datos.partidos.find(x=>x.id===ch.dataset.marcarPrueba);
+    if(!p)return;
+    if(ch.checked && !confirm("¿Marcar este partido como PRUEBA? Solo así podrá incluirse al borrado de pruebas.")){mostrarPartidos(c);return;}
+    p.esPrueba=ch.checked;
+    if(guardarDatos())mostrarPartidos(c);
+  });
+  const borrar=document.getElementById("borrarPartidosPrueba");
+  if(borrar)borrar.onclick=()=>{
+    const ids=datos.partidos.filter(p=>p.esPrueba===true).map(p=>p.id);
+    if(!ids.length)return;
+    if(!confirm("Se borrarán "+ids.length+" partido(s) marcados como PRUEBA y sus acciones asociadas. Los partidos originales no se tocarán. ¿Continuar?"))return;
+    datos.partidos=datos.partidos.filter(p=>p.esPrueba!==true);
+    if(guardarDatos())mostrarPartidos(c);
   };
   c.querySelectorAll("[data-abrir-partido]").forEach(b=>b.onclick=()=>mostrarDetallePartido(c,datos.partidos.find(p=>p.id===b.dataset.abrirPartido)));
   c.querySelectorAll("[data-anotar-partido]").forEach(b=>b.onclick=()=>mostrarAnotacion(c,b.dataset.anotarPartido));
