@@ -34,7 +34,8 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq webp
           dwebp "assets/tigres-presentacion(2).webp" -o /tmp/tigres-analizador.png
-          dwebp "assets/tigres-neon-icon.webp" -o /tmp/tigres-narrador.png
+          base64 -d android/tigres-neon-icon.webp.b64 > /tmp/tigres-neon-icon.webp
+          dwebp /tmp/tigres-neon-icon.webp -o /tmp/tigres-narrador.png
           python3 -m pip install --quiet --break-system-packages Pillow
           python3 - <<'PY'
           from PIL import Image, ImageOps
