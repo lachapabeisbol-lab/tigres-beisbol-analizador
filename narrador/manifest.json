@@ -16,10 +16,16 @@
   ],
   "icons": [
     {
-      "src": "icono-narrador.svg",
+      "src": "../assets/tigres-neon-icon.webp",
       "sizes": "512x512",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "type": "image/webp",
+      "purpose": "any"
+    },
+    {
+      "src": "../assets/tigres-neon-icon.webp",
+      "sizes": "512x512",
+      "type": "image/webp",
+      "purpose": "maskable"
     }
   ]
 }
