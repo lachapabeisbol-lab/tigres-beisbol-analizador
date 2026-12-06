@@ -419,3 +419,11 @@ body {
 .etiqueta-prueba{display:inline-block;margin-left:6px;padding:3px 7px;border-radius:6px;background:#9b3d16;color:#fff;font-size:11px}
 .etiqueta-original{display:inline-block;margin-left:6px;padding:3px 7px;border-radius:6px;background:#23452c;color:#fff;font-size:11px}
 .aviso-prueba{display:block;padding:10px;border:1px dashed #f07818;border-radius:8px;color:#fff}
+
+
+/* Interpretación automática de jugadas dentro de Anotación */
+.interpretacion-local{margin:16px 0;padding:13px;border:1px solid var(--naranja);border-left:4px solid var(--dorado);border-radius:9px;background:#171717;color:#fff}
+.interpretacion-local h3{color:var(--dorado)}
+.interpretacion-local label{display:grid;gap:7px;color:var(--dorado)}
+.interpretacion-local textarea{width:100%;min-height:76px;padding:10px;border:1px solid #666;border-radius:7px;background:#101010;color:#fff;font:inherit}
+.interpretacion-local #resultadoInterpretacion{margin-top:10px;padding:9px;background:#202020;border-radius:7px}
