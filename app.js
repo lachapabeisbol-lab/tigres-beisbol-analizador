@@ -192,7 +192,7 @@ function mostrarDetallePartido(c,p) {
   document.getElementById("volverPartidos").onclick=()=>mostrarPartidos(c);
 }
 const TIPOS_EVENTO=[
- ["single","Hit sencillo (+1 MVP)"],["double","Doble (+1 MVP)"],["triple","Triple (+1 MVP)"],["home_run","Jonrón (+1 MVP)"],
+ ["plate_appearance","Comparecencia · conteo y lanzamientos (MVP automático)"],["single","Hit sencillo (+1 MVP)"],["double","Doble (+1 MVP)"],["triple","Triple (+1 MVP)"],["home_run","Jonrón (+1 MVP)"],
  ["walk","Base por bolas (+2 MVP)"],["intentional_walk","Base intencional (+1 MVP)"],["hit_by_pitch","Golpeado (+1 MVP)"],["strikeout","Ponche (-1 MVP)"],
  ["out","Out normal (0 MVP)"],["productive_out","Out productivo (+1 MVP)"],["sacrifice_fly","Fly sacrificio (+1 MVP)"],
  ["sacrifice_bunt","Toque sacrificio (+1 MVP)"],["stolen_base","Base robada (+1 MVP)"],["caught_stealing","Cogido robando (-3 MVP)"],
@@ -297,6 +297,14 @@ function mostrarAnotacion(c,partidoId) {
       if(tipo==="rival_run_scored")p.carrerasRival=(Number(p.carrerasRival)||0)+cantidad;
       if(guardarDatos()){cantidad=1;accionPendiente=null;pintar();}
     };
+    c.querySelectorAll("[data-quitar]").forEach(b=>b.onclick=()=>{
+      if(!confirm("¿Quitar esta acción?"))return;
+      const ev=p.eventos.find(x=>x.id===b.dataset.quitar);
+      if(ev&&ev.tipo==="run_scored")p.carrerasTigres=Math.max(0,(Number(p.carrerasTigres)||0)-(Number(ev.cantidad)||1));
+      if(ev&&ev.tipo==="rival_run_scored")p.carrerasRival=Math.max(0,(Number(p.carrerasRival)||0)-(Number(ev.cantidad)||1));
+      p.eventos=p.eventos.filter(x=>x.id!==b.dataset.quitar);
+      if(guardarDatos())pintar();
+    });
     const volver=document.getElementById("verMvp");
     if(volver)volver.onclick=()=>mostrarDetallePartido(c,p);
   }
