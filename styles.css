@@ -397,3 +397,13 @@ body {
   font-weight: 700;
   white-space: nowrap;
 }
+
+#contenido .contador-cantidad{display:flex;align-items:center;justify-content:center;gap:22px;margin:10px 0 18px;padding:8px;border:1px solid var(--naranja);border-radius:10px;background:#17120e}
+#contenido .contador-cantidad button{width:76px;height:58px;font-size:30px;background:#352315;border:2px solid var(--naranja)}
+#contenido .contador-cantidad output{min-width:55px;text-align:center;font-size:26px;font-weight:800;color:var(--dorado)}
+#contenido .registro-cb{margin:18px 0;padding:14px;border:1px solid var(--naranja);border-left:5px solid var(--dorado);border-radius:10px;background:#171717}
+#contenido .campos-cb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+#contenido .exencion-cb{display:flex;align-items:center;gap:8px}
+#contenido .exencion-cb input{width:auto}
+#contenido #confirmarAccion{display:block;width:100%;min-height:58px;background:var(--naranja);color:#111;border:2px solid var(--dorado);font-size:17px;margin:12px 0}
+@media(max-width:520px){#contenido .campos-cb{grid-template-columns:1fr}}
