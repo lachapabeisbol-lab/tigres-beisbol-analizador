@@ -18,3 +18,12 @@
 .encabezado-titulo { min-width: 0; }
 .titulo-linea { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
 .version-narrador { display: inline-block; color: var(--gold); border: 1px solid var(--orange); border-radius: 6px; padding: 4px 7px; font-size: 12px; font-weight: 700; white-space: nowrap; background: #21170f; }
+
+#panelRapido{border-left:5px solid var(--gold)}
+#panelRapido .contador-narrador{display:grid;grid-template-columns:1fr 58px 55px 58px;align-items:center;gap:8px;margin:14px 0;padding:12px;border:1px solid var(--orange);border-radius:9px;background:#17120e}
+#panelRapido .contador-narrador button{font-size:26px;min-height:54px}
+#panelRapido .contador-narrador output{text-align:center;font-size:24px;font-weight:800;color:var(--gold)}
+#panelRapido .conteo-narrador{padding:12px;border:1px solid var(--orange);border-radius:9px;background:#171717}
+#panelRapido .conteo-narrador label{margin:8px 0}
+#panelRapido .exencion-narrador{display:flex;align-items:center;gap:8px}
+#panelRapido .exencion-narrador input{width:auto}
