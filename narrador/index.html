@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header><img src="icono-narrador.svg" alt="Tigres Narrador"><div class="encabezado-titulo"><div class="titulo-linea"><h1>TIGRES NARRADOR</h1></div><p>Registro independiente de jugadas</p><strong class="version-narrador-visible">TIGRES NARRADOR · v0.0.4</strong></div></header>
+<header><img src="icono-narrador.svg" alt="Tigres Narrador"><div class="encabezado-titulo"><div class="titulo-linea"><h1>TIGRES NARRADOR</h1></div><p>Registro independiente de jugadas</p><strong class="version-narrador-visible" style="display:inline-block!important;visibility:visible!important;opacity:1!important;margin-top:9px!important;padding:7px 13px!important;color:#ffd36a!important;background:#21170f!important;border:2px solid #f07818!important;border-radius:8px!important;font-size:16px!important;font-weight:900!important;letter-spacing:.5px!important">NARRADOR · v0.0.5</strong></div></header>
 
 <main>
 <section class="intro"><h2>Narrar el partido</h2><p>Escribe cada jugada. Se conserva el relato original y la propuesta; nada modifica las estadísticas oficiales hasta que el DT lo valide en Administración.</p><span id="estadoConexion">Modo local disponible</span></section>
@@ -23,7 +23,7 @@
 <div id="datosPartido"><p>Aún no hay un partido seleccionado.</p></div>
 </section>
 <section class="panel" id="panelNarracion" hidden>
-<h2>2. Registro individual del jugador</h2>
+<h2>3. Relato escrito e interpretación automática</h2>
 <p>Registra un jugador sin completar el partido. Cada comparecencia ofensiva y cada intervención defensiva se guardan por separado.</p>
 <label>Jugador que se va a analizar<input id="jugadorRegistro" list="listaJugadores" placeholder="Nombre del jugador"><datalist id="listaJugadores"></datalist></label>
 <label>Área del registro<select id="areaRegistro"><option value="ofensiva">Ofensiva · comparecencia al bate</option><option value="defensiva">Defensiva · intervención en el terreno</option></select></label>
@@ -33,7 +33,7 @@
 <button class="principal" id="guardarJugada">Guardar jugada como borrador</button>
 </section>
 <section class="panel" id="panelRapido">
-<h2>3. Anotación rápida</h2>
+<h2>2. Panel de anotación</h2>
 <p>Registra una acción sin dictar. Las carreras quedan asociadas a los nombres indicados y se guardan como borradores para revisión del DT.</p>
 <p><b>Grupo de acciones</b></p><div class="grupos-rapidos"><button type="button" data-grupo-rapido="Bateo" aria-pressed="true">Bateo</button><button type="button" data-grupo-rapido="Defensa">Defensa</button><button type="button" data-grupo-rapido="Pitcheo">Pitcheo</button></div>
 <div id="accionesBotonesRapido" class="acciones-botones-rapido"></div><select id="accionRapida" hidden></select>
