@@ -771,7 +771,10 @@ window.TigresNarraciones = {
     if(tipo&&!pitcheo&&!jugadorId)return {ok:false,mensaje:"Selecciona el jugador Tigres."};
     if(tipo){
       p.eventos=p.eventos||[];
-      p.eventos.push({id:nuevoId(),tipo,jugadorId:pitcheo?null:jugadorId,lanzadorId:pitcheo?lanzadorId:(tipo==="putout"?(lanzadorId||null):null),cantidad:1,multiplicar:true,origen:"narrador",narracionId,correccionDT:correccionDT||"",relatoOriginal:metadatos?.relatoOriginal||"",tipoBatazo:metadatos?.tipoBatazo||"",dureza:metadatos?.dureza||"",direccion:metadatos?.direccion||"",resultadoBatazo:metadatos?.resultado||""});
+      p.eventos.push({id:nuevoId(),tipo,jugadorId:pitcheo?null:jugadorId,lanzadorId:pitcheo?lanzadorId:(tipo==="putout"?(lanzadorId||null):null),cantidad:Math.max(1,Number(metadatos?.cantidad)||1),multiplicar:true,origen:"narrador",narracionId,correccionDT:correccionDT||"",relatoOriginal:metadatos?.relatoOriginal||"",tipoBatazo:metadatos?.tipoBatazo||"",dureza:metadatos?.dureza||"",direccion:metadatos?.direccion||"",resultadoBatazo:metadatos?.resultado||""});
+      if(!pitcheo&&metadatos?.lanzamientos!=null){
+        p.eventos.push({id:nuevoId(),tipo:"plate_appearance",jugadorId,cantidad:1,multiplicar:false,bolas:Number(metadatos.bolas)||0,strikes:Number(metadatos.strikes)||0,lanzamientos:Number(metadatos.lanzamientos)||0,exencionPrimerLanzamiento:!!metadatos.exencionPrimerLanzamiento,origen:"narrador",narracionId});
+      }
       p.participantesTigres=p.participantesTigres||[];
       if(jugadorId&&!p.participantesTigres.includes(jugadorId))p.participantesTigres.push(jugadorId);
       if(tipo==="run_scored")p.carrerasTigres=(Number(p.carrerasTigres)||0)+1;
