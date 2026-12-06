@@ -148,6 +148,23 @@ $("archivoPartido").onchange=async e=>{const f=e.target.files[0];if(!f)return;tr
 $("nuevoPartido").onclick=()=>{const rival=prompt("Nombre del rival:");if(!rival)return;const fecha=prompt("Fecha del partido (AAAA-MM-DD):",new Date().toISOString().slice(0,10));if(!fecha)return;paquete={formato:"tigres-partido-narrador-v1",partido:{id:"manual-"+Date.now(),rival,fecha},jugadores:[]};pintarPartido();actualizarJugadores();pintarMapas();};
 $("relato").addEventListener("input",pintarInterpretacion);
 $("guardarJugada").onclick=()=>{if(!paquete)return;const relato=$("relato").value.trim();if(!relato){alert("Escribe la narración antes de guardar.");return;}const propuesta=interpretar(relato);const area=$("areaRegistro").value;const jugadorNombre=$("jugadorRegistro").value.trim()||propuesta.jugadorNombre||"";const zona=(relato.match(/\b(?:CF|LF|RF|SS|2B|3B|1B|P|C)\b/i)||[])[0]||propuesta.direccion||"";if(!jugadorNombre){alert("Indica el jugador antes de guardar la acción.");return;}const j={id:"nar-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),partidoId:paquete.partido.id,area,jugadorNombre,zona,narrador:$("narrador").value.trim(),relatoOriginal:relato,propuesta,estado:"pendiente",creado:new Date().toISOString()};jugadas.push(j);guardar();$("relato").value="";pintarInterpretacion();pintarJugadas();pintarMapas();};
+const gruposAccionesRapidas={
+ Bateo:[["single","Hit sencillo"],["double","Doble"],["triple","Triple"],["home_run","Jonrón"],["walk","Base por bolas"],["hit_by_pitch","Pelotazo"],["strikeout","Ponche"],["out","Out"],["ca","Carrera anotada (CA)"],["ci","Carrera impulsada (CI)"],["caci","Carrera anotada e impulsada (CA+CI)"]],
+ Defensa:[["putout","Out de fildeo"],["assist","Asistencia"],["fielding_error","Error defensivo"]],
+ Pitcheo:[["pitch_strikeout","Ponche propinado"],["pitch_hit","Hit permitido"],["pitch_walk","Base por bolas permitida"]]
+};
+let grupoRapidoActual="Bateo";
+function pintarAccionesRapidas(){
+ const select=$("accionRapida"),box=$("accionesBotonesRapido");if(!select||!box)return;
+ const items=gruposAccionesRapidas[grupoRapidoActual]||[];
+ if(!items.some(x=>x[0]===select.value))select.value=items[0]?.[0]||"";
+ select.innerHTML=Object.values(gruposAccionesRapidas).flat().map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join("");
+ if(!items.some(x=>x[0]===select.value))select.value=items[0]?.[0]||"";
+ box.innerHTML=items.map(x=>'<button type="button" data-accion-rapida="'+x[0]+'" '+(select.value===x[0]?'aria-pressed="true"':'')+'>'+x[1]+'</button>').join("");
+ document.querySelectorAll("[data-grupo-rapido]").forEach(b=>b.onclick=()=>{grupoRapidoActual=b.dataset.grupoRapido;document.querySelectorAll("[data-grupo-rapido]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));pintarAccionesRapidas();});
+ box.querySelectorAll("[data-accion-rapida]").forEach(b=>b.onclick=()=>{select.value=b.dataset.accionRapida;pintarAccionesRapidas();});
+}
+pintarAccionesRapidas();
 let cantidadRapida=1;
 $("cantidadMenosNarrador").onclick=()=>{$("cantidadNarrador").textContent=cantidadRapida=Math.max(1,cantidadRapida-1);};
 $("cantidadMasNarrador").onclick=()=>{$("cantidadNarrador").textContent=cantidadRapida=Math.min(99,cantidadRapida+1);};
@@ -156,7 +173,7 @@ function guardarAnotacionRapida(){
  const accion=$("accionRapida").value, jugador=$("jugadorRapido").value.trim(), ci=$("impulsorRapido").value.trim(), ca=$("anotadorRapido").value.trim();
   const bolas=Math.max(0,Math.min(4,Number($("bolasRapido").value)||0)),strikes=Math.max(0,Math.min(3,Number($("strikesRapido").value)||0)),lanzamientos=Math.max(1,Math.min(99,Number($("lanzamientosRapido").value)||1)),exencionPrimerLanzamiento=$("exencionRapido").checked;
  if(!jugador){alert("Indica el jugador relacionado con la acción.");return;}
- const nombres={single:"Hit sencillo",double:"Doble",triple:"Triple",home_run:"Jonrón",walk:"Base por bolas (BB)",hit_by_pitch:"Pelotazo",strikeout:"Ponche",out:"Out",ca:"Carrera anotada (CA)",ci:"Carrera impulsada (CI)",caci:"Carrera anotada e impulsada (CA+CI)"};
+ const nombres={single:"Hit sencillo",double:"Doble",triple:"Triple",home_run:"Jonrón",walk:"Base por bolas (BB)",hit_by_pitch:"Pelotazo",strikeout:"Ponche",out:"Out",ca:"Carrera anotada (CA)",ci:"Carrera impulsada (CI)",caci:"Carrera anotada e impulsada (CA+CI)",putout:"Out de fildeo",assist:"Asistencia",fielding_error:"Error defensivo",pitch_strikeout:"Ponche propinado",pitch_hit:"Hit permitido",pitch_walk:"Base por bolas permitida"};
  const esCA=["ca","caci"].includes(accion), esCI=["ci","caci"].includes(accion);
  if(esCI&&!ci){alert("Indica quién impulsó la carrera (CI).");return;}
  if(esCA&&!ca){alert("Indica quién anotó la carrera (CA).");return;}
