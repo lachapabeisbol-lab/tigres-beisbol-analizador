@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -13,20 +12,19 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-
   <header class="header">
     <img class="header-logo header-poster" src="./assets/tigres-presentacion(2).webp" alt="Tigres de Marianao BC Analizador de Béisbol. Creada por Ewy.D" width="1404" height="1536" loading="eager" decoding="async">
   </header>
-
+  <div class="version-manager" aria-label="Crédito y versión del analizador">
+    <span>Creado por Ewy.D</span>
+    <strong>Analizador v0.0.1</strong>
+  </div>
   <main id="app">
-
     <section class="welcome">
       <h2>Panel principal</h2>
       <p>Sistema de gestión y análisis de béisbol</p>
     </section>
-
     <section class="modules">
-
       <button data-module="equipos">Equipos</button>
       <button data-module="jugadores">Jugadores</button>
       <button data-module="partidos">Partidos</button>
@@ -37,21 +35,16 @@
       <button data-module="calendario">Calendario del torneo</button>
       <button data-module="respaldo">Respaldo de datos</button>
       <button data-module="narraciones">Narraciones del DT</button>
-
     </section>
-
     <section id="contenido">
       <h2>Bienvenido</h2>
       <p>Selecciona un módulo para comenzar.</p>
     </section>
-
   </main>
-
   <footer>
     <p>Tigres de Marianao BC</p>
     <p>Sistema local de béisbol</p>
   </footer>
-
   <script src="motor-estadisticas.js"></script>
   <script src="reglamento-interno.js"></script>
   <script src="reglas-mlb.js"></script>
