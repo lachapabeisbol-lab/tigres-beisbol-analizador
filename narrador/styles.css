@@ -4,3 +4,5 @@
 .encabezado-titulo{min-width:0}
 .titulo-linea{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
 .version-narrador{display:inline-block;color:var(--gold);border:1px solid var(--orange);border-radius:6px;padding:4px 7px;font-size:12px;font-weight:700;white-space:nowrap;background:#21170f}
+
+.version-narrador-visible{display:block!important;visibility:visible!important;opacity:1!important;margin-top:5px;color:#ffd36a;background:#21170f;border:1px solid #ff8a24;border-radius:6px;padding:5px 8px;width:max-content;max-width:100%;font-size:13px;font-weight:800;letter-spacing:.4px}
