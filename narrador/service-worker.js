@@ -1,5 +1,5 @@
-const CACHE="tigres-narrador-v29";
-const CORE=["./","./index.html","./styles.css","./app.js","./manifest.json","./icono-narrador.svg"];
+const CACHE="tigres-narrador-v30";
+const CORE=["./","./index.html","./styles.css","./app.js","./manifest.json","./icono-narrador.svg","../assets/tigres-neon-icon.webp"];
 
 self.addEventListener("install",event=>{
   event.waitUntil((async()=>{
