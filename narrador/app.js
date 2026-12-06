@@ -128,7 +128,7 @@ function pintarMapas(){
  const nombre=$("jugadorRegistro")?.value.trim();
  const registros=accionesDelPartido().filter(j=>!nombre||normalizar(j.jugadorNombre||j.propuesta?.jugadorNombre)===normalizar(nombre));
  const ofensivas=registros.filter(j=>j.area==="ofensiva"), defensivas=registros.filter(j=>j.area==="defensiva");
- const bloque=(titulo,items)=>'<article class="jugada"><h3>'+titulo+'</h3><p>Acciones registradas: <b>'+items.length+'</b></p>'+(items.length?'<ul>'+items.map(j=>'<li>'+esc(j.propuesta?.resultado||j.propuesta?.tipo||"Acción narrada")+' · '+esc(j.zona||j.propuesta?.direccion||"Zona no especificada")+' — '+esc(j.relatoOriginal)+'</li>').join("")+'</ul>':"<p>Sin acciones todavía.</p>")+'</article>';
+ const bloque=(titulo,items)=>'<article class="jugada"><h3>'+titulo+'</h3><p>Acciones registradas: <b>'+items.length+'</b></p><p>Lanzamientos recibidos por CB: <b>'+items.reduce((s,j)=>s+(Number(j.propuesta?.lanzamientos)||0),0)+'</b> · Comparecencias 3-2: <b>'+items.filter(j=>Number(j.propuesta?.bolas)===3&&Number(j.propuesta?.strikes)===2).length+'</b></p>'+(items.length?'<ul>'+items.map(j=>'<li>'+esc(j.propuesta?.resultado||j.propuesta?.tipo||"Acción narrada")+' · '+(j.propuesta?.bolas??"—")+"-"+(j.propuesta?.strikes??"—")+' · '+(j.propuesta?.lanzamientos??0)+' lanzamientos · '+esc(j.zona||j.propuesta?.direccion||"Zona no especificada")+' — '+esc(j.relatoOriginal)+'</li>').join("")+'</ul>':"<p>Sin acciones todavía.</p>")+'</article>';
  cont.innerHTML='<p><b>'+(nombre?esc(nombre):"Todos los jugadores registrados")+'</b></p>'+bloque("Mapa ofensivo · comparecencias al bate",ofensivas)+bloque("Mapa defensivo · intervenciones",defensivas);
 }
 $("jugadorRegistro").addEventListener("input",pintarMapas);
