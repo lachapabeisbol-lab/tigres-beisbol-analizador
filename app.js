@@ -271,7 +271,7 @@ function mostrarAnotacion(c,partidoId) {
       if(!guardarDatos())p.lanzadorActivoId=anterior;
       pintar();
     };
-    c.querySelectorAll("[data-grupo]").forEach(b=>b.onclick=()=>{grupo=b.dataset.grupo;pintar();});
+    c.querySelectorAll("[data-grupo]").forEach(b=>b.onclick=()=>{grupo=b.dataset.grupo;accionPendiente=null;pintar();});
     document.getElementById("cantidadMenos").onclick=()=>{cantidad=Math.max(1,cantidad-1);pintar();};
     document.getElementById("cantidadMas").onclick=()=>{cantidad=Math.min(99,cantidad+1);pintar();};
     c.querySelectorAll("[data-accion]").forEach(b=>b.onclick=()=>{accionPendiente=b.dataset.accion;pintar();});
