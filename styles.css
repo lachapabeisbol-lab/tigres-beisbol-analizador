@@ -1,6 +1,385 @@
 
+:root {
+  --fondo: #101010;
+  --panel: #1c1c1c;
+  --naranja: #f07818;
+  --dorado: #e8b84a;
+  --texto: #ffffff;
+  --secundario: #bbbbbb;
+}
 
-/* Identificación visible de versión del Analizador, independiente del Narrador. */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: Arial, sans-serif;
+}
+
+.header {
+  background: #080808;
+  border-bottom: 3px solid var(--naranja);
+  text-align: center;
+  padding: 25px 12px;
+}
+
+.header h1 {
+  color: var(--dorado);
+  font-size: 23px;
+  margin: 5px;
+}
+
+.header p {
+  color: var(--naranja);
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+
+main {
+  padding: 15px;
+  max-width: 750px;
+  margin: auto;
+}
+
+.welcome {
+  background: linear-gradient(135deg, #292018, #171717);
+  border: 1px solid var(--naranja);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 22px;
+}
+
+.welcome h2 {
+  color: var(--dorado);
+}
+
+.modules {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.modules button {
+  background: var(--panel);
+  color: var(--texto);
+  border: 1px solid var(--naranja);
+  border-radius: 10px;
+  min-height: 75px;
+  padding: 12px 5px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.modules button:active {
+  background: var(--naranja);
+  color: #000;
+}
+
+#contenido {
+  margin-top: 22px;
+  padding: 18px;
+  min-height: 130px;
+  background: var(--panel);
+  border-radius: 12px;
+  border-left: 4px solid var(--dorado);
+}
+
+#contenido h2 {
+  color: var(--dorado);
+}
+
+footer {
+  text-align: center;
+  padding: 20px;
+  color: var(--secundario);
+  border-top: 1px solid #333;
+  margin-top: 30px;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+
+/* Formularios y tablas de los módulos de juego */
+#contenido form { display:grid; gap:12px; margin:14px 0 22px; }
+#contenido label { display:grid; gap:6px; color:var(--dorado); font-weight:600; }
+#contenido input, #contenido select {
+  width:100%; min-width:0; min-height:42px; padding:9px 10px;
+  border:1px solid #666; border-radius:7px; background:#101010;
+  color:#fff; font:inherit;
+}
+#contenido input[type="checkbox"] { width:18px; min-height:18px; accent-color:var(--naranja); }
+#contenido fieldset { border:1px solid #555; border-radius:8px; padding:12px; }
+#contenido legend { color:var(--dorado); padding:0 6px; }
+.lista-seleccion {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  gap:8px; max-height:260px; overflow:auto;
+}
+.lista-seleccion label {
+  display:flex !important; align-items:center; gap:8px !important;
+  color:var(--texto) !important; font-weight:normal !important;
+}
+#contenido button {
+  min-height:40px; padding:9px 13px; border:1px solid var(--naranja);
+  border-radius:8px; background:#292018; color:#fff; font-weight:700;
+}
+#contenido article {
+  margin:10px 0; padding:12px; border:1px solid #484848;
+  border-radius:9px; overflow-wrap:anywhere;
+}
+.tabla-responsive {
+  width:100%; overflow-x:auto; margin:10px 0 22px;
+  -webkit-overflow-scrolling:touch;
+}
+.tabla-responsive table {
+  width:100%; min-width:720px; border-collapse:collapse; font-size:13px;
+}
+.tabla-responsive th, .tabla-responsive td {
+  padding:8px; border:1px solid #444; text-align:center; white-space:nowrap;
+}
+.tabla-responsive th { background:#302318; color:var(--dorado); }
+.tabla-responsive td:first-child, .tabla-responsive th:first-child { text-align:left; }
+@media (max-width:520px) {
+  main { padding:10px; }
+  #contenido { padding:12px; }
+  .header h1 { font-size:19px; }
+}
+
+
+/* Anotación rápida: botones visibles y cómodos en móvil */
+#contenido .boton-anotacion-rapida {
+  display: block; width: 100%; min-height: 54px; margin: 16px 0;
+  background: var(--naranja); color: #111; border: 2px solid var(--dorado);
+  font-size: 17px;
+}
+#contenido .acciones-grupo,
+#contenido .acciones-cantidad,
+#contenido .acciones-botones {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px; margin: 10px 0 18px;
+}
+#contenido .acciones-grupo button,
+#contenido .acciones-cantidad button,
+#contenido .acciones-botones button {
+  width: 100%; min-height: 48px; white-space: normal; overflow-wrap: anywhere;
+}
+#contenido .acciones-grupo button[aria-pressed="true"],
+#contenido .acciones-cantidad button[aria-pressed="true"] {
+  background: var(--naranja); color: #111; border: 2px solid var(--dorado);
+}
+#contenido .acciones-botones button {
+  min-height: 58px; background: #352315; border: 2px solid var(--naranja);
+}
+@media (min-width: 520px) {
+  #contenido .acciones-botones { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+
+/* Identidad visual Tigres: arte del equipo como textura tenue, sin tapar datos. */
+body {
+  background-color: var(--fondo);
+  background-image: linear-gradient(rgba(10,10,10,.88), rgba(10,10,10,.93)),
+    url("./assets/tigres-identidad-fondo.webp");
+  background-position: center top, center 115px;
+  background-size: cover, 300px auto;
+  background-repeat: no-repeat, repeat-y;
+  background-attachment: fixed, fixed;
+}
+.header {
+  position: relative;
+  background: linear-gradient(rgba(5,5,5,.94), rgba(5,5,5,.88)),
+    url("./assets/tigres-identidad-fondo.webp") center 18% / 300px auto no-repeat;
+}
+.header::before {
+  content: "";
+  display: block;
+  width: 62px;
+  height: 62px;
+  margin: 0 auto 8px;
+  background: url("./assets/tigres-neon-icon.webp") center / contain no-repeat;
+  filter: drop-shadow(0 0 7px rgba(240,120,24,.45));
+}
+#contenido {
+  position: relative;
+  background: rgba(24,24,24,.91);
+  border: 1px solid rgba(232,184,74,.35);
+  border-left: 4px solid var(--dorado);
+  overflow: hidden;
+}
+#contenido::after {
+  content: "";
+  display: block;
+  height: 92px;
+  margin: 22px -8px -8px;
+  background: linear-gradient(rgba(16,16,16,.18), rgba(16,16,16,.45)),
+    url("./assets/tigres-identidad-fondo.webp") center 78% / 220px auto no-repeat;
+  opacity: .62;
+  pointer-events: none;
+}
+
+
+/* El logotipo sustituye el título textual del encabezado principal. */
+.header::before { display: none; content: none; }
+.header {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 170px;
+  padding: 12px 16px;
+}
+.header-logo {
+  display: block;
+  width: min(100%, 250px);
+  height: auto;
+  max-height: 250px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 9px rgba(240,120,24,.42));
+}
+@media (max-width: 520px) {
+  .header { min-height: 145px; padding: 8px 12px; }
+  .header-logo { width: min(100%, 215px); }
+}
+
+
+/* Refuerzo de visibilidad del logotipo principal en Android y escritorio. */
+.header .header-logo {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  width: min(88vw, 270px) !important;
+  height: auto !important;
+  max-height: 270px !important;
+  object-fit: contain;
+  margin: 0 auto;
+  position: relative;
+  z-index: 2;
+}
+
+
+/* Encabezado principal: logotipo y nombre siempre visibles. */
+.header {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 7px !important;
+  min-height: 0 !important;
+  padding: 16px 12px 18px !important;
+  text-align: center !important;
+}
+.header .header-logo {
+  display: block !important;
+  width: min(42vw, 155px) !important;
+  height: auto !important;
+  max-height: 155px !important;
+  object-fit: contain !important;
+  margin: 0 auto 4px !important;
+}
+.header h1 {
+  display: block !important;
+  color: var(--dorado) !important;
+  font-size: clamp(18px, 5vw, 25px) !important;
+  line-height: 1.2 !important;
+  font-weight: 800 !important;
+  letter-spacing: .7px !important;
+  margin: 0 !important;
+  text-align: center !important;
+}
+.header p {
+  display: block !important;
+  color: var(--naranja) !important;
+  font-size: clamp(13px, 3.8vw, 17px) !important;
+  line-height: 1.25 !important;
+  font-weight: 800 !important;
+  letter-spacing: 1.5px !important;
+  margin: 0 !important;
+  text-align: center !important;
+}
+
+
+/* Presentación de identidad: nombre arriba, emblema protagonista y crédito debajo. */
+.header {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 8px !important;
+  min-height: 0 !important;
+  padding: 18px 12px 20px !important;
+  text-align: center !important;
+}
+.header h1 {
+  display: block !important;
+  color: var(--dorado) !important;
+  font-size: clamp(19px, 5.2vw, 27px) !important;
+  line-height: 1.15 !important;
+  font-weight: 900 !important;
+  letter-spacing: .8px !important;
+  margin: 0 !important;
+  text-align: center !important;
+  text-shadow: 0 0 10px rgba(232,184,74,.28);
+}
+.header .header-subtitle {
+  display: block !important;
+  color: var(--naranja) !important;
+  font-size: clamp(14px, 4vw, 18px) !important;
+  line-height: 1.2 !important;
+  font-weight: 900 !important;
+  letter-spacing: 1.7px !important;
+  margin: 0 0 5px !important;
+  text-align: center !important;
+}
+.header .header-logo {
+  display: block !important;
+  width: min(76vw, 300px) !important;
+  height: auto !important;
+  max-height: 300px !important;
+  object-fit: contain !important;
+  margin: 0 auto 2px !important;
+  filter: drop-shadow(0 0 13px rgba(240,120,24,.58)) !important;
+}
+.header .header-credit {
+  display: block !important;
+  color: var(--dorado) !important;
+  font-size: 13px !important;
+  line-height: 1.2 !important;
+  font-weight: 600 !important;
+  letter-spacing: 1px !important;
+  margin: 3px 0 0 !important;
+  text-align: center !important;
+  opacity: .9;
+}
+
+
+/* Cartel oficial de presentación y nuevo icono de acceso directo. */
+.header {
+  display: block !important;
+  width: 100%;
+  min-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 auto;
+  background: #050505 !important;
+  border-bottom: 3px solid var(--naranja);
+  overflow: hidden;
+}
+.header .header-poster {
+  display: block !important;
+  width: 100% !important;
+  max-width: 760px !important;
+  max-height: none !important;
+  height: auto !important;
+  margin: 0 auto !important;
+  object-fit: contain !important;
+  filter: none !important;
+}
+
+/* Versión visible del Analizador, conservando el diseño oscuro original. */
 .version-manager {
   display: flex;
   justify-content: space-between;
@@ -10,6 +389,7 @@
   margin: 0 auto;
   padding: 7px 14px;
   color: var(--secundario);
+  background: #080808;
   font-size: 12px;
 }
 .version-manager strong {
