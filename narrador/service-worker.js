@@ -1,4 +1,4 @@
-const CACHE="tigres-narrador-v16";
+const CACHE="tigres-narrador-v17";
 const FILES=["./","./index.html","./styles.css","./app.js","./vendor/vosk.js","./model/vosk-model-small-es-0.42.tar.gz","./manifest.json","./icono-narrador.svg","../assets/tigres-icono-512(2).webp"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith("tigres-narrador-")&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
