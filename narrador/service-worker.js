@@ -1,4 +1,4 @@
-const CACHE="tigres-narrador-v32";
+const CACHE="tigres-narrador-v33";
 const CORE=[
   "./","./index.html","./styles.css","./app.js","./manifest.json","./icono-narrador.svg",
   "../styles.css","../assets/tigres-presentacion(2).webp","../assets/tigres-neon-icon.webp"
