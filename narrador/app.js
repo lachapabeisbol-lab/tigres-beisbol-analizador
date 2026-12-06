@@ -171,13 +171,13 @@ $("cantidadMasNarrador").onclick=()=>{$("cantidadNarrador").textContent=cantidad
 function guardarAnotacionRapida(){
  if(!paquete){alert("Importa o crea primero la ficha del partido.");return;}
  const accion=$("accionRapida").value, jugador=$("jugadorRapido").value.trim(), ci=$("impulsorRapido").value.trim(), ca=$("anotadorRapido").value.trim();
-  const bolas=Math.max(0,Math.min(4,Number($("bolasRapido").value)||0)),strikes=Math.max(0,Math.min(3,Number($("strikesRapido").value)||0)),lanzamientos=Math.max(1,Math.min(99,Number($("lanzamientosRapido").value)||1)),exencionPrimerLanzamiento=$("exencionRapido").checked;
+  const bolas=Math.max(0,Math.min(4,Number($("bolasRapido").value)||0)),strikes=Math.max(0,Math.min(3,Number($("strikesRapido").value)||0)),lanzamientos=Math.max(1,Math.min(99,Number($("lanzamientosRapido").value)||1));
  if(!jugador){alert("Indica el jugador relacionado con la acción.");return;}
  const nombres={single:"Hit sencillo",double:"Doble",triple:"Triple",home_run:"Jonrón",walk:"Base por bolas (BB)",hit_by_pitch:"Pelotazo",strikeout:"Ponche",out:"Out",ca:"Carrera anotada (CA)",ci:"Carrera impulsada (CI)",caci:"Carrera anotada e impulsada (CA+CI)",putout:"Out de fildeo",assist:"Asistencia",fielding_error:"Error defensivo",pitch_strikeout:"Ponche propinado",pitch_hit:"Hit permitido",pitch_walk:"Base por bolas permitida"};
  const esCA=["ca","caci"].includes(accion), esCI=["ci","caci"].includes(accion);
  if(esCI&&!ci){alert("Indica quién impulsó la carrera (CI).");return;}
  if(esCA&&!ca){alert("Indica quién anotó la carrera (CA).");return;}
- const propuesta={tipo:accion,jugadorNombre:jugador,resultado:nombres[accion],carrerasImpulsadas:esCI?cantidadRapida:0,carrerasAnotadas:esCA?cantidadRapida:0,impulsorNombre:esCI?ci:"",anotadores:esCA?Array(cantidadRapida).fill(ca):[],anotaJugador:esCA&&normalizar(ca)===normalizar(jugador),cantidad:cantidadRapida,bolas,strikes,lanzamientos,exencionPrimerLanzamiento,observaciones:"Anotación rápida guardada como borrador; pendiente de validación del DT.",metodo:"anotacion-rapida"};
+ const propuesta={tipo:accion,jugadorNombre:jugador,resultado:nombres[accion],carrerasImpulsadas:esCI?cantidadRapida:0,carrerasAnotadas:esCA?cantidadRapida:0,impulsorNombre:esCI?ci:"",anotadores:esCA?Array(cantidadRapida).fill(ca):[],anotaJugador:esCA&&normalizar(ca)===normalizar(jugador),cantidad:cantidadRapida,bolas,strikes,lanzamientos ,exencionPrimerLanzamiento:false,observaciones:"Anotación rápida guardada como borrador; pendiente de validación del DT.",metodo:"anotacion-rapida"};
  const relato="Anotación rápida: "+nombres[accion]+". Jugador: "+jugador+(esCI?". CI impulsada por: "+ci:"")+(esCA?". CA anotada por: "+ca:"");
  jugadas.push({id:"nar-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),partidoId:paquete.partido.id,area:"ofensiva",jugadorNombre:jugador,zona:"",narrador:$("narrador").value.trim(),relatoOriginal:relato,propuesta,estado:"pendiente",creado:new Date().toISOString()});
  guardar();pintarJugadas();pintarMapas();cantidadRapida=1;$("cantidadNarrador").textContent="1";$("jugadorRapido").value="";$("impulsorRapido").value="";$("anotadorRapido").value="";
