@@ -15,7 +15,7 @@
 <header><img src="icono-narrador.svg" alt="Tigres Narrador"><div class="encabezado-titulo"><div class="titulo-linea"><h1>TIGRES NARRADOR</h1></div><p>Registro independiente de jugadas</p><strong class="version-narrador-visible">TIGRES NARRADOR · v0.0.3</strong></div></header>
 
 <main>
-<section class="intro"><h2>Narrar el partido</h2><p>Graba o escribe cada jugada. Se conserva el relato original y la propuesta; nada modifica las estadísticas oficiales hasta que el DT lo valide en Administración.</p><span id="estadoConexion">Modo local disponible</span></section>
+<section class="intro"><h2>Narrar el partido</h2><p>Escribe cada jugada. Se conserva el relato original y la propuesta; nada modifica las estadísticas oficiales hasta que el DT lo valide en Administración.</p><span id="estadoConexion">Modo local disponible</span></section>
 <section class="panel">
 <h2>1. Partido</h2>
 <div class="acciones"><button id="importarPartido">Importar partido de Administración</button><button id="nuevoPartido">Crear ficha manual</button></div>
@@ -29,10 +29,6 @@
 <label>Área del registro<select id="areaRegistro"><option value="ofensiva">Ofensiva · comparecencia al bate</option><option value="defensiva">Defensiva · intervención en el terreno</option></select></label>
 <label>Nombre del narrador<input id="narrador" placeholder="Quién está narrando"></label>
 <label>Relato de esta acción<textarea id="relato" rows="4" placeholder="Describe una sola comparecencia al bate o una intervención defensiva."></textarea></label>
-<div class="acciones"><button id="iniciarVoz">🎙️ Dictar online</button><button id="detenerVoz" disabled>Detener online</button></div>
-<div class="acciones"><button id="iniciarVosk">🎙️ Dictar offline (Vosk)</button><button id="detenerVosk" disabled>Detener offline</button></div>
-<p id="estadisticaVoz" aria-live="polite">Sin prueba de reconocimiento iniciada.</p>
-<p id="estadoVoz" aria-live="polite">Online usa el servicio de voz del navegador. Offline usa Vosk y el modelo español almacenado localmente.</p>
 <h3>Interpretación automática de esta acción</h3><div id="propuestaAutomatica" class="jugada">Escribe o dicta una jugada para generar su interpretación automáticamente.</div>
 <button class="principal" id="guardarJugada">Guardar jugada como borrador</button>
 </section>
@@ -41,6 +37,8 @@
 <p>Registra una acción sin dictar. Las carreras quedan asociadas a los nombres indicados y se guardan como borradores para revisión del DT.</p>
 <label>Acción<select id="accionRapida"><option value="single">Hit sencillo</option><option value="double">Doble</option><option value="triple">Triple</option><option value="home_run">Jonrón</option><option value="walk">Base por bolas (BB)</option><option value="hit_by_pitch">Pelotazo</option><option value="strikeout">Ponche</option><option value="out">Out</option><option value="ca">Carrera anotada (CA)</option><option value="ci">Carrera impulsada (CI)</option><option value="caci">Carrera anotada e impulsada (CA+CI)</option></select></label>
 <label>Jugador relacionado con la acción<input id="jugadorRapido" list="listaJugadores" placeholder="Nombre del jugador"></label>
+<div class="contador-narrador"><b>Cantidad</b><button type="button" id="cantidadMenosNarrador">−</button><output id="cantidadNarrador">1</output><button type="button" id="cantidadMasNarrador">+</button></div>
+<div class="conteo-narrador"><h3>Conteo de la comparecencia</h3><label>Bolas<input id="bolasRapido" type="number" min="0" max="4" value="0"></label><label>Strikes<input id="strikesRapido" type="number" min="0" max="3" value="0"></label><label>Lanzamientos recibidos<input id="lanzamientosRapido" type="number" min="1" max="99" value="1"></label><label class="exencion-narrador"><input id="exencionRapido" type="checkbox"> El DT orientó a batear al primer lanzamiento</label></div>
 <label>Quién impulsa la carrera · CI<input id="impulsorRapido" list="listaJugadores" placeholder="Nombre del impulsor"></label>
 <label>Quién anota la carrera · CA<input id="anotadorRapido" list="listaJugadores" placeholder="Nombre del anotador"></label>
 <button class="principal" id="guardarRapido">Guardar anotación rápida como borrador</button>
@@ -56,6 +54,5 @@
 </section>
 </main>
 <footer>Tigres Narrador · Aplicación independiente · Funciona localmente sin conexión</footer>
-<script src="vendor/vosk.js"></script>
 <script src="app.js"></script>
 </body></html>
