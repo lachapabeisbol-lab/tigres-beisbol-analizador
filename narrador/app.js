@@ -157,9 +157,9 @@ let grupoRapidoActual="Bateo";
 function pintarAccionesRapidas(){
  const select=$("accionRapida"),box=$("accionesBotonesRapido");if(!select||!box)return;
  const items=gruposAccionesRapidas[grupoRapidoActual]||[];
- if(!items.some(x=>x[0]===select.value))select.value=items[0]?.[0]||"";
+ const anterior=select.value;
  select.innerHTML=Object.values(gruposAccionesRapidas).flat().map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join("");
- if(!items.some(x=>x[0]===select.value))select.value=items[0]?.[0]||"";
+ select.value=items.some(x=>x[0]===anterior)?anterior:(items[0]?.[0]||"");
  box.innerHTML=items.map(x=>'<button type="button" data-accion-rapida="'+x[0]+'" '+(select.value===x[0]?'aria-pressed="true"':'')+'>'+x[1]+'</button>').join("");
  document.querySelectorAll("[data-grupo-rapido]").forEach(b=>b.onclick=()=>{grupoRapidoActual=b.dataset.grupoRapido;document.querySelectorAll("[data-grupo-rapido]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));pintarAccionesRapidas();});
  box.querySelectorAll("[data-accion-rapida]").forEach(b=>b.onclick=()=>{select.value=b.dataset.accionRapida;pintarAccionesRapidas();});
