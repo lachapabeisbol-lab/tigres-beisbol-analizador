@@ -230,14 +230,14 @@ function interpretarTextoPartido(relato, roster) {
   const original=String(relato||"").trim(), limpio=original.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
   const resumen=original.match(/^\s*(.*?)\s+(\d+)\s*[-–]\s*(\d+)\b/i);
   const nombreJugador=(original.match(/^\s*(.*?)\s+(?:\d+\s*[-–]\s*\d+|al\s+bate|conecta|pega|batea)/i)||[])[1]||"";
-  const jugador=(roster||[]).find(j=>j.nombre&&nombreJugador&&j.nombre.toLowerCase().includes(nombreJugador.toLowerCase()))?.nombre||(resumen?resumen[1].trim():nombreJugador.trim());
+  const jugador=(roster||[]).find(j=>j.nombre&&nombreJugador&&j.nombre.toLowerCase().includes(nombreJugador.toLowerCase()))?.nombre||(resumen?resumen[1].replace(/[,;:|]+$/,"").trim():nombreJugador.trim());
   const bb=(limpio.match(/\b(?:bb|base por bolas|boleto)\b/g)||[]).length,pel=(limpio.match(/\bpelotazos?\b/g)||[]).length,hits=(limpio.match(/\b(?:hit|imparable|sencillo|doble|triple|jonron|cuadrangular)\b/g)||[]).length,outs=(limpio.match(/\b(?:out|ponche|strikeout|retirado)\b/g)||[]).length;
   let accion="No identificada";if(/jonron|cuadrangular|vuelacerca/.test(limpio))accion="Jonrón";else if(/doble/.test(limpio))accion="Doble";else if(/triple/.test(limpio))accion="Triple";else if(/base por bolas|\bbb\b|boleto/.test(limpio))accion="Base por bolas";else if(/pelotazo|golpeado por/.test(limpio))accion="Pelotazo";else if(/ponche|strikeout/.test(limpio))accion="Ponche";else if(/error/.test(limpio))accion="Error";else if(/hit|imparable|sencillo/.test(limpio))accion="Hit sencillo";else if(/roba|base robada/.test(limpio))accion="Base robada";else if(/out|retirado/.test(limpio))accion="Out";
   let ci=Number((limpio.match(/\bci\s*[:=]?\s*(\d+)/)||[])[1]||0),ca=Number((limpio.match(/\bca\s*[:=]?\s*(\d+)/)||[])[1]||0);
   const mci=limpio.match(/(?:impulsa|impulso|remolca|remolco)\s+(?:(\d+)\s+)?(?:la\s+)?carreras?/);if(mci)ci=Math.max(ci,Number(mci[1]||1));
   const mca=limpio.match(/(?:anota|anotan|anoto|anotaron|cruza el home|llega al home)\s+(?:(\d+)\s+)?(?:la\s+)?carreras?/);if(mca)ca=Math.max(ca,Number(mca[1]||1));
   const impulsor=(original.match(/(?:impulsada?s? por|remolcada?s? por|impulsor(?:a)?[: ]+)\s*([\p{L}][\p{L}\x27’-]*(?:\s+[\p{L}][\p{L}\x27’-]*)?)/iu)||[])[1]||"",anotador=(original.match(/(?:anotada?s? por|anotador(?:a)?[: ]+|anota\s+)\s*([\p{L}][\p{L}\x27’-]*(?:\s+[\p{L}][\p{L}\x27’-]*)?)/iu)||[])[1]||"";
-  return {jugador,accion,vecesAlBate:resumen?Number(resumen[2]):null,hitsDeclarados:resumen?Number(resumen[3]):null,hits,outs,bb,pelotazos:pel,ci,ca,impulsor:impulsor.trim(),anotador:anotador.trim(),nota:resumen?"BB y pelotazos son comparecencias, no veces al bate.":"Interpretación automática inicial; revisar antes de validar."};
+  return {jugador,accion,vecesAlBate:resumen?Number(resumen[2]):null,hitsDeclarados:resumen?Number(resumen[3]):null,hits,outs,flies,bb,pelotazos:pel,ci,ca,impulsor:impulsor.trim(),anotador:anotador.trim(),nota:resumen?"BB y pelotazos son comparecencias, no veces al bate.":"Interpretación automática inicial; revisar antes de validar."};
 }
 function mostrarAnotacion(c,partidoId) {
   const p=datos.partidos.find(x=>x.id===partidoId)||datos.partidos.find(x=>x.estado!=="finalizado");
