@@ -246,7 +246,7 @@ function mostrarAnotacion(c,partidoId) {
       '<p><b>Grupo de acciones</b></p><div class="acciones-grupo">'+acciones.map(x=>'<button type="button" data-grupo="'+x[0]+'" '+(grupo===x[0]?'aria-pressed="true"':'')+'>'+x[0]+'</button>').join(" ")+'</div>'+
       '<p><b>Cantidad</b></p><div class="contador-cantidad"><button type="button" id="cantidadMenos">−</button><output>'+cantidad+'</output><button type="button" id="cantidadMas">+</button></div>'+
       '<h3>ACCIONES RÁPIDAS · '+grupo+'</h3><div class="acciones-botones">'+porGrupo().map(x=>'<button type="button" data-accion="'+x[0]+'" '+(accionPendiente===x[0]?'aria-pressed="true"':'')+'>'+x[1]+' <small>('+((x[2]>0?"+":"")+x[2]+' MVP por unidad')+')</small></button>').join("")+'</div>'+
-      '<section class="registro-cb"><h3>Conteo de la comparecencia</h3><div class="campos-cb"><label>Bolas <input id="conteoBolas" type="number" min="0" max="4" value="0"></label><label>Strikes <input id="conteoStrikes" type="number" min="0" max="3" value="0"></label><label>Lanzamientos recibidos <input id="lanzamientosCB" type="number" min="1" max="99" value="1"></label></div><label class="exencion-cb"><input id="exencionPrimerLanzamiento" type="checkbox"> El DT orientó a batear al primer lanzamiento</label><button type="button" id="guardarConteoCB">Guardar conteo y lanzamientos</button></section>'+
+      '<section class="registro-cb"><h3>Conteo de la comparecencia</h3><div class="campos-cb"><label>Bolas <input id="conteoBolas" type="number" min="0" max="4" value="0"></label><label>Strikes <input id="conteoStrikes" type="number" min="0" max="3" value="0"></label><label>Lanzamientos recibidos <input id="lanzamientosCB" type="number" min="1" max="99" value="1"></label></div><button type="button" id="guardarConteoCB">Guardar conteo y lanzamientos</button></section>'+
       '<button type="button" class="boton-anotacion-rapida" id="confirmarAccion">CONFIRMAR ACCIÓN</button>'+
       '<p>Seleccionado: <b>'+(persona?escapar(persona.nombre):"Ninguno")+'</b></p>')+
       '<h3>Marcador</h3><p>Tigres '+(p.carrerasTigres||0)+' — '+(p.carrerasRival||0)+' Rival</p>'+
@@ -279,7 +279,7 @@ function mostrarAnotacion(c,partidoId) {
       const bolas=Math.max(0,Math.min(4,Number(document.getElementById("conteoBolas").value)||0));
       const strikes=Math.max(0,Math.min(3,Number(document.getElementById("conteoStrikes").value)||0));
       const lanzamientos=Math.max(1,Math.min(99,Number(document.getElementById("lanzamientosCB").value)||1));
-      const exencionPrimerLanzamiento=document.getElementById("exencionPrimerLanzamiento").checked;
+      const exencionPrimerLanzamiento=false;
       p.eventos=p.eventos||[];p.participantesTigres=p.participantesTigres||[];
       p.eventos.push({id:nuevoId(),tipo:"plate_appearance",jugadorId:personaId,cantidad:1,multiplicar:false,bolas,strikes,lanzamientos,exencionPrimerLanzamiento});
       if(!p.participantesTigres.includes(personaId))p.participantesTigres.push(personaId);
