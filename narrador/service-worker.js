@@ -1,5 +1,5 @@
-const CACHE="tigres-narrador-v21";
-const CORE=["./","./index.html","./styles.css","./app.js","./vendor/vosk.js","./manifest.json","./icono-narrador.svg"];
+const CACHE="tigres-narrador-v22";
+const CORE=["./","./index.html","./styles.css","./app.js","./manifest.json","./icono-narrador.svg"];
 
 self.addEventListener("install",event=>{
   event.waitUntil((async()=>{
@@ -9,7 +9,6 @@ self.addEventListener("install",event=>{
     }
     // El modelo de voz y la imagen auxiliar son opcionales: no deben impedir
     // que se instale una nueva versión de la interfaz.
-    try{await cache.add("./model/vosk-model-small-es-0.42.tar.gz");}catch(error){console.warn("Modelo offline no precargado",error);}
     try{await cache.add("../assets/tigres-icono-512(2).webp");}catch(error){console.warn("Imagen auxiliar no precargada",error);}
     await self.skipWaiting();
   })());
