@@ -1,5 +1,5 @@
-:root{color-scheme:dark;--bg:#101010;--panel:#202020;--orange:#f07818;--gold:#e8b84a;--muted:#bbb}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#302216,#101010 55%);color:#fff;font-family:Arial,sans-serif}header{display:flex;align-items:center;justify-content:center;gap:14px;padding:16px;background:#080808;border-bottom:3px solid var(--orange)}header img{width:74px;height:74px;object-fit:contain}h1{font-size:clamp(20px,5vw,28px);color:var(--gold);margin:0}header p{color:var(--orange);margin:5px 0 0}main{max-width:760px;margin:auto;padding:12px}.intro,.panel{background:#202020ed;border:1px solid #68401e;border-radius:12px;padding:16px;margin:14px 0}.intro{border-left:4px solid var(--gold)}h2,h3{color:var(--gold)}p{line-height:1.45}.intro span{color:#9bd69b}label{display:grid;gap:6px;margin:12px 0;color:var(--gold);font-weight:bold}input,textarea,select{width:100%;padding:11px;border-radius:7px;border:1px solid #666;background:#111;color:#fff;font:inherit}button{background:#382719;color:#fff;border:1px solid var(--orange);border-radius:8px;padding:12px;font-weight:bold;min-height:44px;cursor:pointer}.acciones{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:9px;margin:12px 0}.principal{width:100%;background:var(--orange);color:#111;border:2px solid var(--gold);margin:12px 0}.peligro{border-color:#b44}.jugada{border:1px solid #555;border-radius:8px;padding:12px;margin:10px 0;overflow-wrap:anywhere}.jugada small{color:var(--gold)}.jugada p{white-space:pre-wrap}.jugada button{margin:4px 4px 0 0}footer{text-align:center;color:var(--muted);padding:20px}button:disabled{opacity:.5}@media(max-width:480px){header img{width:58px;height:58px}.panel{padding:12px}}
 
+/* Estilos específicos del Narrador: el diseño general viene del Analizador */
 /* Versión visible del Narrador, integrada al diseño oscuro original. */
 .version-narrador-visible {
   display: inline-block !important;
@@ -47,3 +47,12 @@
 #panelRapido .conteo-narrador h3{grid-column:1/-1!important;margin:0!important}
 #panelRapido .conteo-narrador label{min-width:0!important}
 @media(max-width:420px){#panelRapido .conteo-narrador{grid-template-columns:1fr!important}#panelRapido .contador-narrador{grid-template-columns:1fr 52px 52px!important}}
+
+header.header{display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:7px!important;min-height:0!important;padding:16px 12px 18px!important;background:#080808!important;border-bottom:3px solid #f07818!important}
+header.header .header-logo{display:block!important;width:min(76vw,300px)!important;height:auto!important;max-height:300px!important;object-fit:contain!important;margin:0 auto!important}
+header.header .header-logo.header-poster{filter:drop-shadow(0 0 9px rgba(240,120,24,.42))!important}
+.version-manager{font-family:Arial,sans-serif!important}
+body{background-color:#101010!important;color:#fff!important}
+.intro,.panel{background:rgba(28,28,28,.96)!important;color:#fff!important;border:1px solid rgba(232,184,74,.35)!important;border-left:4px solid #e8b84a!important;border-radius:12px!important}
+#panelRapido{border-left:4px solid #e8b84a!important}
+button{font-family:Arial,sans-serif!important}
