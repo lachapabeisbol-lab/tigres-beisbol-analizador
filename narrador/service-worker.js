@@ -1,4 +1,4 @@
-const CACHE="tigres-narrador-v24";
+const CACHE="tigres-narrador-v25";
 const CORE=["./","./index.html","./styles.css","./app.js","./manifest.json","./icono-narrador.svg"];
 
 self.addEventListener("install",event=>{
