@@ -226,6 +226,19 @@ const TIPOS_EVENTO=[
  ["pitch_walk","Base por bolas permitida (-1 MVP)"],["pitch_strikeout","Ponche propinado (+2 MVP)"],["pitch_win","Victoria del lanzador (+2 MVP)"],["pitch_loss","Derrota del lanzador (-1 MVP)"],["scoreless_inning","Inning sin carreras (+1 MVP)"]
 ];
 
+function interpretarTextoPartido(relato, roster) {
+  const original=String(relato||"").trim(), limpio=original.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+  const resumen=original.match(/^\s*(.*?)\s+(\d+)\s*[-–]\s*(\d+)\b/i);
+  const nombreJugador=(original.match(/^\s*(.*?)\s+(?:\d+\s*[-–]\s*\d+|al\s+bate|conecta|pega|batea)/i)||[])[1]||"";
+  const jugador=(roster||[]).find(j=>j.nombre&&nombreJugador&&j.nombre.toLowerCase().includes(nombreJugador.toLowerCase()))?.nombre||(resumen?resumen[1].trim():nombreJugador.trim());
+  const bb=(limpio.match(/\b(?:bb|base por bolas|boleto)\b/g)||[]).length,pel=(limpio.match(/\bpelotazos?\b/g)||[]).length,hits=(limpio.match(/\b(?:hit|imparable|sencillo|doble|triple|jonron|cuadrangular)\b/g)||[]).length,outs=(limpio.match(/\b(?:out|ponche|strikeout|retirado)\b/g)||[]).length;
+  let accion="No identificada";if(/jonron|cuadrangular|vuelacerca/.test(limpio))accion="Jonrón";else if(/doble/.test(limpio))accion="Doble";else if(/triple/.test(limpio))accion="Triple";else if(/base por bolas|\bbb\b|boleto/.test(limpio))accion="Base por bolas";else if(/pelotazo|golpeado por/.test(limpio))accion="Pelotazo";else if(/ponche|strikeout/.test(limpio))accion="Ponche";else if(/error/.test(limpio))accion="Error";else if(/hit|imparable|sencillo/.test(limpio))accion="Hit sencillo";else if(/roba|base robada/.test(limpio))accion="Base robada";else if(/out|retirado/.test(limpio))accion="Out";
+  let ci=Number((limpio.match(/\bci\s*[:=]?\s*(\d+)/)||[])[1]||0),ca=Number((limpio.match(/\bca\s*[:=]?\s*(\d+)/)||[])[1]||0);
+  const mci=limpio.match(/(?:impulsa|impulso|remolca|remolco)\s+(?:(\d+)\s+)?(?:la\s+)?carreras?/);if(mci)ci=Math.max(ci,Number(mci[1]||1));
+  const mca=limpio.match(/(?:anota|anotan|anoto|anotaron|cruza el home|llega al home)\s+(?:(\d+)\s+)?(?:la\s+)?carreras?/);if(mca)ca=Math.max(ca,Number(mca[1]||1));
+  const impulsor=(original.match(/(?:impulsada?s? por|remolcada?s? por|impulsor(?:a)?[: ]+)\s*([\p{L}][\p{L}\x27’-]*(?:\s+[\p{L}][\p{L}\x27’-]*)?)/iu)||[])[1]||"",anotador=(original.match(/(?:anotada?s? por|anotador(?:a)?[: ]+|anota\s+)\s*([\p{L}][\p{L}\x27’-]*(?:\s+[\p{L}][\p{L}\x27’-]*)?)/iu)||[])[1]||"";
+  return {jugador,accion,vecesAlBate:resumen?Number(resumen[2]):null,hitsDeclarados:resumen?Number(resumen[3]):null,hits,outs,bb,pelotazos:pel,ci,ca,impulsor:impulsor.trim(),anotador:anotador.trim(),nota:resumen?"BB y pelotazos son comparecencias, no veces al bate.":"Interpretación automática inicial; revisar antes de validar."};
+}
 function mostrarAnotacion(c,partidoId) {
   const p=datos.partidos.find(x=>x.id===partidoId)||datos.partidos.find(x=>x.estado!=="finalizado");
   if(!p){c.innerHTML='<h2>Anotación rápida</h2><p>Primero crea un partido.</p><button id="irPartidos">Ir a Partidos</button>';document.getElementById("irPartidos").onclick=()=>mostrarPartidos(c);return;}
@@ -727,9 +740,14 @@ function mostrarRespaldo(c) {
     <h2>Respaldo de datos</h2>
     ${errorCargaDatos ? "<p role='alert'>Modo recuperación: los datos originales permanecen intactos hasta importar un respaldo válido.</p>" : ""}
     <button id="exportarDatos">Exportar respaldo JSON</button>
+    <h3>Exportar partido para Tigres Narrador</h3>
+    <p>Genera la ficha del partido seleccionado para abrirla en la aplicación Narrador. No modifica los datos originales.</p>
+    <label>Seleccionar partido
+      <select id="partidoParaNarrador">${datos.partidos.map(p => '<option value="' + escapar(p.id) + '">' + escapar(p.fecha + " · Tigres vs. " + p.rival) + '</option>').join("") || '<option value="">No hay partidos registrados</option>'}</select>
+    </label>
+    <button id="exportarPartidoNarrador" ${datos.partidos.length ? "" : "disabled"}>Exportar partido para el Narrador</button>
     <button id="importarDatos">Importar respaldo JSON</button>
-    <input id="archivoJSON" type="file"
-      accept=".json,application/json" hidden>
+    <input id="archivoJSON" type="file" accept=".json,application/json" hidden>
   `;
 
   document.getElementById("exportarDatos").onclick = () => {
@@ -759,6 +777,13 @@ enlace.download = (errorCargaDatos ? "Tigres_BC_Respaldo_Original_" : "Tigres_BC
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
+  document.getElementById("exportarPartidoNarrador").onclick = () => {
+    const partido=datos.partidos.find(p=>p.id===document.getElementById("partidoParaNarrador").value);
+    if(!partido){alert("Selecciona un partido registrado.");return;}
+    const paquete={formato:"tigres-partido-narrador-v1",partido:{id:partido.id,rival:partido.rival,fecha:partido.fecha,entradas:partido.entradas,estado:partido.estado},jugadores:(partido.participantesTigres||[]).map(id=>datos.jugadores.find(j=>j.id===id)).filter(Boolean).map(j=>({id:j.id,nombre:j.nombre,numero:j.numero||"",posicion:j.posicion||""}))};
+    const archivo=new Blob([JSON.stringify(paquete,null,2)],{type:"application/json"});const url=URL.createObjectURL(archivo),a=document.createElement("a");
+    a.href=url;a.download="Tigres_Partido_"+partido.id+"_Narrador.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  };
   document.getElementById("importarDatos").onclick = () => {
     document.getElementById("archivoJSON").click();
   };
