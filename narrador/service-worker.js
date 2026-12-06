@@ -1,5 +1,54 @@
-const CACHE="tigres-narrador-v20";
-const FILES=["./","./index.html","./styles.css","./app.js","./vendor/vosk.js","./model/vosk-model-small-es-0.42.tar.gz","./manifest.json","./icono-narrador.svg","../assets/tigres-icono-512(2).webp"];
-self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
-self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith("tigres-narrador-")&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener("fetch",e=>{if(e.request.method!=="GET")return;const u=new URL(e.request.url);if(u.origin!==self.location.origin)return;e.respondWith(caches.match(e.request).then(hit=>hit||fetch(e.request).then(r=>{if(r.ok){const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));}return r;}).catch(()=>caches.match("./index.html"))));});
+const CACHE="tigres-narrador-v21";
+const CORE=["./","./index.html","./styles.css","./app.js","./vendor/vosk.js","./manifest.json","./icono-narrador.svg"];
+
+self.addEventListener("install",event=>{
+  event.waitUntil((async()=>{
+    const cache=await caches.open(CACHE);
+    for(const file of CORE){
+      try{await cache.add(file);}catch(error){console.warn("No se pudo precargar:",file,error);}
+    }
+    // El modelo de voz y la imagen auxiliar son opcionales: no deben impedir
+    // que se instale una nueva versión de la interfaz.
+    try{await cache.add("./model/vosk-model-small-es-0.42.tar.gz");}catch(error){console.warn("Modelo offline no precargado",error);}
+    try{await cache.add("../assets/tigres-icono-512(2).webp");}catch(error){console.warn("Imagen auxiliar no precargada",error);}
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener("activate",event=>{
+  event.waitUntil((async()=>{
+    const keys=await caches.keys();
+    await Promise.all(keys.filter(key=>key.startsWith("tigres-narrador-")&&key!==CACHE).map(key=>caches.delete(key)));
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener("fetch",event=>{
+  if(event.request.method!=="GET")return;
+  const url=new URL(event.request.url);
+  if(url.origin!==self.location.origin)return;
+  const isInterfaceFile=/\\/(styles\\.css|index\\.html|app\\.js)$/.test(url.pathname);
+  if(isInterfaceFile){
+    event.respondWith((async()=>{
+      try{
+        const response=await fetch(event.request,{cache:"no-store"});
+        if(response.ok){const cache=await caches.open(CACHE);await cache.put(event.request,response.clone());}
+        return response;
+      }catch(error){
+        return (await caches.match(event.request))||Response.error();
+      }
+    })());
+    return;
+  }
+  event.respondWith((async()=>{
+    const cached=await caches.match(event.request);
+    if(cached)return cached;
+    try{
+      const response=await fetch(event.request);
+      if(response.ok){const cache=await caches.open(CACHE);await cache.put(event.request,response.clone());}
+      return response;
+    }catch(error){
+      return (await caches.match("./index.html"))||Response.error();
+    }
+  })());
+});
