@@ -33,3 +33,5 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 }
+
+// Iconos de escritorio específicos para cada variante de la aplicación.
