@@ -237,7 +237,7 @@ $("iniciarVosk").onclick=async()=>{
 };
 $("detenerVosk").onclick=async()=>{await detenerVosk();actualizarEstadoVoz("Dictado offline detenido por el usuario.");};
 
-if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));
+if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js",{updateViaCache:"none"}).then(reg=>reg.update()).catch(()=>{}));
 $("estadoConexion").textContent=navigator.onLine?"Interpretación automática local disponible; conexión actual detectada.":"Sin Internet: narración e interpretación automática disponibles en este dispositivo.";
 window.addEventListener("online",()=>{$("estadoConexion").textContent="Conexión disponible; la interpretación sigue funcionando localmente.";});window.addEventListener("offline",()=>{$("estadoConexion").textContent="Sin Internet: narración e interpretación automática disponibles.";});
 pintarPartido();actualizarJugadores();pintarInterpretacion();pintarJugadas();pintarMapas();
