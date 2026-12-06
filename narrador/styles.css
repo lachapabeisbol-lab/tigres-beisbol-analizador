@@ -31,3 +31,19 @@
 #panelRapido .grupos-rapidos,#panelRapido .acciones-botones-rapido{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:10px 0 18px}
 #panelRapido .grupos-rapidos button,#panelRapido .acciones-botones-rapido button{min-height:58px;font-size:16px;white-space:normal}
 #panelRapido .grupos-rapidos button[aria-pressed="true"],#panelRapido .acciones-botones-rapido button[aria-pressed="true"]{background:var(--orange);color:#111;border:2px solid var(--gold)}
+
+/* Panel manual del Narrador alineado con el panel del Analizador */
+#panelRapido{background:#1c1c1c!important;border:1px solid #f07818!important;border-left:4px solid #e8b84a!important;border-radius:12px!important;padding:16px!important}
+#panelRapido .grupos-rapidos{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+#panelRapido .grupos-rapidos button{min-height:58px!important;font-size:17px!important;font-weight:800!important;background:#2c2118!important;border:1px solid #f07818!important}
+#panelRapido .grupos-rapidos button[aria-pressed="true"]{background:#f07818!important;color:#111!important;border:2px solid #e8b84a!important}
+#panelRapido .acciones-botones-rapido{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+#panelRapido .acciones-botones-rapido button{min-height:58px!important;background:#352315!important;border:2px solid #f07818!important;font-size:16px!important;white-space:normal!important}
+#panelRapido .acciones-botones-rapido button[aria-pressed="true"]{background:#f07818!important;color:#111!important;border:2px solid #e8b84a!important}
+#panelRapido .contador-narrador{display:grid!important;grid-template-columns:1fr 56px 56px 56px!important;align-items:center!important;gap:8px!important;padding:10px 0!important}
+#panelRapido .contador-narrador button{font-size:22px!important;font-weight:900!important;min-height:52px!important;background:#352315!important}
+#panelRapido .contador-narrador output{font-size:22px!important;font-weight:900!important;text-align:center!important}
+#panelRapido .conteo-narrador{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;padding:12px!important;border:1px solid #68401e!important;border-radius:9px!important;background:#171717!important}
+#panelRapido .conteo-narrador h3{grid-column:1/-1!important;margin:0!important}
+#panelRapido .conteo-narrador label{min-width:0!important}
+@media(max-width:420px){#panelRapido .conteo-narrador{grid-template-columns:1fr!important}#panelRapido .contador-narrador{grid-template-columns:1fr 52px 52px!important}}
