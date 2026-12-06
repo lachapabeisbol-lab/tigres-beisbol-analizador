@@ -31,14 +31,17 @@ jobs:
 
       - name: Preparar iconos oficiales de cada aplicación
         run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq webp
+          dwebp "assets/tigres-presentacion(2).webp" -o /tmp/tigres-analizador.png
+          dwebp "assets/tigres-neon-icon.webp" -o /tmp/tigres-narrador.png
           python3 -m pip install --quiet --break-system-packages Pillow
           python3 - <<'PY'
           from PIL import Image, ImageOps
           from pathlib import Path
-          import shutil
 
           # Analizador: cartel oficial Tigres de Marianao BC enviado por el usuario.
-          poster = Image.open("assets/tigres-presentacion(2).webp").convert("RGB")
+          poster = Image.open("/tmp/tigres-analizador.png").convert("RGB")
           canvas = Image.new("RGB", (512, 512), (0, 0, 0))
           fitted = ImageOps.contain(poster, (480, 480), Image.Resampling.LANCZOS)
           canvas.paste(fitted, ((512-fitted.width)//2, (512-fitted.height)//2))
@@ -47,7 +50,7 @@ jobs:
           canvas.save(out / "ic_tigres.png", optimize=True)
 
           # Narrador: emblema de neón naranja.
-          neon = Image.open("assets/tigres-neon-icon.webp").convert("RGB")
+          neon = Image.open("/tmp/tigres-narrador.png").convert("RGB")
           neon_icon = ImageOps.fit(neon, (512, 512), method=Image.Resampling.LANCZOS)
           out = Path("android/app/src/narrador/res/drawable-nodpi")
           out.mkdir(parents=True, exist_ok=True)
