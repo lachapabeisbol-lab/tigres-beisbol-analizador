@@ -409,3 +409,13 @@ body {
 @media(max-width:520px){#contenido .campos-cb{grid-template-columns:1fr}}
 
 #contenido .acciones-botones button[aria-pressed="true"]{background:var(--naranja);color:#111;border:2px solid var(--dorado)}
+
+
+/* Gestión segura de partidos de prueba */
+.gestion-pruebas{margin:18px 0;padding:16px;border:1px solid #f07818;border-left:4px solid #f07818;border-radius:12px;background:#17110d;color:#fff}
+.gestion-pruebas h3,.gestion-pruebas p{color:#fff}
+.gestion-pruebas button{background:#a83d16;color:#fff;font-weight:800}
+.gestion-pruebas button:disabled{opacity:.45}
+.etiqueta-prueba{display:inline-block;margin-left:6px;padding:3px 7px;border-radius:6px;background:#9b3d16;color:#fff;font-size:11px}
+.etiqueta-original{display:inline-block;margin-left:6px;padding:3px 7px;border-radius:6px;background:#23452c;color:#fff;font-size:11px}
+.aviso-prueba{display:block;padding:10px;border:1px dashed #f07818;border-radius:8px;color:#fff}
