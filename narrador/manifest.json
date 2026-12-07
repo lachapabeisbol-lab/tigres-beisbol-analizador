@@ -4,7 +4,7 @@
   "short_name": "Narrador Tigres",
   "description": "Aplicación independiente para narrar partidos y transferir borradores a Administración",
   "lang": "es",
-  "start_url": "/tigres-beisbol-analizador/narrador/?source=standalone",
+  "start_url": "/tigres-beisbol-analizador/narrador/",
   "scope": "/tigres-beisbol-analizador/narrador/",
   "display": "standalone",
   "orientation": "portrait",
