@@ -92,20 +92,20 @@ function interpretar(relato){
  if(bateador){let nombre=bateador[1].trim().replace(/\s+(conecta|pega|da|bate|recibe|se|falla).*$/i,"").trim();const roster=(paquete?.jugadores||[]);const exact=roster.find(j=>normalizar(j.nombre)===normalizar(nombre));const parcial=roster.find(j=>normalizar(j.nombre).startsWith(normalizar(nombre))||normalizar(nombre).startsWith(normalizar(j.nombre)));p.jugadorNombre=(exact||parcial)?.nombre||nombre;}
  if(/roletazo|rolling|rodado/.test(t))p.tipoBatazo="Roletazo";
  else if(/linea|lineazo/.test(t))p.tipoBatazo="Línea";
- else if(/\\bfly\\b|elevado|globo/.test(t))p.tipoBatazo="Fly";
+ else if(/\bfly\b|elevado|globo/.test(t))p.tipoBatazo="Fly";
  if(/dur[oa]|fuerte|solido|con fuerza/.test(t))p.dureza="Dura";
  else if(/suave|despacio|debil/.test(t))p.dureza="Suave";
- if(/jardin derecho|right field|\\brf\\b|hacia primera/.test(t))p.direccion="RF";
- else if(/jardin central|centro|\\bcf\\b/.test(t))p.direccion="CF";
- else if(/jardin izquierdo|\\blf\\b/.test(t))p.direccion="LF";
- else if(/tercera base|\\b3b\\b/.test(t))p.direccion="3B";
- else if(/shortstop|paracorto|\\bss\\b/.test(t))p.direccion="SS";
- else if(/segunda base|\\b2b\\b/.test(t))p.direccion="2B";
- else if(/primera base|\\b1b\\b/.test(t))p.direccion="1B";
+ if(/jardin derecho|right field|\brf\b|hacia primera/.test(t))p.direccion="RF";
+ else if(/jardin central|centro|\bcf\b/.test(t))p.direccion="CF";
+ else if(/jardin izquierdo|\blf\b/.test(t))p.direccion="LF";
+ else if(/tercera base|\b3b\b/.test(t))p.direccion="3B";
+ else if(/shortstop|paracorto|\bss\b/.test(t))p.direccion="SS";
+ else if(/segunda base|\b2b\b/.test(t))p.direccion="2B";
+ else if(/primera base|\b1b\b/.test(t))p.direccion="1B";
  if(/jonron|cuadrangular|vuelacerca/.test(t)){p.tipo="home_run";p.resultado="Jonrón";}
  else if(/doble/.test(t)){p.tipo="double";p.resultado="Hit";}
  else if(/triple/.test(t)){p.tipo="triple";p.resultado="Hit";}
- else if(/base por bolas|boleto|recibe base|\\bbb\\b/.test(t)){p.tipo="walk";p.resultado="Base por bolas";}
+ else if(/base por bolas|boleto|recibe base|\bbb\b/.test(t)){p.tipo="walk";p.resultado="Base por bolas";}
  else if(/pelotazo|golpeado por/.test(t)){p.tipo="hit_by_pitch";p.resultado="Pelotazo";}
  else if(/ponche|strikeout/.test(t)){p.tipo="strikeout";p.resultado="Out";}
  else if(/error defensivo|por error|comete error|error del/.test(t)){p.tipo="fielding_error";p.resultado="Error";}
