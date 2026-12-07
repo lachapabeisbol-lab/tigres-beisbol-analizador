@@ -18,7 +18,8 @@
 <div class="version-manager" aria-label="Versión del Narrador" style="display:flex!important;visibility:visible!important;opacity:1!important;justify-content:center!important;align-items:center!important;min-height:46px!important;padding:10px!important;background:#080808!important;color:#ffd36a!important;border-bottom:2px solid #f07818!important;font-size:16px!important;font-weight:800!important;letter-spacing:.5px!important"><strong style="display:inline-block!important;color:#ffd36a!important;background:#21170f!important;border:1px solid #f07818!important;border-radius:8px!important;padding:7px 14px!important">NARRADOR · v0.0.9</strong><button id="actualizarAplicacion" type="button" style="margin:8px;padding:9px 14px;background:#f07818;color:#fff;border:2px solid #ffd36a;border-radius:8px;font-weight:900;font-size:14px">ACTUALIZAR A LA ÚLTIMA VERSIÓN</button></div>
 
 <main>
-<section class="intro"><h2>Narrar el partido</h2><p>Escribe cada jugada. Se conserva el relato original y la propuesta; nada modifica las estadísticas oficiales hasta que el DT lo valide en Administración.</p><span id="estadoConexion">Modo local disponible</span></section>
+<section class="intro"><h2>Narrar el partido</h2><p>Escribe cada jugada. Se conserva el relato original y la propuesta; nada modifica las estadísticas oficiales hasta que el DT lo valide en Administración.</p><span id="estadoConexion">Modo local disponible</span><button type="button" id="abrirManualAnotacion" class="principal">📖 LEER REGLAS DE ANOTACIÓN</button></section>
+<section class="panel" id="manualAnotacionNarrador" hidden><button type="button" id="cerrarManualAnotacion">Cerrar manual</button><div id="contenidoManualAnotacion"></div></section>
 <section class="panel">
 <h2>1. Partido</h2>
 <div class="acciones"><button id="importarPartido">Importar partido de Administración</button><button id="nuevoPartido">Crear ficha manual</button></div>
@@ -58,6 +59,7 @@
 </section>
 </main>
 <footer>Tigres Narrador · Aplicación independiente · Funciona localmente sin conexión</footer>
+<script src="../manual-anotacion.js"></script>
 <script src="app.js"></script>
 
 <script>
