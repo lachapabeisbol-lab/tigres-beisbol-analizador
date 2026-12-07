@@ -472,7 +472,7 @@ function mostrarModulo(nombre) {
   const contenido = document.getElementById("contenido");
   if (!contenido) return;
 
-  if (errorCargaDatos && nombre !== "respaldo") {
+  if (errorCargaDatos && nombre !== "respaldo" && nombre !== "manual-anotacion") {
     contenido.innerHTML = `
       <h2>Protección de datos activada</h2>
       <p>La información guardada no pudo leerse correctamente. No se ha borrado ni reemplazado.</p>
@@ -498,6 +498,8 @@ function mostrarModulo(nombre) {
     mostrarLanzadores(contenido);
   } else if (nombre === "reglamentos") {
     mostrarReglamentoInterno(contenido);
+  } else if (nombre === "manual-anotacion") {
+    if (window.mostrarManualAnotacion) window.mostrarManualAnotacion(contenido);
   } else if (nombre === "calendario") {
     if (window.mostrarCalendarioTorneo) window.mostrarCalendarioTorneo(contenido);
   } else if (nombre === "respaldo") {
