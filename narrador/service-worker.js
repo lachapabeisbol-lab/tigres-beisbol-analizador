@@ -1,44 +1,56 @@
-const CACHE="tigres-narrador-v34";
-const CORE=[
-  "./","./index.html","./styles.css","./app.js","./manifest.json","./icono-narrador.svg",
-  "../styles.css","../assets/tigres-presentacion(2).webp","../assets/tigres-neon-icon.webp"
+const CACHE = "tigres-narrador-v35";
+const BASE = self.registration.scope;
+const CORE = [
+  "./",
+  "./index.html",
+  "./styles.css",
+  "./app.js",
+  "./manifest.json",
+  "./icono-narrador.svg",
+  "../styles.css",
+  "../assets/tigres-presentacion(2).webp",
+  "../assets/tigres-neon-icon.webp"
 ];
 
-self.addEventListener("install",event=>{
-  event.waitUntil((async()=>{
-    const cache=await caches.open(CACHE);
-    for(const file of CORE){
-      try{await cache.add(file);}catch(error){console.warn("No se pudo precargar:",file,error);}
-    }
+self.addEventListener("install", event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    // No activar una versión incompleta: todos los archivos esenciales deben quedar guardados.
+    await cache.addAll(CORE.map(path => new URL(path, BASE).href));
     await self.skipWaiting();
   })());
 });
 
-self.addEventListener("activate",event=>{
-  event.waitUntil((async()=>{
-    const keys=await caches.keys();
-    await Promise.all(keys.filter(key=>key.startsWith("tigres-narrador-")&&key!==CACHE).map(key=>caches.delete(key)));
+self.addEventListener("activate", event => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys
+      .filter(key => key.startsWith("tigres-narrador-") && key !== CACHE)
+      .map(key => caches.delete(key)));
     await self.clients.claim();
   })());
 });
 
-self.addEventListener("fetch",event=>{
-  if(event.request.method!=="GET")return;
-  const url=new URL(event.request.url);
-  if(url.origin!==self.location.origin)return;
-  event.respondWith((async()=>{
-    const cached=await caches.match(event.request);
-    if(cached)return cached;
-    try{
-      const response=await fetch(event.request);
-      if(response.ok){
-        const cache=await caches.open(CACHE);
-        await cache.put(event.request,response.clone());
-      }
+self.addEventListener("fetch", event => {
+  const request = event.request;
+  if (request.method !== "GET") return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    // Ignora parámetros como ?source=standalone al buscar una página ya almacenada.
+    const saved = await cache.match(request, { ignoreSearch: true });
+    if (saved) return saved;
+
+    try {
+      const response = await fetch(request);
+      if (response && response.ok) await cache.put(request, response.clone());
       return response;
-    }catch(error){
-      if(event.request.mode==="navigate"){
-        return (await caches.match("./index.html"))||Response.error();
+    } catch (error) {
+      if (request.mode === "navigate") {
+        const page = new URL("./index.html", BASE).href;
+        return (await cache.match(page)) || Response.error();
       }
       return Response.error();
     }
