@@ -1,10 +1,11 @@
-const CACHE = "tigres-narrador-v36";
+const CACHE = "tigres-narrador-v37";
 const BASE = self.registration.scope;
 const CORE = [
   "./",
   "./index.html",
   "./styles.css",
   "./app.js",
+  "../manual-anotacion.js",
   "./manifest.json",
   "./icono-narrador.svg",
   "../styles.css",
