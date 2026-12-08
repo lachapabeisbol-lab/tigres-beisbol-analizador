@@ -21,8 +21,8 @@ android {
         }
         create("narrador") {
             dimension = "app"
-            applicationId = "com.tigresbeisbol.narrador"
-            resValue("string", "app_name", "Tigres Narrador")
+            applicationId = "com.tigresbeisbol.narrador.prueba"
+            resValue("string", "app_name", "Tigres Narrador PRUEBA")
             buildConfigField("String", "START_URL", "\"https://lachapabeisbol-lab.github.io/tigres-beisbol-analizador/narrador/\"")
         }
     }
