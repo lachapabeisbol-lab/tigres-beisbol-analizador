@@ -16,7 +16,7 @@ android {
         create("analizador") {
             dimension = "app"
             applicationId = "com.tigresbeisbol.analizador"
-            resValue("string", "app_name", "Tigres Analizador")
+            resValue("string", "app_name", "Tigres Analizador Prueba")
             buildConfigField("String", "START_URL", "\"https://lachapabeisbol-lab.github.io/tigres-beisbol-analizador/\"")
         }
         create("narrador") {
@@ -24,6 +24,14 @@ android {
             applicationId = "com.tigresbeisbol.narrador.prueba"
             resValue("string", "app_name", "Tigres Narrador PRUEBA")
             buildConfigField("String", "START_URL", "\"https://lachapabeisbol-lab.github.io/tigres-beisbol-analizador/narrador/\"")
+        }
+    }
+
+    buildTypes {
+        getByName("debug") {
+            // Los APK de prueba se instalan en paralelo sin sustituir ni chocar
+            // con las aplicaciones estables que el usuario ya tiene instaladas.
+            applicationIdSuffix = ".prueba"
         }
     }
 
