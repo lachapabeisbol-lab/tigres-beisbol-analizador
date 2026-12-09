@@ -93,6 +93,12 @@ function interpretar(relato){
  }
  const comun=window.TigresAnotacion?.interpretarJugada(relato,roster)||{};
  Object.assign(p,comun);
+ const area=$("areaRegistro")?.value||"ofensiva";
+ if(area==="pitcheo"){
+  const equivalencias={strikeout:"pitch_strikeout",walk:"pitch_walk",intentional_walk:"intentional_walk_allowed",single:"pitch_hit",double:"pitch_double",triple:"pitch_triple",home_run:"pitch_home_run",out:"pitching_out"};
+  p.tipo=equivalencias[p.tipo]||p.tipo;
+  p.resultado=({pitch_strikeout:"Ponche propinado",pitch_walk:"Base por bolas permitida",intentional_walk_allowed:"Base intencional permitida",pitch_hit:"Hit permitido",pitch_double:"Doble permitido",pitch_triple:"Triple permitido",pitch_home_run:"Jonrón permitido",pitching_out:"Out del lanzador"})[p.tipo]||p.resultado;
+ }
  if(!p.jugadorNombre){
    const nombreLibre=String(relato||"").match(/^\s*([\p{L}][\p{L}'’-]*(?:\s+[\p{L}][\p{L}'’-]*){0,2})\s+(?:conecta|pega|bate|recibe|anota)/iu);
    if(nombreLibre)p.jugadorNombre=nombreLibre[1].trim();
