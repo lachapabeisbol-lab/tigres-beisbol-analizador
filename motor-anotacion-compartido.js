@@ -112,7 +112,7 @@
       /\b(PONCHE|STRIKEOUT)\b/.test(t) ? "strikeout" :
       /\b(ERROR)\b/.test(t) ? "fielding_error" :
       /\b(HIT|IMPARABLE|SENCILLO)\b/.test(t) ? "single" :
-      /\b(OUT|RETIRADO)\b/.test(t) ? "out" : "";
+      /\b(OUT|RETIRADO)\b/.test(t) ? "out" : (codigo ? "single" : "");
     return {
       tipo: tipoAccion,
       codigoBatazo: codigo ? codigo.codigo : "",
