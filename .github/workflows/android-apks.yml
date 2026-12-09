@@ -2,6 +2,8 @@ name: Build APKs Tigres
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
   push:
     branches: [main, funcion-nueva-anotacion-prueba]
     paths:
@@ -88,7 +90,16 @@ jobs:
           cd dist
           zip Tigres-Instaladores-Prueba.zip Tigres-Analizador-debug.apk Tigres-Narrador-debug.apk
 
+      - name: Guardar instaladores como artefacto de revisión
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tigres-Instaladores-Prueba
+          path: dist/*
+          retention-days: 14
+
       - name: Publicar instaladores
+        if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apks-prueba-${{ github.run_number }}
