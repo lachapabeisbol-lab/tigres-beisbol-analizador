@@ -59,18 +59,29 @@
       if(ev.tipo==="putout")putouts.set(k,(putouts.get(k)||0)+cantidad(ev));
       if(ev.tipo==="pitch_strikeout")ponches.add(k);
     });
-    let outs=0;
+    let outsSinEntrada=0;
+    const outsPorEntrada=new Map(),minimoPorEntrada=new Map();
+    const sumar=(ev,q)=>{
+      const entrada=Number(ev.inning);
+      if(Number.isInteger(entrada)&&entrada>0)outsPorEntrada.set(entrada,(outsPorEntrada.get(entrada)||0)+q);
+      else outsSinEntrada+=q;
+    };
     eventos.forEach((ev,i)=>{
       const pid=ev.lanzadorId||(tiposPitcheo.has(ev.tipo)?ev.jugadorId:null);
       if(pid!==lanzadorId)return;
       const k=clave(ev,i),q=cantidad(ev);
-      if(ev.tipo==="pitch_strikeout")outs+=q;
-      else if(ev.tipo==="putout"&&!ponches.has(k))outs+=q;
-      else if(ev.tipo==="pitching_out"&&!putouts.has(k)&&!ponches.has(k))outs+=q;
-      else if(ev.tipo==="double_play"&&ev.area==="defensiva")outs+=Math.max(0,q*2-(putouts.get(k)||0));
-      else if(ev.tipo==="triple_play"&&ev.area==="defensiva")outs+=Math.max(0,q*3-(putouts.get(k)||0));
+      if(ev.tipo==="pitch_strikeout")sumar(ev,q);
+      else if(ev.tipo==="putout"&&!ponches.has(k))sumar(ev,q);
+      else if(ev.tipo==="pitching_out"&&!putouts.has(k)&&!ponches.has(k))sumar(ev,q);
+      else if(ev.tipo==="double_play"&&ev.area==="defensiva")sumar(ev,Math.max(0,q*2-(putouts.get(k)||0)));
+      else if(ev.tipo==="triple_play"&&ev.area==="defensiva")sumar(ev,Math.max(0,q*3-(putouts.get(k)||0)));
+      if(ev.tipo==="scoreless_inning"&&Number.isInteger(Number(ev.inning))&&Number(ev.inning)>0){
+        const entrada=Number(ev.inning);
+        minimoPorEntrada.set(entrada,Math.max(minimoPorEntrada.get(entrada)||0,3*q));
+      }
     });
-    return outs;
+    const entradas=new Set([...outsPorEntrada.keys(),...minimoPorEntrada.keys()]);
+    return outsSinEntrada+[...entradas].reduce((total,entrada)=>total+Math.max(outsPorEntrada.get(entrada)||0,minimoPorEntrada.get(entrada)||0),0);
   }
 
   function pitcheoPorEntrada(eventos = [], lanzadorId) {
