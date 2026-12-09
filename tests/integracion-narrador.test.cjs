@@ -1,3 +1,4 @@
+(async()=>{
 const fs = require("node:fs");
 const vm = require("node:vm");
 const assert = require("node:assert/strict");
@@ -137,3 +138,5 @@ assert.ok(mvp.tabla.some(x=>x.jugadorId==="P1"&&x.total>0));
 const persisted=JSON.parse(db.get("tigres_beisbol_datos_v3"));
 assert.equal(persisted.partidos[0].eventos.length,game.eventos.length);
 console.log("OK: Narrador real→JSON→validación DT→antiduplicados→bateo, pitcheo, fildeo, MVP y mapa.");
+
+})().catch(error=>{console.error(error);process.exitCode=1;});
