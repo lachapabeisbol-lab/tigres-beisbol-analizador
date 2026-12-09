@@ -23,5 +23,10 @@ assert.equal(motor.interpretarJugada("línea suave al jardín derecho").codigoBa
 assert.equal(motor.interpretarJugada("rodado duro al campocorto").codigoBatazo, "RD-6");
 assert.equal(motor.interpretarJugada("fly duro al jardín central").codigoBatazo, "FD-8");
 assert.equal(motor.interpretarJugada("LS-9").tipo, "single");
+assert.equal(motor.codigoEvento("ofensiva", "walk").codigo, "BB");
+assert.equal(motor.codigoEvento("defensa", "assist").codigo, "A");
+assert.equal(motor.codigoEvento("pitcheo", "pitch_strikeout").codigo, "K");
+assert.equal(motor.eventoDesdeCodigo("ofensiva", "2B").tipo, "double");
+assert.equal(Object.hasOwn(motor.diccionario.ofensiva.H, "mvp"), false, "El motor compartido no debe incluir puntos MVP.");
 
 console.log("OK: LS-9, RD-6, FD-8/FF y reconocimiento natural de batazos.");
