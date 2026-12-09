@@ -47,20 +47,20 @@ const narradorContext={
   URL:{createObjectURL:blob=>{exportedBlob=blob;return "blob:integration-test";},revokeObjectURL:()=>{}},
   setTimeout:()=>0,Date,Math,JSON,String,Number,Array,RegExp,Map,Set,console,alert:()=>{},confirm:()=>true
 };
-vm.createContext(narratorContext);
-vm.runInContext(fs.readFileSync("narrador/app.js","utf8"),narratorContext,{filename:"narrador/app.js"});
+vm.createContext(narradorContext);
+vm.runInContext(fs.readFileSync("narrador/app.js","utf8"),narradorContext,{filename:"narrador/app.js"});
 const ficha={formato:"tigres-partido-narrador-v1",partido:{id:"G1",rival:"Varona",fecha:"2026-12-09"},jugadores:[
   {id:"P1",nombre:"Bateador Uno"},{id:"P2",nombre:"Corredor Dos"},
   {id:"P3",nombre:"Lanzador Tres"},{id:"P4",nombre:"Receptor Cuatro"}
 ]};
-vm.runInContext("paquete = "+JSON.stringify(ficha),narratorContext);
+vm.runInContext("paquete = "+JSON.stringify(ficha),narradorContext);
 
 element("areaRegistro").value="ofensiva";
 element("jugadorRegistro").value="Bateador Uno";
 element("relato").value="Bateador Uno conecta hit LS-9, impulsa una carrera; Corredor Dos anota";
 element("narrador").value="Prueba automática";
 element("guardarJugada").onclick();
-const propuestaBateo=JSON.parse(vm.runInContext("JSON.stringify(jugadas[0].propuesta)",narratorContext));
+const propuestaBateo=JSON.parse(vm.runInContext("JSON.stringify(jugadas[0].propuesta)",narradorContext));
 assert.equal(propuestaBateo.tipo,"single","El Narrador debe interpretar el hit");
 assert.equal(propuestaBateo.codigoBatazo,"LS-9");
 assert.equal(propuestaBateo.carrerasImpulsadas,1);
