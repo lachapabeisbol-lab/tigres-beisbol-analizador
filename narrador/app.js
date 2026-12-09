@@ -85,7 +85,7 @@ function interpretar(relato){
    const parcial=roster.find(j=>normalizar(j.nombre).startsWith(normalizar(resumen.jugadorNombre))||normalizar(resumen.jugadorNombre).startsWith(normalizar(j.nombre)));
    resumen.jugadorNombre=(exact||parcial)?.nombre||resumen.jugadorNombre;
    p.tipo="resumen_bateador";p.jugadorNombre=resumen.jugadorNombre;p.resultado="Resumen ofensivo";p.resumenBateador=resumen;Object.assign(p,extraerCarreras(relato,resumen.jugadorNombre));
-   const comun=window.TigresAnotacion?.interpretarJugada(relato)||{};Object.assign(p,{codigoBatazo:comun.codigoBatazo||"",codigoExcel:comun.codigoExcel||"",posicionDestino:comun.posicionDestino||"",colorBatazo:comun.colorBatazo||"",batazos:comun.batazos||[]});
+   const comun=window.TigresAnotacion?.interpretarJugada(relato)||{};Object.assign(p,{codigoBatazo:comun.codigoBatazo||"",codigoExcel:comun.codigoExcel||"",tipoBatazo:comun.tipoBatazo||"",dureza:comun.dureza||"",direccion:comun.direccion||"",posicionDestino:comun.posicionDestino||"",colorBatazo:comun.colorBatazo||"",batazos:comun.batazos||[]});
    p.observaciones=resumen.avisos.length?"Revisión necesaria: "+resumen.avisos.join(" "):"Resumen y detalle coinciden. Propuesta pendiente de validación del DT.";
    return p;
  }
