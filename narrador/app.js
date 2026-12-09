@@ -94,7 +94,7 @@ function interpretar(relato){
  const comun=window.TigresAnotacion?.interpretarJugada(relato,roster)||{};
  Object.assign(p,comun);
  if(!p.jugadorNombre){
-   const nombreLibre=String(relato||"").match(/^\\s*([\\p{L}][\\p{L}'’-]*(?:\\s+[\\p{L}][\\p{L}'’-]*){0,2})\\s+(?:conecta|pega|bate|recibe|anota)/iu);
+   const nombreLibre=String(relato||"").match(/^\s*([\p{L}][\p{L}'’-]*(?:\s+[\p{L}][\p{L}'’-]*){0,2})\s+(?:conecta|pega|bate|recibe|anota)/iu);
    if(nombreLibre)p.jugadorNombre=nombreLibre[1].trim();
  }
  Object.assign(p,extraerCarreras(relato,p.jugadorNombre));
