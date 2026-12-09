@@ -380,6 +380,8 @@ function calcularEstadisticasTigres() {
           }else{
             add(b,"CB",q);add(b,"VB",q);
             if(["strikeout","strikeout_looking","strikeout_swinging"].includes(tipo))add(b,"K",q);
+        if(tipo==="strikeout_looking")add(b,"KL",q);
+        if(tipo==="strikeout_swinging")add(b,"KS",q);
             if(tipo==="productive_out")add(b,"OP",q);
             if(tipo==="fielders_choice")add(b,"FC",q);
             if(tipo==="double_play")add(b,"IIDP",q);
@@ -483,7 +485,7 @@ function mostrarEstadisticas(c) {
   const fs=calcularEstadisticasTigres(),mvp=window.TigresStats.calcularMVPTemporada(datos.partidos);
   c.innerHTML="<h2>Estadísticas de Tigres</h2><p>Solo jugadores Tigres. Las estadísticas se actualizan con las acciones anotadas, incluso durante partidos en curso.</p>"+
     "<h3>Bateo</h3><div class='tabla-responsive'><table><thead><tr><th>Jugador</th><th>PJ</th><th>CB</th><th>VB</th><th>C</th><th>H</th><th>2B</th><th>3B</th><th>HR</th><th>CI</th><th>Lanz. CB</th><th>BR</th><th>AVE</th><th>SLU</th><th>OBP</th><th>OPS</th></tr></thead><tbody>"+
-    fs.map(f=>{const b=f.bateo,x=f.calcB;return "<tr><td>"+escapar(textoJugador(f.jugadorId))+"</td><td>"+f.PJ+"</td><td>"+(b.CB||0)+"</td><td>"+(b.VB||0)+"</td><td>"+(b.C||0)+"</td><td>"+(b.H||0)+"</td><td>"+(b["2B"]||0)+"</td><td>"+(b["3B"]||0)+"</td><td>"+(b.HR||0)+"</td><td>"+(b.CI||0)+"</td><td>"+(b.lanzamientosCB||0)+"</td><td>"+(b.BR||0)+"</td><td>"+(x.AVE??"—")+"</td><td>"+(x.SLU??"—")+"</td><td>"+(x.OBP??"—")+"</td><td>"+(x.OPS??"—")+"</td></tr>";}).join("")+"</tbody></table></div>"+
+    fs.map(f=>{const b=f.bateo,x=f.calcB;return "<tr><td>"+escapar(textoJugador(f.jugadorId))+"</td><td>"+f.PJ+"</td><td>"+(b.CB||0)+"</td><td>"+(b.VB||0)+"</td><td>"+(b.C||0)+"</td><td>"+(b.H||0)+"</td><td>"+(b["2B"]||0)+"</td><td>"+(b["3B"]||0)+"</td><td>"+(b.HR||0)+"</td><td>"+(b.CI||0)+"</td><td>"+(b.K||0)+"</td><td>"+(b.KL||0)+"</td><td>"+(b.KS||0)+"</td><td>"+(b.lanzamientosCB||0)+"</td><td>"+(b.BR||0)+"</td><td>"+(x.AVE??"—")+"</td><td>"+(x.SLU??"—")+"</td><td>"+(x.OBP??"—")+"</td><td>"+(x.OPS??"—")+"</td></tr>";}).join("")+"</tbody></table></div>"+
     "<h3>Fildeo y pitcheo</h3><div class='tabla-responsive'><table><thead><tr><th>Jugador</th><th>O</th><th>A</th><th>E</th><th>PFLD</th><th>EL</th><th>CL</th><th>K</th><th>BB</th><th>PCL (7 inn.)</th><th>WHIP</th><th>PRO</th></tr></thead><tbody>"+
     fs.map(f=>"<tr><td>"+escapar(textoJugador(f.jugadorId))+"</td><td>"+(f.fildeo.O||0)+"</td><td>"+(f.fildeo.A||0)+"</td><td>"+(f.fildeo.E||0)+"</td><td>"+(f.calcF.PFLD??"—")+"</td><td>"+f.pitcheo.EL+"</td><td>"+(f.pitcheo.CL||0)+"</td><td>"+(f.pitcheo.K||0)+"</td><td>"+(f.pitcheo.BB||0)+"</td><td>"+(f.calcP.PCL??"—")+"</td><td>"+(f.calcP.WHIP??"—")+"</td><td>"+(f.calcP.PRO??"—")+"</td></tr>").join("")+"</tbody></table></div>"+
     "<h3>MVP de temporada</h3><p>Acumulado de partidos finalizados y ajustes DT.</p><div class='tabla-responsive'><table><thead><tr><th>Pos.</th><th>Jugador</th><th>PJ</th><th>Positivos</th><th>Negativos</th><th>Ajustes DT</th><th>Total</th></tr></thead><tbody>"+
