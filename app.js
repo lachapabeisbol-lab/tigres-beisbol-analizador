@@ -397,7 +397,7 @@ function svgInformeJugador(jugadorId) {
   const f=calcularEstadisticasTigres().find(x=>x.jugadorId===jugadorId);
   if(!f)return svgMapaJugador(jugadorId);
   const b=f.bateo||{},d=f.fildeo||{},p=f.pitcheo||{},cb=f.calcB||{},cf=f.calcF||{},cp=f.calcP||{};
-  const mapa=svgMapaJugador(jugadorId).replace(/^<svg[^>]*>/,"").replace(/<\\/svg>\\s*$/,"");
+  const mapa=svgMapaJugador(jugadorId).replace(/^<svg[^>]*>/,"").replace("</svg>","");
   const lineas=[
     "PJ: "+f.PJ+"     CB: "+(b.CB||0)+"     VB: "+(b.VB||0)+"     H: "+(b.H||0),
     "2B: "+(b["2B"]||0)+"     3B: "+(b["3B"]||0)+"     HR: "+(b.HR||0)+"     CI: "+(b.CI||0),
@@ -410,7 +410,7 @@ function svgInformeJugador(jugadorId) {
 }
 function descargarMapaJpg(jugadorId) {
   const svg=svgInformeJugador(jugadorId), blob=new Blob([svg],{type:"image/svg+xml;charset=utf-8"}), url=URL.createObjectURL(blob), img=new Image();
-  img.onload=()=>{const canvas=document.createElement("canvas");canvas.width=1200;canvas.height=1050;const ctx=canvas.getContext("2d");ctx.fillStyle="#101010";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);URL.revokeObjectURL(url);const a=document.createElement("a");a.href=canvas.toDataURL("image/jpeg",.94);a.download="Mapa_Batazos_"+textoJugador(jugadorId).normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-zA-Z0-9]+/g,"_")+".jpg";a.click();};
+  img.onload=()=>{const canvas=document.createElement("canvas");canvas.width=1200;canvas.height=1050;const ctx=canvas.getContext("2d");ctx.fillStyle="#101010";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);URL.revokeObjectURL(url);const a=document.createElement("a");a.href=canvas.toDataURL("image/jpeg",.94);a.download="Mapa_Batazos_"+textoJugador(jugadorId).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zA-Z0-9]+/g,"_")+".jpg";a.click();};
   img.onerror=()=>{URL.revokeObjectURL(url);alert("No se pudo generar el JPG del mapa.");};img.src=url;
 }
 function imprimirMapaPDF(jugadorId) {
