@@ -108,20 +108,18 @@
     const jugador=roster.find(j=>normalizar(j.nombre)&&t.includes(normalizar(j.nombre)))||null;
     const coincidenciaJugador=String(texto||"").match(/(?:al\s+bate|bateador(?:\s+es)?|batea)\s+([\p{L}][\p{L}'’-]*(?:\s+[\p{L}][\p{L}'’-]*){0,2}?)(?=\s+(?:conecta|pega|da|batea|recibe|falla|anota|impulsa)\b)/iu);
     const nombreDetectado=jugador?.nombre||(coincidenciaJugador?coincidenciaJugador[1].trim():"");
-    const tipoAccion = /\b(JONRON|CUADRANGULAR|VUELACERCA|HOME RUN)\b/.test(t) ? "home_run" :
-      /\bDOBLE\b/.test(t) ? "double" : /\bTRIPLE\b/.test(t) ? "triple" :
-      /\b(BASE POR BOLAS|BOLETO|BB)\b/.test(t) ? "walk" :
-      /\b(BASE INTENCIONAL|BOLETO INTENCIONAL|IBB)\b/.test(t) ? "intentional_walk" :
+    const tipoAccion =
+      /\b(JONRON|CUADRANGULAR|VUELACERCA|HOME RUN)\b/.test(t) ? "home_run" :
+      /\b(TRIPLE PLAY|TRIPLE MATANZA|ITP)\b/.test(t) ? "triple_play" :
+      /\b(DOBLE PLAY|DOBLE MATANZA|IIDP)\b/.test(t) ? "double_play" :
+      /\b(BASE INTENCIONAL|BOLETO INTENCIONAL|IBB|BBI)\b/.test(t) ? "intentional_walk" :
       /\b(BASE POR BOLAS|BOLETO|BB)\b/.test(t) ? "walk" :
       /\b(PELOTAZO|GOLPEADO)\b/.test(t) ? "hit_by_pitch" :
-      /\b(FLY DE SACRIFICIO|ELEVADO DE SACRIFICIO|SACRIFICIO DE AIRE)\b/.test(t) ? "sacrifice_fly" :
-      /\b(DOBLE PLAY|DOBLE MATANZA|IIDP)\b/.test(t) ? "double_play" :
-      /\b(TRIPLE PLAY|TRIPLE MATANZA|ITP)\b/.test(t) ? "triple_play" :
+      /\b(FLY DE SACRIFICIO|ELEVADO DE SACRIFICIO|SACRIFICIO DE AIRE|SF)\b/.test(t) ? "sacrifice_fly" :
       /\b(OUT PRODUCTIVO|OP)\b/.test(t) ? "productive_out" :
       /\b(FIELDER.?S CHOICE|JUGADA DE SELECCION|FC)\b/.test(t) ? "fielders_choice" :
-      /\b(PONCHE|STRIKEOUT|KL|KS)\b/.test(t) ? "strikeout" :
+      /\b(PONCHE|STRIKEOUT|KL|KS|SO)\b/.test(t) ? "strikeout" :
       /\b(ERROR)\b/.test(t) ? "fielding_error" :
-      /\b(JONRON|CUADRANGULAR|VUELACERCA|HOME RUN)\b/.test(t) ? "home_run" :
       /\b(TRIPLE)\b/.test(t) ? "triple" :
       /\b(DOBLE)\b/.test(t) ? "double" :
       /\b(HIT|IMPARABLE|SENCILLO)\b/.test(t) ? "single" :
