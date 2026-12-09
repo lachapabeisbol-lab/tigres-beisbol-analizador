@@ -945,10 +945,12 @@ window.TigresNarraciones = {
     if(tipo==="pitch_strikeout"&&!metadatos?.receptorId)return {ok:false,mensaje:"Selecciona el receptor Tigres para registrar la asistencia del ponche."};
     const requiereLanzador=pitcheo||(["putout","double_play","triple_play"].includes(tipo)&&metadatos?.area==="defensiva");
     if(requiereLanzador&&!lanzadorId)return {ok:false,mensaje:"Selecciona el lanzador Tigres para calcular las entradas de este out."};
+    const requiereEntrada=(pitcheo&&!["pitch_win","pitch_loss"].includes(tipo))||(["putout","double_play","triple_play"].includes(tipo)&&metadatos?.area==="defensiva");
+    if(requiereEntrada&&!Number(metadatos?.inning))return {ok:false,mensaje:"Indica la entrada del partido para llevar el desglose de pitcheo."};
     if(tipo&&!pitcheo&&!jugadorId)return {ok:false,mensaje:"Selecciona el jugador Tigres responsable."};
     const eventosNuevos=[];
     const base={
-      narracionId:narracionId||null,origen:"narrador",correccionDT:correccionDT||"",
+      narracionId:narracionId||null,origen:"narrador",correccionDT:correccionDT||"",inning:Math.max(0,Number(metadatos?.inning)||0)||null,
       relatoOriginal:metadatos?.relatoOriginal||"",area:metadatos?.area||"",
       tipoBatazo:metadatos?.tipoBatazo||"",dureza:metadatos?.dureza||"",
       direccion:metadatos?.direccion||"",resultadoBatazo:metadatos?.resultado||"",
@@ -965,6 +967,9 @@ window.TigresNarraciones = {
         cantidad:Math.max(0,metadatos?.cantidad==null?1:(Number(metadatos.cantidad)||0)),multiplicar:true});
     }
     const baseRelacionado={...base,codigoBatazo:"",codigoExcel:"",tipoBatazo:"",dureza:"",direccion:"",resultadoBatazo:"",codigoEventoExcel:"",posicionDestino:"",colorBatazo:"",batazos:[]};
+    if(["earned_run_allowed","unearned_run_allowed"].includes(tipo)){
+      eventosNuevos.push({...baseRelacionado,id:nuevoId(),tipo:"rival_run_scored",jugadorId:null,lanzadorId,cantidad:Math.max(1,Number(metadatos?.cantidad)||1),multiplicar:true,origen:"narrador-relacionado"});
+    }
     if(tipo==="pitch_strikeout"&&metadatos?.receptorId){
       eventosNuevos.push({...baseRelacionado,id:nuevoId(),tipo:"assist",jugadorId:metadatos.receptorId,lanzadorId:null,cantidad:1,multiplicar:true,origen:"narrador-receptor"});
     }
@@ -976,6 +981,8 @@ window.TigresNarraciones = {
       const relRequiereLanzador=relEsPitcheo||(["putout","double_play","triple_play"].includes(rel.tipo)&&(rel.area||baseRelacionado.area)==="defensiva");
       const relLanzadorId=relRequiereLanzador?(rel.lanzadorId||lanzadorId||null):null;
       if(relRequiereLanzador&&!relLanzadorId)return {ok:false,mensaje:"Selecciona el lanzador Tigres para las acciones de pitcheo o outs defensivos relacionados."};
+      const relRequiereEntrada=(relEsPitcheo&&!["pitch_win","pitch_loss"].includes(rel.tipo))||(["putout","double_play","triple_play"].includes(rel.tipo)&&areaRelacionado==="defensiva");
+      if(relRequiereEntrada&&!Number(rel.inning||metadatos?.inning))return {ok:false,mensaje:"Indica la entrada para las acciones de pitcheo relacionadas."};
       if(!relEsPitcheo&&!relJugadorId)continue;
       const areaRelacionado=rel.area||baseRelacionado.area;
       const categoriaRelacionada=relEsPitcheo?"pitcheo":areaRelacionado==="defensiva"?"defensa":"ofensiva";
