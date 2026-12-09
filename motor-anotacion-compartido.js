@@ -171,7 +171,7 @@
     ofensiva: {
       single:"H", double:"2B", triple:"3B", home_run:"HR", rbi:"CI",
       run_scored:"R", walk:"BB", intentional_walk:"IBB", hit_by_pitch:"DB",
-      sacrifice_fly:"SF", strikeout:"KS", strikeout_looking:"KL", strikeout_swinging:"KS", productive_out:"OP",
+      sacrifice_fly:"SF", strikeout_looking:"KL", strikeout_swinging:"KS", productive_out:"OP",
       caught_stealing:"CRM", caught_reaching:"CR", advance_authorized:"APK", fielders_choice:"FC",
       double_play:"IIDP", triple_play:"ITP"
     },
