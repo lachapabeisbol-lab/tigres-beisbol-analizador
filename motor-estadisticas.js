@@ -63,14 +63,14 @@
     hit: 1, single: 1, double: 1, triple: 1, home_run: 1, rbi: 1,
     stolen_base: 1, sacrifice_fly: 1, productive_out: 1, sacrifice_bunt: 1,
     walk: 2, intentional_walk: 1, hit_by_pitch: 1, caught_stealing: -3,
-    caught_reaching: -1, advance_authorized: 1, fielders_choice: -1,
+    caught_reaching: -1, advance_authorized: 1, fielders_choice: -1, double_play: -1, triple_play: -1,
     strikeout_looking: -1, strikeout_swinging: -1, error_mental: -1, interference: -1,
     run_scored: 1, rival_run_scored: -1, putout: 1, assist: 1,
     pitching_out: 1, pitch_hit: -1, pitch_double: -1, pitch_triple: -1, pitch_home_run: -1,
     pitch_walk: -1, intentional_walk_allowed: -1, unearned_run_allowed: -1, pitch_strikeout: 2,
     pitch_win: 2, pitch_loss: -1, scoreless_inning: 1,
     strikeout: -1, fielding_error: -1, baserunning_out: -1,
-    earned_run_allowed: -1, unearned_run_allowed: -1
+    earned_run_allowed: -1
   };
   const eventosDeLanzador = new Set([
     "earned_run_allowed", "unearned_run_allowed", "rival_run_scored", "pitching_out", "pitch_hit",
