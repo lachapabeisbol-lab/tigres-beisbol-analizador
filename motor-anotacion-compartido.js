@@ -126,8 +126,6 @@
       /\b(COGIDO ROBANDO|COGIDO ALCANZANDO SIN AUTORIZACION|CRM)\b/.test(t) ? "caught_stealing" :
       /\b(AVANCE AUTORIZADO|APK)\b/.test(t) ? "advance_authorized" :
       /\b(CARRERAS? RIVAL(?:ES)?|ANOTA(?:N)? EL RIVAL|RIVAL RUN SCORED)\b/.test(t) ? "rival_run_scored" :
-      /\b(CARRERAS? IMPULSADAS?|IMPULSA(?:N)?|IMPULSO|REMOLCA(?:N)?|REMOLCO|REMOLCAN|PRODUCE|PRODUJO|RBI|CI)\b/.test(t) ? "rbi" :
-      /\b(CARRERAS? ANOTADAS?|ANOTA(?:N|RON)?|ANOTO|CRUZA(?:N)? EL HOME|LLEGA(?:N)? AL HOME|CA)\b/.test(t) ? "run_scored" :
       /\b(JONRON(?:ES)?|CUADRANGULAR(?:ES)?|VUELACERCA|HOME RUNS?)\b/.test(t) ? "home_run" :
       /\b(TRIPLE PLAY|TRIPLE MATANZA|ITP)\b/.test(t) ? "triple_play" :
       /\b(DOBLE PLAY|DOBLE MATANZA|IIDP)\b/.test(t) ? "double_play" :
@@ -149,7 +147,9 @@
       /\b(DOBLES?)\b/.test(t) ? "double" :
       /\b(HITS?|IMPARABLES?|SENCILLOS?)\b/.test(t) ? "single" :
       /\b(OUT POR DESCUIDO|BASERUNNING OUT)\b/.test(t) ? "baserunning_out" :
-      /\b(OUTS?|RETIRADOS?)\b/.test(t) ? "out" : "";
+      /\b(OUTS?|RETIRADOS?)\b/.test(t) ? "out" :
+      /\b(CARRERAS? IMPULSADAS?|IMPULSA(?:N)?|IMPULSO|REMOLCA(?:N)?|REMOLCO|REMOLCAN|PRODUCE|PRODUJO|RBI|CI)\b/.test(t) ? "rbi" :
+      /\b(CARRERAS? ANOTADAS?|ANOTA(?:N|RON)?|ANOTO|CRUZA(?:N)? EL HOME|LLEGA(?:N)? AL HOME|CA)\b/.test(t) ? "run_scored" : "";
     return {
       tipo: tipoAccion,
       jugadorNombre: jugador?.nombre || nombreDetectado,
