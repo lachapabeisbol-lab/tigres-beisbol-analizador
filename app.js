@@ -278,6 +278,7 @@ function mostrarAnotacion(c,partidoId) {
       (p.estado==="finalizado"?"<p>Partido finalizado: no admite nuevas acciones.</p>":
       '<label>Buscar jugador o lanzador <input id="buscarAccion" type="search" placeholder="Escribe el nombre" value="'+escapar(buscar)+'"></label>'+
       '<label>Seleccionar jugador o lanzador <select id="personaAccion"><option value="">Selecciona un nombre</option>'+opciones.map(j=>'<option value="'+escapar(j.id)+'" '+(j.id===personaId?"selected":"")+'>'+escapar(j.nombre)+"</option>").join("")+'</select></label>'+
+      '<label>Código del batazo (opcional) <input id="codigoBatazoAccion" placeholder="LS-9, RD-6 o FD-8"></label>'+
       '<label><b>Lanzador activo</b> <select id="lanzadorActivo"><option value="">Selecciona el lanzador que está en el montículo</option>'+js.map(j=>'<option value="'+escapar(j.id)+'" '+(j.id===p.lanzadorActivoId?"selected":"")+'>'+escapar(j.nombre)+"</option>").join("")+'</select></label>'+
       '<p><small>Al cambiar de lanzador, los próximos outs defensivos y ponches se acreditarán al nuevo lanzador.</small></p>'+
       '<p><b>Grupo de acciones</b></p><div class="acciones-grupo">'+acciones.map(x=>'<button type="button" data-grupo="'+x[0]+'" '+(grupo===x[0]?'aria-pressed="true"':'')+'>'+x[0]+'</button>').join(" ")+'</div>'+
@@ -327,7 +328,8 @@ function mostrarAnotacion(c,partidoId) {
       const esPitcheo=["earned_run_allowed","pitching_out","pitch_hit","pitch_walk","pitch_strikeout","pitch_win","pitch_loss","rival_run_scored","scoreless_inning"].includes(tipo);
       if((esPitcheo||tipo==="putout")&&!p.lanzadorActivoId){alert("Selecciona primero el lanzador activo para registrar esta acción.");return;}
       if(!esPitcheo&&!personaId){alert("Busca y selecciona primero el jugador que realizó la acción.");return;}
-      const evento={id:nuevoId(),tipo,jugadorId:esPitcheo?null:personaId,lanzadorId:esPitcheo?p.lanzadorActivoId:(tipo==="putout"?p.lanzadorActivoId:null),cantidad,multiplicar:true};
+      const codigoTexto=document.getElementById("codigoBatazoAccion")?.value.trim()||"";const batazo=window.TigresAnotacion?.interpretarJugada(codigoTexto)||{};
+      const evento={id:nuevoId(),tipo,jugadorId:esPitcheo?null:personaId,lanzadorId:esPitcheo?p.lanzadorActivoId:(tipo==="putout"?p.lanzadorActivoId:null),cantidad,multiplicar:true,tipoBatazo:batazo.tipoBatazo||"",dureza:batazo.dureza||"",direccion:batazo.direccion||"",codigoBatazo:batazo.codigoBatazo||"",codigoExcel:batazo.codigoExcel||"",posicionDestino:batazo.posicionDestino||"",colorBatazo:batazo.colorBatazo||"",batazos:batazo.batazos||[]};
       p.participantesTigres=p.participantesTigres||[];if(personaId&&!p.participantesTigres.includes(personaId))p.participantesTigres.push(personaId);
       p.eventos=p.eventos||[];p.eventos.push(evento);
       if(tipo==="run_scored")p.carrerasTigres=(Number(p.carrerasTigres)||0)+cantidad;
