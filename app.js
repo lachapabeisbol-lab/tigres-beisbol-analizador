@@ -976,7 +976,10 @@ window.TigresNarraciones = {
       const relLanzadorId=relRequiereLanzador?(rel.lanzadorId||lanzadorId||null):null;
       if(relRequiereLanzador&&!relLanzadorId)return {ok:false,mensaje:"Selecciona el lanzador Tigres para las acciones de pitcheo o outs defensivos relacionados."};
       if(!relEsPitcheo&&!relJugadorId)continue;
-      const datosRelacionados={...baseRelacionado,area:rel.area||baseRelacionado.area,
+      const areaRelacionado=rel.area||baseRelacionado.area;
+      const categoriaRelacionada=relEsPitcheo?"pitcheo":areaRelacionado==="defensiva"?"defensa":"ofensiva";
+      const datosRelacionados={...baseRelacionado,area:areaRelacionado,
+        codigoEventoExcel:rel.codigoEventoExcel||window.TigresAnotacion?.codigoEvento(categoriaRelacionada,rel.tipo)?.codigo||"",
         codigoBatazo:rel.codigoBatazo||"",codigoExcel:rel.codigoExcel||"",
         tipoBatazo:rel.tipoBatazo||"",dureza:rel.dureza||"",direccion:rel.direccion||"",
         posicionDestino:rel.posicionDestino||"",colorBatazo:rel.colorBatazo||"",
