@@ -953,7 +953,7 @@ window.TigresNarraciones = {
       direccion:metadatos?.direccion||"",resultadoBatazo:metadatos?.resultado||"",
       codigoBatazo:metadatos?.codigoBatazo||"",codigoExcel:metadatos?.codigoExcel||"",
       codigoEventoExcel:metadatos?.codigoEventoExcel||window.TigresAnotacion?.codigoEvento(
-        pitcheo?"pitcheo":(["putout","assist","fielding_error","error_mental","interference","baserunning_out"].includes(tipo)?"defensa":"ofensiva"),tipo
+        pitcheo?"pitcheo":(metadatos?.area==="defensiva"?"defensa":"ofensiva"),tipo
       )?.codigo||"",
       posicionDestino:metadatos?.posicionDestino||"",colorBatazo:metadatos?.colorBatazo||"",
       batazos:Array.isArray(metadatos?.batazos)?metadatos.batazos:[]
