@@ -205,6 +205,35 @@
     return tipo ? {categoria, codigo:buscado, tipo, nombre:DICCIONARIO[categoria]?.[buscado]?.nombre || buscado} : null;
   }
 
+  function eventosDesdeResumenBateador(resumen, jugadorId, batazos = []) {
+    if(!resumen||!resumen.coincide||!jugadorId)return [];
+    const eventos=[];
+    const agregar=(tipo,cantidad)=>{
+      const q=Math.max(0,Number(cantidad)||0);
+      if(q>0)eventos.push({tipo,jugadorId,cantidad:q,area:"ofensiva"});
+    };
+    agregar("single",resumen.sencillos);
+    agregar("double",resumen.dobles);
+    agregar("triple",resumen.triples);
+    agregar("home_run",resumen.jonrones);
+    agregar("strikeout",resumen.ponches);
+    agregar("out",Math.max(0,(Number(resumen.outs)||0)-(Number(resumen.ponches)||0)));
+    agregar("walk",resumen.bb);
+    agregar("hit_by_pitch",resumen.pelotazos);
+    const contacto=eventos.find(ev=>["single","double","triple","home_run"].includes(ev.tipo));
+    if(contacto&&Array.isArray(batazos)&&batazos.length){
+      contacto.batazos=batazos;
+      contacto.codigoBatazo=batazos[0].codigo||"";
+      contacto.codigoExcel=batazos[0].codigoExcel||"";
+      contacto.tipoBatazo=batazos[0].tipoBatazo||"";
+      contacto.dureza=batazos[0].dureza||"";
+      contacto.direccion=batazos[0].posicionDestino||"";
+      contacto.posicionDestino=batazos[0].posicionDestino||"";
+      contacto.colorBatazo=batazos[0].color||"";
+    }
+    return eventos;
+  }
+
   root.TigresAnotacion = Object.freeze({
     version:"1.0.0",
     diccionario:DICCIONARIO,
@@ -214,6 +243,7 @@
     interpretarJugada,
     codigoEvento,
     eventoDesdeCodigo,
+    eventosDesdeResumenBateador,
     normalizar
   });
 })(typeof window !== "undefined" ? window : globalThis);
