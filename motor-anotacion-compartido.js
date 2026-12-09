@@ -127,7 +127,7 @@
     return {
       tipo: tipoAccion,
       jugadorNombre: jugador?.nombre || nombreDetectado,
-      resultado: tipoAccion==="home_run"?"Jonrón":tipoAccion==="double"||tipoAccion==="triple"||tipoAccion==="single"?"Hit":tipoAccion==="walk"?"Base por bolas":tipoAccion==="hit_by_pitch"?"Pelotazo":tipoAccion==="strikeout"||tipoAccion==="out"?"Out":tipoAccion==="fielding_error"?"Error":"",
+      resultado: ({home_run:"Jonrón",double:"Doble",triple:"Triple",single:"Hit",walk:"Base por bolas",intentional_walk:"Base por bolas intencional",hit_by_pitch:"Pelotazo",sacrifice_fly:"Fly de sacrificio",productive_out:"Out productivo",fielders_choice:"Jugada de selección",double_play:"Doble play",triple_play:"Triple play",strikeout:"Ponche",out:"Out",fielding_error:"Error"})[tipoAccion]||"",
       codigoBatazo: codigo ? codigo.codigo : "",
       codigoExcel: codigo ? codigo.codigoExcel : "",
       tipoBatazo: codigo ? codigo.tipoBatazo : "",
