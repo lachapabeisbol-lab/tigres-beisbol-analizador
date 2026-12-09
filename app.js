@@ -375,6 +375,32 @@ function calcularEstadisticasTigres() {
   });
   return [...mapa.values()].map(f=>{const outs=f.pitcheo.outs||0;f.pitcheo.EL=Math.floor(outs/3)+"."+outs%3;f.calcB=window.TigresStats.bateo(f.bateo);f.calcF=window.TigresStats.fildeo(f.fildeo);f.calcP=window.TigresStats.pitcheo(f.pitcheo);return f;});
 }
+
+function batazosDeJugador(jugadorId, partidoId) {
+  const salida=[];
+  (datos.partidos||[]).filter(p=>!partidoId||p.id===partidoId).forEach(p=>{
+    (p.eventos||[]).filter(ev=>ev.jugadorId===jugadorId).forEach(ev=>{
+      const lista=Array.isArray(ev.batazos)&&ev.batazos.length?ev.batazos:
+        (ev.codigoBatazo&&window.TigresAnotacion?window.TigresAnotacion.extraerCodigosBatazo(ev.codigoBatazo):[]);
+      lista.forEach(b=>salida.push({...b,partidoId:p.id,fecha:p.fecha,rival:p.rival}));
+    });
+  });
+  return salida;
+}
+function svgMapaJugador(jugadorId, partidoId) {
+  const puntos=batazosDeJugador(jugadorId,partidoId), nombre=textoJugador(jugadorId);
+  const lineas=puntos.map((b,i)=>'<line x1="400" y1="620" x2="'+Number(b.x||400)+'" y2="'+Number(b.y||300)+'" stroke="'+escapar(b.color||"#79d8ff")+'" stroke-width="5" stroke-linecap="round" opacity=".86"/><circle cx="'+Number(b.x||400)+'" cy="'+Number(b.y||300)+'" r="7" fill="'+escapar(b.color||"#79d8ff")+'" stroke="#fff" stroke-width="1.5"><title>'+escapar(b.codigo||b.codigoExcel||"Batazo "+(i+1))+'</title></circle>').join("");
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 700" role="img" aria-label="Mapa de batazos de '+escapar(nombre)+'"><rect width="800" height="700" rx="24" fill="#101010"/><path d="M400 620 L95 300 Q400 -90 705 300 Z" fill="#174b28" stroke="#d6c18b" stroke-width="5"/><path d="M400 620 L220 440 L400 260 L580 440 Z" fill="#b68b55" stroke="#f2d7a1" stroke-width="4"/><path d="M220 440 L400 260 L580 440" fill="none" stroke="#fff" stroke-width="3"/><path d="M400 620 L400 260" stroke="#fff" stroke-width="2" opacity=".5"/><path d="M400 620 L95 300 M400 620 L705 300" stroke="#fff" stroke-width="3" opacity=".7"/><circle cx="400" cy="620" r="10" fill="#fff"/>'+lineas+'<text x="400" y="48" fill="#fff" text-anchor="middle" font-size="26" font-weight="bold">'+escapar(nombre)+'</text><text x="400" y="680" fill="#fff" text-anchor="middle" font-size="17">'+puntos.length+' batazo(s) registrados</text></svg>';
+}
+function descargarMapaJpg(jugadorId) {
+  const svg=svgMapaJugador(jugadorId), blob=new Blob([svg],{type:"image/svg+xml;charset=utf-8"}), url=URL.createObjectURL(blob), img=new Image();
+  img.onload=()=>{const canvas=document.createElement("canvas");canvas.width=1200;canvas.height=1050;const ctx=canvas.getContext("2d");ctx.fillStyle="#101010";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);URL.revokeObjectURL(url);const a=document.createElement("a");a.href=canvas.toDataURL("image/jpeg",.94);a.download="Mapa_Batazos_"+textoJugador(jugadorId).normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-zA-Z0-9]+/g,"_")+".jpg";a.click();};
+  img.onerror=()=>{URL.revokeObjectURL(url);alert("No se pudo generar el JPG del mapa.");};img.src=url;
+}
+function imprimirMapaPDF(jugadorId) {
+  const w=window.open("","_blank");if(!w){alert("Permite abrir ventanas para generar el PDF.");return;}
+  w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Mapa de batazos</title><style>body{font-family:Arial;background:#fff;color:#111;text-align:center;margin:20px}svg{width:100%;max-height:85vh} @media print{button{display:none}}</style></head><body>'+svgMapaJugador(jugadorId)+'<p>Imprimir y seleccionar «Guardar como PDF».</p><button onclick="window.print()">Guardar como PDF</button></body></html>');w.document.close();
+}
 function mostrarEstadisticas(c) {
   const fs=calcularEstadisticasTigres(),mvp=window.TigresStats.calcularMVPTemporada(datos.partidos);
   c.innerHTML="<h2>Estadísticas de Tigres</h2><p>Solo jugadores Tigres. Las estadísticas se actualizan con las acciones anotadas, incluso durante partidos en curso.</p>"+
@@ -384,6 +410,12 @@ function mostrarEstadisticas(c) {
     fs.map(f=>"<tr><td>"+escapar(textoJugador(f.jugadorId))+"</td><td>"+(f.fildeo.O||0)+"</td><td>"+(f.fildeo.A||0)+"</td><td>"+(f.fildeo.E||0)+"</td><td>"+(f.calcF.PFLD??"—")+"</td><td>"+f.pitcheo.EL+"</td><td>"+(f.pitcheo.CL||0)+"</td><td>"+(f.pitcheo.K||0)+"</td><td>"+(f.pitcheo.BB||0)+"</td><td>"+(f.calcP.PCL??"—")+"</td><td>"+(f.calcP.WHIP??"—")+"</td><td>"+(f.calcP.PRO??"—")+"</td></tr>").join("")+"</tbody></table></div>"+
     "<h3>MVP de temporada</h3><p>Acumulado de partidos finalizados y ajustes DT.</p><div class='tabla-responsive'><table><thead><tr><th>Pos.</th><th>Jugador</th><th>PJ</th><th>Positivos</th><th>Negativos</th><th>Ajustes DT</th><th>Total</th></tr></thead><tbody>"+
     (mvp.map(f=>"<tr><td>"+f.posicion+"</td><td>"+escapar(textoJugador(f.jugadorId))+"</td><td>"+f.partidosJugados+"</td><td>"+f.positivos+"</td><td>"+f.negativos+"</td><td>"+f.ajustesDT+"</td><td>"+f.total+"</td></tr>").join("")||"<tr><td colspan='7'>Todavía no hay partidos finalizados.</td></tr>")+"</tbody></table></div>";
+  const jugadoresConBatazos=fs.filter(f=>batazosDeJugador(f.jugadorId).length>0);
+  c.innerHTML+='<h3>Mapa de batazos por jugador</h3><p>Acumulado de los batazos identificados en las jugadas validadas del torneo. El mapa no altera las estadísticas ni el MVP.</p>'+
+    (jugadoresConBatazos.map(f=>'<article class="mapa-batazos-jugador"><h4>'+escapar(textoJugador(f.jugadorId))+'</h4>'+svgMapaJugador(f.jugadorId)+'<p>'+batazosDeJugador(f.jugadorId).length+' batazo(s) registrados</p><button type="button" data-mapa-jpg="'+escapar(f.jugadorId)+'">Exportar mapa JPG</button> <button type="button" data-mapa-pdf="'+escapar(f.jugadorId)+'">Imprimir / Guardar PDF</button></article>').join("")||"<p>Todavía no hay batazos codificados. Se incorporarán cuando se validen jugadas con códigos como LS-9, RD-6 o FD-8.</p>");
+  c.querySelectorAll("[data-mapa-jpg]").forEach(b=>b.onclick=()=>descargarMapaJpg(b.dataset.mapaJpg));
+  c.querySelectorAll("[data-mapa-pdf]").forEach(b=>b.onclick=()=>imprimirMapaPDF(b.dataset.mapaPdf));
+
 }
 function mostrarLanzadores(c) {
   const fs=calcularEstadisticasTigres();
@@ -830,7 +862,7 @@ window.TigresNarraciones = {
     if(tipo&&!pitcheo&&!jugadorId)return {ok:false,mensaje:"Selecciona el jugador Tigres."};
     if(tipo){
       p.eventos=p.eventos||[];
-      p.eventos.push({id:nuevoId(),tipo,jugadorId:pitcheo?null:jugadorId,lanzadorId:pitcheo?lanzadorId:(tipo==="putout"?(lanzadorId||null):null),cantidad:Math.max(1,Number(metadatos?.cantidad)||1),multiplicar:true,origen:"narrador",narracionId,correccionDT:correccionDT||"",relatoOriginal:metadatos?.relatoOriginal||"",tipoBatazo:metadatos?.tipoBatazo||"",dureza:metadatos?.dureza||"",direccion:metadatos?.direccion||"",resultadoBatazo:metadatos?.resultado||""});
+      p.eventos.push({id:nuevoId(),tipo,jugadorId:pitcheo?null:jugadorId,lanzadorId:pitcheo?lanzadorId:(tipo==="putout"?(lanzadorId||null):null),cantidad:Math.max(1,Number(metadatos?.cantidad)||1),multiplicar:true,origen:"narrador",narracionId,correccionDT:correccionDT||"",relatoOriginal:metadatos?.relatoOriginal||"",tipoBatazo:metadatos?.tipoBatazo||"",dureza:metadatos?.dureza||"",direccion:metadatos?.direccion||"",resultadoBatazo:metadatos?.resultado||"",codigoBatazo:metadatos?.codigoBatazo||"",codigoExcel:metadatos?.codigoExcel||"",posicionDestino:metadatos?.posicionDestino||"",colorBatazo:metadatos?.colorBatazo||"",batazos:Array.isArray(metadatos?.batazos)?metadatos.batazos:[]});
       if(!pitcheo&&metadatos?.lanzamientos!=null){
         p.eventos.push({id:nuevoId(),tipo:"plate_appearance",jugadorId,cantidad:1,multiplicar:false,bolas:Number(metadatos.bolas)||0,strikes:Number(metadatos.strikes)||0,lanzamientos:Number(metadatos.lanzamientos)||0,exencionPrimerLanzamiento:!!metadatos.exencionPrimerLanzamiento,origen:"narrador",narracionId});
       }
