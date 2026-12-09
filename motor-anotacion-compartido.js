@@ -219,6 +219,7 @@
     agregar("strikeout",resumen.ponches);
     agregar("out",Math.max(0,(Number(resumen.outs)||0)-(Number(resumen.ponches)||0)));
     agregar("walk",resumen.bb);
+    agregar("intentional_walk",resumen.bbIntencional);
     agregar("hit_by_pitch",resumen.pelotazos);
     const contacto=eventos.find(ev=>["single","double","triple","home_run"].includes(ev.tipo));
     if(contacto&&Array.isArray(batazos)&&batazos.length){
