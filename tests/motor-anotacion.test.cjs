@@ -26,6 +26,9 @@ assert.equal(motor.interpretarJugada("fly duro al jardín central").codigoBatazo
 assert.equal(motor.interpretarJugada("LS-9").tipo, "", "El código de contacto no debe inventar un sencillo");
 assert.equal(motor.interpretarJugada("LS-9").codigoBatazo, "LS-9");
 assert.equal(motor.interpretarJugada("Jorge conecta hit LS-9").tipo, "single");
+assert.equal(motor.interpretarJugada("Bateador Uno conecta hit LS-9, impulsa una carrera; Corredor Dos anota").tipo, "single", "CI y CA secundarios no deben reemplazar el hit");
+assert.equal(motor.interpretarJugada("Bateador Uno impulsa una carrera").tipo, "rbi", "CI sigue siendo reconocible si no hay otro resultado principal");
+assert.equal(motor.interpretarJugada("Corredor Dos anota una carrera").tipo, "run_scored", "CA sigue siendo reconocible si no hay otro resultado principal");
 assert.equal(motor.interpretarJugada("Jorge conecta doble RD-6").tipo, "double");
 assert.equal(motor.interpretarJugada("Jorge batea para doble play RD-6").tipo, "double_play");
 assert.equal(motor.interpretarJugada("Jorge recibe base por bolas intencional").tipo, "intentional_walk");
