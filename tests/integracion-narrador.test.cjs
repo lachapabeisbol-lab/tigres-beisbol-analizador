@@ -41,7 +41,7 @@ const narratorDocument={
   createElement:tag=>({tag,href:"",download:"",click:()=>{}})
 };
 const narratorWindow={TigresAnotacion:adminWindow.TigresAnotacion,addEventListener:()=>{}};
-const narratorContext={
+const narradorContext={
   window:narratorWindow,document:narratorDocument,navigator:{onLine:true},
   localStorage:{getItem:()=>null,setItem:()=>{}},Blob,
   URL:{createObjectURL:blob=>{exportedBlob=blob;return "blob:integration-test";},revokeObjectURL:()=>{}},
