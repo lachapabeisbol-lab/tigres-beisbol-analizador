@@ -125,7 +125,7 @@
       /\b(COGIDO ALCANZANDO OTRA BASE|CR)\b/.test(t) ? "caught_reaching" :
       /\b(COGIDO ROBANDO|COGIDO ALCANZANDO SIN AUTORIZACION|CRM)\b/.test(t) ? "caught_stealing" :
       /\b(AVANCE AUTORIZADO|APK)\b/.test(t) ? "advance_authorized" :
-      /\b(CARRERAS? RIVALES?|ANOTA(?:N)? EL RIVAL|RIVAL RUN SCORED)\b/.test(t) ? "rival_run_scored" :
+      /\b(CARRERAS? RIVAL(?:ES)?|ANOTA(?:N)? EL RIVAL|RIVAL RUN SCORED)\b/.test(t) ? "rival_run_scored" :
       /\b(CARRERAS? IMPULSADAS?|IMPULSA(?:N)?|IMPULSO|REMOLCA(?:N)?|REMOLCO|REMOLCAN|PRODUCE|PRODUJO|RBI|CI)\b/.test(t) ? "rbi" :
       /\b(CARRERAS? ANOTADAS?|ANOTA(?:N|RON)?|ANOTO|CRUZA(?:N)? EL HOME|LLEGA(?:N)? AL HOME|CA)\b/.test(t) ? "run_scored" :
       /\b(JONRON(?:ES)?|CUADRANGULAR(?:ES)?|VUELACERCA|HOME RUNS?)\b/.test(t) ? "home_run" :
