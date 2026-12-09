@@ -17,13 +17,13 @@ android {
             dimension = "app"
             applicationId = "com.tigresbeisbol.analizador"
             resValue("string", "app_name", "Tigres Analizador Prueba")
-            buildConfigField("String", "START_URL", "\"https://cdn.jsdelivr.net/gh/lachapabeisbol-lab/tigres-beisbol-analizador@ee9a42fd50992d494863344b7f0840f7052461ba/index.html\"")
+            buildConfigField("String", "START_URL", "\"https://cdn.jsdelivr.net/gh/lachapabeisbol-lab/tigres-beisbol-analizador@5a42177a53c34ee9ad9e8ec00972c35307d315f8/index.html\"")
         }
         create("narrador") {
             dimension = "app"
             applicationId = "com.tigresbeisbol.narrador"
             resValue("string", "app_name", "Tigres Narrador PRUEBA")
-            buildConfigField("String", "START_URL", "\"https://cdn.jsdelivr.net/gh/lachapabeisbol-lab/tigres-beisbol-analizador@ee9a42fd50992d494863344b7f0840f7052461ba/narrador/index.html\"")
+            buildConfigField("String", "START_URL", "\"https://cdn.jsdelivr.net/gh/lachapabeisbol-lab/tigres-beisbol-analizador@5a42177a53c34ee9ad9e8ec00972c35307d315f8/narrador/index.html\"")
         }
     }
 
