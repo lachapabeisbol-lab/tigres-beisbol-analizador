@@ -955,7 +955,8 @@ window.TigresNarraciones = {
     const tiposPitcheo=["pitch_strikeout","pitch_hit","pitch_double","pitch_triple","pitch_home_run","pitch_walk","intentional_walk_allowed","earned_run_allowed","unearned_run_allowed","rival_run_scored","pitching_out","scoreless_inning","pitch_win","pitch_loss"];
     const pitcheo=tiposPitcheo.includes(tipo);
     if(pitcheo&&!lanzadorId)return {ok:false,mensaje:"Selecciona el lanzador Tigres responsable."};
-    if(["putout","double_play","triple_play"].includes(tipo)&&metadatos?.area==="defensiva"&&!lanzadorId)return {ok:false,mensaje:"Selecciona el lanzador Tigres para calcular las entradas de este out."};
+    const requiereLanzador=pitcheo||(["putout","double_play","triple_play"].includes(tipo)&&metadatos?.area==="defensiva");
+    if(requiereLanzador&&!lanzadorId)return {ok:false,mensaje:"Selecciona el lanzador Tigres para calcular las entradas de este out."};
     if(tipo&&!pitcheo&&!jugadorId)return {ok:false,mensaje:"Selecciona el jugador Tigres responsable."};
     const eventosNuevos=[];
     const base={
@@ -972,7 +973,7 @@ window.TigresNarraciones = {
     };
     if(tipo){
       eventosNuevos.push({...base,id:nuevoId(),tipo,jugadorId:pitcheo?null:jugadorId,
-        lanzadorId:pitcheo?lanzadorId:(lanzadorId||null),
+        lanzadorId:requiereLanzador?lanzadorId:null,
         cantidad:Math.max(0,metadatos?.cantidad==null?1:(Number(metadatos.cantidad)||0)),multiplicar:true});
     }
     const baseRelacionado={...base,codigoBatazo:"",codigoExcel:"",tipoBatazo:"",dureza:"",direccion:"",resultadoBatazo:"",codigoEventoExcel:"",posicionDestino:"",colorBatazo:"",batazos:[]};
