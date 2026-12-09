@@ -59,4 +59,21 @@ const pitcheo = stats.pitcheo({EL:"5.2",CL:2,H:4,BB:1,G:0,P:0});
 assert.equal(pitcheo.PCL, 2.471);
 assert.equal(pitcheo.WHIP, 0.882);
 
+const mvp = stats.calcularMVP([
+  {tipo:"walk",jugadorId:"p1",cantidad:1,multiplicar:true},
+  {tipo:"intentional_walk",jugadorId:"p1",cantidad:1,multiplicar:true},
+  {tipo:"hit_by_pitch",jugadorId:"p1",cantidad:1,multiplicar:true},
+  {tipo:"rbi",jugadorId:"p1",cantidad:1,multiplicar:true},
+  {tipo:"run_scored",jugadorId:"p1",cantidad:1,multiplicar:true}
+], [], ["p1"]);
+assert.equal(mvp.tabla[0].total, 6, "BB +2 y las otras acciones positivas +1");
+const cantidadCero = stats.calcularMVP([
+  {tipo:"walk",jugadorId:"p2",cantidad:0,multiplicar:true}
+], [], []);
+assert.equal(cantidadCero.tabla[0].total, 0, "La cantidad mínima de MVP es cero");
+const pitcherMvp = stats.calcularMVP([
+  {tipo:"pitch_double",lanzadorId:"p3",cantidad:1,multiplicar:true}
+], [], []);
+assert.equal(pitcherMvp.tabla[0].total, -1);
+
 console.log("OK: interpretación de jugadas, códigos Excel y fórmulas estadísticas.");
