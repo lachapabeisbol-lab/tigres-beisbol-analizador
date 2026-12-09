@@ -405,7 +405,7 @@ function calcularEstadisticasTigres() {
         else if(tipo==="plate_appearance")add(b,"lanzamientosCB",Math.max(0,Number(ev.lanzamientos)||0));
         else if(tipo==="putout")add(d,"O",q);
         else if(tipo==="assist")add(d,"A",q);
-        else if(tipo==="fielding_error")add(d,"E",q);
+        else if(tipo==="fielding_error"){if(ev.area==="defensiva")add(d,"E",q);else{add(b,"CB",q);add(b,"VB",q);}}
         else if(tipo==="error_mental")add(d,"EM",q);
         else if(tipo==="interference")add(d,"INT",q);
       }
