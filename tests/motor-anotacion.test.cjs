@@ -48,10 +48,10 @@ assert.equal(motor.eventoDesdeCodigo("defensa", "AS").tipo, "assist");
 assert.equal(motor.eventoDesdeCodigo("pitcheo", "SO").tipo, "pitch_strikeout");
 assert.equal(motor.interpretarJugada("Carrera rival").tipo, "rival_run_scored");
 const resumenEventos = motor.eventosDesdeResumenBateador({
-  coincide:true,sencillos:1,dobles:1,triples:0,jonrones:0,outs:2,ponches:1,bb:1,pelotazos:0
+  coincide:true,sencillos:1,dobles:1,triples:0,jonrones:0,outs:2,ponches:1,bb:1,bbIntencional:1,pelotazos:0
 }, "p4", [ls]);
 assert.deepEqual(resumenEventos.map(e=>[e.tipo,e.cantidad]), [
-  ["single",1],["double",1],["strikeout",1],["out",1],["walk",1]
+  ["single",1],["double",1],["strikeout",1],["out",1],["walk",1],["intentional_walk",1]
 ]);
 assert.equal(resumenEventos[0].batazos[0].codigo, "LS-9");
 assert.deepEqual(motor.eventosDesdeResumenBateador({coincide:false,sencillos:1}, "p4"), []);
