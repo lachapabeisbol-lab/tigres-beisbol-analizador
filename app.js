@@ -363,15 +363,15 @@ function calcularEstadisticasTigres() {
     const add=(obj,key,value=1)=>obj[key]=(Number(obj[key])||0)+value;
     const sumarOutLanzador=(pid,ev,q)=>{
       if(!pid||q<=0)return;
-      const clave=ev.narracionId?String(pid)+":"+ev.narracionId:String(pid)+":"+(ev.id||Math.random());
+      const clave=ev.narracionId?String(pid)+":"+ev.narracionId:String(pid)+":"+(ev.id||indiceEvento);
       if(outsLanzador.has(clave))return;
       outsLanzador.add(clave);
       add(get(pid).pitcheo,"outs",q);
     };
-    eventos.forEach(ev=>{
+    eventos.forEach((ev,indiceEvento)=>{
       const tipo=ev.tipo;
       const id=ev.jugadorId;
-      const q=ev.multiplicar?Math.max(0,Number(ev.cantidad)||0):1;
+      const q=ev.multiplicar?Math.max(0,ev.cantidad==null?1:(Number(ev.cantidad)||0)):1;
       if(id){
         const f=get(id),b=f.bateo,d=f.fildeo;
         if(["single","double","triple","home_run"].includes(tipo)){
@@ -977,7 +977,7 @@ window.TigresNarraciones = {
         eventosNuevos.push({...base,id:nuevoId(),tipo:rel.tipo,jugadorId:rel.jugadorId,lanzadorId:null,cantidad:Math.max(1,Number(rel.cantidad)||1),multiplicar:true,origen:"narrador-relacionado"});
       }
     });
-    if(!pitcheo&&metadatos?.lanzamientos!=null&&metadatos?.area!=="defensiva"&&jugadorId&&
+    if(tipo&&!pitcheo&&metadatos?.lanzamientos!=null&&metadatos?.area!=="defensiva"&&jugadorId&&
       !["rbi","run_scored"].includes(tipo)){
       eventosNuevos.push({id:nuevoId(),tipo:"plate_appearance",jugadorId,cantidad:1,multiplicar:false,
         bolas:Number(metadatos.bolas)||0,strikes:Number(metadatos.strikes)||0,
