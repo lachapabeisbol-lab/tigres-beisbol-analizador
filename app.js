@@ -984,7 +984,7 @@ window.TigresNarraciones = {
       eventosNuevos.push({...baseRelacionado,id:nuevoId(),tipo:"rival_run_scored",jugadorId:null,lanzadorId,cantidad:metadatos?.cantidad==null?1:Math.max(0,Number(metadatos.cantidad)||0),multiplicar:true,origen:"narrador-relacionado"});
     }
     if(tipo==="pitch_strikeout"&&metadatos?.receptorId){
-      eventosNuevos.push({...baseRelacionado,id:nuevoId(),tipo:"assist",jugadorId:metadatos.receptorId,lanzadorId:null,cantidad:1,multiplicar:true,origen:"narrador-receptor"});
+      eventosNuevos.push({...baseRelacionado,id:nuevoId(),tipo:"assist",area:"defensiva",codigoEventoExcel:window.TigresAnotacion?.codigoEvento("defensa","assist")?.codigo||"A",jugadorId:metadatos.receptorId,lanzadorId:null,cantidad:1,multiplicar:true,origen:"narrador-receptor"});
     }
     const tiposRelacionados=new Set(["single","double","triple","home_run","out","strikeout","strikeout_looking","strikeout_swinging","walk","intentional_walk","hit_by_pitch","productive_out","fielders_choice","double_play","triple_play","rbi","run_scored","putout","assist","fielding_error","error_mental","interference","caught_stealing","caught_reaching","advance_authorized",...tiposPitcheo]);
     for(const rel of (Array.isArray(metadatos?.eventosRelacionados)?metadatos.eventosRelacionados:[])){
