@@ -105,9 +105,9 @@
       const destino = destinos.find(x => x[0].test(t));
       if (tipo && dureza && destino) codigo = interpretarCodigoBatazo(tipo + dureza + "-" + destino[1]);
     }
-    const coincidenciaJugador=String(texto||"").match(/(?:al\\s+bate|bateador(?:\\s+es)?|batea)\\s+([\\p{L}][\\p{L}'’-]*(?:\\s+[\\p{L}][\\p{L}'’-]*){0,2})/iu);
+    const coincidenciaJugador=String(texto||"").match(/(?:al\s+bate|bateador(?:\s+es)?|batea)\s+([\p{L}][\p{L}'’-]*(?:\s+[\p{L}][\p{L}'’-]*){0,2})/iu);
     const nombreDetectado=coincidenciaJugador?coincidenciaJugador[1].trim():"";
-    const jugador=roster.find(j=>normalizar(j.nombre)===normalizar(nombreDetectado))||
+    const jugador=nombreDetectado ? (roster.find(j=>normalizar(j.nombre)===normalizar(nombreDetectado))||roster.find(j=>normalizar(j.nombre).startsWith(normalizar(nombreDetectado))||normalizar(nombreDetectado).startsWith(normalizar(j.nombre)))) : null;
       roster.find(j=>normalizar(j.nombre).startsWith(normalizar(nombreDetectado))||normalizar(nombreDetectado).startsWith(normalizar(j.nombre)));
     const tipoAccion = /\b(JONRON|CUADRANGULAR|VUELACERCA|HOME RUN)\b/.test(t) ? "home_run" :
       /\bDOBLE\b/.test(t) ? "double" : /\bTRIPLE\b/.test(t) ? "triple" :
