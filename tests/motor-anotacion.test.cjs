@@ -108,10 +108,10 @@ const porEntrada = stats.pitcheoPorEntrada([
   {tipo:"unearned_run_allowed",lanzadorId:"L4",inning:3,cantidad:1,multiplicar:true},
   {tipo:"rival_run_scored",lanzadorId:"L4",inning:3,cantidad:1,multiplicar:true}
 ], "L4");
-assert.deepEqual(porEntrada.map(e=>[e.inning,e.EL,e.C,e.CL,e.H,e["2B"],e.BB,e.BBI,e.K,e.I0]), [
-  [1,"1.0",1,1,1,1,1,1,1,0],
-  [2,"1.0",0,0,0,0,0,0,0,1],
-  [3,"0.0",1,0,1,0,0,0,0,0]
+assert.deepEqual(porEntrada.map(e=>[e.inning,e.EL,e.C,e.CL,e.CS,e.H,e["2B"],e.BB,e.BBI,e.K,e.I0]), [
+  [1,"1.0",1,1,0,1,1,1,1,1,0],
+  [2,"1.0",0,0,0,0,0,0,0,0,1],
+  [3,"0.0",1,0,1,0,0,0,0,0,0]
 ]);
 
 const mvp = stats.calcularMVP([
