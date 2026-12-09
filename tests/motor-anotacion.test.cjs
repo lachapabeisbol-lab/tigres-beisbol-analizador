@@ -86,6 +86,15 @@ assert.equal(stats.outsLanzador([
 assert.equal(stats.outsLanzador([
   {tipo:"pitching_out",lanzadorId:"L3",cantidad:3,multiplicar:true}
 ], "L3"), 3);
+assert.equal(stats.outsLanzador([
+  {tipo:"scoreless_inning",lanzadorId:"L5",inning:2,cantidad:1,multiplicar:true}
+], "L5"), 3, "Un inning completo sin carreras aporta tres outs mínimos");
+assert.equal(stats.outsLanzador([
+  {tipo:"scoreless_inning",lanzadorId:"L6",inning:2,cantidad:1,multiplicar:true},
+  {tipo:"putout",lanzadorId:"L6",inning:2,id:"O1",cantidad:1,multiplicar:true},
+  {tipo:"putout",lanzadorId:"L6",inning:2,id:"O2",cantidad:1,multiplicar:true},
+  {tipo:"putout",lanzadorId:"L6",inning:2,id:"O3",cantidad:1,multiplicar:true}
+], "L6"), 3, "El inning blanco no duplica los outs ya registrados");
 const porEntrada = stats.pitcheoPorEntrada([
   {tipo:"pitch_strikeout",lanzadorId:"L4",inning:1,narracionId:"N4",cantidad:1,multiplicar:true},
   {tipo:"putout",jugadorId:"C4",lanzadorId:"L4",inning:1,narracionId:"N4",cantidad:1,multiplicar:true},
