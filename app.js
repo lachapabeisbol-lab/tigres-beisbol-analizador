@@ -421,7 +421,12 @@ function calcularEstadisticasTigres() {
       }
     });
     const lanzadores=new Set(eventos.map(ev=>ev.lanzadorId||(tiposPitcheo.includes(ev.tipo)?ev.jugadorId:null)).filter(Boolean));
-    lanzadores.forEach(pid=>add(get(pid).pitcheo,"outs",window.TigresStats.outsLanzador(eventos,pid)));
+    lanzadores.forEach(pid=>{
+      const f=get(pid);
+      add(f.pitcheo,"outs",window.TigresStats.outsLanzador(eventos,pid));
+      const entradas=window.TigresStats.pitcheoPorEntrada(eventos,pid).map(e=>({...e,partidoId:partido.id,fecha:partido.fecha,rival:partido.rival}));
+      if(entradas.length)f.pitcheo.entradas=[...(f.pitcheo.entradas||[]),...entradas];
+    });
   });
   return [...mapa.values()].map(f=>{
     const outs=f.pitcheo.outs||0;
