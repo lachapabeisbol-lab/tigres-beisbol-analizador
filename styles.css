@@ -427,3 +427,10 @@ body {
 .interpretacion-local label{display:grid;gap:7px;color:var(--dorado)}
 .interpretacion-local textarea{width:100%;min-height:76px;padding:10px;border:1px solid #666;border-radius:7px;background:#101010;color:#fff;font:inherit}
 .interpretacion-local #resultadoInterpretacion{margin-top:10px;padding:9px;background:#202020;border-radius:7px}
+
+/* Informes individuales de batazos */
+.mapa-batazos-jugador{margin:18px 0;padding:14px;background:#171717;border:1px solid #68401e;border-radius:12px}
+.mapa-batazos-jugador h4{margin:0 0 10px;color:#f2c46d}
+.mapa-batazos-jugador svg{display:block;width:100%;max-width:540px;height:auto;margin:8px auto 14px;border-radius:10px}
+.mapa-batazos-jugador button{min-height:46px;margin:5px;padding:10px 14px}
+@media print{.mapa-batazos-jugador button{display:none}}
