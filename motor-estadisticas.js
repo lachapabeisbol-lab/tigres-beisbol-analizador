@@ -93,9 +93,10 @@
       if(["pitch_win","pitch_loss"].includes(ev.tipo))return;
       const inning=Number(ev.inning);
       if(pid!==lanzadorId||!Number.isInteger(inning)||inning<1)return;
+      const q=ev.multiplicar?Math.max(0,ev.cantidad==null?1:n(ev.cantidad)):1;
+      if(q===0)return;
       if(!grupos.has(inning))grupos.set(inning,{inning,C:0,CL:0,CS:0,H:0,"2B":0,"3B":0,HR:0,BB:0,BBI:0,K:0,I0:0});
       const g=grupos.get(inning);
-      const q=ev.multiplicar?Math.max(0,ev.cantidad==null?1:n(ev.cantidad)):1;
       if(ev.tipo==="rival_run_scored")g.C+=q;
       if(ev.tipo==="earned_run_allowed")g.CL+=q;
       if(ev.tipo==="unearned_run_allowed")g.CS+=q;
