@@ -90,29 +90,29 @@
     const codigos = extraerCodigosBatazo(texto);
     let codigo = codigos[0] || null;
     if (!codigo) {
-      const dureza = /\\b(SUAVE|DESPACIO|DEBIL)\\b/.test(t) ? "S" :
-        /\\b(DURO|DURA|FUERTE|SOLIDO)\\b/.test(t) ? "D" : "";
-      const tipo = /\\b(LINEA|LINEAZO)\\b/.test(t) ? "L" :
-        /\\b(RODADO|ROLETazo)\\b/.test(t) ? "R" :
-        /\\b(FLY|ELEVADO|GLOBO)\\b/.test(t) ? "F" : "";
+      const dureza = /\b(SUAVE|DESPACIO|DEBIL)\b/.test(t) ? "S" :
+        /\b(DURO|DURA|FUERTE|SOLIDO)\b/.test(t) ? "D" : "";
+      const tipo = /\b(LINEA|LINEAZO)\b/.test(t) ? "L" :
+        /\b(RODADO|ROLETADO)\b/.test(t) ? "R" :
+        /\b(FLY|ELEVADO|GLOBO)\b/.test(t) ? "F" : "";
       const destinos = [
-        [/\\b(9|RF|JARDIN DERECHO)\\b/,"9"], [/\\b(8|CF|JARDIN CENTRAL|CENTRO)\\b/,"8"],
-        [/\\b(7|LF|JARDIN IZQUIERDO)\\b/,"7"], [/\\b(6|SS|SHORTSTOP|CAMPOCORTO|PARACORTO)\\b/,"6"],
-        [/\\b(5|3B|TERCERA BASE)\\b/,"5"], [/\\b(4|2B|SEGUNDA BASE)\\b/,"4"],
-        [/\\b(3|1B|PRIMERA BASE)\\b/,"3"], [/\\b(1|P|LANZADOR)\\b/,"1"],
-        [/\\b(2|C|RECEPTOR)\\b/,"2"]
+        [/\b(9|RF|JARDIN DERECHO)\b/,"9"], [/\b(8|CF|JARDIN CENTRAL|CENTRO)\b/,"8"],
+        [/\b(7|LF|JARDIN IZQUIERDO)\b/,"7"], [/\b(6|SS|SHORTSTOP|CAMPOCORTO|PARACORTO)\b/,"6"],
+        [/\b(5|3B|TERCERA BASE)\b/,"5"], [/\b(4|2B|SEGUNDA BASE)\b/,"4"],
+        [/\b(3|1B|PRIMERA BASE)\b/,"3"], [/\b(1|P|LANZADOR)\b/,"1"],
+        [/\b(2|C|RECEPTOR)\b/,"2"]
       ];
       const destino = destinos.find(x => x[0].test(t));
       if (tipo && dureza && destino) codigo = interpretarCodigoBatazo(tipo + dureza + "-" + destino[1]);
     }
-    const tipoAccion = /\\b(JONRON|CUADRANGULAR|VUELACERCA|HOME RUN)\\b/.test(t) ? "home_run" :
-      /\\bDOBLE\\b/.test(t) ? "double" : /\\bTRIPLE\\b/.test(t) ? "triple" :
-      /\\b(BASE POR BOLAS|BOLETO|BB)\\b/.test(t) ? "walk" :
-      /\\b(PELOTAZO|GOLPEADO)\\b/.test(t) ? "hit_by_pitch" :
-      /\\b(PONCHE|STRIKEOUT)\\b/.test(t) ? "strikeout" :
-      /\\b(ERROR)\\b/.test(t) ? "fielding_error" :
-      /\\b(HIT|IMPARABLE|SENCILLO)\\b/.test(t) ? "single" :
-      /\\b(OUT|RETIRADO)\\b/.test(t) ? "out" : "";
+    const tipoAccion = /\b(JONRON|CUADRANGULAR|VUELACERCA|HOME RUN)\b/.test(t) ? "home_run" :
+      /\bDOBLE\b/.test(t) ? "double" : /\bTRIPLE\b/.test(t) ? "triple" :
+      /\b(BASE POR BOLAS|BOLETO|BB)\b/.test(t) ? "walk" :
+      /\b(PELOTAZO|GOLPEADO)\b/.test(t) ? "hit_by_pitch" :
+      /\b(PONCHE|STRIKEOUT)\b/.test(t) ? "strikeout" :
+      /\b(ERROR)\b/.test(t) ? "fielding_error" :
+      /\b(HIT|IMPARABLE|SENCILLO)\b/.test(t) ? "single" :
+      /\b(OUT|RETIRADO)\b/.test(t) ? "out" : "";
     return {
       tipo: tipoAccion,
       codigoBatazo: codigo ? codigo.codigo : "",
