@@ -8,7 +8,7 @@
       VB:{nombre:"Veces al bate"}, H:{nombre:"Hit o sencillo"},
       "2B":{nombre:"Doble"}, "3B":{nombre:"Triple"},
       HR:{nombre:"Home Run o jonrón"}, CI:{nombre:"Carrera impulsada"},
-      CA:{nombre:"Carrera anotada"}, BB:{nombre:"Base por bolas"},
+      R:{nombre:"Carrera anotada (CA)"}, CA:{nombre:"Carrera anotada (alias)"}, BB:{nombre:"Base por bolas"},
       IBB:{nombre:"Base por bolas intencional"}, DB:{nombre:"Pelotazo"},
       SF:{nombre:"Fly de sacrificio"}, KL:{nombre:"Ponche mirando"},
       KS:{nombre:"Ponche con swing"}, IIDP:{nombre:"Batazo para doble play"},
@@ -136,9 +136,9 @@
   const CODIGOS_EVENTO = Object.freeze({
     ofensiva: {
       single:"H", double:"2B", triple:"3B", home_run:"HR", rbi:"CI",
-      run_scored:"CA", walk:"BB", intentional_walk:"IBB", hit_by_pitch:"DB",
+      run_scored:"R", walk:"BB", intentional_walk:"IBB", hit_by_pitch:"DB",
       sacrifice_fly:"SF", strikeout:"KS", productive_out:"OP",
-      caught_stealing:"CRM", stolen_base:"APK", fielders_choice:"FC",
+      caught_stealing:"CRM", advance_authorized:"APK", fielders_choice:"FC",
       double_play:"IIDP", triple_play:"ITP"
     },
     defensa: {
