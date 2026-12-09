@@ -5,28 +5,28 @@
 
   const DICCIONARIO = Object.freeze({
     ofensiva: {
-      VB:{nombre:"Veces al bate"}, H:{nombre:"Hit o sencillo",mvp:1},
-      "2B":{nombre:"Doble",mvp:1}, "3B":{nombre:"Triple",mvp:1},
-      HR:{nombre:"Home Run o jonrón",mvp:1}, CI:{nombre:"Carrera impulsada",mvp:1},
-      CA:{nombre:"Carrera anotada",mvp:1}, BB:{nombre:"Base por bolas",mvp:2},
-      IBB:{nombre:"Base por bolas intencional",mvp:1}, DB:{nombre:"Pelotazo",mvp:2},
-      SF:{nombre:"Fly de sacrificio",mvp:1}, KL:{nombre:"Ponche mirando",mvp:-2},
-      KS:{nombre:"Ponche con swing",mvp:-1}, IIDP:{nombre:"Batazo para doble play",mvp:-2},
-      OP:{nombre:"Out productivo",mvp:2}, CR:{nombre:"Cogido alcanzando otra base",mvp:-1},
-      CRM:{nombre:"Cogido alcanzando sin autorización",mvp:-3}, APK:{nombre:"Avance autorizado",mvp:1},
-      FC:{nombre:"Fielder's Choice",mvp:-1}, ITP:{nombre:"Triple play",mvp:-3}
+      VB:{nombre:"Veces al bate"}, H:{nombre:"Hit o sencillo"},
+      "2B":{nombre:"Doble"}, "3B":{nombre:"Triple"},
+      HR:{nombre:"Home Run o jonrón"}, CI:{nombre:"Carrera impulsada"},
+      CA:{nombre:"Carrera anotada"}, BB:{nombre:"Base por bolas"},
+      IBB:{nombre:"Base por bolas intencional"}, DB:{nombre:"Pelotazo"},
+      SF:{nombre:"Fly de sacrificio"}, KL:{nombre:"Ponche mirando"},
+      KS:{nombre:"Ponche con swing"}, IIDP:{nombre:"Batazo para doble play"},
+      OP:{nombre:"Out productivo"}, CR:{nombre:"Cogido alcanzando otra base"},
+      CRM:{nombre:"Cogido alcanzando sin autorización"}, APK:{nombre:"Avance autorizado"},
+      FC:{nombre:"Fielder's Choice"}, ITP:{nombre:"Triple play"}
     },
     defensa: {
-      A:{nombre:"Asistencia",mvp:1}, PO:{nombre:"Putout / out realizado",mvp:1},
-      E:{nombre:"Error",mvp:-1}, EM:{nombre:"Error mental",mvp:-3},
-      DP:{nombre:"Doble play",mvp:2}, TP:{nombre:"Triple play",mvp:2}, INT:{nombre:"Interferencia",mvp:-2}
+      A:{nombre:"Asistencia"}, PO:{nombre:"Putout / out realizado"},
+      E:{nombre:"Error"}, EM:{nombre:"Error mental"},
+      DP:{nombre:"Doble play"}, TP:{nombre:"Triple play"}, INT:{nombre:"Interferencia"}
     },
     pitcheo: {
-      K:{nombre:"Ponche propinado",mvp:5}, BB:{nombre:"Base por bolas permitida",mvp:-1},
-      BBI:{nombre:"Base intencional permitida",mvp:1}, HL:{nombre:"Hit permitido",mvp:-1},
-      DL:{nombre:"Doble permitido",mvp:-1}, TL:{nombre:"Triple permitido",mvp:-1},
-      HRL:{nombre:"Jonrón permitido",mvp:-1}, CLP:{nombre:"Carrera limpia permitida",mvp:"-1 por carrera"},
-      CSP:{nombre:"Carrera sucia permitida",mvp:"1 por carrera"}, I0:{nombre:"Inning sin carreras",mvp:3}
+      K:{nombre:"Ponche propinado"}, BB:{nombre:"Base por bolas permitida"},
+      BBI:{nombre:"Base intencional permitida"}, HL:{nombre:"Hit permitido"},
+      DL:{nombre:"Doble permitido"}, TL:{nombre:"Triple permitido"},
+      HRL:{nombre:"Jonrón permitido"}, CLP:{nombre:"Carrera limpia permitida"},
+      CSP:{nombre:"Carrera sucia permitida"}, I0:{nombre:"Inning sin carreras"}
     },
     posiciones: {
       "1":"Lanzador","2":"Receptor","3":"Primera base","4":"Segunda base","5":"Tercera base",
@@ -126,6 +126,39 @@
     };
   }
 
+
+  const CODIGOS_EVENTO = Object.freeze({
+    ofensiva: {
+      single:"H", double:"2B", triple:"3B", home_run:"HR", rbi:"CI",
+      run_scored:"CA", walk:"BB", intentional_walk:"IBB", hit_by_pitch:"DB",
+      sacrifice_fly:"SF", strikeout:"KS", productive_out:"OP",
+      caught_stealing:"CRM", stolen_base:"APK", fielders_choice:"FC",
+      double_play:"IIDP", triple_play:"ITP"
+    },
+    defensa: {
+      assist:"A", putout:"PO", fielding_error:"E", error_mental:"EM",
+      double_play:"DP", triple_play:"TP", interference:"INT"
+    },
+    pitcheo: {
+      pitch_strikeout:"K", pitch_walk:"BB", intentional_walk_allowed:"BBI",
+      pitch_hit:"HL", pitch_double:"DL", pitch_triple:"TL", pitch_home_run:"HRL",
+      earned_run_allowed:"CLP", unearned_run_allowed:"CSP", scoreless_inning:"I0"
+    }
+  });
+
+  function codigoEvento(categoria, tipo) {
+    const codigo = CODIGOS_EVENTO[categoria]?.[tipo];
+    const definicion = codigo ? DICCIONARIO[categoria]?.[codigo] : null;
+    return codigo ? {categoria, codigo, nombre:definicion?.nombre || codigo} : null;
+  }
+  function eventoDesdeCodigo(categoria, codigo) {
+    const buscado = normalizar(codigo);
+    const tipo = Object.keys(CODIGOS_EVENTO[categoria] || {}).find(
+      key => CODIGOS_EVENTO[categoria][key] === buscado
+    );
+    return tipo ? {categoria, codigo:buscado, tipo, nombre:DICCIONARIO[categoria]?.[buscado]?.nombre || buscado} : null;
+  }
+
   root.TigresAnotacion = Object.freeze({
     version:"1.0.0",
     diccionario:DICCIONARIO,
@@ -133,6 +166,8 @@
     interpretarCodigoBatazo,
     extraerCodigosBatazo,
     interpretarJugada,
+    codigoEvento,
+    eventoDesdeCodigo,
     normalizar
   });
 })(typeof window !== "undefined" ? window : globalThis);
