@@ -73,13 +73,20 @@ element("relato").value="Ponche propinado por Lanzador Tres";
 element("guardarJugada").onclick();
 const propuestaPitcheo=JSON.parse(vm.runInContext("JSON.stringify(jugadas[1].propuesta)",narradorContext));
 assert.equal(propuestaPitcheo.tipo,"pitch_strikeout","El Narrador debe interpretar el ponche propinado");
+element("areaRegistro").value="ofensiva";
+element("jugadorRegistro").value="Bateador Uno";
+element("relato").value="Bateador Uno 3-1: sencillo, ponche, out, base por bolas";
+element("guardarJugada").onclick();
+const propuestaResumen=JSON.parse(vm.runInContext("JSON.stringify(jugadas[2].propuesta)",narradorContext));
+assert.equal(propuestaResumen.tipo,"resumen_bateador");
+assert.equal(propuestaResumen.resumenBateador.coincide,true,"El resumen debe cuadrar hits, outs y veces al bate");
 
 element("exportar").onclick();
 assert.ok(exportedBlob,"El botón de exportar debe generar el archivo JSON");
 const transferencia=JSON.parse(await exportedBlob.text());
 assert.equal(transferencia.formato,"tigres-narraciones-transferencia-v1");
-assert.equal(transferencia.narraciones.length,2);
-const bateo=transferencia.narraciones[0],pitcheo=transferencia.narraciones[1];
+assert.equal(transferencia.narraciones.length,3);
+const bateo=transferencia.narraciones[0],pitcheo=transferencia.narraciones[1],resumen=transferencia.narraciones[2];
 
 const buscarId=nombre=>api.jugadores().find(p=>p.nombre===nombre)?.id||"";
 const relacionados=[];
@@ -97,6 +104,14 @@ const game=api.partidos().find(p=>p.id==="G1");
 assert.equal(game.eventos.filter(e=>e.narracionId===bateo.id).length,3,"Hit, CI y CA deben asociarse a la narración; el relato libre no inventa conteo de lanzamientos");
 assert.equal(game.carrerasTigres,1,"La carrera validada debe reflejarse una sola vez en el marcador");
 
+const resumenEventos=adminWindow.TigresAnotacion.eventosDesdeResumenBateador(resumen.propuesta.resumenBateador,"P1",resumen.propuesta.batazos||[]);
+const resultResumen=api.prepararEvento("G1","", "P1",null,resumen.id,"",{
+  ...resumen.propuesta,relatoOriginal:resumen.relatoOriginal,area:"ofensiva",eventosRelacionados:resumenEventos
+});
+assert.equal(resultResumen.ok,true,"El resumen completo debe poder validarse");
+assert.equal(game.eventos.filter(e=>e.narracionId===resumen.id).length,4,
+  "El resumen debe generar sencillo, ponche, out y BB sin inventar acciones");
+
 const beforeDuplicate=game.eventos.length;
 const duplicate=api.prepararEvento("G1",bateo.propuesta.tipo,"P1",null,bateo.id,"",{
   ...bateo.propuesta,relatoOriginal:bateo.relatoOriginal,area:bateo.area
@@ -110,7 +125,10 @@ const resultPonche=api.prepararEvento("G1",pitcheo.propuesta.tipo,null,"P3",pitc
 });
 assert.equal(resultPonche.ok,true,"El DT debe validar ponche con lanzador y receptor");
 assert.ok(game.eventos.some(e=>e.tipo==="assist"&&e.jugadorId==="P4"&&e.area==="defensiva"));
-assert.equal(api.prepararEvento("G1","pitching_out",null,"P3","N-OUT-1","",{area:"pitcheo",inning:1,cantidad:2}).ok,true);
+assert.equal(api.prepararEvento("G1","putout","P4","P3","N-PO-1","",{area:"defensiva",inning:1,cantidad:1}).ok,true);
+assert.equal(api.prepararEvento("G1","pitching_out",null,"P3","N-OUT-1","",{area:"pitcheo",inning:1,cantidad:1}).ok,true);
+assert.equal(api.prepararEvento("G1","pitch_double",null,"P3","N-DBL-1","",{area:"pitcheo",inning:2,cantidad:1}).ok,true);
+assert.equal(api.prepararEvento("G1","pitch_walk",null,"P3","N-BB-1","",{area:"pitcheo",inning:2,cantidad:1}).ok,true);
 assert.equal(api.prepararEvento("G1","earned_run_allowed",null,"P3","N-ER-1","",{area:"pitcheo",inning:2,cantidad:1}).ok,true);
 assert.equal(game.eventos.filter(e=>e.narracionId==="N-ER-1").length,2);
 assert.equal(game.carrerasRival,1);
@@ -118,16 +136,24 @@ assert.equal(game.carrerasRival,1);
 const stats=adminContext.calcularEstadisticasTigres();
 const batter=stats.find(x=>x.jugadorId==="P1"),runner=stats.find(x=>x.jugadorId==="P2");
 const pitcher=stats.find(x=>x.jugadorId==="P3"),catcher=stats.find(x=>x.jugadorId==="P4");
-assert.equal(batter.bateo.H,1);
+assert.equal(batter.bateo.H,2);
 assert.equal(batter.bateo.CI,1);
-assert.equal(batter.bateo.VB,1);
+assert.equal(batter.bateo.VB,4);
+assert.equal(batter.bateo.BB,1);
+assert.equal(batter.calcB.AVE,0.5);
+assert.equal(batter.calcB.OBP,0.6);
 assert.equal(runner.bateo.C,1);
 assert.equal(pitcher.pitcheo.K,1);
 assert.equal(pitcher.pitcheo.CL,1);
 assert.equal(pitcher.pitcheo.C,1);
 assert.equal(pitcher.pitcheo.EL,"1.0");
+assert.equal(pitcher.pitcheo.H,1);
+assert.equal(pitcher.pitcheo["2B"],1);
+assert.equal(pitcher.pitcheo.BB,1);
+assert.equal(pitcher.calcP.WHIP,2);
 assert.equal(pitcher.calcP.PCL,7);
 assert.equal(catcher.fildeo.A,1);
+assert.equal(catcher.fildeo.O,1);
 const map=vm.runInContext("batazosDeJugador('P1','G1')",adminContext);
 assert.equal(map.length,1);
 assert.equal(map[0].codigo,"LS-9");
