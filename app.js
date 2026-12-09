@@ -360,10 +360,12 @@ function calcularEstadisticasTigres() {
     (partido.participantesTigres||[]).forEach(id=>{const f=get(id);if(f)f.PJ++;});
     const eventos=Array.isArray(partido.eventos)?partido.eventos:[];
     const outsLanzador=new Set();
+    const putoutNarraciones=new Set(eventos.filter(ev=>ev.tipo==="putout"&&ev.lanzadorId&&ev.narracionId).map(ev=>String(ev.narracionId)));
+    const poncheNarraciones=new Set(eventos.filter(ev=>ev.tipo==="pitch_strikeout"&&ev.lanzadorId&&ev.narracionId).map(ev=>String(ev.narracionId)));
     const add=(obj,key,value=1)=>obj[key]=(Number(obj[key])||0)+value;
-    const sumarOutLanzador=(pid,ev,q)=>{
+    const sumarOutLanzador=(pid,ev,q,indice)=>{
       if(!pid||q<=0)return;
-      const clave=ev.narracionId?String(pid)+":"+ev.narracionId:String(pid)+":"+(ev.id||indiceEvento);
+      const clave=String(pid)+":"+(ev.id||indice);
       if(outsLanzador.has(clave))return;
       outsLanzador.add(clave);
       add(get(pid).pitcheo,"outs",q);
@@ -422,8 +424,11 @@ function calcularEstadisticasTigres() {
         if(tipo==="pitch_home_run"){add(pit,"H",q);add(pit,"HR",q);}
         if(tipo==="pitch_walk")add(pit,"BB",q);
         if(tipo==="intentional_walk_allowed"){add(pit,"BB",q);add(pit,"BBI",q);}
-        if(tipo==="pitch_strikeout"){add(pit,"K",q);sumarOutLanzador(pid,ev,q);}
-        if(tipo==="pitching_out"||tipo==="putout")sumarOutLanzador(pid,ev,q);
+        if(tipo==="pitch_strikeout"){add(pit,"K",q);sumarOutLanzador(pid,ev,q,indiceEvento);}
+        if(tipo==="pitching_out"&&!putoutNarraciones.has(String(ev.narracionId||""))&&!poncheNarraciones.has(String(ev.narracionId||"")))sumarOutLanzador(pid,ev,q,indiceEvento);
+        if(tipo==="putout"&&!poncheNarraciones.has(String(ev.narracionId||"")))sumarOutLanzador(pid,ev,q,indiceEvento);
+        if(tipo==="double_play"&&ev.area==="defensiva"&&!putoutNarraciones.has(String(ev.narracionId||"")))sumarOutLanzador(pid,ev,q*2,indiceEvento);
+        if(tipo==="triple_play"&&ev.area==="defensiva"&&!putoutNarraciones.has(String(ev.narracionId||"")))sumarOutLanzador(pid,ev,q*3,indiceEvento);
         if(tipo==="pitch_win")add(pit,"G",q);
         if(tipo==="pitch_loss")add(pit,"P",q);
         if(tipo==="scoreless_inning")add(pit,"I0",q);
