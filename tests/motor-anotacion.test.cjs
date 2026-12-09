@@ -77,6 +77,21 @@ assert.equal(stats.outsLanzador([
 assert.equal(stats.outsLanzador([
   {tipo:"pitching_out",lanzadorId:"L3",cantidad:3,multiplicar:true}
 ], "L3"), 3);
+const porEntrada = stats.pitcheoPorEntrada([
+  {tipo:"pitch_strikeout",lanzadorId:"L4",inning:1,narracionId:"N4",cantidad:1,multiplicar:true},
+  {tipo:"putout",jugadorId:"C4",lanzadorId:"L4",inning:1,narracionId:"N4",cantidad:1,multiplicar:true},
+  {tipo:"pitch_double",lanzadorId:"L4",inning:1,cantidad:1,multiplicar:true},
+  {tipo:"earned_run_allowed",lanzadorId:"L4",inning:1,cantidad:1,multiplicar:true},
+  {tipo:"rival_run_scored",lanzadorId:"L4",inning:1,cantidad:1,multiplicar:true},
+  {tipo:"intentional_walk_allowed",lanzadorId:"L4",inning:1,cantidad:1,multiplicar:true},
+  {tipo:"pitching_out",lanzadorId:"L4",inning:1,cantidad:2,multiplicar:true},
+  {tipo:"scoreless_inning",lanzadorId:"L4",inning:2,cantidad:1,multiplicar:true},
+  {tipo:"pitching_out",lanzadorId:"L4",inning:2,cantidad:3,multiplicar:true}
+], "L4");
+assert.deepEqual(porEntrada.map(e=>[e.inning,e.EL,e.C,e.CL,e.H,e["2B"],e.BB,e.BBI,e.K,e.I0]), [
+  [1,"1.0",1,1,1,1,1,1,1,0],
+  [2,"1.0",0,0,0,0,0,0,0,1]
+]);
 
 const mvp = stats.calcularMVP([
   {tipo:"walk",jugadorId:"p1",cantidad:1,multiplicar:true},
