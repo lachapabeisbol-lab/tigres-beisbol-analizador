@@ -37,6 +37,11 @@ assert.equal(motor.interpretarJugada("Al bate Eduardo Rodríguez conecta una lí
 assert.equal(motor.codigoEvento("ofensiva", "walk").codigo, "BB");
 assert.equal(motor.codigoEvento("ofensiva", "run_scored").codigo, "R");
 assert.equal(motor.codigoEvento("ofensiva", "advance_authorized").codigo, "APK");
+assert.equal(motor.codigoEvento("ofensiva", "strikeout_looking").codigo, "KL");
+assert.equal(motor.codigoEvento("ofensiva", "strikeout_swinging").codigo, "KS");
+assert.equal(motor.eventoDesdeCodigo("ofensiva", "KL").tipo, "strikeout_looking");
+assert.equal(motor.eventoDesdeCodigo("ofensiva", "KS").tipo, "strikeout_swinging");
+assert.equal(motor.codigoEvento("ofensiva", "strikeout"), null);
 assert.equal(motor.codigoEvento("defensa", "assist").codigo, "A");
 assert.equal(motor.codigoEvento("pitcheo", "pitch_strikeout").codigo, "K");
 assert.equal(motor.codigoEvento("pitcheo", "pitch_hit").codigo, "HL");
