@@ -37,10 +37,7 @@ const buscarId=nombre=>players.find(p=>normaliza(p.nombre)===normaliza(nombre))?
 const relacionados=[];
 const ci=Math.max(0,Number(n.propuesta?.carrerasImpulsadas)||0);
 const idImpulsor=buscarId(n.propuesta?.impulsorNombre);
-if(ci>0&&idImpulsor){
- const cantidad=(type==="rbi"&&player===idImpulsor)?Math.max(0,ci-1):ci;
- if(cantidad>0)relacionados.push({tipo:"rbi",jugadorId:idImpulsor,cantidad});
-}
+if(ci>0&&idImpulsor&&type!=="rbi")relacionados.push({tipo:"rbi",jugadorId:idImpulsor,cantidad:ci});
 const nombresAnotadores=[...(Array.isArray(n.propuesta?.anotadores)?n.propuesta.anotadores:[])];
 if(n.propuesta?.anotaJugador&&player){
  const bateador=players.find(p=>p.id===player);
@@ -48,7 +45,7 @@ if(n.propuesta?.anotaJugador&&player){
 }
 const idsAnotadores=[...new Set(nombresAnotadores.map(buscarId).filter(Boolean))];
 const ca=Math.max(0,Number(n.propuesta?.carrerasAnotadas)||0);
-if(ca>0&&idsAnotadores.length===ca){
+if(ca>0&&idsAnotadores.length===ca&&type!=="run_scored"){
  idsAnotadores.forEach(id=>{
   if(type==="run_scored"&&player===id)return;
   relacionados.push({tipo:"run_scored",jugadorId:id,cantidad:1});
@@ -57,7 +54,7 @@ if(ca>0&&idsAnotadores.length===ca){
 const categoria= n.area==="pitcheo"?"pitcheo":n.area==="defensiva"?"defensa":"ofensiva";
 const codigoCorregido=window.TigresAnotacion?.codigoEvento(categoria,type)?.codigo||n.propuesta?.codigoEventoExcel||"";
 const result=api.prepararEvento(gameId,type,player,pitcher,n.id,correction,{...n.propuesta,
- relatoOriginal:n.relatoOriginal,area:n.area,receptorId:catcher,cantidad:n.propuesta?.cantidad||1,
+ relatoOriginal:n.relatoOriginal,area:n.area,receptorId:catcher,cantidad:(type==="rbi"&&ci>0?ci:type==="run_scored"&&ca>0?ca:n.propuesta?.cantidad||1),
  codigoEventoExcel:codigoCorregido,eventosRelacionados:relacionados,
  exencionPrimerLanzamiento:exencion||!!n.propuesta?.exencionPrimerLanzamiento
 });if(!result.ok){alert(result.mensaje||"No se pudo guardar la jugada.");return;}n.estado="validada";n.validadaEn=new Date().toISOString();n.partidoAdministracionId=gameId;n.eventoOficial=type||null;n.jugadorValidadoId=player||null;n.lanzadorValidadoId=pitcher||null;n.correccionDT=correction;if(write(items)){alert(type?"Jugada validada e incorporada a las estadísticas.":"Relato validado sin sumar estadísticas.");mount();}});
