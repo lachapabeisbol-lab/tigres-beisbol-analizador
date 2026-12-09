@@ -6,6 +6,7 @@ const CORE = [
   "./styles.css",
   "./app.js",
   "../manual-anotacion.js",
+  "../motor-anotacion-compartido.js",
   "./manifest.json",
   "./icono-narrador.svg",
   "../styles.css",
