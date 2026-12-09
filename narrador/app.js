@@ -77,6 +77,22 @@ function extraerCarreras(relato,jugador){
  anotadores=[...new Set(anotadores.filter(valido))];
  return {carrerasImpulsadas:impulsadas,carrerasAnotadas:anotadas,impulsorNombre,anotadores,anotaJugador:!!((jugador&&anotadores.some(n=>normalizar(n)===normalizar(jugador)))||bateadorAnota)};
 }
+function normalizarNombresCarreras(carreras,relato,roster){
+ const canonico=nombre=>roster.find(j=>normalizar(j.nombre)===normalizar(nombre))?.nombre||nombre;
+ const texto=normalizar(relato);
+ const mencionados=roster.filter(j=>{
+  const nombre=normalizar(j.nombre);
+  if(!nombre)return false;
+  const i=texto.indexOf(nombre);
+  if(i<0)return false;
+  const antes=texto.slice(0,i),despues=texto.slice(i+nombre.length);
+  return /^\s+anota(?:n|do|da|ron)?\b/.test(despues)||
+    /\banota(?:n|do|da|ron)?\s+(?:a\s+)?$/.test(antes);
+ }).map(j=>j.nombre);
+ carreras.anotadores=[...new Set([...(carreras.anotadores||[]).map(canonico),...mencionados])];
+ carreras.impulsorNombre=canonico(carreras.impulsorNombre||"");
+ return carreras;
+}
 function interpretar(relato){
  const resumen=extraerResumenBateador(relato);
  const p={tipo:"",jugadorNombre:"",tipoBatazo:"",dureza:"",direccion:"",resultado:"",observaciones:"",metodo:"motor-compartido",carrerasImpulsadas:0,carrerasAnotadas:0,impulsorNombre:"",anotadores:[],anotaJugador:false};
@@ -86,7 +102,7 @@ function interpretar(relato){
    const parcial=roster.find(j=>normalizar(j.nombre).startsWith(normalizar(resumen.jugadorNombre))||normalizar(resumen.jugadorNombre).startsWith(normalizar(j.nombre)));
    resumen.jugadorNombre=(exact||parcial)?.nombre||resumen.jugadorNombre;
    p.tipo="resumen_bateador";p.jugadorNombre=resumen.jugadorNombre;p.resultado="Resumen ofensivo";p.resumenBateador=resumen;
-   Object.assign(p,extraerCarreras(relato,resumen.jugadorNombre));
+   Object.assign(p,normalizarNombresCarreras(extraerCarreras(relato,resumen.jugadorNombre),relato,roster));
    const comun=window.TigresAnotacion?.interpretarJugada(relato,roster)||{};
    Object.assign(p,{codigoBatazo:comun.codigoBatazo||"",codigoExcel:comun.codigoExcel||"",tipoBatazo:comun.tipoBatazo||"",dureza:comun.dureza||"",direccion:comun.direccion||"",posicionDestino:comun.posicionDestino||"",colorBatazo:comun.colorBatazo||"",batazos:comun.batazos||[]});
    p.observaciones=resumen.avisos.length?"Revisión necesaria: "+resumen.avisos.join(" "):"Resumen pendiente de validación del DT.";
@@ -104,7 +120,7 @@ function interpretar(relato){
    const nombreLibre=String(relato||"").match(/^\s*([\p{L}][\p{L}'’-]*(?:\s+[\p{L}][\p{L}'’-]*){0,2})\s+(?:conecta|pega|bate|recibe|anota)/iu);
    if(nombreLibre)p.jugadorNombre=nombreLibre[1].trim();
  }
- Object.assign(p,extraerCarreras(relato,p.jugadorNombre));
+ Object.assign(p,normalizarNombresCarreras(extraerCarreras(relato,p.jugadorNombre),relato,roster));
  const faltan=[];if(!p.jugadorNombre)faltan.push("jugador");if(!p.tipo)faltan.push("acción o resultado");if(p.tipoBatazo&&!p.codigoBatazo&&!p.direccion)faltan.push("dirección");
  if(!p.observaciones)p.observaciones=faltan.length?"Revisión necesaria: no se pudo identificar "+faltan.join(", ")+".":"Interpretación compartida; requiere revisión del DT.";
  return p;
