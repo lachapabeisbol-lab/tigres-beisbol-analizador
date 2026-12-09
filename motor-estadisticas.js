@@ -79,6 +79,7 @@
     const grupos=new Map();
     eventos.forEach(ev=>{
       const pid=ev.lanzadorId||(tiposPitcheo.has(ev.tipo)?ev.jugadorId:null);
+      if(["pitch_win","pitch_loss"].includes(ev.tipo))return;
       const inning=Number(ev.inning);
       if(pid!==lanzadorId||!Number.isInteger(inning)||inning<1)return;
       if(!grupos.has(inning))grupos.set(inning,{inning,C:0,CL:0,CS:0,H:0,"2B":0,"3B":0,HR:0,BB:0,BBI:0,K:0,I0:0});
