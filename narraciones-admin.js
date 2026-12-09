@@ -27,7 +27,7 @@ function mount(){
  '<label>Acción corregida / validada<select data-type="'+esc(n.id)+'">'+tipos.map(t=>'<option value="'+t[0]+'" '+(t[0]===(n.propuesta?.tipo||"")?"selected":"")+'>'+t[1]+'</option>').join("")+'</select></label>'+
  '<label>Jugador Tigres<select data-player="'+esc(n.id)+'"><option value="">Seleccionar jugador</option>'+players.map(p=>'<option value="'+esc(p.id)+'" '+(p.id===exact?.id?"selected":"")+'>'+esc(p.nombre)+'</option>').join("")+'</select></label>'+
  '<label>Lanzador responsable (si aplica)<select data-pitcher="'+esc(n.id)+'"><option value="">No indicado</option>'+players.map(p=>'<option value="'+esc(p.id)+'" '+(p.id===exactPitcher?.id?"selected":"")+'">'+esc(p.nombre)+'</option>').join("")+'</select></label>'+
- '<label>Receptor (asistencia automática en ponche, si aplica)<select data-catcher="'+esc(n.id)+'"><option value="">No indicado</option>'+players.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.nombre)+'</option>').join("")+'</select></label>'+
+ '<label>Receptor que recibe la asistencia por ponche<select data-catcher="'+esc(n.id)+'"><option value="">No indicado</option>'+players.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.nombre)+'</option>').join("")+'</select></label>'+
  '<label>Corrección / nota del DT<textarea data-correction="'+esc(n.id)+'" rows="2" placeholder="Escribe la corrección sin borrar el relato original"></textarea></label>'+
  '<label><input type="checkbox" data-exencion="'+esc(n.id)+'"> El DT orientó a batear al primer lanzamiento: retirar el −1 MVP</label>'+
  '<button data-approve="'+esc(n.id)+'">Validar jugada</button> <button data-reject="'+esc(n.id)+'">Rechazar</button></article>';
