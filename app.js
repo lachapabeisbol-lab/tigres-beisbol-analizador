@@ -881,12 +881,12 @@ window.TigresNarraciones = {
   prepararEvento: (partidoId, tipo, jugadorId, lanzadorId, narracionId, correccionDT, metadatos) => {
     const p=datos.partidos.find(x=>x.id===partidoId);
     if(!p) return {ok:false,mensaje:"El partido no existe."};
-    const pitcheo=["pitch_strikeout","pitch_hit","pitch_walk","earned_run_allowed","rival_run_scored","pitching_out"].includes(tipo);
+    const pitcheo=["pitch_strikeout","pitch_hit","pitch_walk","earned_run_allowed","rival_run_scored","pitching_out","scoreless_inning","pitch_win","pitch_loss","intentional_walk_allowed"].includes(tipo);
     if(pitcheo&&!lanzadorId)return {ok:false,mensaje:"Selecciona el lanzador responsable."};
     if(tipo&&!pitcheo&&!jugadorId)return {ok:false,mensaje:"Selecciona el jugador Tigres."};
     if(tipo){
       p.eventos=p.eventos||[];
-      p.eventos.push({id:nuevoId(),tipo,jugadorId:pitcheo?null:jugadorId,lanzadorId:pitcheo?lanzadorId:(tipo==="putout"?(lanzadorId||null):null),cantidad:Math.max(1,Number(metadatos?.cantidad)||1),multiplicar:true,origen:"narrador",narracionId,correccionDT:correccionDT||"",relatoOriginal:metadatos?.relatoOriginal||"",tipoBatazo:metadatos?.tipoBatazo||"",dureza:metadatos?.dureza||"",direccion:metadatos?.direccion||"",resultadoBatazo:metadatos?.resultado||"",codigoBatazo:metadatos?.codigoBatazo||"",codigoExcel:metadatos?.codigoExcel||"",codigoEventoExcel:metadatos?.codigoEventoExcel||"",posicionDestino:metadatos?.posicionDestino||"",colorBatazo:metadatos?.colorBatazo||"",batazos:Array.isArray(metadatos?.batazos)?metadatos.batazos:[]});
+      p.eventos.push({id:nuevoId(),tipo,jugadorId:pitcheo?null:jugadorId,lanzadorId:pitcheo?lanzadorId:(tipo==="putout"?(lanzadorId||null):null),cantidad:Math.max(1,Number(metadatos?.cantidad)||1),multiplicar:true,origen:"narrador",narracionId,correccionDT:correccionDT||"",relatoOriginal:metadatos?.relatoOriginal||"",tipoBatazo:metadatos?.tipoBatazo||"",dureza:metadatos?.dureza||"",direccion:metadatos?.direccion||"",resultadoBatazo:metadatos?.resultado||"",codigoBatazo:metadatos?.codigoBatazo||"",codigoExcel:metadatos?.codigoExcel||"",codigoEventoExcel:metadatos?.codigoEventoExcel||window.TigresAnotacion?.codigoEvento(pitcheo?"pitcheo":(["putout","assist","fielding_error","baserunning_out"].includes(tipo)?"defensa":"ofensiva"),tipo)?.codigo||"",posicionDestino:metadatos?.posicionDestino||"",colorBatazo:metadatos?.colorBatazo||"",batazos:Array.isArray(metadatos?.batazos)?metadatos.batazos:[]});
       if(!pitcheo&&metadatos?.lanzamientos!=null){
         p.eventos.push({id:nuevoId(),tipo:"plate_appearance",jugadorId,cantidad:1,multiplicar:false,bolas:Number(metadatos.bolas)||0,strikes:Number(metadatos.strikes)||0,lanzamientos:Number(metadatos.lanzamientos)||0,exencionPrimerLanzamiento:!!metadatos.exencionPrimerLanzamiento,origen:"narrador",narracionId});
       }
