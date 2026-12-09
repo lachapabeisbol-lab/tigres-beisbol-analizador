@@ -94,7 +94,7 @@ const resultBateo=api.prepararEvento("G1",bateo.propuesta.tipo,"P1",null,bateo.i
 assert.equal(resultBateo.ok,true,"El DT debe validar la jugada ofensiva transferida");
 assert.equal(resultBateo.duplicado,undefined);
 const game=api.partidos().find(p=>p.id==="G1");
-assert.equal(game.eventos.filter(e=>e.narracionId===bateo.id).length,4,"Hit, CI, CA y comparecencia deben asociarse a la narración");
+assert.equal(game.eventos.filter(e=>e.narracionId===bateo.id).length,3,"Hit, CI y CA deben asociarse a la narración; el relato libre no inventa conteo de lanzamientos");
 assert.equal(game.carrerasTigres,1,"La carrera validada debe reflejarse una sola vez en el marcador");
 
 const beforeDuplicate=game.eventos.length;
