@@ -6,9 +6,9 @@
   const DICCIONARIO = Object.freeze({
     ofensiva: {
       VB:{nombre:"Veces al bate"}, H:{nombre:"Hit o sencillo"},
-      "2B":{nombre:"Doble"}, "3B":{nombre:"Triple"},
-      HR:{nombre:"Home Run o jonrón"}, CI:{nombre:"Carrera impulsada"},
-      R:{nombre:"Carrera anotada (CA)"}, CA:{nombre:"Carrera anotada (alias)"}, BB:{nombre:"Base por bolas"},
+      "2B":{nombre:"Doble",alias:["D"]}, "3B":{nombre:"Triple",alias:["T"]},
+      HR:{nombre:"Home Run o jonrón"}, CI:{nombre:"Carrera impulsada",alias:["RBI"]},
+      R:{nombre:"Carrera anotada (CA)",alias:["CA"]}, CA:{nombre:"Carrera anotada (alias)"}, BB:{nombre:"Base por bolas"},
       IBB:{nombre:"Base por bolas intencional"}, DB:{nombre:"Pelotazo"},
       SF:{nombre:"Fly de sacrificio"}, KL:{nombre:"Ponche mirando"},
       KS:{nombre:"Ponche con swing"}, IIDP:{nombre:"Batazo para doble play"},
@@ -17,12 +17,12 @@
       FC:{nombre:"Fielder's Choice"}, ITP:{nombre:"Triple play"}
     },
     defensa: {
-      A:{nombre:"Asistencia"}, PO:{nombre:"Putout / out realizado"},
+      A:{nombre:"Asistencia",alias:["AS"]}, PO:{nombre:"Putout / out realizado"},
       E:{nombre:"Error"}, EM:{nombre:"Error mental"},
       DP:{nombre:"Doble play"}, TP:{nombre:"Triple play"}, INT:{nombre:"Interferencia"}
     },
     pitcheo: {
-      K:{nombre:"Ponche propinado"}, BB:{nombre:"Base por bolas permitida"},
+      K:{nombre:"Ponche propinado",alias:["SO"]}, BB:{nombre:"Base por bolas permitida"},
       BBI:{nombre:"Base intencional permitida"}, HL:{nombre:"Hit permitido"},
       DL:{nombre:"Doble permitido"}, TL:{nombre:"Triple permitido"},
       HRL:{nombre:"Jonrón permitido"}, CLP:{nombre:"Carrera limpia permitida"},
@@ -145,9 +145,9 @@
     ofensiva: {
       single:"H", double:"2B", triple:"3B", home_run:"HR", rbi:"CI",
       run_scored:"R", walk:"BB", intentional_walk:"IBB", hit_by_pitch:"DB",
-      sacrifice_fly:"SF", strikeout:"KS", productive_out:"OP",
-      caught_stealing:"CRM", advance_authorized:"APK", fielders_choice:"FC",
-      double_play:"IIDP", triple_play:"ITP", sacrifice_bunt:"SH"
+      sacrifice_fly:"SF", strikeout:"KS", strikeout_looking:"KL", strikeout_swinging:"KS", productive_out:"OP",
+      caught_stealing:"CRM", caught_reaching:"CR", advance_authorized:"APK", fielders_choice:"FC",
+      double_play:"IIDP", triple_play:"ITP"
     },
     defensa: {
       assist:"A", putout:"PO", fielding_error:"E", error_mental:"EM",
@@ -165,8 +165,14 @@
     const definicion = codigo ? DICCIONARIO[categoria]?.[codigo] : null;
     return codigo ? {categoria, codigo, nombre:definicion?.nombre || codigo} : null;
   }
+  const ALIASES_CODIGO = Object.freeze({
+    ofensiva:{D:"2B",T:"3B",RBI:"CI",CA:"R",KL:"KL",KS:"KS"},
+    defensa:{AS:"A"},
+    pitcheo:{SO:"K",HRL:"HRL"}
+  });
   function eventoDesdeCodigo(categoria, codigo) {
-    const buscado = normalizar(codigo);
+    const original = normalizar(codigo).replace(/\s+/g,"");
+    const buscado = ALIASES_CODIGO[categoria]?.[original] || original;
     const tipo = Object.keys(CODIGOS_EVENTO[categoria] || {}).find(
       key => CODIGOS_EVENTO[categoria][key] === buscado
     );
