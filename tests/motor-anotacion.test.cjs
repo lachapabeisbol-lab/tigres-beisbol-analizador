@@ -66,6 +66,17 @@ assert.equal(stats.convertirEntradas("5.3"), null);
 const pitcheo = stats.pitcheo({EL:"5.2",CL:2,H:4,BB:1,G:0,P:0});
 assert.equal(pitcheo.PCL, 2.471);
 assert.equal(pitcheo.WHIP, 0.882);
+assert.equal(stats.outsLanzador([
+  {tipo:"pitch_strikeout",lanzadorId:"L1",narracionId:"N1",cantidad:1,multiplicar:true},
+  {tipo:"putout",jugadorId:"R1",lanzadorId:"L1",narracionId:"N1",cantidad:1,multiplicar:true}
+], "L1"), 1, "El ponche y el putout del mismo relato cuentan un solo out");
+assert.equal(stats.outsLanzador([
+  {tipo:"double_play",jugadorId:"F6",lanzadorId:"L2",area:"defensiva",narracionId:"N2",cantidad:1,multiplicar:true},
+  {tipo:"putout",jugadorId:"F4",lanzadorId:"L2",narracionId:"N2",cantidad:1,multiplicar:true}
+], "L2"), 2, "El doble play completa dos outs aunque solo se haya detallado un putout");
+assert.equal(stats.outsLanzador([
+  {tipo:"pitching_out",lanzadorId:"L3",cantidad:3,multiplicar:true}
+], "L3"), 3);
 
 const mvp = stats.calcularMVP([
   {tipo:"walk",jugadorId:"p1",cantidad:1,multiplicar:true},
