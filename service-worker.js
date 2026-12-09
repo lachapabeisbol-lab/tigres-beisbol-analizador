@@ -1,7 +1,7 @@
 const CACHE_NAME = "tigres-bc-v49";
 
 const ARCHIVOS = [
-  "./", "./index.html", "./styles.css", "./app.js", "./manual-anotacion.js", "./narraciones-admin.js",
+  "./", "./index.html", "./motor-anotacion-compartido.js", "./styles.css", "./app.js", "./manual-anotacion.js", "./narraciones-admin.js",
   "./narrador/", "./narrador/index.html", "./narrador/styles.css", "./narrador/app.js",
   "./narrador/manifest.json", "./narrador/service-worker.js", "./narrador/icono-narrador.svg",
   "./calendario-torneo.js", "./reglamento-interno.js", "./reglas-mlb.js", "./motor-estadisticas.js",
