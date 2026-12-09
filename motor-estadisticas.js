@@ -45,6 +45,34 @@
     return Number.isFinite(v) && v >= 0 ? v : null;
   }
 
+  // Outs del lanzador: ponches, putouts y outs faltantes en DP/TP, sin duplicar la misma jugada.
+  function outsLanzador(eventos = [], lanzadorId) {
+    if(!lanzadorId)return 0;
+    const tiposPitcheo=new Set(["pitch_strikeout","pitch_hit","pitch_double","pitch_triple","pitch_home_run","pitch_walk","intentional_walk_allowed","earned_run_allowed","unearned_run_allowed","rival_run_scored","pitching_out","scoreless_inning","pitch_win","pitch_loss"]);
+    const clave=(ev,i)=>ev.narracionId?String(ev.narracionId):String(ev.id||i);
+    const cantidad=ev=>ev.multiplicar?Math.max(0,ev.cantidad==null?1:n(ev.cantidad)):1;
+    const putouts=new Map(),ponches=new Set();
+    eventos.forEach((ev,i)=>{
+      const pid=ev.lanzadorId||(tiposPitcheo.has(ev.tipo)?ev.jugadorId:null);
+      if(pid!==lanzadorId)return;
+      const k=clave(ev,i);
+      if(ev.tipo==="putout")putouts.set(k,(putouts.get(k)||0)+cantidad(ev));
+      if(ev.tipo==="pitch_strikeout")ponches.add(k);
+    });
+    let outs=0;
+    eventos.forEach((ev,i)=>{
+      const pid=ev.lanzadorId||(tiposPitcheo.has(ev.tipo)?ev.jugadorId:null);
+      if(pid!==lanzadorId)return;
+      const k=clave(ev,i),q=cantidad(ev);
+      if(ev.tipo==="pitch_strikeout")outs+=q;
+      else if(ev.tipo==="putout"&&!ponches.has(k))outs+=q;
+      else if(ev.tipo==="pitching_out"&&!putouts.has(k)&&!ponches.has(k))outs+=q;
+      else if(ev.tipo==="double_play"&&ev.area==="defensiva")outs+=Math.max(0,q*2-(putouts.get(k)||0));
+      else if(ev.tipo==="triple_play"&&ev.area==="defensiva")outs+=Math.max(0,q*3-(putouts.get(k)||0));
+    });
+    return outs;
+  }
+
   // Fórmulas estándar propuestas anteriormente; no están incluidas en el Excel.
   function pitcheo(x = {}) {
     const entradas = convertirEntradas(x.EL);
@@ -157,6 +185,6 @@
     return tabla.map((fila, i) => ({ ...fila, posicion: i + 1 }));
   }
 
-  root.TigresStats = { bateo, fildeo, pitcheo, convertirEntradas,
+  root.TigresStats = { bateo, fildeo, pitcheo, convertirEntradas, outsLanzador,
     calcularMVP, calcularMVPTemporada };
 })(typeof window !== "undefined" ? window : globalThis);
