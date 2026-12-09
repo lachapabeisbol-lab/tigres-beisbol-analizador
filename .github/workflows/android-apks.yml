@@ -3,10 +3,15 @@ name: Build APKs Tigres
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, funcion-nueva-anotacion-prueba]
     paths:
       - "android/**"
       - ".github/workflows/android-apks.yml"
+      - "app.js"
+      - "narrador/**"
+      - "motor-anotacion-compartido.js"
+      - "styles.css"
+      - "tests/**"
 
 permissions:
   contents: write
