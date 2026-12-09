@@ -359,18 +359,8 @@ function calcularEstadisticasTigres() {
   datos.partidos.forEach(partido=>{
     (partido.participantesTigres||[]).forEach(id=>{const f=get(id);if(f)f.PJ++;});
     const eventos=Array.isArray(partido.eventos)?partido.eventos:[];
-    const outsLanzador=new Set();
-    const putoutsPorNarracion=new Map();
-    eventos.filter(ev=>ev.tipo==="putout"&&ev.lanzadorId&&ev.narracionId).forEach(ev=>putoutsPorNarracion.set(String(ev.narracionId),(putoutsPorNarracion.get(String(ev.narracionId))||0)+Math.max(1,Number(ev.cantidad)||1)));
-    const poncheNarraciones=new Set(eventos.filter(ev=>ev.tipo==="pitch_strikeout"&&ev.lanzadorId&&ev.narracionId).map(ev=>String(ev.narracionId)));
+    const tiposPitcheo=["pitch_strikeout","pitch_hit","pitch_double","pitch_triple","pitch_home_run","pitch_walk","intentional_walk_allowed","earned_run_allowed","unearned_run_allowed","rival_run_scored","pitching_out","scoreless_inning","pitch_win","pitch_loss"];
     const add=(obj,key,value=1)=>obj[key]=(Number(obj[key])||0)+value;
-    const sumarOutLanzador=(pid,ev,q,indice)=>{
-      if(!pid||q<=0)return;
-      const clave=String(pid)+":"+(ev.id||indice);
-      if(outsLanzador.has(clave))return;
-      outsLanzador.add(clave);
-      add(get(pid).pitcheo,"outs",q);
-    };
     eventos.forEach((ev,indiceEvento)=>{
       const tipo=ev.tipo;
       const id=ev.jugadorId;
@@ -412,7 +402,6 @@ function calcularEstadisticasTigres() {
         else if(tipo==="error_mental")add(d,"EM",q);
         else if(tipo==="interference")add(d,"INT",q);
       }
-      const tiposPitcheo=["pitch_strikeout","pitch_hit","pitch_double","pitch_triple","pitch_home_run","pitch_walk","intentional_walk_allowed","earned_run_allowed","unearned_run_allowed","rival_run_scored","pitching_out","scoreless_inning","pitch_win","pitch_loss"];
       const pid=ev.lanzadorId||(tiposPitcheo.includes(tipo)?ev.jugadorId:null);
       if(pid){
         const pit=get(pid).pitcheo;
@@ -425,16 +414,14 @@ function calcularEstadisticasTigres() {
         if(tipo==="pitch_home_run"){add(pit,"H",q);add(pit,"HR",q);}
         if(tipo==="pitch_walk")add(pit,"BB",q);
         if(tipo==="intentional_walk_allowed"){add(pit,"BB",q);add(pit,"BBI",q);}
-        if(tipo==="pitch_strikeout"){add(pit,"K",q);sumarOutLanzador(pid,ev,q,indiceEvento);}
-        if(tipo==="pitching_out"&&!(putoutsPorNarracion.get(String(ev.narracionId||""))||0)&&!poncheNarraciones.has(String(ev.narracionId||"")))sumarOutLanzador(pid,ev,q,indiceEvento);
-        if(tipo==="putout"&&!poncheNarraciones.has(String(ev.narracionId||"")))sumarOutLanzador(pid,ev,q,indiceEvento);
-        if(tipo==="double_play"&&ev.area==="defensiva"){const faltan=Math.max(0,q*2-(putoutsPorNarracion.get(String(ev.narracionId||""))||0));if(faltan)sumarOutLanzador(pid,ev,faltan,indiceEvento);}
-        if(tipo==="triple_play"&&ev.area==="defensiva"){const faltan=Math.max(0,q*3-(putoutsPorNarracion.get(String(ev.narracionId||""))||0));if(faltan)sumarOutLanzador(pid,ev,faltan,indiceEvento);}
+        if(tipo==="pitch_strikeout")add(pit,"K",q);
         if(tipo==="pitch_win")add(pit,"G",q);
         if(tipo==="pitch_loss")add(pit,"P",q);
         if(tipo==="scoreless_inning")add(pit,"I0",q);
       }
     });
+    const lanzadores=new Set(eventos.map(ev=>ev.lanzadorId||(tiposPitcheo.includes(ev.tipo)?ev.jugadorId:null)).filter(Boolean));
+    lanzadores.forEach(pid=>add(get(pid).pitcheo,"outs",window.TigresStats.outsLanzador(eventos,pid)));
   });
   return [...mapa.values()].map(f=>{
     const outs=f.pitcheo.outs||0;
