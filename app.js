@@ -379,13 +379,13 @@ function calcularEstadisticasTigres() {
           if(tipo==="double")add(b,"2B",q);
           if(tipo==="triple")add(b,"3B",q);
           if(tipo==="home_run")add(b,"HR",q);
-        }else if(["out","strikeout","productive_out","fielders_choice","double_play","triple_play"].includes(tipo)){
+        }else if(["out","strikeout","strikeout_looking","strikeout_swinging","productive_out","fielders_choice","double_play","triple_play"].includes(tipo)){
           if(ev.area==="defensiva"){
             if(tipo==="double_play")add(d,"DP",q);
             if(tipo==="triple_play")add(d,"TP",q);
           }else{
             add(b,"CB",q);add(b,"VB",q);
-            if(tipo==="strikeout")add(b,"K",q);
+            if(["strikeout","strikeout_looking","strikeout_swinging"].includes(tipo))add(b,"K",q);
             if(tipo==="productive_out")add(b,"OP",q);
             if(tipo==="fielders_choice")add(b,"FC",q);
             if(tipo==="double_play")add(b,"IIDP",q);
