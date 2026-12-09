@@ -31,18 +31,19 @@ function extraerResumenBateador(relato){
  const ponches=contar("(?:ponche|ponches|strikeout|strikeouts)");
  const outsExplicitos=contar("(?:out|outs|retirado|retirados|puesto\\s+out)");
  const outs=ponches+outsExplicitos;
- const bb=contar("(?:bb|base\\s+por\\s+bolas|bases\\s+por\\s+bolas|boleto|boletos)");
+ const bbIntencional=contar("(?:base\\s+por\\s+bolas\\s+intencional|boleto\\s+intencional|ibb)");
+ const bb=Math.max(0,contar("(?:bb|base\\s+por\\s+bolas|bases\\s+por\\s+bolas|boleto|boletos)")-bbIntencional);
  const pelotazos=contar("(?:pelotazo|pelotazos|golpeado\\s+por\\s+(?:el\\s+)?lanzador)");
  const asistencias=contar("(?:asistencia|asistencias|ast)");
  const errores=contar("(?:error|errores)");
  const vecesAlBate=Number(cabecera[2]), hitsDeclarados=Number(cabecera[3]);
- const comparecencias=vecesAlBate+bb+pelotazos;
+ const comparecencias=vecesAlBate+bb+bbIntencional+pelotazos;
  const avisos=[];
  if(hitsDeclarados>vecesAlBate)avisos.push("Los hits declarados superan las veces al bate.");
  if(hitsDetalle!==hitsDeclarados)avisos.push("El detalle describe "+hitsDetalle+" hit(s), pero el resumen declara "+hitsDeclarados+".");
  if(hitsDetalle+outs>vecesAlBate)avisos.push("Los hits y outs detallados superan las veces al bate.");
  if(hitsDetalle+outs<vecesAlBate)avisos.push("Faltan "+(vecesAlBate-hitsDetalle-outs)+" turno(s) al bate por describir.");
- return {jugadorNombre:nombre,vecesAlBate,hitsDeclarados,hitsDetalle,sencillos,dobles,triples,jonrones,outs,flies,ponches,bb,pelotazos,comparecencias,asistencias,errores,detalle,avisos,coincide:avisos.length===0};
+ return {jugadorNombre:nombre,vecesAlBate,hitsDeclarados,hitsDetalle,sencillos,dobles,triples,jonrones,outs,flies,ponches,bb,bbIntencional,pelotazos,comparecencias,asistencias,errores,detalle,avisos,coincide:avisos.length===0};
 }
 
 function extraerCarreras(relato,jugador){
