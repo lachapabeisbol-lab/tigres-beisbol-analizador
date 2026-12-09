@@ -360,7 +360,8 @@ function calcularEstadisticasTigres() {
     (partido.participantesTigres||[]).forEach(id=>{const f=get(id);if(f)f.PJ++;});
     const eventos=Array.isArray(partido.eventos)?partido.eventos:[];
     const outsLanzador=new Set();
-    const putoutNarraciones=new Set(eventos.filter(ev=>ev.tipo==="putout"&&ev.lanzadorId&&ev.narracionId).map(ev=>String(ev.narracionId)));
+    const putoutsPorNarracion=new Map();
+    eventos.filter(ev=>ev.tipo==="putout"&&ev.lanzadorId&&ev.narracionId).forEach(ev=>putoutsPorNarracion.set(String(ev.narracionId),(putoutsPorNarracion.get(String(ev.narracionId))||0)+Math.max(1,Number(ev.cantidad)||1)));
     const poncheNarraciones=new Set(eventos.filter(ev=>ev.tipo==="pitch_strikeout"&&ev.lanzadorId&&ev.narracionId).map(ev=>String(ev.narracionId)));
     const add=(obj,key,value=1)=>obj[key]=(Number(obj[key])||0)+value;
     const sumarOutLanzador=(pid,ev,q,indice)=>{
@@ -425,10 +426,10 @@ function calcularEstadisticasTigres() {
         if(tipo==="pitch_walk")add(pit,"BB",q);
         if(tipo==="intentional_walk_allowed"){add(pit,"BB",q);add(pit,"BBI",q);}
         if(tipo==="pitch_strikeout"){add(pit,"K",q);sumarOutLanzador(pid,ev,q,indiceEvento);}
-        if(tipo==="pitching_out"&&!putoutNarraciones.has(String(ev.narracionId||""))&&!poncheNarraciones.has(String(ev.narracionId||"")))sumarOutLanzador(pid,ev,q,indiceEvento);
+        if(tipo==="pitching_out"&&!(putoutsPorNarracion.get(String(ev.narracionId||""))||0)&&!poncheNarraciones.has(String(ev.narracionId||"")))sumarOutLanzador(pid,ev,q,indiceEvento);
         if(tipo==="putout"&&!poncheNarraciones.has(String(ev.narracionId||"")))sumarOutLanzador(pid,ev,q,indiceEvento);
-        if(tipo==="double_play"&&ev.area==="defensiva"&&!putoutNarraciones.has(String(ev.narracionId||"")))sumarOutLanzador(pid,ev,q*2,indiceEvento);
-        if(tipo==="triple_play"&&ev.area==="defensiva"&&!putoutNarraciones.has(String(ev.narracionId||"")))sumarOutLanzador(pid,ev,q*3,indiceEvento);
+        if(tipo==="double_play"&&ev.area==="defensiva"){const faltan=Math.max(0,q*2-(putoutsPorNarracion.get(String(ev.narracionId||""))||0));if(faltan)sumarOutLanzador(pid,ev,faltan,indiceEvento);}
+        if(tipo==="triple_play"&&ev.area==="defensiva"){const faltan=Math.max(0,q*3-(putoutsPorNarracion.get(String(ev.narracionId||""))||0));if(faltan)sumarOutLanzador(pid,ev,faltan,indiceEvento);}
         if(tipo==="pitch_win")add(pit,"G",q);
         if(tipo==="pitch_loss")add(pit,"P",q);
         if(tipo==="scoreless_inning")add(pit,"I0",q);
