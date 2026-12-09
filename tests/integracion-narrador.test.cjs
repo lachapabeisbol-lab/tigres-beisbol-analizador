@@ -73,7 +73,7 @@ assert.equal(batterResult.duplicado,undefined);
 const game=api.partidos().find(p=>p.id==="G1");
 assert.equal(game.eventos.filter(e=>e.narracionId==="N-HIT-1").length,4,
   "Hit, CI, CA y comparecencia deben quedar asociados a la misma narración");
-assert.equal(game.carrerasTigres,0,"La carrera anotada por Tigres no altera la puntuación local de forma automática");
+assert.equal(game.carrerasTigres,1,"La carrera validada debe reflejarse una sola vez en el marcador Tigres");
 assert.equal(game.eventos.find(e=>e.tipo==="single").codigoBatazo,"LS-9");
 assert.equal(game.eventos.find(e=>e.tipo==="single").batazos[0].x,ls.x);
 
