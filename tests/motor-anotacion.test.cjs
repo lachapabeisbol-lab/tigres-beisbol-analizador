@@ -40,6 +40,13 @@ assert.equal(motor.codigoEvento("ofensiva", "advance_authorized").codigo, "APK")
 assert.equal(motor.codigoEvento("defensa", "assist").codigo, "A");
 assert.equal(motor.codigoEvento("pitcheo", "pitch_strikeout").codigo, "K");
 assert.equal(motor.eventoDesdeCodigo("ofensiva", "2B").tipo, "double");
+assert.equal(motor.eventoDesdeCodigo("ofensiva", "D").tipo, "double");
+assert.equal(motor.eventoDesdeCodigo("ofensiva", "T").tipo, "triple");
+assert.equal(motor.eventoDesdeCodigo("ofensiva", "RBI").tipo, "rbi");
+assert.equal(motor.eventoDesdeCodigo("ofensiva", "CA").tipo, "run_scored");
+assert.equal(motor.eventoDesdeCodigo("defensa", "AS").tipo, "assist");
+assert.equal(motor.eventoDesdeCodigo("pitcheo", "SO").tipo, "pitch_strikeout");
+assert.equal(motor.interpretarJugada("Carrera rival").tipo, "rival_run_scored");
 assert.equal(Object.hasOwn(motor.diccionario.ofensiva.H, "mvp"), false, "El motor compartido no debe incluir puntos MVP");
 
 const bateo = stats.bateo({H:4,"2B":1,"3B":0,HR:0,VB:10,CB:13,BB:1,IO:1,DB:1});
