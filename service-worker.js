@@ -1,10 +1,10 @@
-const CACHE_NAME = "tigres-bc-v49";
+const CACHE_NAME = "tigres-bc-v50";
 
 const ARCHIVOS = [
   "./", "./index.html", "./styles.css", "./app.js", "./manual-anotacion.js", "./narraciones-admin.js",
   "./narrador/", "./narrador/index.html", "./narrador/styles.css", "./narrador/app.js",
   "./narrador/manifest.json", "./narrador/service-worker.js", "./narrador/icono-narrador.svg",
-  "./calendario-torneo.js", "./reglamento-interno.js", "./reglas-mlb.js", "./motor-estadisticas.js",
+  "./calendario-torneo.js", "./transferencia-calendario.js", "./reglamento-interno.js", "./reglas-mlb.js", "./motor-estadisticas.js",
   "./manifest.json", "./lector-pdf.js", "./buscador-jugadores-grupo.js",
   "./assets/tigres-neon-icon.webp", "./assets/tigres-presentacion(2).webp",
   "./assets/tigres-icono-512(2).webp", "./assets/tigres-identidad-fondo.webp"
