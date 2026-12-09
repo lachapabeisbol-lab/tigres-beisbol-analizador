@@ -42,7 +42,7 @@ const buscarId=nombre=>players.find(p=>normaliza(p.nombre)===normaliza(nombre))?
 const relacionados=[];
 if(type==="rival_run_scored"){
  if(!runClass){alert("Clasifica la carrera rival como limpia o sucia para actualizar PCL y carreras permitidas.");return;}
- relacionados.push({tipo:runClass,lanzadorId:pitcher,cantidad:n.propuesta?.cantidad||1,area:"pitcheo",inning:Number(inning)||null});
+ relacionados.push({tipo:runClass,lanzadorId:pitcher,cantidad:n.propuesta?.cantidad??1,area:"pitcheo",inning:Number(inning)||null});
 }
 const resumen=n.propuesta?.resumenBateador;
 if(type==="resumen_bateador"){
@@ -71,7 +71,7 @@ const categoria= n.area==="pitcheo"?"pitcheo":n.area==="defensiva"?"defensa":"of
 const codigoCorregido=window.TigresAnotacion?.codigoEvento(categoria,type)?.codigo||n.propuesta?.codigoEventoExcel||"";
 const tipoGuardar=type==="resumen_bateador"?"":type;
 const result=api.prepararEvento(gameId,tipoGuardar,player,pitcher,n.id,correction,{...n.propuesta,
- relatoOriginal:n.relatoOriginal,area:n.area,receptorId:catcher,inning:Number(inning)||null,cantidad:(type==="rbi"&&ci>0&&player===idImpulsor?ci:type==="run_scored"?1:n.propuesta?.cantidad||1),
+ relatoOriginal:n.relatoOriginal,area:n.area,receptorId:catcher,inning:Number(inning)||null,cantidad:(type==="rbi"&&ci>0&&player===idImpulsor?ci:type==="run_scored"?1:(n.propuesta?.cantidad??1)),
  codigoEventoExcel:codigoCorregido,eventosRelacionados:relacionados,
  exencionPrimerLanzamiento:exencion||!!n.propuesta?.exencionPrimerLanzamiento
 });if(!result.ok){alert(result.mensaje||"No se pudo guardar la jugada.");return;}n.estado="validada";n.validadaEn=new Date().toISOString();n.partidoAdministracionId=gameId;n.eventoOficial=type||null;n.jugadorValidadoId=player||null;n.lanzadorValidadoId=pitcher||null;n.correccionDT=correction;if(write(items)){alert(type?"Jugada validada e incorporada a las estadísticas.":"Relato validado sin sumar estadísticas.");mount();}});
