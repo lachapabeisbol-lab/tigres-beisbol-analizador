@@ -130,6 +130,7 @@
       const fila = obtener(id);
       if (!fila) return;
       let puntos = n(puntosMVP[tipo]);
+      if(evento.origen==="narrador-relacionado"&&["rival_run_scored","earned_run_allowed","unearned_run_allowed"].includes(tipo))puntos=0;
       if((tipo==="double_play"||tipo==="triple_play")&&evento.area==="defensiva")puntos=1;
       const cantidad = Math.max(0, evento.cantidad == null ? 1 : n(evento.cantidad));
       const multiplicador = evento.multiplicar ? cantidad : (["rbi", "run_scored", "rival_run_scored"].includes(tipo) ? cantidad : 1);
