@@ -109,5 +109,10 @@ const pitcherMvp = stats.calcularMVP([
   {tipo:"pitch_double",lanzadorId:"p3",cantidad:1,multiplicar:true}
 ], [], []);
 assert.equal(pitcherMvp.tabla[0].total, -1);
+const carreraMvp = stats.calcularMVP([
+  {tipo:"earned_run_allowed",lanzadorId:"p5",cantidad:1,multiplicar:true},
+  {tipo:"rival_run_scored",lanzadorId:"p5",cantidad:1,multiplicar:true,origen:"narrador-relacionado"}
+], [], []);
+assert.equal(carreraMvp.tabla[0].total, -1, "La carrera limpia no penaliza dos veces al lanzador");
 
 console.log("OK: interpretación de jugadas, códigos Excel y fórmulas estadísticas.");
