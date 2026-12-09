@@ -1,4 +1,4 @@
-const CACHE = "tigres-narrador-v42";
+const CACHE = "tigres-narrador-v43";
 const BASE = self.registration.scope;
 const CORE = [
   "./",
