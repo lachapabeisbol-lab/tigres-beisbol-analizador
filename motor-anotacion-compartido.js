@@ -112,7 +112,7 @@
       /\b(JONRON|CUADRANGULAR|VUELACERCA|HOME RUN)\b/.test(t) ? "home_run" :
       /\b(TRIPLE PLAY|TRIPLE MATANZA|ITP)\b/.test(t) ? "triple_play" :
       /\b(DOBLE PLAY|DOBLE MATANZA|IIDP)\b/.test(t) ? "double_play" :
-      /\b(BASE INTENCIONAL|BOLETO INTENCIONAL|IBB|BBI)\b/.test(t) ? "intentional_walk" :
+      /\b(BASE POR BOLAS INTENCIONAL|BOLETO INTENCIONAL|BASE INTENCIONAL|IBB|BBI)\b/.test(t) ? "intentional_walk" :
       /\b(BASE POR BOLAS|BOLETO|BB)\b/.test(t) ? "walk" :
       /\b(PELOTAZO|GOLPEADO)\b/.test(t) ? "hit_by_pitch" :
       /\b(FLY DE SACRIFICIO|ELEVADO DE SACRIFICIO|SACRIFICIO DE AIRE|SF)\b/.test(t) ? "sacrifice_fly" :
