@@ -955,11 +955,12 @@ window.TigresNarraciones = {
     const requiereLanzador=pitcheo||(["putout","double_play","triple_play"].includes(tipo)&&metadatos?.area==="defensiva");
     if(requiereLanzador&&!lanzadorId)return {ok:false,mensaje:"Selecciona el lanzador Tigres para calcular las entradas de este out."};
     const requiereEntrada=(pitcheo&&!["pitch_win","pitch_loss"].includes(tipo))||(["putout","double_play","triple_play"].includes(tipo)&&metadatos?.area==="defensiva");
-    if(requiereEntrada&&!Number(metadatos?.inning))return {ok:false,mensaje:"Indica la entrada del partido para llevar el desglose de pitcheo."};
+    const entradaMeta=Number(metadatos?.inning);
+    if(requiereEntrada&&(!Number.isInteger(entradaMeta)||entradaMeta<1||entradaMeta>20))return {ok:false,mensaje:"Indica una entrada válida (1 a 20) para llevar el desglose de pitcheo."};
     if(tipo&&!pitcheo&&!jugadorId)return {ok:false,mensaje:"Selecciona el jugador Tigres responsable."};
     const eventosNuevos=[];
     const base={
-      narracionId:narracionId||null,origen:"narrador",correccionDT:correccionDT||"",inning:Math.max(0,Number(metadatos?.inning)||0)||null,
+      narracionId:narracionId||null,origen:"narrador",correccionDT:correccionDT||"",inning:(Number.isInteger(Number(metadatos?.inning))&&Number(metadatos?.inning)>=1&&Number(metadatos?.inning)<=20)?Number(metadatos.inning):null,
       relatoOriginal:metadatos?.relatoOriginal||"",area:metadatos?.area||"",
       tipoBatazo:metadatos?.tipoBatazo||"",dureza:metadatos?.dureza||"",
       direccion:metadatos?.direccion||"",resultadoBatazo:metadatos?.resultado||"",
@@ -994,10 +995,11 @@ window.TigresNarraciones = {
       const relLanzadorId=relRequiereLanzador?(rel.lanzadorId||lanzadorId||null):null;
       if(relRequiereLanzador&&!relLanzadorId)return {ok:false,mensaje:"Selecciona el lanzador Tigres para las acciones de pitcheo o outs defensivos relacionados."};
       const relRequiereEntrada=(relEsPitcheo&&!["pitch_win","pitch_loss"].includes(rel.tipo))||(["putout","double_play","triple_play"].includes(rel.tipo)&&areaRelacionado==="defensiva");
-      if(relRequiereEntrada&&!Number(rel.inning||metadatos?.inning))return {ok:false,mensaje:"Indica la entrada para las acciones de pitcheo relacionadas."};
+      const entradaRelacionada=Number(rel.inning??metadatos?.inning);
+      if(relRequiereEntrada&&(!Number.isInteger(entradaRelacionada)||entradaRelacionada<1||entradaRelacionada>20))return {ok:false,mensaje:"Indica una entrada válida para las acciones de pitcheo relacionadas."};
       if(!relEsPitcheo&&!relJugadorId)continue;
       const categoriaRelacionada=relEsPitcheo?"pitcheo":areaRelacionado==="defensiva"?"defensa":"ofensiva";
-      const datosRelacionados={...baseRelacionado,area:areaRelacionado,inning:Number(rel.inning||metadatos?.inning)||null,
+      const datosRelacionados={...baseRelacionado,area:areaRelacionado,inning:(Number.isInteger(entradaRelacionada)&&entradaRelacionada>=1&&entradaRelacionada<=20)?entradaRelacionada:null,
         codigoEventoExcel:rel.codigoEventoExcel||window.TigresAnotacion?.codigoEvento(categoriaRelacionada,rel.tipo)?.codigo||"",
         codigoBatazo:rel.codigoBatazo||"",codigoExcel:rel.codigoExcel||"",
         tipoBatazo:rel.tipoBatazo||"",dureza:rel.dureza||"",direccion:rel.direccion||"",
