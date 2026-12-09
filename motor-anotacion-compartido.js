@@ -85,7 +85,7 @@
   }
 
 
-  function interpretarJugada(texto) {
+  function interpretarJugada(texto, roster = []) {
     const t = normalizar(texto);
     const codigos = extraerCodigosBatazo(texto);
     let codigo = codigos[0] || null;
@@ -105,6 +105,10 @@
       const destino = destinos.find(x => x[0].test(t));
       if (tipo && dureza && destino) codigo = interpretarCodigoBatazo(tipo + dureza + "-" + destino[1]);
     }
+    const coincidenciaJugador=String(texto||"").match(/(?:al\\s+bate|bateador(?:\\s+es)?|batea)\\s+([\\p{L}][\\p{L}'’-]*(?:\\s+[\\p{L}][\\p{L}'’-]*){0,2})/iu);
+    const nombreDetectado=coincidenciaJugador?coincidenciaJugador[1].trim():"";
+    const jugador=roster.find(j=>normalizar(j.nombre)===normalizar(nombreDetectado))||
+      roster.find(j=>normalizar(j.nombre).startsWith(normalizar(nombreDetectado))||normalizar(nombreDetectado).startsWith(normalizar(j.nombre)));
     const tipoAccion = /\b(JONRON|CUADRANGULAR|VUELACERCA|HOME RUN)\b/.test(t) ? "home_run" :
       /\bDOBLE\b/.test(t) ? "double" : /\bTRIPLE\b/.test(t) ? "triple" :
       /\b(BASE POR BOLAS|BOLETO|BB)\b/.test(t) ? "walk" :
@@ -115,6 +119,8 @@
       /\b(OUT|RETIRADO)\b/.test(t) ? "out" : (codigo ? "single" : "");
     return {
       tipo: tipoAccion,
+      jugadorNombre: jugador?.nombre || nombreDetectado,
+      resultado: tipoAccion==="home_run"?"Jonrón":tipoAccion==="double"||tipoAccion==="triple"||tipoAccion==="single"?"Hit":tipoAccion==="walk"?"Base por bolas":tipoAccion==="hit_by_pitch"?"Pelotazo":tipoAccion==="strikeout"||tipoAccion==="out"?"Out":tipoAccion==="fielding_error"?"Error":"",
       codigoBatazo: codigo ? codigo.codigo : "",
       codigoExcel: codigo ? codigo.codigoExcel : "",
       tipoBatazo: codigo ? codigo.tipoBatazo : "",
@@ -122,7 +128,8 @@
       direccion: codigo ? codigo.posicionDestino : "",
       posicionDestino: codigo ? codigo.posicionDestino : "",
       colorBatazo: codigo ? codigo.color : "",
-      batazos: codigos.length ? codigos : (codigo ? [codigo] : [])
+      batazos: codigos.length ? codigos : (codigo ? [codigo] : []),
+      observaciones: !nombreDetectado ? "Revisión necesaria: identifica el jugador." : (!tipoAccion ? "Revisión necesaria: no se identificó el resultado." : "")
     };
   }
 
