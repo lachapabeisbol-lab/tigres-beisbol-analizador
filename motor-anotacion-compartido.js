@@ -114,7 +114,7 @@
       /\b(DOBLE PERMITIDO|DL)\b/.test(t) ? "pitch_double" :
       /\b(TRIPLE PERMITIDO|TL)\b/.test(t) ? "pitch_triple" :
       /\b(JONRON PERMITIDO|CUADRANGULAR PERMITIDO|HRL)\b/.test(t) ? "pitch_home_run" :
-      /\b(BASES? POR BOLAS INTENCIONALES? PERMITIDAS?|BOLETOS? INTENCIONALES? PERMITIDOS?|BBI)\b/.test(t) ? "intentional_walk_allowed" :
+      /\b(BASES? POR BOLAS INTENCIONAL(?:ES)? PERMITIDA(?:S)?|BOLETOS? INTENCIONAL(?:ES)? PERMITIDO(?:S)?|BBI)\b/.test(t) ? "intentional_walk_allowed" :
       /\b(BASE POR BOLAS PERMITIDA|BOLETO PERMITIDO|BB PERMITIDA)\b/.test(t) ? "pitch_walk" :
       /\b(CARRERA LIMPIA PERMITIDA|CLP)\b/.test(t) ? "earned_run_allowed" :
       /\b(CARRERA SUCIA PERMITIDA|CSP)\b/.test(t) ? "unearned_run_allowed" :
@@ -131,7 +131,7 @@
       /\b(JONRON(?:ES)?|CUADRANGULAR(?:ES)?|VUELACERCA|HOME RUNS?)\b/.test(t) ? "home_run" :
       /\b(TRIPLE PLAY|TRIPLE MATANZA|ITP)\b/.test(t) ? "triple_play" :
       /\b(DOBLE PLAY|DOBLE MATANZA|IIDP)\b/.test(t) ? "double_play" :
-      /\b(BASES? POR BOLAS INTENCIONALES?|BOLETOS? INTENCIONALES?|IBB)\b/.test(t) ? "intentional_walk" :
+      /\b(BASES? POR BOLAS INTENCIONAL(?:ES)?|BOLETOS? INTENCIONAL(?:ES)?|IBB)\b/.test(t) ? "intentional_walk" :
       /\b(BASES? POR BOLAS|BOLETOS?|BB)\b/.test(t) ? "walk" :
       /\b(PELOTAZO|GOLPEADO)\b/.test(t) ? "hit_by_pitch" :
       /\b(FLY DE SACRIFICIO|ELEVADO DE SACRIFICIO|SACRIFICIO DE AIRE|SF)\b/.test(t) ? "sacrifice_fly" :
