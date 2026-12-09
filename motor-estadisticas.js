@@ -20,7 +20,8 @@
     const TB = (H - dobles - triples - HR) + dobles * 2 + triples * 3 + HR * 4;
     const AVE = ratio(H, VB);
     const SLU = ratio(TB, VB);
-    const OBP = ratio(H + DB + BB, CB);
+    // IO registra bases intencionales por separado en el Excel; también cuentan para OBP.
+    const OBP = ratio(H + DB + BB + IO, CB);
     return { CB, TB, AVE: round3(AVE), SLU: round3(SLU), OBP: round3(OBP),
       OPS: OBP == null || SLU == null ? null : round3(OBP + SLU) };
   }
