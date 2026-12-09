@@ -40,27 +40,8 @@ const resumen=n.propuesta?.resumenBateador;
 if(type==="resumen_bateador"){
  if(!resumen||!resumen.coincide){alert("El resumen tiene diferencias entre hits, outs y veces al bate. Corrige el resumen antes de incorporarlo.");return;}
  if(!player){alert("Selecciona el jugador Tigres del resumen.");return;}
- const agregar=(tipo,cantidad)=>{const q=Math.max(0,Number(cantidad)||0);if(q>0)relacionados.push({tipo,jugadorId:player,cantidad:q,area:"ofensiva"});};
- agregar("single",resumen.sencillos);
- agregar("double",resumen.dobles);
- agregar("triple",resumen.triples);
- agregar("home_run",resumen.jonrones);
- agregar("strikeout",resumen.ponches);
- agregar("out",Math.max(0,(Number(resumen.outs)||0)-(Number(resumen.ponches)||0)));
- agregar("walk",resumen.bb);
- agregar("hit_by_pitch",resumen.pelotazos);
- const codigos=Array.isArray(n.propuesta?.batazos)?n.propuesta.batazos:[];
- const primerContacto=relacionados.find(x=>["single","double","triple","home_run"].includes(x.tipo));
- if(primerContacto&&codigos.length){
-  primerContacto.batazos=codigos;
-  primerContacto.codigoBatazo=codigos[0].codigo||"";
-  primerContacto.codigoExcel=codigos[0].codigoExcel||"";
-  primerContacto.tipoBatazo=codigos[0].tipoBatazo||"";
-  primerContacto.dureza=codigos[0].dureza||"";
-  primerContacto.direccion=codigos[0].posicionDestino||"";
-  primerContacto.posicionDestino=codigos[0].posicionDestino||"";
-  primerContacto.colorBatazo=codigos[0].color||"";
- }
+ const resumenEventos=window.TigresAnotacion?.eventosDesdeResumenBateador(resumen,player,n.propuesta?.batazos)||[];
+ relacionados.push(...resumenEventos);
 }
 const ci=Math.max(0,Number(n.propuesta?.carrerasImpulsadas)||0);
 const idImpulsor=buscarId(n.propuesta?.impulsorNombre);
