@@ -18,6 +18,14 @@ jobs:
       - name: Obtener código
         uses: actions/checkout@v4
 
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node tests/motor-anotacion.test.cjs
+
       - name: Configurar Java 17
         uses: actions/setup-java@v4
         with:
