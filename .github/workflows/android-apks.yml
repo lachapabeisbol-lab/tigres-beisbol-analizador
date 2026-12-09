@@ -35,7 +35,7 @@ jobs:
 
       - name: Verificar que el preview de la rama se sirve desde CDN
         run: |
-          BASE="https://cdn.jsdelivr.net/gh/lachapabeisbol-lab/tigres-beisbol-analizador@ee9a42fd50992d494863344b7f0840f7052461ba"
+          BASE="https://cdn.jsdelivr.net/gh/lachapabeisbol-lab/tigres-beisbol-analizador@5a42177a53c34ee9ad9e8ec00972c35307d315f8"
           curl -fsSL --retry 3 --retry-delay 2 "$BASE/index.html" -o /tmp/analizador-preview.html
           curl -fsSL --retry 3 --retry-delay 2 "$BASE/narrador/index.html" -o /tmp/narrador-preview.html
           curl -fsSL --retry 3 --retry-delay 2 "$BASE/motor-anotacion-compartido.js" -o /tmp/motor-preview.js
