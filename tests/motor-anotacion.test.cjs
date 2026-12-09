@@ -25,6 +25,8 @@ assert.equal(motor.interpretarJugada("fly duro al jardín central").codigoBatazo
 assert.equal(motor.interpretarJugada("LS-9").tipo, "single");
 assert.equal(motor.interpretarJugada("Al bate Eduardo Rodríguez conecta una línea suave al jardín derecho", [{nombre:"Eduardo Rodríguez"}]).jugadorNombre, "Eduardo Rodríguez");
 assert.equal(motor.codigoEvento("ofensiva", "walk").codigo, "BB");
+assert.equal(motor.codigoEvento("ofensiva", "run_scored").codigo, "R");
+assert.equal(motor.codigoEvento("ofensiva", "advance_authorized").codigo, "APK");
 assert.equal(motor.codigoEvento("defensa", "assist").codigo, "A");
 assert.equal(motor.codigoEvento("pitcheo", "pitch_strikeout").codigo, "K");
 assert.equal(motor.eventoDesdeCodigo("ofensiva", "2B").tipo, "double");
