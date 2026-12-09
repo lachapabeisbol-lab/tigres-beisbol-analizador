@@ -90,10 +90,10 @@ const bateo=transferencia.narraciones[0],pitcheo=transferencia.narraciones[1],re
 
 const game=api.partidos().find(p=>p.id==="G1");
 const uiFields=new Map();
+const approveButtons=transferencia.narraciones.map(n=>({dataset:{approve:n.id},onclick:null}));
 const adminContainer={
   innerHTML:"",
-  querySelectorAll:selector=>selector==="[data-approve]"?
-    transferencia.narraciones.map(n=>({dataset:{approve:n.id},onclick:null})):[],
+  querySelectorAll:selector=>selector==="[data-approve]"?approveButtons:[],
   querySelector:selector=>{
     const m=selector.match(/\[data-([a-z-]+)="([^"]+)"\]/);
     if(!m)return null;
