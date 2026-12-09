@@ -2,7 +2,7 @@
 (function(){
 const KEY="tigres_narraciones_recibidas_v1";
 const $=id=>document.getElementById(id);
-const tipos=[["","Solo relato / no sumar estadística"],["single","Hit sencillo"],["double","Doble"],["triple","Triple"],["home_run","Jonrón"],["walk","Base por bolas"],["intentional_walk","Base por bolas intencional"],["hit_by_pitch","Pelotazo"],["strikeout","Ponche recibido"],["out","Out"],["productive_out","Out productivo"],["fielders_choice","Jugada de selección"],["double_play","Doble play"],["triple_play","Triple play"],["sacrifice_fly","Fly de sacrificio"],["stolen_base","Base robada"],["caught_stealing","Cogido alcanzando sin autorización"],["caught_reaching","Cogido alcanzando otra base"],["advance_authorized","Avance autorizado"],["run_scored","Carrera Tigres"],["rbi","Carrera impulsada"],["putout","Out de fildeo"],["assist","Asistencia"],["fielding_error","Error defensivo"],["error_mental","Error mental"],["interference","Interferencia"],["baserunning_out","Out por descuido"],["pitch_strikeout","Ponche propinado"],["pitch_hit","Hit permitido"],["pitch_double","Doble permitido"],["pitch_triple","Triple permitido"],["pitch_home_run","Jonrón permitido"],["pitch_walk","Base por bolas permitida"],["intentional_walk_allowed","Base por bolas intencional permitida"],["earned_run_allowed","Carrera limpia permitida"],["unearned_run_allowed","Carrera sucia permitida"],["rival_run_scored","Carrera rival"],["pitching_out","Out del lanzador"],["scoreless_inning","Inning en 0"],["pitch_win","Victoria del lanzador"],["pitch_loss","Derrota del lanzador"]];
+const tipos=[["","Solo relato / no sumar estadística"],["resumen_bateador","Aplicar resumen ofensivo completo"],["single","Hit sencillo"],["double","Doble"],["triple","Triple"],["home_run","Jonrón"],["walk","Base por bolas"],["intentional_walk","Base por bolas intencional"],["hit_by_pitch","Pelotazo"],["strikeout","Ponche recibido"],["out","Out"],["productive_out","Out productivo"],["fielders_choice","Jugada de selección"],["double_play","Doble play"],["triple_play","Triple play"],["sacrifice_fly","Fly de sacrificio"],["stolen_base","Base robada"],["caught_stealing","Cogido alcanzando sin autorización"],["caught_reaching","Cogido alcanzando otra base"],["advance_authorized","Avance autorizado"],["run_scored","Carrera Tigres"],["rbi","Carrera impulsada"],["putout","Out de fildeo"],["assist","Asistencia"],["fielding_error","Error defensivo"],["error_mental","Error mental"],["interference","Interferencia"],["baserunning_out","Out por descuido"],["pitch_strikeout","Ponche propinado"],["pitch_hit","Hit permitido"],["pitch_double","Doble permitido"],["pitch_triple","Triple permitido"],["pitch_home_run","Jonrón permitido"],["pitch_walk","Base por bolas permitida"],["intentional_walk_allowed","Base por bolas intencional permitida"],["earned_run_allowed","Carrera limpia permitida"],["unearned_run_allowed","Carrera sucia permitida"],["rival_run_scored","Carrera rival"],["pitching_out","Out del lanzador"],["scoreless_inning","Inning en 0"],["pitch_win","Victoria del lanzador"],["pitch_loss","Derrota del lanzador"]];
 function read(){try{let x=JSON.parse(localStorage.getItem(KEY)||"[]");return Array.isArray(x)?x:[]}catch{return[]}}
 function write(x){try{localStorage.setItem(KEY,JSON.stringify(x));return true}catch{alert("No hay espacio para guardar las narraciones.");return false}}
 function esc(x){return String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
@@ -36,9 +36,35 @@ function mount(){
  c.querySelectorAll("[data-approve]").forEach(b=>b.onclick=()=>{const n=items.find(x=>x.id===b.dataset.approve);if(!n)return;const gameId=c.querySelector('[data-game="'+n.id+'"]').value,type=c.querySelector('[data-type="'+n.id+'"]').value,player=c.querySelector('[data-player="'+n.id+'"]').value,pitcher=c.querySelector('[data-pitcher="'+n.id+'"]').value,catcher=c.querySelector('[data-catcher="'+n.id+'"]').value,correction=c.querySelector('[data-correction="'+n.id+'"]').value.trim(),exencion=c.querySelector('[data-exencion="'+n.id+'"]').checked;const normaliza=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("es").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
 const buscarId=nombre=>players.find(p=>normaliza(p.nombre)===normaliza(nombre))?.id||"";
 const relacionados=[];
+const resumen=n.propuesta?.resumenBateador;
+if(type==="resumen_bateador"){
+ if(!resumen||!resumen.coincide){alert("El resumen tiene diferencias entre hits, outs y veces al bate. Corrige el resumen antes de incorporarlo.");return;}
+ if(!player){alert("Selecciona el jugador Tigres del resumen.");return;}
+ const agregar=(tipo,cantidad)=>{const q=Math.max(0,Number(cantidad)||0);if(q>0)relacionados.push({tipo,jugadorId:player,cantidad:q,area:"ofensiva"});};
+ agregar("single",resumen.sencillos);
+ agregar("double",resumen.dobles);
+ agregar("triple",resumen.triples);
+ agregar("home_run",resumen.jonrones);
+ agregar("strikeout",resumen.ponches);
+ agregar("out",Math.max(0,(Number(resumen.outs)||0)-(Number(resumen.ponches)||0)));
+ agregar("walk",resumen.bb);
+ agregar("hit_by_pitch",resumen.pelotazos);
+ const codigos=Array.isArray(n.propuesta?.batazos)?n.propuesta.batazos:[];
+ const primerContacto=relacionados.find(x=>["single","double","triple","home_run"].includes(x.tipo));
+ if(primerContacto&&codigos.length){
+  primerContacto.batazos=codigos;
+  primerContacto.codigoBatazo=codigos[0].codigo||"";
+  primerContacto.codigoExcel=codigos[0].codigoExcel||"";
+  primerContacto.tipoBatazo=codigos[0].tipoBatazo||"";
+  primerContacto.dureza=codigos[0].dureza||"";
+  primerContacto.direccion=codigos[0].posicionDestino||"";
+  primerContacto.posicionDestino=codigos[0].posicionDestino||"";
+  primerContacto.colorBatazo=codigos[0].color||"";
+ }
+}
 const ci=Math.max(0,Number(n.propuesta?.carrerasImpulsadas)||0);
 const idImpulsor=buscarId(n.propuesta?.impulsorNombre);
-if(ci>0&&idImpulsor&&type!=="rbi")relacionados.push({tipo:"rbi",jugadorId:idImpulsor,cantidad:ci});
+if(type&&ci>0&&idImpulsor&&type!=="rbi")relacionados.push({tipo:"rbi",jugadorId:idImpulsor,cantidad:ci});
 const nombresAnotadores=[...(Array.isArray(n.propuesta?.anotadores)?n.propuesta.anotadores:[])];
 if(n.propuesta?.anotaJugador&&player){
  const bateador=players.find(p=>p.id===player);
@@ -46,7 +72,7 @@ if(n.propuesta?.anotaJugador&&player){
 }
 const idsAnotadores=[...new Set(nombresAnotadores.map(buscarId).filter(Boolean))];
 const ca=Math.max(0,Number(n.propuesta?.carrerasAnotadas)||0);
-if(ca>0&&idsAnotadores.length===ca&&type!=="run_scored"){
+if(type&&ca>0&&idsAnotadores.length===ca&&type!=="run_scored"){
  idsAnotadores.forEach(id=>{
   if(type==="run_scored"&&player===id)return;
   relacionados.push({tipo:"run_scored",jugadorId:id,cantidad:1});
@@ -54,7 +80,8 @@ if(ca>0&&idsAnotadores.length===ca&&type!=="run_scored"){
 }
 const categoria= n.area==="pitcheo"?"pitcheo":n.area==="defensiva"?"defensa":"ofensiva";
 const codigoCorregido=window.TigresAnotacion?.codigoEvento(categoria,type)?.codigo||n.propuesta?.codigoEventoExcel||"";
-const result=api.prepararEvento(gameId,type,player,pitcher,n.id,correction,{...n.propuesta,
+const tipoGuardar=type==="resumen_bateador"?"":type;
+const result=api.prepararEvento(gameId,tipoGuardar,player,pitcher,n.id,correction,{...n.propuesta,
  relatoOriginal:n.relatoOriginal,area:n.area,receptorId:catcher,cantidad:(type==="rbi"&&ci>0?ci:type==="run_scored"&&ca>0?ca:n.propuesta?.cantidad||1),
  codigoEventoExcel:codigoCorregido,eventosRelacionados:relacionados,
  exencionPrimerLanzamiento:exencion||!!n.propuesta?.exencionPrimerLanzamiento
