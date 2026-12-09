@@ -78,46 +78,28 @@ function extraerCarreras(relato,jugador){
 }
 function interpretar(relato){
  const resumen=extraerResumenBateador(relato);
- const t=normalizar(relato), p={tipo:"",jugadorNombre:"",tipoBatazo:"",dureza:"",direccion:"",resultado:"",observaciones:"",metodo:"reglas-offline",carrerasImpulsadas:0,carrerasAnotadas:0,impulsorNombre:"",anotadores:[],anotaJugador:false};
+ const p={tipo:"",jugadorNombre:"",tipoBatazo:"",dureza:"",direccion:"",resultado:"",observaciones:"",metodo:"motor-compartido",carrerasImpulsadas:0,carrerasAnotadas:0,impulsorNombre:"",anotadores:[],anotaJugador:false};
+ const roster=paquete?.jugadores||[];
  if(resumen){
-   const roster=(paquete?.jugadores||[]);
    const exact=roster.find(j=>normalizar(j.nombre)===normalizar(resumen.jugadorNombre));
    const parcial=roster.find(j=>normalizar(j.nombre).startsWith(normalizar(resumen.jugadorNombre))||normalizar(resumen.jugadorNombre).startsWith(normalizar(j.nombre)));
    resumen.jugadorNombre=(exact||parcial)?.nombre||resumen.jugadorNombre;
-   p.tipo="resumen_bateador";p.jugadorNombre=resumen.jugadorNombre;p.resultado="Resumen ofensivo";p.resumenBateador=resumen;Object.assign(p,extraerCarreras(relato,resumen.jugadorNombre));
-   const comun=window.TigresAnotacion?.interpretarJugada(relato)||{};Object.assign(p,{codigoBatazo:comun.codigoBatazo||"",codigoExcel:comun.codigoExcel||"",tipoBatazo:comun.tipoBatazo||"",dureza:comun.dureza||"",direccion:comun.direccion||"",posicionDestino:comun.posicionDestino||"",colorBatazo:comun.colorBatazo||"",batazos:comun.batazos||[]});
-   p.observaciones=resumen.avisos.length?"Revisión necesaria: "+resumen.avisos.join(" "):"Resumen y detalle coinciden. Propuesta pendiente de validación del DT.";
+   p.tipo="resumen_bateador";p.jugadorNombre=resumen.jugadorNombre;p.resultado="Resumen ofensivo";p.resumenBateador=resumen;
+   Object.assign(p,extraerCarreras(relato,resumen.jugadorNombre));
+   const comun=window.TigresAnotacion?.interpretarJugada(relato,roster)||{};
+   Object.assign(p,{codigoBatazo:comun.codigoBatazo||"",codigoExcel:comun.codigoExcel||"",tipoBatazo:comun.tipoBatazo||"",dureza:comun.dureza||"",direccion:comun.direccion||"",posicionDestino:comun.posicionDestino||"",colorBatazo:comun.colorBatazo||"",batazos:comun.batazos||[]});
+   p.observaciones=resumen.avisos.length?"Revisión necesaria: "+resumen.avisos.join(" "):"Resumen pendiente de validación del DT.";
    return p;
  }
- const bateador=String(relato).match(/(?:al\s+bate|bateador(?:\s+es)?|batea)\s+([\p{L}][\p{L}'’-]*(?:\s+[\p{L}][\p{L}'’-]*){0,2})/iu);
- if(bateador){let nombre=bateador[1].trim().replace(/\s+(conecta|pega|da|bate|recibe|se|falla).*$/i,"").trim();const roster=(paquete?.jugadores||[]);const exact=roster.find(j=>normalizar(j.nombre)===normalizar(nombre));const parcial=roster.find(j=>normalizar(j.nombre).startsWith(normalizar(nombre))||normalizar(nombre).startsWith(normalizar(j.nombre)));p.jugadorNombre=(exact||parcial)?.nombre||nombre;}
- if(/roletazo|rolling|rodado/.test(t))p.tipoBatazo="Roletazo";
- else if(/linea|lineazo/.test(t))p.tipoBatazo="Línea";
- else if(/\bfly\b|elevado|globo/.test(t))p.tipoBatazo="Fly";
- if(/dur[oa]|fuerte|solido|con fuerza/.test(t))p.dureza="Dura";
- else if(/suave|despacio|debil/.test(t))p.dureza="Suave";
- if(/jardin derecho|right field|\brf\b|hacia primera/.test(t))p.direccion="RF";
- else if(/jardin central|centro|\bcf\b/.test(t))p.direccion="CF";
- else if(/jardin izquierdo|\blf\b/.test(t))p.direccion="LF";
- else if(/tercera base|\b3b\b/.test(t))p.direccion="3B";
- else if(/shortstop|paracorto|\bss\b/.test(t))p.direccion="SS";
- else if(/segunda base|\b2b\b/.test(t))p.direccion="2B";
- else if(/primera base|\b1b\b/.test(t))p.direccion="1B";
- if(/jonron|cuadrangular|vuelacerca/.test(t)){p.tipo="home_run";p.resultado="Jonrón";}
- else if(/doble/.test(t)){p.tipo="double";p.resultado="Hit";}
- else if(/triple/.test(t)){p.tipo="triple";p.resultado="Hit";}
- else if(/base por bolas|boleto|recibe base|\bbb\b/.test(t)){p.tipo="walk";p.resultado="Base por bolas";}
- else if(/pelotazo|golpeado por/.test(t)){p.tipo="hit_by_pitch";p.resultado="Pelotazo";}
- else if(/ponche|strikeout/.test(t)){p.tipo="strikeout";p.resultado="Out";}
- else if(/error defensivo|por error|comete error|error del/.test(t)){p.tipo="fielding_error";p.resultado="Error";}
- else if(/hit|imparable|sencillo|conecta de hit/.test(t)){p.tipo="single";p.resultado="Hit";}
- else if(/out|puesto out|es retirado|lo retiran|capturado/.test(t)){p.tipo="out";p.resultado="Out";}
- else if(/roba|base robada/.test(t)){p.tipo="stolen_base";p.resultado="Otro";}
- if(p.tipoBatazo&&!p.resultado&&/hit|imparable/.test(t)){p.tipo="single";p.resultado="Hit";}
+ const comun=window.TigresAnotacion?.interpretarJugada(relato,roster)||{};
+ Object.assign(p,comun);
+ if(!p.jugadorNombre){
+   const nombreLibre=String(relato||"").match(/^\\s*([\\p{L}][\\p{L}'’-]*(?:\\s+[\\p{L}][\\p{L}'’-]*){0,2})\\s+(?:conecta|pega|bate|recibe|anota)/iu);
+   if(nombreLibre)p.jugadorNombre=nombreLibre[1].trim();
+ }
  Object.assign(p,extraerCarreras(relato,p.jugadorNombre));
- const faltan=[];if(!p.jugadorNombre)faltan.push("jugador");if(!p.tipo)faltan.push("acción o resultado");if(p.tipoBatazo&&!p.direccion)faltan.push("dirección");
- p.observaciones=faltan.length?"Revisión necesaria: no se pudo identificar "+faltan.join(", ")+".":"Interpretación automática inicial; requiere revisión del DT.";
- const comun=window.TigresAnotacion?.interpretarJugada(relato)||{};if(comun.tipo&&!p.tipo)p.tipo=comun.tipo;Object.assign(p,{codigoBatazo:comun.codigoBatazo||"",codigoExcel:comun.codigoExcel||"",posicionDestino:comun.posicionDestino||"",colorBatazo:comun.colorBatazo||"",batazos:comun.batazos||[]});if(comun.tipoBatazo){p.tipoBatazo=comun.tipoBatazo;p.dureza=comun.dureza;p.direccion=comun.direccion;}
+ const faltan=[];if(!p.jugadorNombre)faltan.push("jugador");if(!p.tipo)faltan.push("acción o resultado");if(p.tipoBatazo&&!p.codigoBatazo&&!p.direccion)faltan.push("dirección");
+ if(!p.observaciones)p.observaciones=faltan.length?"Revisión necesaria: no se pudo identificar "+faltan.join(", ")+".":"Interpretación compartida; requiere revisión del DT.";
  return p;
 }
 function pintarPartido(){if(!paquete){$("datosPartido").innerHTML="<p>Aún no hay un partido seleccionado.</p>";$("panelNarracion").hidden=true;return;}
