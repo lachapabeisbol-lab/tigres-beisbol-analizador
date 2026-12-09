@@ -139,7 +139,7 @@
       /\b(FIELDER.?S CHOICE|JUGADA DE SELECCION|FC)\b/.test(t) ? "fielders_choice" :
       /\b(PONCHE MIRANDO|KL)\b/.test(t) ? "strikeout_looking" :
       /\b(PONCHE CON SWING|KS)\b/.test(t) ? "strikeout_swinging" :
-      /\b(PONCHE|STRIKEOUT|SO)\b/.test(t) ? "strikeout" :
+      /\b(PONCHE|PONCHADO|PONCHADA|PONCHO|PONCHARON|STRIKEOUT|SO)\b/.test(t) ? "strikeout" :
       /\b(ERROR MENTAL|EM)\b/.test(t) ? "error_mental" :
       /\b(INTERFERENCIA|INT)\b/.test(t) ? "interference" :
       /\b(ASISTENCIA|AS)\b/.test(t) ? "assist" :
