@@ -33,6 +33,16 @@ jobs:
           node --check motor-anotacion-compartido.js
           node tests/motor-anotacion.test.cjs
 
+      - name: Verificar que el preview de la rama se sirve desde CDN
+        run: |
+          BASE="https://cdn.jsdelivr.net/gh/lachapabeisbol-lab/tigres-beisbol-analizador@ee9a42fd50992d494863344b7f0840f7052461ba"
+          curl -fsSL --retry 3 --retry-delay 2 "$BASE/index.html" -o /tmp/analizador-preview.html
+          curl -fsSL --retry 3 --retry-delay 2 "$BASE/narrador/index.html" -o /tmp/narrador-preview.html
+          curl -fsSL --retry 3 --retry-delay 2 "$BASE/motor-anotacion-compartido.js" -o /tmp/motor-preview.js
+          grep -q "PRUEBA vp0.0.9" /tmp/analizador-preview.html
+          grep -q "PRUEBA vp0.1.1" /tmp/narrador-preview.html
+          grep -q "interpretarJugada" /tmp/motor-preview.js
+
       - name: Configurar Java 17
         uses: actions/setup-java@v4
         with:
