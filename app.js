@@ -977,7 +977,7 @@ window.TigresNarraciones = {
     }
     const baseRelacionado={...base,codigoBatazo:"",codigoExcel:"",tipoBatazo:"",dureza:"",direccion:"",resultadoBatazo:"",codigoEventoExcel:"",posicionDestino:"",colorBatazo:"",batazos:[]};
     if(["earned_run_allowed","unearned_run_allowed"].includes(tipo)){
-      eventosNuevos.push({...baseRelacionado,id:nuevoId(),tipo:"rival_run_scored",jugadorId:null,lanzadorId,cantidad:Math.max(1,Number(metadatos?.cantidad)||1),multiplicar:true,origen:"narrador-relacionado"});
+      eventosNuevos.push({...baseRelacionado,id:nuevoId(),tipo:"rival_run_scored",jugadorId:null,lanzadorId,cantidad:metadatos?.cantidad==null?1:Math.max(0,Number(metadatos.cantidad)||0),multiplicar:true,origen:"narrador-relacionado"});
     }
     if(tipo==="pitch_strikeout"&&metadatos?.receptorId){
       eventosNuevos.push({...baseRelacionado,id:nuevoId(),tipo:"assist",jugadorId:metadatos.receptorId,lanzadorId:null,cantidad:1,multiplicar:true,origen:"narrador-receptor"});
@@ -987,6 +987,8 @@ window.TigresNarraciones = {
       if(!rel||!tiposRelacionados.has(rel.tipo))continue;
       const relEsPitcheo=tiposPitcheo.includes(rel.tipo);
       const relJugadorId=relEsPitcheo?null:rel.jugadorId;
+      const cantidadRelacionada=rel.cantidad==null?1:Math.max(0,Number(rel.cantidad)||0);
+      const cantidadPrincipal=metadatos?.cantidad==null?1:Math.max(0,Number(metadatos.cantidad)||0);
       const areaRelacionado=rel.area||baseRelacionado.area;
       const relRequiereLanzador=relEsPitcheo||(["putout","double_play","triple_play"].includes(rel.tipo)&&(rel.area||baseRelacionado.area)==="defensiva");
       const relLanzadorId=relRequiereLanzador?(rel.lanzadorId||lanzadorId||null):null;
@@ -1002,10 +1004,10 @@ window.TigresNarraciones = {
         posicionDestino:rel.posicionDestino||"",colorBatazo:rel.colorBatazo||"",
         batazos:Array.isArray(rel.batazos)?rel.batazos:[]};
       if(!relEsPitcheo&&tipo===rel.tipo&&jugadorId===relJugadorId){
-        const extra=Math.max(0,(Number(rel.cantidad)||1)-(Number(metadatos?.cantidad)||1));
+        const extra=Math.max(0,cantidadRelacionada-cantidadPrincipal);
         if(extra>0)eventosNuevos.push({...datosRelacionados,id:nuevoId(),tipo:rel.tipo,jugadorId:relJugadorId,lanzadorId:relLanzadorId,cantidad:extra,multiplicar:true,origen:"narrador-relacionado"});
       }else{
-        eventosNuevos.push({...datosRelacionados,id:nuevoId(),tipo:rel.tipo,jugadorId:relJugadorId,lanzadorId:relLanzadorId,cantidad:Math.max(1,Number(rel.cantidad)||1),multiplicar:true,origen:"narrador-relacionado"});
+        eventosNuevos.push({...datosRelacionados,id:nuevoId(),tipo:rel.tipo,jugadorId:relJugadorId,lanzadorId:relLanzadorId,cantidad:cantidadRelacionada,multiplicar:true,origen:"narrador-relacionado"});
       }
     }
     if(tipo&&!pitcheo&&metadatos?.lanzamientos!=null&&metadatos?.area!=="defensiva"&&jugadorId&&
