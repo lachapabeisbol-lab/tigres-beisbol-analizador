@@ -73,6 +73,36 @@
     return outs;
   }
 
+  function pitcheoPorEntrada(eventos = [], lanzadorId) {
+    if(!lanzadorId)return [];
+    const tiposPitcheo=new Set(["pitch_strikeout","pitch_hit","pitch_double","pitch_triple","pitch_home_run","pitch_walk","intentional_walk_allowed","earned_run_allowed","unearned_run_allowed","rival_run_scored","pitching_out","scoreless_inning","pitch_win","pitch_loss"]);
+    const grupos=new Map();
+    eventos.forEach(ev=>{
+      const pid=ev.lanzadorId||(tiposPitcheo.has(ev.tipo)?ev.jugadorId:null);
+      const inning=Number(ev.inning);
+      if(pid!==lanzadorId||!Number.isInteger(inning)||inning<1)return;
+      if(!grupos.has(inning))grupos.set(inning,{inning,C:0,CL:0,CS:0,H:0,"2B":0,"3B":0,HR:0,BB:0,BBI:0,K:0,I0:0});
+      const g=grupos.get(inning);
+      const q=ev.multiplicar?Math.max(0,ev.cantidad==null?1:n(ev.cantidad)):1;
+      if(ev.tipo==="rival_run_scored")g.C+=q;
+      if(ev.tipo==="earned_run_allowed")g.CL+=q;
+      if(ev.tipo==="unearned_run_allowed")g.CS+=q;
+      if(ev.tipo==="pitch_hit")g.H+=q;
+      if(ev.tipo==="pitch_double"){g.H+=q;g["2B"]+=q;}
+      if(ev.tipo==="pitch_triple"){g.H+=q;g["3B"]+=q;}
+      if(ev.tipo==="pitch_home_run"){g.H+=q;g.HR+=q;}
+      if(ev.tipo==="pitch_walk")g.BB+=q;
+      if(ev.tipo==="intentional_walk_allowed"){g.BB+=q;g.BBI+=q;}
+      if(ev.tipo==="pitch_strikeout")g.K+=q;
+      if(ev.tipo==="scoreless_inning")g.I0+=q;
+    });
+    return [...grupos.values()].sort((a,b)=>a.inning-b.inning).map(g=>{
+      const delInning=eventos.filter(ev=>Number(ev.inning)===g.inning);
+      const outs=outsLanzador(delInning,lanzadorId);
+      return {...g,outs,EL:Math.floor(outs/3)+"."+outs%3};
+    });
+  }
+
   // Fórmulas estándar propuestas anteriormente; no están incluidas en el Excel.
   function pitcheo(x = {}) {
     const entradas = convertirEntradas(x.EL);
@@ -186,6 +216,6 @@
     return tabla.map((fila, i) => ({ ...fila, posicion: i + 1 }));
   }
 
-  root.TigresStats = { bateo, fildeo, pitcheo, convertirEntradas, outsLanzador,
+  root.TigresStats = { bateo, fildeo, pitcheo, convertirEntradas, outsLanzador, pitcheoPorEntrada,
     calcularMVP, calcularMVPTemporada };
 })(typeof window !== "undefined" ? window : globalThis);
