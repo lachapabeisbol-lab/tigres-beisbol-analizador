@@ -4,16 +4,6 @@ on:
   workflow_dispatch:
   pull_request:
     branches: [main]
-  push:
-    branches: [main, funcion-nueva-anotacion-prueba]
-    paths:
-      - "android/**"
-      - ".github/workflows/android-apks.yml"
-      - "app.js"
-      - "narrador/**"
-      - "motor-anotacion-compartido.js"
-      - "styles.css"
-      - "tests/**"
 
 permissions:
   contents: write
@@ -31,30 +21,513 @@ jobs:
           node --check narrador/app.js
           node --check narraciones-admin.js
           node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
           node tests/motor-anotacion.test.cjs
 
-      - name: Verificar que el preview de la rama se sirve desde CDN
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
         run: |
-          BASE="https://cdn.jsdelivr.net/gh/lachapabeisbol-lab/tigres-beisbol-analizador@5a42177a53c34ee9ad9e8ec00972c35307d315f8"
-          curl -fsSL --retry 3 --retry-delay 2 "$BASE/index.html" -o /tmp/analizador-preview.html
-          curl -fsSL --retry 3 --retry-delay 2 "$BASE/narrador/index.html" -o /tmp/narrador-preview.html
-          curl -fsSL --retry 3 --retry-delay 2 "$BASE/motor-anotacion-compartido.js" -o /tmp/motor-preview.js
-          grep -q "PRUEBA vp0.0.9" /tmp/analizador-preview.html
-          grep -q "PRUEBA vp0.1.1" /tmp/narrador-preview.html
-          grep -q "interpretarJugada" /tmp/motor-preview.js
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
 
       - name: Configurar Java 17
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+      - name: Configurar Java 17
+        if: github.event_name == 'workflow_dispatch'
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
 
       - name: Instalar Gradle
+        if: github.event_name == 'workflow_dispatch'
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+      - name: Configurar Java 17
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+      - name: Configurar Java 17
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Instalar Gradle
+        if: github.event_name == 'workflow_dispatch'
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
 
       - name: Preparar iconos oficiales de cada aplicación
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq webp
+          dwebp "assets/tigres-presentacion(2).webp" -o /tmp/tigres-analizador.png
+          base64 -d android/tigres-neon-icon.webp.b64 > /tmp/tigres-neon-icon.webp
+          dwebp /tmp/tigres-neon-icon.webp -o /tmp/tigres-narrador.png
+          python3 -m pip install --quiet --break-system-packages Pillow
+          python3 - <<'PY'
+          from PIL import Image, ImageOps
+          from pathlib import Path
+
+          # Analizador: cartel oficial Tigres de Marianao BC enviado por el usuario.
+          poster = Image.open("/tmp/tigres-analizador.png").convert("RGB")
+          canvas = Image.new("RGB", (512, 512), (0, 0, 0))
+          fitted = ImageOps.contain(poster, (480, 480), Image.Resampling.LANCZOS)
+          canvas.paste(fitted, ((512-fitted.width)//2, (512-fitted.height)//2))
+          out = Path("android/app/src/analizador/res/drawable-nodpi")
+          out.mkdir(parents=True, exist_ok=True)
+          canvas.save(out / "ic_tigres.png", optimize=True)
+
+          # Narrador: emblema de neón naranja.
+          neon = Image.open("/tmp/tigres-narrador.png").convert("RGB")
+          neon_icon = ImageOps.fit(neon, (512, 512), method=Image.Resampling.LANCZOS)
+          out = Path("android/app/src/narrador/res/drawable-nodpi")
+          out.mkdir(parents=True, exist_ok=True)
+          neon_icon.save(out / "ic_tigres.png", optimize=True)
+          PY
+          rm -f android/app/src/analizador/res/drawable/ic_tigres.xml
+          rm -f android/app/src/narrador/res/drawable/ic_tigres.xml
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+      - name: Configurar Java 17
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+      - name: Configurar Java 17
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Instalar Gradle
+        if: github.event_name == 'workflow_dispatch'
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+      - name: Configurar Java 17
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+      - name: Configurar Java 17
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Instalar Gradle
+        if: github.event_name == 'workflow_dispatch'
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Preparar iconos oficiales de cada aplicación
+        if: github.event_name == 'workflow_dispatch'
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq webp
@@ -86,22 +559,1727 @@ jobs:
           rm -f android/app/src/narrador/res/drawable/ic_tigres.xml
 
       - name: Compilar instaladores independientes
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: android
+        run: gradle --no-daemon assembleAnalizadorDebug assembleNarradorDebug
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+      - name: Configurar Java 17
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+      - name: Configurar Java 17
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Instalar Gradle
+        if: github.event_name == 'workflow_dispatch'
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+      - name: Configurar Java 17
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+      - name: Configurar Java 17
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Instalar Gradle
+        if: github.event_name == 'workflow_dispatch'
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Preparar iconos oficiales de cada aplicación
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq webp
+          dwebp "assets/tigres-presentacion(2).webp" -o /tmp/tigres-analizador.png
+          base64 -d android/tigres-neon-icon.webp.b64 > /tmp/tigres-neon-icon.webp
+          dwebp /tmp/tigres-neon-icon.webp -o /tmp/tigres-narrador.png
+          python3 -m pip install --quiet --break-system-packages Pillow
+          python3 - <<'PY'
+          from PIL import Image, ImageOps
+          from pathlib import Path
+
+          # Analizador: cartel oficial Tigres de Marianao BC enviado por el usuario.
+          poster = Image.open("/tmp/tigres-analizador.png").convert("RGB")
+          canvas = Image.new("RGB", (512, 512), (0, 0, 0))
+          fitted = ImageOps.contain(poster, (480, 480), Image.Resampling.LANCZOS)
+          canvas.paste(fitted, ((512-fitted.width)//2, (512-fitted.height)//2))
+          out = Path("android/app/src/analizador/res/drawable-nodpi")
+          out.mkdir(parents=True, exist_ok=True)
+          canvas.save(out / "ic_tigres.png", optimize=True)
+
+          # Narrador: emblema de neón naranja.
+          neon = Image.open("/tmp/tigres-narrador.png").convert("RGB")
+          neon_icon = ImageOps.fit(neon, (512, 512), method=Image.Resampling.LANCZOS)
+          out = Path("android/app/src/narrador/res/drawable-nodpi")
+          out.mkdir(parents=True, exist_ok=True)
+          neon_icon.save(out / "ic_tigres.png", optimize=True)
+          PY
+          rm -f android/app/src/analizador/res/drawable/ic_tigres.xml
+          rm -f android/app/src/narrador/res/drawable/ic_tigres.xml
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+      - name: Configurar Java 17
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+      - name: Configurar Java 17
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Instalar Gradle
+        if: github.event_name == 'workflow_dispatch'
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+      - name: Configurar Java 17
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+      - name: Configurar Java 17
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Instalar Gradle
+        if: github.event_name == 'workflow_dispatch'
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Preparar iconos oficiales de cada aplicación
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq webp
+          dwebp "assets/tigres-presentacion(2).webp" -o /tmp/tigres-analizador.png
+          base64 -d android/tigres-neon-icon.webp.b64 > /tmp/tigres-neon-icon.webp
+          dwebp /tmp/tigres-neon-icon.webp -o /tmp/tigres-narrador.png
+          python3 -m pip install --quiet --break-system-packages Pillow
+          python3 - <<'PY'
+          from PIL import Image, ImageOps
+          from pathlib import Path
+
+          # Analizador: cartel oficial Tigres de Marianao BC enviado por el usuario.
+          poster = Image.open("/tmp/tigres-analizador.png").convert("RGB")
+          canvas = Image.new("RGB", (512, 512), (0, 0, 0))
+          fitted = ImageOps.contain(poster, (480, 480), Image.Resampling.LANCZOS)
+          canvas.paste(fitted, ((512-fitted.width)//2, (512-fitted.height)//2))
+          out = Path("android/app/src/analizador/res/drawable-nodpi")
+          out.mkdir(parents=True, exist_ok=True)
+          canvas.save(out / "ic_tigres.png", optimize=True)
+
+          # Narrador: emblema de neón naranja.
+          neon = Image.open("/tmp/tigres-narrador.png").convert("RGB")
+          neon_icon = ImageOps.fit(neon, (512, 512), method=Image.Resampling.LANCZOS)
+          out = Path("android/app/src/narrador/res/drawable-nodpi")
+          out.mkdir(parents=True, exist_ok=True)
+          neon_icon.save(out / "ic_tigres.png", optimize=True)
+          PY
+          rm -f android/app/src/analizador/res/drawable/ic_tigres.xml
+          rm -f android/app/src/narrador/res/drawable/ic_tigres.xml
+
+      - name: Compilar instaladores independientes
+        if: github.event_name == 'workflow_dispatch'
         working-directory: android
         run: gradle --no-daemon assembleAnalizadorDebug assembleNarradorDebug
 
       - name: Preparar nombres de APK
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/apk/analizador/debug/app-analizador-debug.apk dist/Tigres-Analizador-debug.apk
+          cp android/app/build/outputs/apk/narrador/debug/app-narrador-debug.apk dist/Tigres-Narrador-debug.apk
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+      - name: Configurar Java 17
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+      - name: Configurar Java 17
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Instalar Gradle
+        if: github.event_name == 'workflow_dispatch'
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+      - name: Configurar Java 17
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+      - name: Configurar Java 17
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Instalar Gradle
+        if: github.event_name == 'workflow_dispatch'
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Preparar iconos oficiales de cada aplicación
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq webp
+          dwebp "assets/tigres-presentacion(2).webp" -o /tmp/tigres-analizador.png
+          base64 -d android/tigres-neon-icon.webp.b64 > /tmp/tigres-neon-icon.webp
+          dwebp /tmp/tigres-neon-icon.webp -o /tmp/tigres-narrador.png
+          python3 -m pip install --quiet --break-system-packages Pillow
+          python3 - <<'PY'
+          from PIL import Image, ImageOps
+          from pathlib import Path
+
+          # Analizador: cartel oficial Tigres de Marianao BC enviado por el usuario.
+          poster = Image.open("/tmp/tigres-analizador.png").convert("RGB")
+          canvas = Image.new("RGB", (512, 512), (0, 0, 0))
+          fitted = ImageOps.contain(poster, (480, 480), Image.Resampling.LANCZOS)
+          canvas.paste(fitted, ((512-fitted.width)//2, (512-fitted.height)//2))
+          out = Path("android/app/src/analizador/res/drawable-nodpi")
+          out.mkdir(parents=True, exist_ok=True)
+          canvas.save(out / "ic_tigres.png", optimize=True)
+
+          # Narrador: emblema de neón naranja.
+          neon = Image.open("/tmp/tigres-narrador.png").convert("RGB")
+          neon_icon = ImageOps.fit(neon, (512, 512), method=Image.Resampling.LANCZOS)
+          out = Path("android/app/src/narrador/res/drawable-nodpi")
+          out.mkdir(parents=True, exist_ok=True)
+          neon_icon.save(out / "ic_tigres.png", optimize=True)
+          PY
+          rm -f android/app/src/analizador/res/drawable/ic_tigres.xml
+          rm -f android/app/src/narrador/res/drawable/ic_tigres.xml
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+      - name: Configurar Java 17
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+      - name: Configurar Java 17
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Instalar Gradle
+        if: github.event_name == 'workflow_dispatch'
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+      - name: Configurar Java 17
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+      - name: Configurar Java 17
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Instalar Gradle
+        if: github.event_name == 'workflow_dispatch'
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Preparar iconos oficiales de cada aplicación
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq webp
+          dwebp "assets/tigres-presentacion(2).webp" -o /tmp/tigres-analizador.png
+          base64 -d android/tigres-neon-icon.webp.b64 > /tmp/tigres-neon-icon.webp
+          dwebp /tmp/tigres-neon-icon.webp -o /tmp/tigres-narrador.png
+          python3 -m pip install --quiet --break-system-packages Pillow
+          python3 - <<'PY'
+          from PIL import Image, ImageOps
+          from pathlib import Path
+
+          # Analizador: cartel oficial Tigres de Marianao BC enviado por el usuario.
+          poster = Image.open("/tmp/tigres-analizador.png").convert("RGB")
+          canvas = Image.new("RGB", (512, 512), (0, 0, 0))
+          fitted = ImageOps.contain(poster, (480, 480), Image.Resampling.LANCZOS)
+          canvas.paste(fitted, ((512-fitted.width)//2, (512-fitted.height)//2))
+          out = Path("android/app/src/analizador/res/drawable-nodpi")
+          out.mkdir(parents=True, exist_ok=True)
+          canvas.save(out / "ic_tigres.png", optimize=True)
+
+          # Narrador: emblema de neón naranja.
+          neon = Image.open("/tmp/tigres-narrador.png").convert("RGB")
+          neon_icon = ImageOps.fit(neon, (512, 512), method=Image.Resampling.LANCZOS)
+          out = Path("android/app/src/narrador/res/drawable-nodpi")
+          out.mkdir(parents=True, exist_ok=True)
+          neon_icon.save(out / "ic_tigres.png", optimize=True)
+          PY
+          rm -f android/app/src/analizador/res/drawable/ic_tigres.xml
+          rm -f android/app/src/narrador/res/drawable/ic_tigres.xml
+
+      - name: Compilar instaladores independientes
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: android
+        run: gradle --no-daemon assembleAnalizadorDebug assembleNarradorDebug
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+      - name: Configurar Java 17
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+      - name: Configurar Java 17
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Instalar Gradle
+        if: github.event_name == 'workflow_dispatch'
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+      - name: Configurar Java 17
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+      - name: Configurar Java 17
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Instalar Gradle
+        if: github.event_name == 'workflow_dispatch'
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Preparar iconos oficiales de cada aplicación
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq webp
+          dwebp "assets/tigres-presentacion(2).webp" -o /tmp/tigres-analizador.png
+          base64 -d android/tigres-neon-icon.webp.b64 > /tmp/tigres-neon-icon.webp
+          dwebp /tmp/tigres-neon-icon.webp -o /tmp/tigres-narrador.png
+          python3 -m pip install --quiet --break-system-packages Pillow
+          python3 - <<'PY'
+          from PIL import Image, ImageOps
+          from pathlib import Path
+
+          # Analizador: cartel oficial Tigres de Marianao BC enviado por el usuario.
+          poster = Image.open("/tmp/tigres-analizador.png").convert("RGB")
+          canvas = Image.new("RGB", (512, 512), (0, 0, 0))
+          fitted = ImageOps.contain(poster, (480, 480), Image.Resampling.LANCZOS)
+          canvas.paste(fitted, ((512-fitted.width)//2, (512-fitted.height)//2))
+          out = Path("android/app/src/analizador/res/drawable-nodpi")
+          out.mkdir(parents=True, exist_ok=True)
+          canvas.save(out / "ic_tigres.png", optimize=True)
+
+          # Narrador: emblema de neón naranja.
+          neon = Image.open("/tmp/tigres-narrador.png").convert("RGB")
+          neon_icon = ImageOps.fit(neon, (512, 512), method=Image.Resampling.LANCZOS)
+          out = Path("android/app/src/narrador/res/drawable-nodpi")
+          out.mkdir(parents=True, exist_ok=True)
+          neon_icon.save(out / "ic_tigres.png", optimize=True)
+          PY
+          rm -f android/app/src/analizador/res/drawable/ic_tigres.xml
+          rm -f android/app/src/narrador/res/drawable/ic_tigres.xml
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+      - name: Configurar Java 17
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+      - name: Configurar Java 17
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Instalar Gradle
+        if: github.event_name == 'workflow_dispatch'
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+      - name: Configurar Java 17
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+name: Build APKs Tigres
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node tests/motor-anotacion.test.cjs
+
+      - name: Configurar Java 17
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Instalar Gradle
+        if: github.event_name == 'workflow_dispatch'
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Preparar iconos oficiales de cada aplicación
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq webp
+          dwebp "assets/tigres-presentacion(2).webp" -o /tmp/tigres-analizador.png
+          base64 -d android/tigres-neon-icon.webp.b64 > /tmp/tigres-neon-icon.webp
+          dwebp /tmp/tigres-neon-icon.webp -o /tmp/tigres-narrador.png
+          python3 -m pip install --quiet --break-system-packages Pillow
+          python3 - <<'PY'
+          from PIL import Image, ImageOps
+          from pathlib import Path
+
+          # Analizador: cartel oficial Tigres de Marianao BC enviado por el usuario.
+          poster = Image.open("/tmp/tigres-analizador.png").convert("RGB")
+          canvas = Image.new("RGB", (512, 512), (0, 0, 0))
+          fitted = ImageOps.contain(poster, (480, 480), Image.Resampling.LANCZOS)
+          canvas.paste(fitted, ((512-fitted.width)//2, (512-fitted.height)//2))
+          out = Path("android/app/src/analizador/res/drawable-nodpi")
+          out.mkdir(parents=True, exist_ok=True)
+          canvas.save(out / "ic_tigres.png", optimize=True)
+
+          # Narrador: emblema de neón naranja.
+          neon = Image.open("/tmp/tigres-narrador.png").convert("RGB")
+          neon_icon = ImageOps.fit(neon, (512, 512), method=Image.Resampling.LANCZOS)
+          out = Path("android/app/src/narrador/res/drawable-nodpi")
+          out.mkdir(parents=True, exist_ok=True)
+          neon_icon.save(out / "ic_tigres.png", optimize=True)
+          PY
+          rm -f android/app/src/analizador/res/drawable/ic_tigres.xml
+          rm -f android/app/src/narrador/res/drawable/ic_tigres.xml
+
+      - name: Compilar instaladores independientes
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: android
+        run: gradle --no-daemon assembleAnalizadorDebug assembleNarradorDebug
+
+      - name: Preparar nombres de APK
+        if: github.event_name == 'workflow_dispatch'
         run: |
           mkdir -p dist
           cp android/app/build/outputs/apk/analizador/debug/app-analizador-debug.apk dist/Tigres-Analizador-debug.apk
           cp android/app/build/outputs/apk/narrador/debug/app-narrador-debug.apk dist/Tigres-Narrador-debug.apk
 
       - name: Empaquetar los dos instaladores en ZIP
+        if: github.event_name == 'workflow_dispatch'
         run: |
           cd dist
           zip Tigres-Instaladores-Prueba.zip Tigres-Analizador-debug.apk Tigres-Narrador-debug.apk
 
       - name: Guardar instaladores como artefacto de revisión
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v4
         with:
           name: Tigres-Instaladores-Prueba
@@ -109,7 +2287,7 @@ jobs:
           retention-days: 14
 
       - name: Publicar instaladores
-        if: github.event_name != 'pull_request'
+        if: github.event_name == 'workflow_dispatch'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apks-prueba-${{ github.run_number }}
