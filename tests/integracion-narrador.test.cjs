@@ -88,43 +88,58 @@ assert.equal(transferencia.formato,"tigres-narraciones-transferencia-v1");
 assert.equal(transferencia.narraciones.length,3);
 const bateo=transferencia.narraciones[0],pitcheo=transferencia.narraciones[1],resumen=transferencia.narraciones[2];
 
-const buscarId=nombre=>api.jugadores().find(p=>p.nombre===nombre)?.id||"";
-const relacionados=[];
-if(bateo.propuesta.carrerasImpulsadas>0)
-  relacionados.push({tipo:"rbi",jugadorId:buscarId(bateo.propuesta.impulsorNombre),cantidad:bateo.propuesta.carrerasImpulsadas});
-const anotadores=(bateo.propuesta.anotadores||[]).map(buscarId).filter(Boolean);
-if(bateo.propuesta.carrerasAnotadas===anotadores.length)
-  anotadores.forEach(id=>relacionados.push({tipo:"run_scored",jugadorId:id,cantidad:1}));
-const resultBateo=api.prepararEvento("G1",bateo.propuesta.tipo,"P1",null,bateo.id,"",{
-  ...bateo.propuesta,relatoOriginal:bateo.relatoOriginal,area:bateo.area,eventosRelacionados:relacionados
-});
-assert.equal(resultBateo.ok,true,"El DT debe validar la jugada ofensiva transferida");
-assert.equal(resultBateo.duplicado,undefined);
 const game=api.partidos().find(p=>p.id==="G1");
-assert.equal(game.eventos.filter(e=>e.narracionId===bateo.id).length,3,"Hit, CI y CA deben asociarse a la narración; el relato libre no inventa conteo de lanzamientos");
-assert.equal(game.carrerasTigres,1,"La carrera validada debe reflejarse una sola vez en el marcador");
-
-const resumenEventos=adminWindow.TigresAnotacion.eventosDesdeResumenBateador(resumen.propuesta.resumenBateador,"P1",resumen.propuesta.batazos||[]);
-const resultResumen=api.prepararEvento("G1","", "P1",null,resumen.id,"",{
-  ...resumen.propuesta,relatoOriginal:resumen.relatoOriginal,area:"ofensiva",eventosRelacionados:resumenEventos
-});
-assert.equal(resultResumen.ok,true,"El resumen completo debe poder validarse");
-assert.equal(game.eventos.filter(e=>e.narracionId===resumen.id).length,4,
+const uiFields=new Map();
+const adminContainer={
+  innerHTML:"",
+  querySelectorAll:selector=>selector==="[data-approve]"?
+    transferencia.narraciones.map(n=>({dataset:{approve:n.id},onclick:null})):[],
+  querySelector:selector=>{
+    const m=selector.match(/\[data-([a-z-]+)="([^"]+)"\]/);
+    if(!m)return null;
+    const key=m[1]+":"+m[2];
+    return {value:uiFields.get(key)||"",checked:uiFields.get(key)==="checked"};
+  }
+};
+const moduleButton={handler:null,addEventListener:(event,fn)=>{moduleButton.handler=fn;}};
+adminDocument.getElementById=id=>id==="contenido"?adminContainer:element(id);
+adminDocument.querySelectorAll=selector=>selector==='[data-module="narraciones"]'?[moduleButton]:[];
+vm.runInContext(fs.readFileSync("narraciones-admin.js","utf8"),adminContext,{filename:"narraciones-admin.js"});
+assert.equal(typeof moduleButton.handler,"function","El módulo de revisión del DT debe registrarse");
+moduleButton.handler();
+const archivo=element("archivoNarrador");
+await archivo.onchange({target:{files:[{text:async()=>JSON.stringify(transferencia)}],value:""}});
+assert.equal(game.eventos.length,0,"Importar el JSON no debe modificar estadísticas antes de validar");
+const aprobaciones=adminContainer.querySelectorAll("[data-approve]");
+assert.equal(aprobaciones.length,3,"El Analizador debe mostrar las tres narraciones pendientes");
+for(const n of transferencia.narraciones){
+  uiFields.set("game:"+n.id,"G1");
+  uiFields.set("type:"+n.id,n.propuesta.tipo);
+  uiFields.set("player:"+n.id,n.area==="pitcheo"?"P3":"P1");
+  uiFields.set("pitcher:"+n.id,n.area==="pitcheo"?"P3":"");
+  uiFields.set("catcher:"+n.id,n.propuesta.tipo==="pitch_strikeout"?"P4":"");
+  uiFields.set("inning:"+n.id,n.area==="pitcheo"?"1":"");
+  uiFields.set("run-classification:"+n.id,"");
+  uiFields.set("correction:"+n.id,"");
+  uiFields.set("exencion:"+n.id,"");
+  const button=aprobaciones.find(b=>b.dataset.approve===n.id);
+  assert.ok(button,"Debe existir botón de validación para "+n.id);
+  button.onclick();
+}
+assert.equal(game.eventos.filter(e=>e.narracionId===transferencia.narraciones[0].id).length,3,
+  "Hit, CI y CA deben asociarse a la narración; el relato libre no inventa conteo de lanzamientos");
+assert.equal(game.carrerasTigres,1,"La carrera validada debe reflejarse una sola vez en el marcador Tigres");
+assert.equal(game.eventos.filter(e=>e.narracionId===transferencia.narraciones[2].id).length,4,
   "El resumen debe generar sencillo, ponche, out y BB sin inventar acciones");
-
 const beforeDuplicate=game.eventos.length;
-const duplicate=api.prepararEvento("G1",bateo.propuesta.tipo,"P1",null,bateo.id,"",{
-  ...bateo.propuesta,relatoOriginal:bateo.relatoOriginal,area:bateo.area
+const duplicate=api.prepararEvento("G1",transferencia.narraciones[0].propuesta.tipo,"P1",null,transferencia.narraciones[0].id,"",{
+  ...transferencia.narraciones[0].propuesta,relatoOriginal:transferencia.narraciones[0].relatoOriginal,area:"ofensiva"
 });
 assert.equal(duplicate.ok,true);
 assert.equal(duplicate.duplicado,true,"La misma narración no puede incorporarse dos veces");
 assert.equal(game.eventos.length,beforeDuplicate);
-
-const resultPonche=api.prepararEvento("G1",pitcheo.propuesta.tipo,null,"P3",pitcheo.id,"",{
-  ...pitcheo.propuesta,relatoOriginal:pitcheo.relatoOriginal,area:"pitcheo",inning:1,cantidad:1,receptorId:"P4"
-});
-assert.equal(resultPonche.ok,true,"El DT debe validar ponche con lanzador y receptor");
-assert.ok(game.eventos.some(e=>e.tipo==="assist"&&e.jugadorId==="P4"&&e.area==="defensiva"));
+assert.ok(game.eventos.some(e=>e.tipo==="assist"&&e.jugadorId==="P4"&&e.area==="defensiva"),
+  "La validación del ponche debe crear asistencia para el receptor");
 assert.equal(api.prepararEvento("G1","putout","P4","P3","N-PO-1","",{area:"defensiva",inning:1,cantidad:1}).ok,true);
 assert.equal(api.prepararEvento("G1","pitching_out",null,"P3","N-OUT-1","",{area:"pitcheo",inning:1,cantidad:1}).ok,true);
 assert.equal(api.prepararEvento("G1","pitch_double",null,"P3","N-DBL-1","",{area:"pitcheo",inning:2,cantidad:1}).ok,true);
