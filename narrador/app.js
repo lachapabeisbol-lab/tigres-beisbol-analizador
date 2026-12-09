@@ -31,7 +31,7 @@ function extraerResumenBateador(relato){
  const ponches=contar("(?:ponche|ponches|strikeout|strikeouts)");
  const outsExplicitos=contar("(?:out|outs|retirado|retirados|puesto\\s+out)");
  const outs=ponches+outsExplicitos;
- const bbIntencional=contar("(?:bases?\\s+por\\s+bolas\\s+intencionales?|boletos?\\s+intencionales?|ibb)");
+ const bbIntencional=contar("(?:bases?\\s+por\\s+bolas\\s+intencional(?:es)?|boletos?\\s+intencional(?:es)?|ibb)");
  const bb=Math.max(0,contar("(?:bb|base\\s+por\\s+bolas|bases\\s+por\\s+bolas|boleto|boletos)")-bbIntencional);
  const pelotazos=contar("(?:pelotazo|pelotazos|golpeado\\s+por\\s+(?:el\\s+)?lanzador)");
  const asistencias=contar("(?:asistencia|asistencias|ast)");
