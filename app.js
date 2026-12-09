@@ -350,34 +350,95 @@ function mostrarAnotacion(c,partidoId) {
   pintar();
 }
 function calcularEstadisticasTigres() {
-  const mapa=new Map(),get=id=>{if(!mapa.has(id))mapa.set(id,{jugadorId:id,PJ:0,bateo:{},fildeo:{},pitcheo:{}});return mapa.get(id);};
-  datos.partidos.forEach(p=>{
-    (p.participantesTigres||[]).forEach(id=>get(id).PJ++);
-    (p.eventos||[]).forEach(ev=>{
-      const add=(o,k,v=1)=>o[k]=(Number(o[k])||0)+v, id=ev.jugadorId, q=ev.multiplicar?Math.max(0,Number(ev.cantidad)||0):(["rbi","run_scored","earned_run_allowed","pitching_out"].includes(ev.tipo)?Math.max(0,Number(ev.cantidad)||0):1);
-      if(id){const f=get(id),b=f.bateo,d=f.fildeo;
-        if(["single","double","triple","home_run"].includes(ev.tipo)){add(b,"CB",q);add(b,"VB",q);add(b,"H",q);if(ev.tipo==="double")add(b,"2B",q);if(ev.tipo==="triple")add(b,"3B",q);if(ev.tipo==="home_run")add(b,"HR",q);}
-        else if(["out","strikeout","productive_out"].includes(ev.tipo)){add(b,"CB",q);add(b,"VB",q);if(ev.tipo==="strikeout")add(b,"K",q);}
-        else if(ev.tipo==="walk"){add(b,"CB",q);add(b,"BB",q);}
-        else if(ev.tipo==="intentional_walk"){add(b,"CB",q);add(b,"IO",q);}
-        else if(ev.tipo==="hit_by_pitch"){add(b,"CB",q);add(b,"DB",q);}
-        else if(ev.tipo==="sacrifice_fly"){add(b,"CB",q);add(b,"SF",q);}
-        else if(ev.tipo==="sacrifice_bunt"){add(b,"CB",q);add(b,"SH",q);}
-        else if(ev.tipo==="stolen_base")add(b,"BR",q);
-        else if(ev.tipo==="caught_stealing")add(b,"CR",q);
-        else if(ev.tipo==="rbi")add(b,"CI",q);
-        else if(ev.tipo==="run_scored")add(b,"C",q);
-        else if(ev.tipo==="putout")add(d,"O",q);
-        else if(ev.tipo==="assist")add(d,"A",q);
-        else if(ev.tipo==="fielding_error")add(d,"E",q);
+  const mapa=new Map();
+  const get=id=>{
+    if(!id)return null;
+    if(!mapa.has(id))mapa.set(id,{jugadorId:id,PJ:0,bateo:{},fildeo:{},pitcheo:{}});
+    return mapa.get(id);
+  };
+  datos.partidos.forEach(partido=>{
+    (partido.participantesTigres||[]).forEach(id=>{const f=get(id);if(f)f.PJ++;});
+    const eventos=Array.isArray(partido.eventos)?partido.eventos:[];
+    const outsLanzador=new Set();
+    const add=(obj,key,value=1)=>obj[key]=(Number(obj[key])||0)+value;
+    const sumarOutLanzador=(pid,ev,q)=>{
+      if(!pid||q<=0)return;
+      const clave=ev.narracionId?String(pid)+":"+ev.narracionId:String(pid)+":"+(ev.id||Math.random());
+      if(outsLanzador.has(clave))return;
+      outsLanzador.add(clave);
+      add(get(pid).pitcheo,"outs",q);
+    };
+    eventos.forEach(ev=>{
+      const tipo=ev.tipo;
+      const id=ev.jugadorId;
+      const q=ev.multiplicar?Math.max(0,Number(ev.cantidad)||0):1;
+      if(id){
+        const f=get(id),b=f.bateo,d=f.fildeo;
+        if(["single","double","triple","home_run"].includes(tipo)){
+          add(b,"CB",q);add(b,"VB",q);add(b,"H",q);
+          if(tipo==="double")add(b,"2B",q);
+          if(tipo==="triple")add(b,"3B",q);
+          if(tipo==="home_run")add(b,"HR",q);
+        }else if(["out","strikeout","productive_out","fielders_choice","double_play","triple_play"].includes(tipo)){
+          if(ev.area==="defensiva"){
+            if(tipo==="double_play")add(d,"DP",q);
+            if(tipo==="triple_play")add(d,"TP",q);
+          }else{
+            add(b,"CB",q);add(b,"VB",q);
+            if(tipo==="strikeout")add(b,"K",q);
+            if(tipo==="productive_out")add(b,"OP",q);
+            if(tipo==="fielders_choice")add(b,"FC",q);
+            if(tipo==="double_play")add(b,"IIDP",q);
+            if(tipo==="triple_play")add(b,"ITP",q);
+          }
+        }else if(tipo==="walk"){add(b,"CB",q);add(b,"BB",q);}
+        else if(tipo==="intentional_walk"){add(b,"CB",q);add(b,"IO",q);}
+        else if(tipo==="hit_by_pitch"){add(b,"CB",q);add(b,"DB",q);}
+        else if(tipo==="sacrifice_fly"){add(b,"CB",q);add(b,"SF",q);}
+        else if(tipo==="sacrifice_bunt"){add(b,"CB",q);add(b,"SH",q);}
+        else if(tipo==="stolen_base")add(b,"BR",q);
+        else if(tipo==="caught_stealing")add(b,"CRM",q);
+        else if(tipo==="caught_reaching")add(b,"CR",q);
+        else if(tipo==="advance_authorized")add(b,"APK",q);
+        else if(tipo==="rbi")add(b,"CI",q);
+        else if(tipo==="run_scored")add(b,"C",q);
+        else if(tipo==="plate_appearance")add(b,"lanzamientosCB",Math.max(0,Number(ev.lanzamientos)||0));
+        else if(tipo==="putout")add(d,"O",q);
+        else if(tipo==="assist")add(d,"A",q);
+        else if(tipo==="fielding_error")add(d,"E",q);
+        else if(tipo==="error_mental")add(d,"EM",q);
+        else if(tipo==="interference")add(d,"INT",q);
       }
-      const pid=ev.lanzadorId||(ev.tipo==="earned_run_allowed"?ev.jugadorId:null);
-      if(pid){const pit=get(pid).pitcheo;if(ev.tipo==="earned_run_allowed")add(pit,"CL",q);if(ev.tipo==="pitch_hit")add(pit,"H",q);if(ev.tipo==="pitch_walk")add(pit,"BB",q);if(ev.tipo==="pitch_strikeout")add(pit,"K",q);if(ev.tipo==="pitching_out"||ev.tipo==="pitch_strikeout"||ev.tipo==="putout")add(pit,"outs",q);if(ev.tipo==="pitch_win")add(pit,"G",q);if(ev.tipo==="pitch_loss")add(pit,"P",q);}
+      const tiposPitcheo=["pitch_strikeout","pitch_hit","pitch_double","pitch_triple","pitch_home_run","pitch_walk","intentional_walk_allowed","earned_run_allowed","unearned_run_allowed","rival_run_scored","pitching_out","scoreless_inning","pitch_win","pitch_loss"];
+      const pid=ev.lanzadorId||(tiposPitcheo.includes(tipo)?ev.jugadorId:null);
+      if(pid){
+        const pit=get(pid).pitcheo;
+        if(tipo==="earned_run_allowed")add(pit,"CL",q);
+        if(tipo==="unearned_run_allowed")add(pit,"CS",q);
+        if(tipo==="rival_run_scored")add(pit,"C",q);
+        if(tipo==="pitch_hit")add(pit,"H",q);
+        if(tipo==="pitch_double"){add(pit,"H",q);add(pit,"2B",q);}
+        if(tipo==="pitch_triple"){add(pit,"H",q);add(pit,"3B",q);}
+        if(tipo==="pitch_home_run"){add(pit,"H",q);add(pit,"HR",q);}
+        if(tipo==="pitch_walk")add(pit,"BB",q);
+        if(tipo==="intentional_walk_allowed"){add(pit,"BB",q);add(pit,"BBI",q);}
+        if(tipo==="pitch_strikeout"){add(pit,"K",q);sumarOutLanzador(pid,ev,q);}
+        if(tipo==="pitching_out"||tipo==="putout")sumarOutLanzador(pid,ev,q);
+        if(tipo==="pitch_win")add(pit,"G",q);
+        if(tipo==="pitch_loss")add(pit,"P",q);
+        if(tipo==="scoreless_inning")add(pit,"I0",q);
+      }
     });
   });
-  return [...mapa.values()].map(f=>{const outs=f.pitcheo.outs||0;f.pitcheo.EL=Math.floor(outs/3)+"."+outs%3;f.calcB=window.TigresStats.bateo(f.bateo);f.calcF=window.TigresStats.fildeo(f.fildeo);f.calcP=window.TigresStats.pitcheo(f.pitcheo);return f;});
+  return [...mapa.values()].map(f=>{
+    const outs=f.pitcheo.outs||0;
+    f.pitcheo.EL=Math.floor(outs/3)+"."+outs%3;
+    f.calcB=window.TigresStats.bateo(f.bateo);
+    f.calcF=window.TigresStats.fildeo(f.fildeo);
+    f.calcP=window.TigresStats.pitcheo(f.pitcheo);
+    return f;
+  });
 }
-
 function batazosDeJugador(jugadorId, partidoId) {
   const salida=[];
   (datos.partidos||[]).filter(p=>!partidoId||p.id===partidoId).forEach(p=>{
