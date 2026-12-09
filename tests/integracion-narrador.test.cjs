@@ -65,6 +65,7 @@ assert.equal(propuestaBateo.tipo,"single","El Narrador debe interpretar el hit")
 assert.equal(propuestaBateo.codigoBatazo,"LS-9");
 assert.equal(propuestaBateo.carrerasImpulsadas,1);
 assert.equal(propuestaBateo.carrerasAnotadas,1);
+console.log("DEBUG propuestaBateo",JSON.stringify(propuestaBateo));
 assert.ok(propuestaBateo.anotadores.includes("Corredor Dos"));
 
 element("areaRegistro").value="pitcheo";
