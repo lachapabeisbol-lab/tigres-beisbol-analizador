@@ -995,7 +995,7 @@ window.TigresNarraciones = {
     const carrerasAnteriores=p.carrerasTigres, carrerasRivalAnteriores=p.carrerasRival;
     p.eventos.push(...eventosNuevos);
     p.participantesTigres=Array.isArray(p.participantesTigres)?p.participantesTigres:[];
-    [jugadorId,...eventosNuevos.map(ev=>ev.jugadorId)].filter(Boolean).forEach(id=>{
+    [jugadorId,...eventosNuevos.flatMap(ev=>[ev.jugadorId,ev.lanzadorId])].filter(Boolean).forEach(id=>{
       if(!p.participantesTigres.includes(id))p.participantesTigres.push(id);
     });
     eventosNuevos.forEach(ev=>{
