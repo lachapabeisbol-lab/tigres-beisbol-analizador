@@ -941,22 +941,69 @@ window.TigresNarraciones = {
   jugadores: () => datos.jugadores,
   prepararEvento: (partidoId, tipo, jugadorId, lanzadorId, narracionId, correccionDT, metadatos) => {
     const p=datos.partidos.find(x=>x.id===partidoId);
-    if(!p) return {ok:false,mensaje:"El partido no existe."};
-    const pitcheo=["pitch_strikeout","pitch_hit","pitch_walk","earned_run_allowed","rival_run_scored","pitching_out","scoreless_inning","pitch_win","pitch_loss","intentional_walk_allowed"].includes(tipo);
-    if(pitcheo&&!lanzadorId)return {ok:false,mensaje:"Selecciona el lanzador responsable."};
-    if(tipo&&!pitcheo&&!jugadorId)return {ok:false,mensaje:"Selecciona el jugador Tigres."};
-    if(tipo){
-      p.eventos=p.eventos||[];
-      p.eventos.push({id:nuevoId(),tipo,jugadorId:pitcheo?null:jugadorId,lanzadorId:pitcheo?lanzadorId:(tipo==="putout"?(lanzadorId||null):null),cantidad:Math.max(1,Number(metadatos?.cantidad)||1),multiplicar:true,origen:"narrador",narracionId,correccionDT:correccionDT||"",relatoOriginal:metadatos?.relatoOriginal||"",tipoBatazo:metadatos?.tipoBatazo||"",dureza:metadatos?.dureza||"",direccion:metadatos?.direccion||"",resultadoBatazo:metadatos?.resultado||"",codigoBatazo:metadatos?.codigoBatazo||"",codigoExcel:metadatos?.codigoExcel||"",codigoEventoExcel:metadatos?.codigoEventoExcel||window.TigresAnotacion?.codigoEvento(pitcheo?"pitcheo":(["putout","assist","fielding_error","baserunning_out"].includes(tipo)?"defensa":"ofensiva"),tipo)?.codigo||"",posicionDestino:metadatos?.posicionDestino||"",colorBatazo:metadatos?.colorBatazo||"",batazos:Array.isArray(metadatos?.batazos)?metadatos.batazos:[]});
-      if(!pitcheo&&metadatos?.lanzamientos!=null){
-        p.eventos.push({id:nuevoId(),tipo:"plate_appearance",jugadorId,cantidad:1,multiplicar:false,bolas:Number(metadatos.bolas)||0,strikes:Number(metadatos.strikes)||0,lanzamientos:Number(metadatos.lanzamientos)||0,exencionPrimerLanzamiento:!!metadatos.exencionPrimerLanzamiento,origen:"narrador",narracionId});
-      }
-      p.participantesTigres=p.participantesTigres||[];
-      if(jugadorId&&!p.participantesTigres.includes(jugadorId))p.participantesTigres.push(jugadorId);
-      if(tipo==="run_scored")p.carrerasTigres=(Number(p.carrerasTigres)||0)+1;
-      if(tipo==="rival_run_scored")p.carrerasRival=(Number(p.carrerasRival)||0)+1;
+    if(!p)return {ok:false,mensaje:"El partido no existe."};
+    p.eventos=Array.isArray(p.eventos)?p.eventos:[];
+    if(narracionId&&p.eventos.some(ev=>ev.narracionId===narracionId)){
+      return {ok:true,duplicado:true,mensaje:"Esta narración ya fue incorporada; no se duplicó."};
     }
-    return {ok:guardarDatos(),mensaje:""};
+    const tiposPitcheo=["pitch_strikeout","pitch_hit","pitch_double","pitch_triple","pitch_home_run","pitch_walk","intentional_walk_allowed","earned_run_allowed","unearned_run_allowed","rival_run_scored","pitching_out","scoreless_inning","pitch_win","pitch_loss"];
+    const pitcheo=tiposPitcheo.includes(tipo);
+    if(pitcheo&&!lanzadorId)return {ok:false,mensaje:"Selecciona el lanzador Tigres responsable."};
+    if(tipo&&!pitcheo&&!jugadorId)return {ok:false,mensaje:"Selecciona el jugador Tigres responsable."};
+    const eventosNuevos=[];
+    const base={
+      narracionId:narracionId||null,origen:"narrador",correccionDT:correccionDT||"",
+      relatoOriginal:metadatos?.relatoOriginal||"",area:metadatos?.area||"",
+      tipoBatazo:metadatos?.tipoBatazo||"",dureza:metadatos?.dureza||"",
+      direccion:metadatos?.direccion||"",resultadoBatazo:metadatos?.resultado||"",
+      codigoBatazo:metadatos?.codigoBatazo||"",codigoExcel:metadatos?.codigoExcel||"",
+      codigoEventoExcel:metadatos?.codigoEventoExcel||window.TigresAnotacion?.codigoEvento(
+        pitcheo?"pitcheo":(["putout","assist","fielding_error","error_mental","interference","baserunning_out"].includes(tipo)?"defensa":"ofensiva"),tipo
+      )?.codigo||"",
+      posicionDestino:metadatos?.posicionDestino||"",colorBatazo:metadatos?.colorBatazo||"",
+      batazos:Array.isArray(metadatos?.batazos)?metadatos.batazos:[]
+    };
+    if(tipo){
+      eventosNuevos.push({...base,id:nuevoId(),tipo,jugadorId:pitcheo?null:jugadorId,
+        lanzadorId:pitcheo?lanzadorId:(lanzadorId||null),
+        cantidad:Math.max(0,metadatos?.cantidad==null?1:(Number(metadatos.cantidad)||0)),multiplicar:true});
+    }
+    (Array.isArray(metadatos?.eventosRelacionados)?metadatos.eventosRelacionados:[]).forEach(rel=>{
+      if(!rel||!["rbi","run_scored"].includes(rel.tipo)||!rel.jugadorId)return;
+      if((tipo===rel.tipo)&&jugadorId===rel.jugadorId){
+        const extra=Math.max(0,(Number(rel.cantidad)||1)-(Number(metadatos?.cantidad)||1));
+        if(extra>0)eventosNuevos.push({...base,id:nuevoId(),tipo:rel.tipo,jugadorId:rel.jugadorId,lanzadorId:null,cantidad:extra,multiplicar:true,origen:"narrador-relacionado"});
+      }else{
+        eventosNuevos.push({...base,id:nuevoId(),tipo:rel.tipo,jugadorId:rel.jugadorId,lanzadorId:null,cantidad:Math.max(1,Number(rel.cantidad)||1),multiplicar:true,origen:"narrador-relacionado"});
+      }
+    });
+    if(!pitcheo&&metadatos?.lanzamientos!=null&&metadatos?.area!=="defensiva"&&jugadorId&&
+      !["rbi","run_scored"].includes(tipo)){
+      eventosNuevos.push({id:nuevoId(),tipo:"plate_appearance",jugadorId,cantidad:1,multiplicar:false,
+        bolas:Number(metadatos.bolas)||0,strikes:Number(metadatos.strikes)||0,
+        lanzamientos:Number(metadatos.lanzamientos)||0,
+        exencionPrimerLanzamiento:!!metadatos.exencionPrimerLanzamiento,
+        narracionId:narracionId||null,origen:"narrador"});
+    }
+    if(!eventosNuevos.length)return {ok:true,mensaje:"Relato validado sin sumar estadísticas."};
+    const eventosAnteriores=p.eventos.slice();
+    const participantesAnteriores=(p.participantesTigres||[]).slice();
+    const carrerasAnteriores=p.carrerasTigres, carrerasRivalAnteriores=p.carrerasRival;
+    p.eventos.push(...eventosNuevos);
+    p.participantesTigres=Array.isArray(p.participantesTigres)?p.participantesTigres:[];
+    [jugadorId,...eventosNuevos.map(ev=>ev.jugadorId)].filter(Boolean).forEach(id=>{
+      if(!p.participantesTigres.includes(id))p.participantesTigres.push(id);
+    });
+    eventosNuevos.forEach(ev=>{
+      if(ev.tipo==="run_scored")p.carrerasTigres=(Number(p.carrerasTigres)||0)+Math.max(0,Number(ev.cantidad)||0);
+      if(ev.tipo==="rival_run_scored")p.carrerasRival=(Number(p.carrerasRival)||0)+Math.max(0,Number(ev.cantidad)||0);
+    });
+    if(!guardarDatos()){
+      p.eventos=eventosAnteriores;p.participantesTigres=participantesAnteriores;
+      p.carrerasTigres=carrerasAnteriores;p.carrerasRival=carrerasRivalAnteriores;
+      return {ok:false,mensaje:"No se pudo guardar la jugada. No se marcó como validada."};
+    }
+    return {ok:true,mensaje:""};
   }
 };
 
