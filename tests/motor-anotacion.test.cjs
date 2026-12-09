@@ -3,17 +3,18 @@ const vm = require("node:vm");
 const assert = require("node:assert/strict");
 
 vm.runInThisContext(fs.readFileSync("motor-anotacion-compartido.js", "utf8"));
+vm.runInThisContext(fs.readFileSync("motor-estadisticas.js", "utf8"));
 const motor = globalThis.TigresAnotacion;
+const stats = globalThis.TigresStats;
 assert.ok(motor, "El motor compartido debe inicializarse");
+assert.ok(stats, "El motor estadístico debe inicializarse");
 
 const ls = motor.interpretarCodigoBatazo("LS-9");
 assert.equal(ls.codigo, "LS-9");
 assert.equal(ls.color, "#79d8ff");
-
 const rd = motor.interpretarCodigoBatazo("RD-6");
 assert.equal(rd.codigo, "RD-6");
 assert.equal(rd.color, "#8b0000");
-
 const fd = motor.interpretarCodigoBatazo("FD-8");
 assert.equal(fd.codigo, "FD-8");
 assert.equal(fd.codigoExcel, "FF");
@@ -22,14 +23,33 @@ assert.equal(fd.color, "#555b63");
 assert.equal(motor.interpretarJugada("línea suave al jardín derecho").codigoBatazo, "LS-9");
 assert.equal(motor.interpretarJugada("rodado duro al campocorto").codigoBatazo, "RD-6");
 assert.equal(motor.interpretarJugada("fly duro al jardín central").codigoBatazo, "FD-8");
-assert.equal(motor.interpretarJugada("LS-9").tipo, "single");
+assert.equal(motor.interpretarJugada("LS-9").tipo, "", "El código de contacto no debe inventar un sencillo");
+assert.equal(motor.interpretarJugada("LS-9").codigoBatazo, "LS-9");
+assert.equal(motor.interpretarJugada("Jorge conecta hit LS-9").tipo, "single");
+assert.equal(motor.interpretarJugada("Jorge conecta doble RD-6").tipo, "double");
+assert.equal(motor.interpretarJugada("Jorge batea para doble play RD-6").tipo, "double_play");
+assert.equal(motor.interpretarJugada("Jorge recibe base por bolas intencional").tipo, "intentional_walk");
+assert.equal(motor.interpretarJugada("Jorge conecta fly de sacrificio FS-8").tipo, "sacrifice_fly");
+assert.equal(motor.interpretarJugada("Jorge es ponchado").tipo, "strikeout");
+assert.equal(motor.interpretarJugada("Jorge se embasa por error RD-6").tipo, "fielding_error");
 assert.equal(motor.interpretarJugada("Al bate Eduardo Rodríguez conecta una línea suave al jardín derecho", [{nombre:"Eduardo Rodríguez"}]).jugadorNombre, "Eduardo Rodríguez");
+
 assert.equal(motor.codigoEvento("ofensiva", "walk").codigo, "BB");
 assert.equal(motor.codigoEvento("ofensiva", "run_scored").codigo, "R");
 assert.equal(motor.codigoEvento("ofensiva", "advance_authorized").codigo, "APK");
 assert.equal(motor.codigoEvento("defensa", "assist").codigo, "A");
 assert.equal(motor.codigoEvento("pitcheo", "pitch_strikeout").codigo, "K");
 assert.equal(motor.eventoDesdeCodigo("ofensiva", "2B").tipo, "double");
-assert.equal(Object.hasOwn(motor.diccionario.ofensiva.H, "mvp"), false, "El motor compartido no debe incluir puntos MVP.");
+assert.equal(Object.hasOwn(motor.diccionario.ofensiva.H, "mvp"), false, "El motor compartido no debe incluir puntos MVP");
 
-console.log("OK: LS-9, RD-6, FD-8/FF y reconocimiento natural de batazos.");
+const bateo = stats.bateo({H:4,"2B":1,"3B":0,HR:0,VB:10,CB:13,BB:1,IO:1,DB:1});
+assert.equal(bateo.OBP, 0.538);
+assert.equal(bateo.AVE, 0.4);
+assert.equal(bateo.SLU, 0.5);
+assert.equal(stats.convertirEntradas("5.2"), 5 + 2/3);
+assert.equal(stats.convertirEntradas("5.3"), null);
+const pitcheo = stats.pitcheo({EL:"5.2",CL:2,H:4,BB:1,G:0,P:0});
+assert.equal(pitcheo.PCL, 2.471);
+assert.equal(pitcheo.WHIP, 0.882);
+
+console.log("OK: interpretación de jugadas, códigos Excel y fórmulas estadísticas.");
