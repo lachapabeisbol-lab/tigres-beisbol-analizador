@@ -109,25 +109,50 @@
     const coincidenciaJugador=String(texto||"").match(/(?:al\s+bate|bateador(?:\s+es)?|batea)\s+([\p{L}][\p{L}'’-]*(?:\s+[\p{L}][\p{L}'’-]*){0,2}?)(?=\s+(?:conecta|pega|da|batea|recibe|falla|anota|impulsa)\b)/iu);
     const nombreDetectado=jugador?.nombre||(coincidenciaJugador?coincidenciaJugador[1].trim():"");
     const tipoAccion =
+      /\b(PONCHE PROPINADO|K PROPINADO|SO PROPINADO)\b/.test(t) ? "pitch_strikeout" :
+      /\b(HIT PERMITIDO|HL)\b/.test(t) ? "pitch_hit" :
+      /\b(DOBLE PERMITIDO|DL)\b/.test(t) ? "pitch_double" :
+      /\b(TRIPLE PERMITIDO|TL)\b/.test(t) ? "pitch_triple" :
+      /\b(JONRON PERMITIDO|CUADRANGULAR PERMITIDO|HRL)\b/.test(t) ? "pitch_home_run" :
+      /\b(BASE POR BOLAS INTENCIONAL PERMITIDA|BBI)\b/.test(t) ? "intentional_walk_allowed" :
+      /\b(BASE POR BOLAS PERMITIDA|BOLETO PERMITIDO|BB PERMITIDA)\b/.test(t) ? "pitch_walk" :
+      /\b(CARRERA LIMPIA PERMITIDA|CLP)\b/.test(t) ? "earned_run_allowed" :
+      /\b(CARRERA SUCIA PERMITIDA|CSP)\b/.test(t) ? "unearned_run_allowed" :
+      /\b(INNING EN 0|INNING EN CERO|I0)\b/.test(t) ? "scoreless_inning" :
+      /\b(OUT DEL LANZADOR|PITCHING OUT)\b/.test(t) ? "pitching_out" :
+      /\b(VICTORIA DEL LANZADOR|PITCH WIN)\b/.test(t) ? "pitch_win" :
+      /\b(DERROTA DEL LANZADOR|PITCH LOSS)\b/.test(t) ? "pitch_loss" :
+      /\b(COGIDO ALCANZANDO OTRA BASE|CR)\b/.test(t) ? "caught_reaching" :
+      /\b(COGIDO ROBANDO|COGIDO ALCANZANDO SIN AUTORIZACION|CRM)\b/.test(t) ? "caught_stealing" :
+      /\b(AVANCE AUTORIZADO|APK)\b/.test(t) ? "advance_authorized" :
+      /\b(CARRERA IMPULSADA|IMPULSA|REMOLCA|RBI|CI)\b/.test(t) ? "rbi" :
+      /\b(CARRERA ANOTADA|ANOTA|CRUZA EL HOME|CA)\b/.test(t) ? "run_scored" :
       /\b(JONRON|CUADRANGULAR|VUELACERCA|HOME RUN)\b/.test(t) ? "home_run" :
       /\b(TRIPLE PLAY|TRIPLE MATANZA|ITP)\b/.test(t) ? "triple_play" :
       /\b(DOBLE PLAY|DOBLE MATANZA|IIDP)\b/.test(t) ? "double_play" :
-      /\b(BASE POR BOLAS INTENCIONAL|BOLETO INTENCIONAL|BASE INTENCIONAL|IBB|BBI)\b/.test(t) ? "intentional_walk" :
+      /\b(BASE POR BOLAS INTENCIONAL|BOLETO INTENCIONAL|IBB)\b/.test(t) ? "intentional_walk" :
       /\b(BASE POR BOLAS|BOLETO|BB)\b/.test(t) ? "walk" :
       /\b(PELOTAZO|GOLPEADO)\b/.test(t) ? "hit_by_pitch" :
       /\b(FLY DE SACRIFICIO|ELEVADO DE SACRIFICIO|SACRIFICIO DE AIRE|SF)\b/.test(t) ? "sacrifice_fly" :
       /\b(OUT PRODUCTIVO|OP)\b/.test(t) ? "productive_out" :
       /\b(FIELDER.?S CHOICE|JUGADA DE SELECCION|FC)\b/.test(t) ? "fielders_choice" :
-      /\b(PONCHE|STRIKEOUT|KL|KS|SO)\b/.test(t) ? "strikeout" :
+      /\b(PONCHE MIRANDO|KL)\b/.test(t) ? "strikeout_looking" :
+      /\b(PONCHE CON SWING|KS)\b/.test(t) ? "strikeout_swinging" :
+      /\b(PONCHE|STRIKEOUT|SO)\b/.test(t) ? "strikeout" :
+      /\b(ERROR MENTAL|EM)\b/.test(t) ? "error_mental" :
+      /\b(INTERFERENCIA|INT)\b/.test(t) ? "interference" :
+      /\b(ASISTENCIA|AS)\b/.test(t) ? "assist" :
+      /\b(PUTOUT|OUT REALIZADO|PO)\b/.test(t) ? "putout" :
       /\b(ERROR)\b/.test(t) ? "fielding_error" :
       /\b(TRIPLE)\b/.test(t) ? "triple" :
       /\b(DOBLE)\b/.test(t) ? "double" :
       /\b(HIT|IMPARABLE|SENCILLO)\b/.test(t) ? "single" :
+      /\b(OUT POR DESCUIDO|BASERUNNING OUT)\b/.test(t) ? "baserunning_out" :
       /\b(OUT|RETIRADO)\b/.test(t) ? "out" : "";
     return {
       tipo: tipoAccion,
       jugadorNombre: jugador?.nombre || nombreDetectado,
-      resultado: ({home_run:"Jonrón",double:"Doble",triple:"Triple",single:"Hit",walk:"Base por bolas",intentional_walk:"Base por bolas intencional",hit_by_pitch:"Pelotazo",sacrifice_fly:"Fly de sacrificio",productive_out:"Out productivo",fielders_choice:"Jugada de selección",double_play:"Doble play",triple_play:"Triple play",strikeout:"Ponche",out:"Out",fielding_error:"Error"})[tipoAccion]||"",
+      resultado: ({home_run:"Jonrón",double:"Doble",triple:"Triple",single:"Hit",walk:"Base por bolas",intentional_walk:"Base por bolas intencional",intentional_walk_allowed:"Base intencional permitida",pitch_walk:"Base por bolas permitida",hit_by_pitch:"Pelotazo",sacrifice_fly:"Fly de sacrificio",productive_out:"Out productivo",fielders_choice:"Jugada de selección",double_play:"Doble play",triple_play:"Triple play",strikeout:"Ponche",strikeout_looking:"Ponche mirando",strikeout_swinging:"Ponche con swing",pitch_strikeout:"Ponche propinado",pitch_hit:"Hit permitido",pitch_double:"Doble permitido",pitch_triple:"Triple permitido",pitch_home_run:"Jonrón permitido",earned_run_allowed:"Carrera limpia permitida",unearned_run_allowed:"Carrera sucia permitida",scoreless_inning:"Inning en 0",pitching_out:"Out del lanzador",pitch_win:"Victoria del lanzador",pitch_loss:"Derrota del lanzador",rbi:"Carrera impulsada",run_scored:"Carrera anotada",caught_reaching:"Cogido alcanzando otra base",caught_stealing:"Cogido sin autorización",advance_authorized:"Avance autorizado",assist:"Asistencia",putout:"Out realizado",error_mental:"Error mental",interference:"Interferencia",out:"Out",fielding_error:"Error",baserunning_out:"Out por descuido"})[tipoAccion]||"",
       codigoBatazo: codigo ? codigo.codigo : "",
       codigoExcel: codigo ? codigo.codigoExcel : "",
       tipoBatazo: codigo ? codigo.tipoBatazo : "",
