@@ -125,31 +125,31 @@
       /\b(COGIDO ALCANZANDO OTRA BASE|CR)\b/.test(t) ? "caught_reaching" :
       /\b(COGIDO ROBANDO|COGIDO ALCANZANDO SIN AUTORIZACION|CRM)\b/.test(t) ? "caught_stealing" :
       /\b(AVANCE AUTORIZADO|APK)\b/.test(t) ? "advance_authorized" :
-      /\b(CARRERA RIVAL|ANOTA EL RIVAL|RIVAL RUN SCORED)\b/.test(t) ? "rival_run_scored" :
-      /\b(CARRERA IMPULSADA|IMPULSA|REMOLCA|RBI|CI)\b/.test(t) ? "rbi" :
-      /\b(CARRERA ANOTADA|ANOTA|CRUZA EL HOME|CA)\b/.test(t) ? "run_scored" :
-      /\b(JONRON|CUADRANGULAR|VUELACERCA|HOME RUN)\b/.test(t) ? "home_run" :
+      /\b(CARRERAS? RIVALES?|ANOTA(?:N)? EL RIVAL|RIVAL RUN SCORED)\b/.test(t) ? "rival_run_scored" :
+      /\b(CARRERAS? IMPULSADAS?|IMPULSA(?:N)?|IMPULSO|REMOLCA(?:N)?|REMOLCO|REMOLCAN|PRODUCE|PRODUJO|RBI|CI)\b/.test(t) ? "rbi" :
+      /\b(CARRERAS? ANOTADAS?|ANOTA(?:N|RON)?|ANOTO|CRUZA(?:N)? EL HOME|LLEGA(?:N)? AL HOME|CA)\b/.test(t) ? "run_scored" :
+      /\b(JONRON(?:ES)?|CUADRANGULAR(?:ES)?|VUELACERCA|HOME RUNS?)\b/.test(t) ? "home_run" :
       /\b(TRIPLE PLAY|TRIPLE MATANZA|ITP)\b/.test(t) ? "triple_play" :
       /\b(DOBLE PLAY|DOBLE MATANZA|IIDP)\b/.test(t) ? "double_play" :
       /\b(BASE POR BOLAS INTENCIONAL|BOLETO INTENCIONAL|IBB)\b/.test(t) ? "intentional_walk" :
-      /\b(BASE POR BOLAS|BOLETO|BB)\b/.test(t) ? "walk" :
+      /\b(BASES? POR BOLAS|BOLETOS?|BB)\b/.test(t) ? "walk" :
       /\b(PELOTAZO|GOLPEADO)\b/.test(t) ? "hit_by_pitch" :
       /\b(FLY DE SACRIFICIO|ELEVADO DE SACRIFICIO|SACRIFICIO DE AIRE|SF)\b/.test(t) ? "sacrifice_fly" :
       /\b(OUT PRODUCTIVO|OP)\b/.test(t) ? "productive_out" :
       /\b(FIELDER.?S CHOICE|JUGADA DE SELECCION|FC)\b/.test(t) ? "fielders_choice" :
-      /\b(PONCHE MIRANDO|KL)\b/.test(t) ? "strikeout_looking" :
-      /\b(PONCHE CON SWING|KS)\b/.test(t) ? "strikeout_swinging" :
-      /\b(PONCHE|PONCHADO|PONCHADA|PONCHO|PONCHARON|STRIKEOUT|SO)\b/.test(t) ? "strikeout" :
+      /\b(PONCHES? MIRANDO|KL)\b/.test(t) ? "strikeout_looking" :
+      /\b(PONCHES? CON SWING|KS)\b/.test(t) ? "strikeout_swinging" :
+      /\b(PONCHES?|PONCHADOS?|PONCHADAS?|PONCHO|PONCHARON|STRIKEOUTS?|SO)\b/.test(t) ? "strikeout" :
       /\b(ERROR MENTAL|EM)\b/.test(t) ? "error_mental" :
       /\b(INTERFERENCIA|INT)\b/.test(t) ? "interference" :
       /\b(ASISTENCIA|AS)\b/.test(t) ? "assist" :
       /\b(PUTOUT|OUT REALIZADO|PO)\b/.test(t) ? "putout" :
-      /\b(ERROR)\b/.test(t) ? "fielding_error" :
-      /\b(TRIPLE)\b/.test(t) ? "triple" :
-      /\b(DOBLE)\b/.test(t) ? "double" :
-      /\b(HIT|IMPARABLE|SENCILLO)\b/.test(t) ? "single" :
+      /\b(ERRORES?|ERROR)\b/.test(t) ? "fielding_error" :
+      /\b(TRIPLES?)\b/.test(t) ? "triple" :
+      /\b(DOBLES?)\b/.test(t) ? "double" :
+      /\b(HITS?|IMPARABLES?|SENCILLOS?)\b/.test(t) ? "single" :
       /\b(OUT POR DESCUIDO|BASERUNNING OUT)\b/.test(t) ? "baserunning_out" :
-      /\b(OUT|RETIRADO)\b/.test(t) ? "out" : "";
+      /\b(OUTS?|RETIRADOS?)\b/.test(t) ? "out" : "";
     return {
       tipo: tipoAccion,
       jugadorNombre: jugador?.nombre || nombreDetectado,
