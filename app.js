@@ -978,15 +978,15 @@ window.TigresNarraciones = {
       if(!rel||!tiposRelacionados.has(rel.tipo))continue;
       const relEsPitcheo=tiposPitcheo.includes(rel.tipo);
       const relJugadorId=relEsPitcheo?null:rel.jugadorId;
+      const areaRelacionado=rel.area||baseRelacionado.area;
       const relRequiereLanzador=relEsPitcheo||(["putout","double_play","triple_play"].includes(rel.tipo)&&(rel.area||baseRelacionado.area)==="defensiva");
       const relLanzadorId=relRequiereLanzador?(rel.lanzadorId||lanzadorId||null):null;
       if(relRequiereLanzador&&!relLanzadorId)return {ok:false,mensaje:"Selecciona el lanzador Tigres para las acciones de pitcheo o outs defensivos relacionados."};
       const relRequiereEntrada=(relEsPitcheo&&!["pitch_win","pitch_loss"].includes(rel.tipo))||(["putout","double_play","triple_play"].includes(rel.tipo)&&areaRelacionado==="defensiva");
       if(relRequiereEntrada&&!Number(rel.inning||metadatos?.inning))return {ok:false,mensaje:"Indica la entrada para las acciones de pitcheo relacionadas."};
       if(!relEsPitcheo&&!relJugadorId)continue;
-      const areaRelacionado=rel.area||baseRelacionado.area;
       const categoriaRelacionada=relEsPitcheo?"pitcheo":areaRelacionado==="defensiva"?"defensa":"ofensiva";
-      const datosRelacionados={...baseRelacionado,area:areaRelacionado,
+      const datosRelacionados={...baseRelacionado,area:areaRelacionado,inning:Number(rel.inning||metadatos?.inning)||null,
         codigoEventoExcel:rel.codigoEventoExcel||window.TigresAnotacion?.codigoEvento(categoriaRelacionada,rel.tipo)?.codigo||"",
         codigoBatazo:rel.codigoBatazo||"",codigoExcel:rel.codigoExcel||"",
         tipoBatazo:rel.tipoBatazo||"",dureza:rel.dureza||"",direccion:rel.direccion||"",
