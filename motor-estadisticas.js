@@ -64,14 +64,16 @@
     stolen_base: 1, sacrifice_fly: 1, productive_out: 1, sacrifice_bunt: 1,
     walk: 2, intentional_walk: 1, hit_by_pitch: 1, caught_stealing: -3,
     run_scored: 1, rival_run_scored: -1, putout: 1, assist: 1,
-    pitching_out: 1, pitch_hit: -1, pitch_walk: -1, pitch_strikeout: 2,
+    pitching_out: 1, pitch_hit: -1, pitch_double: -1, pitch_triple: -1, pitch_home_run: -1,
+    pitch_walk: -1, intentional_walk_allowed: -1, unearned_run_allowed: -1, pitch_strikeout: 2,
     pitch_win: 2, pitch_loss: -1, scoreless_inning: 1,
     strikeout: -1, fielding_error: -1, baserunning_out: -1,
     earned_run_allowed: -1
   };
   const eventosDeLanzador = new Set([
-    "earned_run_allowed", "rival_run_scored", "pitching_out", "pitch_hit",
-    "pitch_walk", "pitch_strikeout", "pitch_win", "pitch_loss", "scoreless_inning"
+    "earned_run_allowed", "unearned_run_allowed", "rival_run_scored", "pitching_out", "pitch_hit",
+    "pitch_double", "pitch_triple", "pitch_home_run", "pitch_walk", "intentional_walk_allowed",
+    "pitch_strikeout", "pitch_win", "pitch_loss", "scoreless_inning"
   ]);
 
   function calcularMVP(eventos = [], ajustes = [], participantes = []) {
@@ -98,7 +100,7 @@
       const fila = obtener(id);
       if (!fila) return;
       const puntos = n(puntosMVP[tipo]);
-      const cantidad = Math.max(0, n(evento.cantidad));
+      const cantidad = Math.max(0, evento.cantidad == null ? 1 : n(evento.cantidad));
       const multiplicador = evento.multiplicar ? cantidad : (["rbi", "run_scored", "rival_run_scored"].includes(tipo) ? cantidad : 1);
       let total = puntos * multiplicador;
       if (tipo === "plate_appearance") {
