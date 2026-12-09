@@ -111,11 +111,21 @@
     const tipoAccion = /\b(JONRON|CUADRANGULAR|VUELACERCA|HOME RUN)\b/.test(t) ? "home_run" :
       /\bDOBLE\b/.test(t) ? "double" : /\bTRIPLE\b/.test(t) ? "triple" :
       /\b(BASE POR BOLAS|BOLETO|BB)\b/.test(t) ? "walk" :
+      /\b(BASE INTENCIONAL|BOLETO INTENCIONAL|IBB)\b/.test(t) ? "intentional_walk" :
+      /\b(BASE POR BOLAS|BOLETO|BB)\b/.test(t) ? "walk" :
       /\b(PELOTAZO|GOLPEADO)\b/.test(t) ? "hit_by_pitch" :
-      /\b(PONCHE|STRIKEOUT)\b/.test(t) ? "strikeout" :
+      /\b(FLY DE SACRIFICIO|ELEVADO DE SACRIFICIO|SACRIFICIO DE AIRE)\b/.test(t) ? "sacrifice_fly" :
+      /\b(DOBLE PLAY|DOBLE MATANZA|IIDP)\b/.test(t) ? "double_play" :
+      /\b(TRIPLE PLAY|TRIPLE MATANZA|ITP)\b/.test(t) ? "triple_play" :
+      /\b(OUT PRODUCTIVO|OP)\b/.test(t) ? "productive_out" :
+      /\b(FIELDER.?S CHOICE|JUGADA DE SELECCION|FC)\b/.test(t) ? "fielders_choice" :
+      /\b(PONCHE|STRIKEOUT|KL|KS)\b/.test(t) ? "strikeout" :
       /\b(ERROR)\b/.test(t) ? "fielding_error" :
+      /\b(JONRON|CUADRANGULAR|VUELACERCA|HOME RUN)\b/.test(t) ? "home_run" :
+      /\b(TRIPLE)\b/.test(t) ? "triple" :
+      /\b(DOBLE)\b/.test(t) ? "double" :
       /\b(HIT|IMPARABLE|SENCILLO)\b/.test(t) ? "single" :
-      /\b(OUT|RETIRADO)\b/.test(t) ? "out" : (codigo ? "single" : "");
+      /\b(OUT|RETIRADO)\b/.test(t) ? "out" : "";
     return {
       tipo: tipoAccion,
       jugadorNombre: jugador?.nombre || nombreDetectado,
@@ -139,7 +149,7 @@
       run_scored:"R", walk:"BB", intentional_walk:"IBB", hit_by_pitch:"DB",
       sacrifice_fly:"SF", strikeout:"KS", productive_out:"OP",
       caught_stealing:"CRM", advance_authorized:"APK", fielders_choice:"FC",
-      double_play:"IIDP", triple_play:"ITP"
+      double_play:"IIDP", triple_play:"ITP", sacrifice_bunt:"SH"
     },
     defensa: {
       assist:"A", putout:"PO", fielding_error:"E", error_mental:"EM",
