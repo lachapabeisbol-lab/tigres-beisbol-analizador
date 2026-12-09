@@ -942,6 +942,7 @@ window.TigresNarraciones = {
     const tiposPitcheo=["pitch_strikeout","pitch_hit","pitch_double","pitch_triple","pitch_home_run","pitch_walk","intentional_walk_allowed","earned_run_allowed","unearned_run_allowed","rival_run_scored","pitching_out","scoreless_inning","pitch_win","pitch_loss"];
     const pitcheo=tiposPitcheo.includes(tipo);
     if(pitcheo&&!lanzadorId)return {ok:false,mensaje:"Selecciona el lanzador Tigres responsable."};
+    if(tipo==="pitch_strikeout"&&!metadatos?.receptorId)return {ok:false,mensaje:"Selecciona el receptor Tigres para registrar la asistencia del ponche."};
     const requiereLanzador=pitcheo||(["putout","double_play","triple_play"].includes(tipo)&&metadatos?.area==="defensiva");
     if(requiereLanzador&&!lanzadorId)return {ok:false,mensaje:"Selecciona el lanzador Tigres para calcular las entradas de este out."};
     if(tipo&&!pitcheo&&!jugadorId)return {ok:false,mensaje:"Selecciona el jugador Tigres responsable."};
