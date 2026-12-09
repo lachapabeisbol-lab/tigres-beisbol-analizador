@@ -43,7 +43,7 @@ public class MainActivity extends Activity {
         webView.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
-                if ("https".equals(uri.getScheme()) && "lachapabeisbol-lab.github.io".equals(uri.getHost())) return false;
+                if ("https".equals(uri.getScheme()) && ("lachapabeisbol-lab.github.io".equals(uri.getHost()) || "cdn.jsdelivr.net".equals(uri.getHost()))) return false;
                 try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); } catch (ActivityNotFoundException ignored) {}
                 return true;
             }
