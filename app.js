@@ -365,6 +365,7 @@ function calcularEstadisticasTigres() {
       const tipo=ev.tipo;
       const id=ev.jugadorId;
       const q=ev.multiplicar?Math.max(0,ev.cantidad==null?1:(Number(ev.cantidad)||0)):1;
+      if(q===0)return;
       if(id){
         const f=get(id),b=f.bateo,d=f.fildeo;
         if(["single","double","triple","home_run"].includes(tipo)){
