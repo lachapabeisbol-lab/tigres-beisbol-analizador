@@ -1,3 +1,4 @@
+# Flujo exclusivo: genera la APK de torneo sin compilar ni publicar Analizador o Narrador.
 name: APK Torneo Tigres - Prueba
 
 on:
