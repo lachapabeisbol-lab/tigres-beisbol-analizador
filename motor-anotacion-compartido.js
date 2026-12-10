@@ -235,6 +235,52 @@
     return eventos;
   }
 
+  function validarPaqueteTransferencia(pack) {
+    if(!pack || pack.formato!=="tigres-narraciones-transferencia-v1")
+      return {ok:false,mensaje:"El archivo no corresponde a Tigres Narrador."};
+    if(!pack.partido || !pack.partido.id || !Array.isArray(pack.narraciones))
+      return {ok:false,mensaje:"El archivo no contiene un partido y una lista válida de narraciones."};
+    if(pack.narraciones.some(n=>!n || !n.id || typeof n.id!=="string"))
+      return {ok:false,mensaje:"Hay una narración sin identificador. No se importó el archivo."};
+    return {ok:true};
+  }
+
+  function crearPaqueteTransferencia(partido, narraciones, exportado = new Date().toISOString(), archivo = "") {
+    const pack = {
+      formato:"tigres-narraciones-transferencia-v1",
+      partido:partido ? {...partido} : null,
+      narraciones:Array.isArray(narraciones) ? narraciones.map(n=>({...n})) : [],
+      exportado
+    };
+    if(archivo)pack.archivo=archivo;
+    const validacion=validarPaqueteTransferencia(pack);
+    if(!validacion.ok)throw new Error(validacion.mensaje);
+    return pack;
+  }
+
+  function fusionarNarraciones(items, pack) {
+    const validacion=validarPaqueteTransferencia(pack);
+    if(!validacion.ok)return {...validacion,items:Array.isArray(items)?items:[],added:0,updated:0};
+    const salida=Array.isArray(items)?items.slice():[];
+    let added=0,updated=0;
+    pack.narraciones.forEach(n=>{
+      const indice=salida.findIndex(x=>x.id===n.id);
+      if(indice>=0){
+        const existente=salida[indice];
+        if(existente.estado==="pendiente"&&n.propuesta?.metodo){
+          salida[indice]={...existente,propuesta:n.propuesta,
+            relatoOriginal:n.relatoOriginal||existente.relatoOriginal,
+            narrador:n.narrador||existente.narrador};
+          updated++;
+        }
+        return;
+      }
+      salida.push({...n,rival:pack.partido.rival||"",fecha:pack.partido.fecha||"",estado:"pendiente"});
+      added++;
+    });
+    return {ok:true,items:salida,added,updated};
+  }
+
   root.TigresAnotacion = Object.freeze({
     version:"1.0.0",
     diccionario:DICCIONARIO,
@@ -245,6 +291,9 @@
     codigoEvento,
     eventoDesdeCodigo,
     eventosDesdeResumenBateador,
+    validarPaqueteTransferencia,
+    crearPaqueteTransferencia,
+    fusionarNarraciones,
     normalizar
   });
 })(typeof window !== "undefined" ? window : globalThis);
