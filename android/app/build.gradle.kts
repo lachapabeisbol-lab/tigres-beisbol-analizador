@@ -25,6 +25,12 @@ android {
             resValue("string", "app_name", "Tigres Narrador PRUEBA")
             buildConfigField("String", "START_URL", "\"https://lachapabeisbol-lab.github.io/tigres-beisbol-analizador/narrador/\"")
         }
+        create("torneo") {
+            dimension = "app"
+            applicationId = "com.tigresbeisbol.torneo.prueba"
+            resValue("string", "app_name", "Torneo Tigres PRUEBA")
+            buildConfigField("String", "START_URL", "\"https://lachapabeisbol-lab.github.io/tigres-beisbol-analizador/\"")
+        }
     }
 
     buildTypes {
