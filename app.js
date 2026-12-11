@@ -206,7 +206,7 @@ function mostrarDetallePartido(c,p) {
     '<form id="formMarcador"><label>Carreras Tigres <input id="ct" type="number" min="0" value="'+(p.carrerasTigres||0)+'"></label><label>Carreras rival <input id="cr" type="number" min="0" value="'+(p.carrerasRival||0)+'"></label><button>Guardar marcador</button></form>'+
     "<h3>MVP del partido</h3><p>"+(m.mvp.map(x=>escapar(textoJugador(x.jugadorId))+" ("+x.total+")").join(", ")||"Sin acciones anotadas")+"</p>"+
     "<ol>"+m.tabla.map(x=>"<li>"+escapar(textoJugador(x.jugadorId))+": "+x.total+" puntos; +"+x.positivos+" / -"+x.negativos+" / DT "+x.ajustesDT+"</li>").join("")+"</ol>"+
-    "<h3>Lanzamientos recibidos por CB · este partido</h3><ul>"+(p.eventos||[]).filter(ev=>ev.tipo==="plate_appearance").map(ev=>"<li>"+escapar(textoJugador(ev.jugadorId))+": "+(Number(ev.lanzamientos)||0)+" lanzamientos · conteo "+(Number(ev.bolas)||0)+"-"+(Number(ev.strikes)||0)+"</li>").join("")+"</ul>"+
+    "<h3>Lanzamientos recibidos por CB · este partido</h3><ul>"+(p.eventos||[]).filter(ev=>ev.tipo==="plate_appearance").map(ev=>"<li>"+escapar(textoJugador(ev.jugadorId))+": "+(Number(ev.lanzamientos)||0)+" lanzamientos · conteo "+(Number(ev.bolas)||0)+"-"+(Number(ev.strikes)||0)+"</li>").join("")+"</ul>"+"<section class=\"panel\"><h3>Secuencia del partido · jugada por jugada</h3><ol class=\"tigres-play-by-play\">"+(p.eventos||[]).map((ev,i)=>"<li><b>"+(i+1)+".</b> "+escapar((TIPOS_EVENTO.find(t=>t[0]===ev.tipo)||[ev.tipo,ev.tipo])[1])+" · "+escapar(textoJugador(ev.jugadorId||ev.lanzadorId))+(ev.codigoBatazo?" · "+escapar(ev.codigoBatazo):"")+(ev.direccion?" · dirección "+escapar(ev.direccion):"")+"</li>").join("")+"</ol><h3>Mapas del partido</h3><div id=\"mapasPartido\"></div></section>"+
     '<h3>Ajuste del director técnico</h3><form id="formAjuste"><select id="ajJugador">'+(p.participantesTigres||[]).map(id=>'<option value="'+escapar(id)+'">'+escapar(textoJugador(id))+"</option>").join("")+'</select><input id="ajPuntos" type="number" step="1" placeholder="Puntos +/-" required><input id="ajMotivo" placeholder="Justificación" required><button>Guardar ajuste</button></form>'+
     "<ul>"+(p.ajustesDT||[]).map(a=>"<li>"+escapar(textoJugador(a.jugadorId))+": "+a.puntos+" — "+escapar(a.motivo)+"</li>").join("")+"</ul>"+
     '<button id="detalleAnotar" class="boton-anotacion-rapida">⚾ ABRIR ANOTACIÓN RÁPIDA</button> <button id="volverPartidos">Volver</button>';
@@ -214,6 +214,7 @@ function mostrarDetallePartido(c,p) {
   document.getElementById("formAjuste").onsubmit=ev=>{ev.preventDefault();p.ajustesDT=p.ajustesDT||[];p.ajustesDT.push({id:nuevoId(),jugadorId:document.getElementById("ajJugador").value,puntos:Number(document.getElementById("ajPuntos").value),motivo:document.getElementById("ajMotivo").value.trim()});if(guardarDatos())mostrarDetallePartido(c,p);};
   document.getElementById("detalleAnotar").onclick=()=>mostrarAnotacion(c,p.id);
   document.getElementById("volverPartidos").onclick=()=>mostrarPartidos(c);
+  if(window.TigresMapas)window.TigresMapas.renderizar(document.getElementById("mapasPartido"),(p.eventos||[]).filter(ev=>ev.area!=="defensiva"&&(["single","double","triple","home_run","fielding_error","out","productive_out","strikeout"].includes(ev.tipo)||ev.batazos?.length)),(p.eventos||[]).filter(ev=>ev.area==="defensiva"||["putout","assist","fielding_error","double_play","triple_play"].includes(ev.tipo)),datos.jugadores);
 }
 const TIPOS_EVENTO=[
  ["plate_appearance","Comparecencia · conteo y lanzamientos (MVP automático)"],["single","Hit sencillo (+1 MVP)"],["double","Doble (+1 MVP)"],["triple","Triple (+1 MVP)"],["home_run","Jonrón (+1 MVP)"],
@@ -859,6 +860,14 @@ function mostrarJugadores(c) {
   pintar();
 }
 
+function descargarArchivoTigres(nombre, texto, mime="application/json"){
+  if(window.TigresAndroid&&typeof window.TigresAndroid.guardarArchivo==="function"){
+    const base64=btoa(unescape(encodeURIComponent(String(texto))));
+    window.TigresAndroid.guardarArchivo(nombre,mime,base64);return true;
+  }
+  const blob=new Blob([texto],{type:mime}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=nombre;a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);return true;
+}
+
 function mostrarRespaldo(c) {
   c.innerHTML = `
     <h2>Respaldo de datos</h2>
@@ -878,13 +887,6 @@ function mostrarRespaldo(c) {
     const contenidoRespaldo = errorCargaDatos
       ? (localStorage.getItem(DB_KEY) || "")
       : JSON.stringify(datos, null, 2);
-    const archivo = new Blob(
-      [contenidoRespaldo],
-      { type: "application/json" }
-    );
-    const url = URL.createObjectURL(archivo);
-    const enlace = document.createElement("a");
-    enlace.href = url;
     const ahora = new Date();
 const dos = numero => String(numero).padStart(2, "0");
 
@@ -895,18 +897,15 @@ const fecha = ahora.getFullYear() + "-" +
 const hora = dos(ahora.getHours()) + "-" +
   dos(ahora.getMinutes());
 
-enlace.download = (errorCargaDatos ? "Tigres_BC_Respaldo_Original_" : "Tigres_BC_Respaldo_") +
-  fecha + "_" + hora + ".json";
-    enlace.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+const nombre=(errorCargaDatos ? "Tigres_BC_Respaldo_Original_" : "Tigres_BC_Respaldo_") + fecha + "_" + hora + ".json";
+    descargarArchivoTigres(nombre,contenidoRespaldo);
   };
 
   document.getElementById("exportarPartidoNarrador").onclick = () => {
     const partido=datos.partidos.find(p=>p.id===document.getElementById("partidoParaNarrador").value);
     if(!partido){alert("Selecciona un partido registrado.");return;}
     const paquete={formato:"tigres-partido-narrador-v1",partido:{id:partido.id,rival:partido.rival,fecha:partido.fecha,entradas:partido.entradas,estado:partido.estado},jugadores:(partido.participantesTigres||[]).map(id=>datos.jugadores.find(j=>j.id===id)).filter(Boolean).map(j=>({id:j.id,nombre:j.nombre,numero:j.numero||"",posicion:j.posicion||""}))};
-    const archivo=new Blob([JSON.stringify(paquete,null,2)],{type:"application/json"});const url=URL.createObjectURL(archivo),a=document.createElement("a");
-    a.href=url;a.download="Tigres_Partido_"+partido.id+"_Narrador.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    descargarArchivoTigres("Tigres_Partido_"+partido.id+"_Narrador.json",JSON.stringify(paquete,null,2));
   };
   document.getElementById("importarDatos").onclick = () => {
     document.getElementById("archivoJSON").click();
