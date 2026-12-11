@@ -32,6 +32,8 @@ function renderizar(contenedor, ofensivas, defensivas, roster=[]){
   const propuesta=e.propuesta||e;
   const arr=Array.isArray(propuesta.batazos)?propuesta.batazos:[];
   arr.forEach(b=>o.push({x:b.x,y:b.y,color:b.color||propuesta.colorBatazo||"#79d8ff",codigo:b.codigo||propuesta.codigoBatazo,etiqueta:(propuesta.jugadorNombre||e.jugadorNombre||"Bateador")+" · "+(b.codigo||propuesta.codigoBatazo||"Conexión")}));
+  if(propuesta.batazo&&Number.isFinite(Number(propuesta.batazo.x))&&Number.isFinite(Number(propuesta.batazo.y)))o.push({x:propuesta.batazo.x,y:propuesta.batazo.y,color:propuesta.colorBatazo||"#79d8ff",codigo:propuesta.codigoBatazo,etiqueta:(propuesta.jugadorNombre||e.jugadorNombre||"Bateador")+" · Punto marcado"});
+  (propuesta.recorridosCorredores||e.recorridosCorredores||[]).forEach(r=>rutas.push(r));
   if(!arr.length){
    const destino=pos(propuesta.posicionDestino||propuesta.direccion);
    if(Number.isFinite(Number(propuesta.x))&&Number.isFinite(Number(propuesta.y))&&propuesta.x!==null&&propuesta.y!==null){o.push({x:propuesta.x,y:propuesta.y,color:propuesta.colorBatazo||"#79d8ff",codigo:propuesta.codigoBatazo,etiqueta:propuesta.jugadorNombre||e.jugadorNombre||"Conexión"});}
@@ -43,7 +45,9 @@ function renderizar(contenedor, ofensivas, defensivas, roster=[]){
   const nombre=propuesta.jugadorNombre||e.jugadorNombre||"Defensor";
   const jugador=(roster||[]).find(j=>String(j.nombre||"").toLowerCase()===String(nombre).toLowerCase());
   const codigo=pos(propuesta.posicionDefensiva||propuesta.posicion||e.posicionDefensiva||e.posicion||jugador?.posicion);
-  if(Number.isFinite(Number(propuesta.x))&&Number.isFinite(Number(propuesta.y))&&propuesta.x!==null&&propuesta.y!==null){d.push({x:propuesta.x,y:propuesta.y,color:"#ffc45c",codigo,etiqueta:nombre+" · "+(qName(codigo)||"Ubicación registrada")});}
+  const ubicacion=propuesta.ubicacionDefensiva||e.ubicacionDefensiva;
+  if(ubicacion&&Number.isFinite(Number(ubicacion.x))&&Number.isFinite(Number(ubicacion.y))){d.push({x:ubicacion.x,y:ubicacion.y,color:"#ffc45c",codigo,etiqueta:nombre+" · "+(qName(codigo)||"Lugar de intervención")});}
+  else if(Number.isFinite(Number(propuesta.x))&&Number.isFinite(Number(propuesta.y))&&propuesta.x!==null&&propuesta.y!==null){d.push({x:propuesta.x,y:propuesta.y,color:"#ffc45c",codigo,etiqueta:nombre+" · "+(qName(codigo)||"Ubicación registrada")});}
   else if(codigo){const q=POS[codigo];d.push({x:q.x,y:q.y,color:"#ffc45c",codigo,etiqueta:nombre+" · "+q.n});}
   else sinPos.push(nombre);
  });
