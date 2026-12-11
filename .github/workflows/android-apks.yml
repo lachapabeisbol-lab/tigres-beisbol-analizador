@@ -32,6 +32,7 @@ jobs:
           node --check motor-anotacion-compartido.js
           node --check motor-estadisticas.js
           node --check mapas-partido.js
+          node --check interaccion-terreno.js
           node --check marcador-en-vivo.js
           node tests/marcador-en-vivo.test.cjs
           node tests/mapas-partido.test.cjs
