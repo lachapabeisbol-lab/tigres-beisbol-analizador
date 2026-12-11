@@ -518,7 +518,7 @@ function mostrarEstadisticas(c) {
     '<label>Partido <select id="consultaMapaPartido"><option value="">Todos los partidos</option>'+datos.partidos.map(p=>'<option value="'+escapar(p.id)+'">'+escapar(p.fecha+" · Tigres vs. "+p.rival)+'</option>').join("")+'</select></label><div id="resultadoConsultaMapas"></div></section>';
   const tipoConsulta=c.querySelector("#consultaMapaTipo"), jugadorConsulta=c.querySelector("#consultaMapaJugador"), partidoConsulta=c.querySelector("#consultaMapaPartido"), resultadoConsulta=c.querySelector("#resultadoConsultaMapas");
   function pintarConsultaMapas(){
-    const tipo=tipoConsulta.value, jid=jugadorConsulta.value, pid=partidoConsulta.value;
+    const tipo=tipoConsulta.value, jid=jugadorConsulta.value, pid=tipoConsulta.value==="torneo"?"":partidoConsulta.value;
     const partidos=datos.partidos.filter(p=>!pid||p.id===pid);
     const ofensivas=[],defensivas=[];
     partidos.forEach(p=>(p.eventos||[]).forEach(ev=>{
