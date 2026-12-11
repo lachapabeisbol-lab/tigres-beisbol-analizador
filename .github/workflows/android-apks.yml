@@ -33,6 +33,7 @@ jobs:
           node --check mapas-partido.js
           node --check marcador-en-vivo.js
           node tests/marcador-en-vivo.test.cjs
+          node tests/mapas-partido.test.cjs
           node tests/motor-anotacion.test.cjs
           node tests/flujo-narrador-analizador.test.cjs
           node tests/integracion-narrador.test.cjs
