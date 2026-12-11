@@ -437,3 +437,16 @@ body {
 
 /* Visualización doble de terreno Tigres */
 .tigres-dual-maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;margin:14px 0}.tigres-field-card{background:#111;border:1px solid #76552b;border-radius:14px;padding:10px}.tigres-field-card h4{color:#f2c46d;margin:4px 0 8px}.tigres-field-card svg{display:block;width:100%;height:auto;max-height:390px}.tigres-field-card p,.tigres-map-note{font-size:.9rem;color:#ddd}.tigres-map-note{margin:8px 2px}
+
+/* Marcador visual de juego en vivo */
+.tg-live-panel{margin:14px 0;padding:13px;border:1px solid #805a2b;border-left:4px solid #e5b84f;border-radius:12px;background:#171717;color:#fff}
+.tg-live-panel h3{color:#f1c45f;margin-top:0}
+.tg-live-score{display:grid;gap:10px}
+.tg-live-top,.tg-live-runners{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px}
+.tg-live-score label{display:grid;gap:4px;color:#f2ca72;font-size:.9rem}
+.tg-live-score input,.tg-live-score select{width:100%;min-width:0;padding:9px;border:1px solid #666;border-radius:7px;background:#101010;color:#fff;font:inherit}
+.tg-live-diamond{max-width:320px;margin:0 auto}
+.tg-live-diamond svg{display:block;width:100%;height:auto}
+.tg-live-hint{font-size:.85rem;color:#ccc;margin:0}
+.tg-live-panel button{min-height:44px;margin-top:10px}
+.tigres-play-by-play li{padding:7px 4px;border-bottom:1px solid #444}
