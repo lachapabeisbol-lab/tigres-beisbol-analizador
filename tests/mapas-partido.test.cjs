@@ -1,0 +1,14 @@
+const assert=require("node:assert/strict");
+require("../mapas-partido.js");
+const api=globalThis.TigresMapas;
+assert.ok(api&&typeof api.renderizar==="function");
+const root={innerHTML:""};
+api.renderizar(root,[{tipo:"single",x:200,y:180,codigoBatazo:"LS-7",jugadorNombre:"Bateador"}],[{area:"defensa",posicionDefensiva:"6",x:310,y:340,jugadorNombre:"Campocorto"}],[]);
+assert.match(root.innerHTML,/OFENSIVA/);
+assert.match(root.innerHTML,/DEFENSA/);
+assert.match(root.innerHTML,/Bateador/);
+assert.match(root.innerHTML,/Campocorto/);
+assert.match(root.innerHTML,/200/);
+api.renderizar(root,[],[{area:"defensa",jugadorNombre:"Sin posición"}],[]);
+assert.match(root.innerHTML,/Sin posición registrada/);
+console.log("Mapas de terreno: pruebas correctas");
