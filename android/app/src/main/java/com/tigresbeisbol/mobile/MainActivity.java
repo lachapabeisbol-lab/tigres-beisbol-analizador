@@ -100,6 +100,7 @@ public class MainActivity extends Activity {
                         values.put(MediaStore.Downloads.DISPLAY_NAME, seguro);
                         values.put(MediaStore.Downloads.MIME_TYPE, tipo);
                         values.put(MediaStore.Downloads.IS_PENDING, 1);
+                        values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
                         Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
                         if (uri == null) throw new IllegalStateException("No se pudo crear el archivo");
                         try (OutputStream out = getContentResolver().openOutputStream(uri)) { if (out == null) throw new IllegalStateException("No se pudo escribir el archivo"); out.write(bytes); }
