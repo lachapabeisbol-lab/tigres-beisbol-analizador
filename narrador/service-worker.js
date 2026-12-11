@@ -6,7 +6,7 @@ const CORE = [
   "./styles.css",
   "./app.js",
   "../manual-anotacion.js",
-  "../motor-anotacion-compartido.js",
+  "../integracion-excel.js","../motor-anotacion-compartido.js",
   "../mapas-partido.js",
   "../interaccion-terreno.js",
   "./manifest.json",
