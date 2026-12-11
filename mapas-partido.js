@@ -24,6 +24,7 @@ function campo(puntos,titulo,modo){
  const posiciones=Object.entries(POS).map(([k,v])=>'<text x="'+v.x+'" y="'+(v.y-14)+'" fill="#f4e4c2" font-size="13" text-anchor="middle">'+k+'</text>').join("");
  return '<div class="tigres-field-card"><h4>'+esc(titulo)+'</h4><svg viewBox="0 0 800 700" role="img" aria-label="'+esc(titulo)+'"><rect width="800" height="700" rx="18" fill="#14251a"/><path d="M400 620 L110 330 Q400 -40 690 330 Z" fill="#315d35" stroke="#d5bd83" stroke-width="3"/><path d="M400 620 L210 430 L400 240 L590 430 Z" fill="#bd8a51" stroke="#f0d7a3" stroke-width="3"/><path d="M400 620 L400 240" stroke="#e9d4a7" stroke-width="2" stroke-dasharray="5 7"/><circle cx="400" cy="420" r="28" fill="#d3b17c" stroke="#f5e2bb" stroke-width="2"/><path d="M400 610 L400 240" stroke="#fff" stroke-width="2" opacity=".35"/>'+posiciones+lineas+'<path d="M390 620 L400 610 L410 620 L400 630 Z" fill="#fff"/></svg><p>'+puntos.length+' ubicación(es) registradas</p></div>';
 }
+function qName(c){return POS[c]?.n||"";}
 function renderizar(contenedor, ofensivas, defensivas, roster=[]){
  if(!contenedor)return;
  const o=[],d=[],sinPos=[];
@@ -33,7 +34,8 @@ function renderizar(contenedor, ofensivas, defensivas, roster=[]){
   arr.forEach(b=>o.push({x:b.x,y:b.y,color:b.color||propuesta.colorBatazo||"#79d8ff",codigo:b.codigo||propuesta.codigoBatazo,etiqueta:(propuesta.jugadorNombre||e.jugadorNombre||"Bateador")+" · "+(b.codigo||propuesta.codigoBatazo||"Conexión")}));
   if(!arr.length){
    const destino=pos(propuesta.posicionDestino||propuesta.direccion);
-   if(destino){const q=POS[destino];o.push({x:q.x,y:q.y,color:propuesta.colorBatazo||"#79d8ff",codigo:propuesta.codigoBatazo,etiqueta:propuesta.jugadorNombre||e.jugadorNombre||"Conexión"});}
+   if(Number.isFinite(Number(propuesta.x))&&Number.isFinite(Number(propuesta.y))&&propuesta.x!==null&&propuesta.y!==null){o.push({x:propuesta.x,y:propuesta.y,color:propuesta.colorBatazo||"#79d8ff",codigo:propuesta.codigoBatazo,etiqueta:propuesta.jugadorNombre||e.jugadorNombre||"Conexión"});}
+   else if(destino){const q=POS[destino];o.push({x:q.x,y:q.y,color:propuesta.colorBatazo||"#79d8ff",codigo:propuesta.codigoBatazo,etiqueta:propuesta.jugadorNombre||e.jugadorNombre||"Conexión"});}
   }
  });
  (defensivas||[]).forEach(e=>{
@@ -41,7 +43,8 @@ function renderizar(contenedor, ofensivas, defensivas, roster=[]){
   const nombre=propuesta.jugadorNombre||e.jugadorNombre||"Defensor";
   const jugador=(roster||[]).find(j=>String(j.nombre||"").toLowerCase()===String(nombre).toLowerCase());
   const codigo=pos(propuesta.posicionDefensiva||propuesta.posicion||e.posicionDefensiva||e.posicion||jugador?.posicion);
-  if(codigo){const q=POS[codigo];d.push({x:q.x,y:q.y,color:"#ffc45c",codigo,etiqueta:nombre+" · "+q.n});}
+  if(Number.isFinite(Number(propuesta.x))&&Number.isFinite(Number(propuesta.y))&&propuesta.x!==null&&propuesta.y!==null){d.push({x:propuesta.x,y:propuesta.y,color:"#ffc45c",codigo,etiqueta:nombre+" · "+(qName(codigo)||"Ubicación registrada")});}
+  else if(codigo){const q=POS[codigo];d.push({x:q.x,y:q.y,color:"#ffc45c",codigo,etiqueta:nombre+" · "+q.n});}
   else sinPos.push(nombre);
  });
  contenedor.innerHTML='<div class="tigres-dual-maps"><div>'+campo(o,"OFENSIVA · dirección de las conexiones","ofensiva")+'</div><div>'+campo(d,"DEFENSA · intervención de los jugadores","defensiva")+'</div></div>'+
