@@ -47,6 +47,17 @@ public class MainActivity extends Activity {
                 try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); } catch (ActivityNotFoundException ignored) {}
                 return true;
             }
+            @Override public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                // La variante Torneo abre directamente el módulo de calendario.
+                // No modifica la PWA principal ni sus archivos.
+                if ("torneo".equals(BuildConfig.FLAVOR)) {
+                    view.evaluateJavascript(
+                        "(function(){var b=document.querySelector('[data-module=\\\"calendario\\\"]');if(b)b.click();})();",
+                        null
+                    );
+                }
+            }
         });
         webView.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
