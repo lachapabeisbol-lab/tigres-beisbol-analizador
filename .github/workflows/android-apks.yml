@@ -34,6 +34,7 @@ jobs:
           node --check marcador-en-vivo.js
           node tests/marcador-en-vivo.test.cjs
           node tests/mapas-partido.test.cjs
+          node tests/interaccion-terreno.test.cjs
           node tests/motor-anotacion.test.cjs
           node tests/flujo-narrador-analizador.test.cjs
           node tests/integracion-narrador.test.cjs
@@ -86,7 +87,7 @@ jobs:
           # Empaquetar una copia independiente de cada PWA dentro de su APK.
           # Así la APK de prueba no depende de Pages ni de una actualización de la app principal.
           mkdir -p android/app/src/analizador/assets/www
-          cp index.html app.js styles.css motor-anotacion-compartido.js motor-estadisticas.js manual-anotacion.js marcador-en-vivo.js narraciones-admin.js reglamento-interno.js reglas-mlb.js buscador-jugadores-grupo.js calendario-torneo.js lector-pdf.js service-worker.js manifest.json android/app/src/analizador/assets/www/
+          cp index.html app.js styles.css interaccion-terreno.js motor-anotacion-compartido.js motor-estadisticas.js manual-anotacion.js marcador-en-vivo.js narraciones-admin.js reglamento-interno.js reglas-mlb.js buscador-jugadores-grupo.js calendario-torneo.js lector-pdf.js service-worker.js manifest.json android/app/src/analizador/assets/www/
           cp -a assets android/app/src/analizador/assets/www/
 
           mkdir -p android/app/src/narrador/assets/www
