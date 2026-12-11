@@ -80,6 +80,16 @@ jobs:
           rm -f android/app/src/analizador/res/drawable/ic_tigres.xml
           rm -f android/app/src/narrador/res/drawable/ic_tigres.xml
 
+          # Empaquetar una copia independiente de cada PWA dentro de su APK.
+          # Así la APK de prueba no depende de Pages ni de una actualización de la app principal.
+          mkdir -p android/app/src/analizador/assets/www
+          cp index.html app.js styles.css motor-anotacion-compartido.js motor-estadisticas.js manual-anotacion.js narraciones-admin.js reglamento-interno.js reglas-mlb.js buscador-jugadores-grupo.js calendario-torneo.js lector-pdf.js service-worker.js manifest.json android/app/src/analizador/assets/www/
+          cp -a assets android/app/src/analizador/assets/www/
+
+          mkdir -p android/app/src/narrador/assets/www
+          cp styles.css motor-anotacion-compartido.js manual-anotacion.js android/app/src/narrador/assets/www/
+          cp -a assets narrador android/app/src/narrador/assets/www/
+
       - name: Compilar instaladores independientes
         if: inputs.build_apks == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build-apks]'))
         working-directory: android
