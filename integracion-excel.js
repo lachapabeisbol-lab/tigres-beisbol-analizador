@@ -32,8 +32,9 @@ function resolverCodigo(codigo,categoria){
   const clave=alias[seccion]?.[c]||c;
   if(Object.prototype.hasOwnProperty.call(EVENTOS[seccion],clave)){
    const campo=EVENTOS[seccion][clave];
-   const columna=campo?CAMPOS[seccion].columnas[campo]||null:null;
-   return {seccion,codigo:clave,campoExcel:campo,columnaExcel:columna,filaCabeceraExcel:CAMPOS[seccion].fila,
+   const bloque=CAMPOS[seccion==="defensa"?"fildeo":seccion];
+   const columna=campo?bloque.columnas[campo]||null:null;
+   return {seccion,codigo:clave,campoExcel:campo,columnaExcel:columna,filaCabeceraExcel:bloque.fila,
     puntosMVP:MVP[clave]??0,requiereDetalle:!campo};
   }
  }
