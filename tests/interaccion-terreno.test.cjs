@@ -6,3 +6,6 @@ assert.match(s,/recorridosCorredores/);
 assert.match(s,/desde,hasta/);
 assert.match(s,/tg-ball-point/);
 console.log("Interacción táctil del terreno: comprobaciones estáticas correctas.");
+assert.match(s,/ubicacionDefensiva/);
+assert.match(s,/tg-mode-defense/);
+assert.match(s,/mode==="defensa"/);
