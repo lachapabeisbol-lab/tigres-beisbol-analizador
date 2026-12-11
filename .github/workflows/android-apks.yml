@@ -30,6 +30,7 @@ jobs:
           node --check narraciones-admin.js
           node --check motor-anotacion-compartido.js
           node --check motor-estadisticas.js
+          node --check mapas-partido.js
           node tests/motor-anotacion.test.cjs
           node tests/flujo-narrador-analizador.test.cjs
           node tests/integracion-narrador.test.cjs
