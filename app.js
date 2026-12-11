@@ -512,6 +512,30 @@ function mostrarEstadisticas(c) {
   filtroMapa.onchange=pintarMapasIndividuales;
   pintarMapasIndividuales();
 
+  c.innerHTML+='<section class="panel"><h3>Consulta avanzada de mapas</h3><p>Consulta ubicaciones y recorridos por bateador, defensor, partido o torneo.</p>'+
+    '<label>Tipo de consulta <select id="consultaMapaTipo"><option value="bateador">Bateador · mapa ofensivo</option><option value="defensor">Defensor · mapa defensivo</option><option value="partido">Partido completo</option><option value="torneo">Torneo completo</option></select></label>'+
+    '<label>Jugador <select id="consultaMapaJugador"><option value="">Todos</option>'+jugadoresTigres().map(j=>'<option value="'+escapar(j.id)+'">'+escapar(j.nombre)+'</option>').join("")+'</select></label>'+
+    '<label>Partido <select id="consultaMapaPartido"><option value="">Todos los partidos</option>'+datos.partidos.map(p=>'<option value="'+escapar(p.id)+'">'+escapar(p.fecha+" · Tigres vs. "+p.rival)+'</option>').join("")+'</select></label><div id="resultadoConsultaMapas"></div></section>';
+  const tipoConsulta=c.querySelector("#consultaMapaTipo"), jugadorConsulta=c.querySelector("#consultaMapaJugador"), partidoConsulta=c.querySelector("#consultaMapaPartido"), resultadoConsulta=c.querySelector("#resultadoConsultaMapas");
+  function pintarConsultaMapas(){
+    const tipo=tipoConsulta.value, jid=jugadorConsulta.value, pid=partidoConsulta.value;
+    const partidos=datos.partidos.filter(p=>!pid||p.id===pid);
+    const ofensivas=[],defensivas=[];
+    partidos.forEach(p=>(p.eventos||[]).forEach(ev=>{
+      const defensa=ev.area==="defensa"||ev.area==="defensiva";
+      if(tipo==="bateador"&&(!defensa)&&(!jid||ev.jugadorId===jid))ofensivas.push(ev);
+      else if(tipo==="defensor"&&defensa&&(!jid||ev.jugadorId===jid))defensivas.push(ev);
+      else if((tipo==="partido"||tipo==="torneo")&&(!defensa))ofensivas.push(ev);
+      else if((tipo==="partido"||tipo==="torneo")&&defensa)defensivas.push(ev);
+    }));
+    if(tipo==="bateador"||tipo==="defensor")partidoConsulta.disabled=false;
+    jugadorConsulta.disabled=(tipo==="partido"||tipo==="torneo");
+    if(tipo==="partido"||tipo==="torneo")partidoConsulta.disabled=tipo==="torneo";
+    if(window.TigresMapas)window.TigresMapas.renderizar(resultadoConsulta,ofensivas,defensivas,datos.jugadores);
+    else resultadoConsulta.textContent="El módulo de mapas no está disponible.";
+  }
+  tipoConsulta.onchange=pintarConsultaMapas;jugadorConsulta.onchange=pintarConsultaMapas;partidoConsulta.onchange=pintarConsultaMapas;pintarConsultaMapas();
+
 }
 function mostrarLanzadores(c) {
   const fs=calcularEstadisticasTigres();
