@@ -282,6 +282,7 @@ function mostrarAnotacion(c,partidoId) {
       '<label>Código del batazo (ofensiva) <input id="codigoBatazoAccion" placeholder="LS-9, RD-6 o FD-8"></label><label>Posición del defensor (si corresponde) <select id="posicionDefensivaAccion"><option value="">No especificada</option><option value="1">1 · Lanzador</option><option value="2">2 · Receptor</option><option value="3">3 · Primera base</option><option value="4">4 · Segunda base</option><option value="5">5 · Tercera base</option><option value="6">6 · Campocorto</option><option value="7">7 · Jardín izquierdo</option><option value="8">8 · Jardín central</option><option value="9">9 · Jardín derecho</option></select></label>'+
       '<label><b>Lanzador activo</b> <select id="lanzadorActivo"><option value="">Selecciona el lanzador que está en el montículo</option>'+js.map(j=>'<option value="'+escapar(j.id)+'" '+(j.id===p.lanzadorActivoId?"selected":"")+'>'+escapar(j.nombre)+"</option>").join("")+'</select></label>'+
       '<p><small>Al cambiar de lanzador, los próximos outs defensivos y ponches se acreditarán al nuevo lanzador.</small></p>'+
+      '<section class="tg-live-panel"><h3>Situación del partido · en vivo</h3><div id="marcadorVivo">'+(window.TigresMarcadorVivo?window.TigresMarcadorVivo.render(p.estadoJuego||{}):"")+'</div><button type="button" id="guardarSituacion">GUARDAR SITUACIÓN DEL JUEGO</button></section>'+
       '<p><b>Grupo de acciones</b></p><div class="acciones-grupo">'+acciones.map(x=>'<button type="button" data-grupo="'+x[0]+'" '+(grupo===x[0]?'aria-pressed="true"':'')+'>'+x[0]+'</button>').join(" ")+'</div>'+
       '<p><b>Cantidad</b></p><div class="contador-cantidad"><button type="button" id="cantidadMenos">−</button><output>'+cantidad+'</output><button type="button" id="cantidadMas">+</button></div>'+
       '<h3>ACCIONES RÁPIDAS · '+grupo+'</h3><div class="acciones-botones">'+porGrupo().map(x=>'<button type="button" data-accion="'+x[0]+'" '+(accionPendiente===x[0]?'aria-pressed="true"':'')+'>'+x[1]+' <small>('+((x[2]>0?"+":"")+x[2]+' MVP por unidad')+')</small></button>').join("")+'</div>'+
@@ -309,6 +310,11 @@ function mostrarAnotacion(c,partidoId) {
       if(!guardarDatos())p.lanzadorActivoId=anterior;
       pintar();
     };
+    const guardarSituacion=document.getElementById("guardarSituacion");
+    if(guardarSituacion)guardarSituacion.onclick=()=>{
+      p.estadoJuego=window.TigresMarcadorVivo.read(document.getElementById("marcadorVivo"),p.estadoJuego||{});
+      if(guardarDatos())pintar();
+    };
     c.querySelectorAll("[data-grupo]").forEach(b=>b.onclick=()=>{grupo=b.dataset.grupo;accionPendiente=null;pintar();});
     document.getElementById("cantidadMenos").onclick=()=>{cantidad=Math.max(1,cantidad-1);pintar();};
     document.getElementById("cantidadMas").onclick=()=>{cantidad=Math.min(99,cantidad+1);pintar();};
@@ -320,7 +326,8 @@ function mostrarAnotacion(c,partidoId) {
       const lanzamientos=Math.max(1,Math.min(99,Number(document.getElementById("lanzamientosCB").value)||1));
       const exencionPrimerLanzamiento=false;
       p.eventos=p.eventos||[];p.participantesTigres=p.participantesTigres||[];
-      p.eventos.push({id:nuevoId(),tipo:"plate_appearance",jugadorId:personaId,cantidad:1,multiplicar:false,bolas,strikes,lanzamientos,exencionPrimerLanzamiento});
+      p.estadoJuego=window.TigresMarcadorVivo.read(document.getElementById("marcadorVivo"),p.estadoJuego||{});
+      p.eventos.push({id:nuevoId(),tipo:"plate_appearance",jugadorId:personaId,cantidad:1,multiplicar:false,bolas,strikes,lanzamientos,exencionPrimerLanzamiento,estadoJuego:{...p.estadoJuego,bases:{...p.estadoJuego.bases}}});
       if(!p.participantesTigres.includes(personaId))p.participantesTigres.push(personaId);
       if(guardarDatos()){cantidad=1;pintar();}
     };
@@ -330,7 +337,8 @@ function mostrarAnotacion(c,partidoId) {
       if((esPitcheo||tipo==="putout")&&!p.lanzadorActivoId){alert("Selecciona primero el lanzador activo para registrar esta acción.");return;}
       if(!esPitcheo&&!personaId){alert("Busca y selecciona primero el jugador que realizó la acción.");return;}
       const codigoTexto=document.getElementById("codigoBatazoAccion")?.value.trim()||"";const batazo=window.TigresAnotacion?.interpretarJugada(codigoTexto)||{};
-      const categoriaExcel=grupo==="Defensa"?"defensa":grupo==="Pitcheo"?"pitcheo":"ofensiva";const evento={id:nuevoId(),area:categoriaExcel,posicionDefensiva:document.getElementById("posicionDefensivaAccion")?.value||"",codigoEventoExcel:window.TigresAnotacion?.codigoEvento(categoriaExcel,tipo)?.codigo||"",jugadorId:esPitcheo?null:personaId,lanzadorId:esPitcheo?p.lanzadorActivoId:(tipo==="putout"?p.lanzadorActivoId:null),cantidad,multiplicar:true,tipoBatazo:batazo.tipoBatazo||"",dureza:batazo.dureza||"",direccion:batazo.direccion||"",codigoBatazo:batazo.codigoBatazo||"",codigoExcel:batazo.codigoExcel||"",posicionDestino:batazo.posicionDestino||"",colorBatazo:batazo.colorBatazo||"",batazos:batazo.batazos||[]};
+      p.estadoJuego=window.TigresMarcadorVivo.read(document.getElementById("marcadorVivo"),p.estadoJuego||{});
+      const categoriaExcel=grupo==="Defensa"?"defensa":grupo==="Pitcheo"?"pitcheo":"ofensiva";const evento={id:nuevoId(),estadoJuego:{...p.estadoJuego,bases:{...p.estadoJuego.bases}},area:categoriaExcel,posicionDefensiva:document.getElementById("posicionDefensivaAccion")?.value||"",codigoEventoExcel:window.TigresAnotacion?.codigoEvento(categoriaExcel,tipo)?.codigo||"",jugadorId:esPitcheo?null:personaId,lanzadorId:esPitcheo?p.lanzadorActivoId:(tipo==="putout"?p.lanzadorActivoId:null),cantidad,multiplicar:true,tipoBatazo:batazo.tipoBatazo||"",dureza:batazo.dureza||"",direccion:batazo.direccion||"",codigoBatazo:batazo.codigoBatazo||"",codigoExcel:batazo.codigoExcel||"",posicionDestino:batazo.posicionDestino||"",colorBatazo:batazo.colorBatazo||"",batazos:batazo.batazos||[]};
       p.participantesTigres=p.participantesTigres||[];if(personaId&&!p.participantesTigres.includes(personaId))p.participantesTigres.push(personaId);
       p.eventos=p.eventos||[];p.eventos.push(evento);
       if(tipo==="run_scored")p.carrerasTigres=(Number(p.carrerasTigres)||0)+cantidad;
