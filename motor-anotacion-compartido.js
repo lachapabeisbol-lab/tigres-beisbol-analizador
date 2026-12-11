@@ -189,7 +189,9 @@
   function codigoEvento(categoria, tipo) {
     const codigo = CODIGOS_EVENTO[categoria]?.[tipo];
     const definicion = codigo ? DICCIONARIO[categoria]?.[codigo] : null;
-    return codigo ? {categoria, codigo, nombre:definicion?.nombre || codigo} : null;
+    const vinculoExcel=codigo?root.TigresExcel?.resolverCodigo(codigo,categoria):null;
+    return codigo ? {categoria, codigo, nombre:definicion?.nombre || codigo,
+      campoExcel:vinculoExcel?.campo||codigo,puntosMVPExcel:vinculoExcel?.puntosMVP??null} : null;
   }
   const ALIASES_CODIGO = Object.freeze({
     ofensiva:{D:"2B",T:"3B",RBI:"CI",CA:"R",KL:"KL",KS:"KS"},
