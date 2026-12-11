@@ -4,7 +4,7 @@ let paquete=null, jugadas=leer(), reconocimiento=null;
 function leer(){try{const x=JSON.parse(localStorage.getItem(KEY)||"[]");return Array.isArray(x)?x:[]}catch{return[]}}
 function guardar(){localStorage.setItem(KEY,JSON.stringify(jugadas));}
 const $=id=>document.getElementById(id);
-function descargar(nombre,obj){const blob=new Blob([JSON.stringify(obj,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=nombre;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function descargar(nombre,obj){const texto=JSON.stringify(obj,null,2);if(window.TigresAndroid&&typeof window.TigresAndroid.guardarArchivo==="function"){window.TigresAndroid.guardarArchivo(nombre,"application/json",btoa(unescape(encodeURIComponent(texto))));return;}const blob=new Blob([texto],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=nombre;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function normalizar(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();}
 function contarEventos(texto,patron){
@@ -134,9 +134,8 @@ function pintarMapas(){
  const cont=$("mapasJugador");if(!cont)return;
  const nombre=$("jugadorRegistro")?.value.trim();
  const registros=accionesDelPartido().filter(j=>!nombre||normalizar(j.jugadorNombre||j.propuesta?.jugadorNombre)===normalizar(nombre));
- const ofensivas=registros.filter(j=>j.area==="ofensiva"), defensivas=registros.filter(j=>j.area==="defensiva"), pitcheo=registros.filter(j=>j.area==="pitcheo");
- const bloque=(titulo,items)=>'<article class="jugada"><h3>'+titulo+'</h3><p>Acciones registradas: <b>'+items.length+'</b></p><p>Lanzamientos recibidos por CB: <b>'+items.reduce((s,j)=>s+(Number(j.propuesta?.lanzamientos)||0),0)+'</b> · Comparecencias 3-2: <b>'+items.filter(j=>Number(j.propuesta?.bolas)===3&&Number(j.propuesta?.strikes)===2).length+'</b></p>'+(items.length?'<ul>'+items.map(j=>'<li>'+esc(j.propuesta?.resultado||j.propuesta?.tipo||"Acción narrada")+' · '+(j.propuesta?.bolas??"—")+"-"+(j.propuesta?.strikes??"—")+' · '+(j.propuesta?.lanzamientos??0)+' lanzamientos · '+esc(j.zona||j.propuesta?.direccion||"Zona no especificada")+' — '+esc(j.relatoOriginal)+'</li>').join("")+'</ul>':"<p>Sin acciones todavía.</p>")+'</article>';
- cont.innerHTML='<p><b>'+(nombre?esc(nombre):"Todos los jugadores registrados")+'</b></p>'+bloque("Mapa ofensivo · comparecencias al bate",ofensivas)+bloque("Mapa defensivo · intervenciones",defensivas)+bloque("Mapa de pitcheo",pitcheo);
+ const ofensivas=registros.filter(j=>j.area==="ofensiva"), defensivas=registros.filter(j=>j.area==="defensiva");
+ if(window.TigresMapas)window.TigresMapas.renderizar(cont,ofensivas,defensivas,paquete?.jugadores||[]);
 }
 $("jugadorRegistro").addEventListener("input",pintarMapas);
 function pintarInterpretacion(){
