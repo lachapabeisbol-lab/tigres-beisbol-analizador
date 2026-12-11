@@ -450,3 +450,9 @@ body {
 .tg-live-hint{font-size:.85rem;color:#ccc;margin:0}
 .tg-live-panel button{min-height:44px;margin-top:10px}
 .tigres-play-by-play li{padding:7px 4px;border-bottom:1px solid #444}
+
+.tg-coord{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0;padding:10px;border:1px solid #80622f;border-radius:9px}
+.tg-coord legend{padding:0 5px;color:#efc66f;font-weight:700}
+.tg-coord label{display:grid;gap:4px}
+.tg-coord input{min-width:0;width:100%;padding:9px;border-radius:7px;background:#101010;color:#fff;border:1px solid #666}
+.tg-coord small{grid-column:1/-1;color:#aaa}
