@@ -15,6 +15,13 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.JavascriptInterface;
+import android.provider.MediaStore;
+import android.content.ContentValues;
+import android.util.Base64;
+import java.io.OutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
 import android.widget.Toast;
 
 public class MainActivity extends Activity {
@@ -48,6 +55,8 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
+
+    webView.addJavascriptInterface(new DescargasTigres(), "TigresAndroid");
         webView.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
                 if (fileCallback != null) fileCallback.onReceiveValue(null);
@@ -76,6 +85,33 @@ public class MainActivity extends Activity {
         });
         if (state == null) webView.loadUrl(BuildConfig.START_URL);
         else webView.restoreState(state);
+    }
+
+
+    private class DescargasTigres {
+        @JavascriptInterface public void guardarArchivo(String nombre, String mime, String base64) {
+            runOnUiThread(() -> {
+                try {
+                    String seguro = (nombre == null ? "Tigres-archivo.json" : nombre).replaceAll("[^A-Za-z0-9._-]", "_");
+                    String tipo = (mime == null || mime.isEmpty()) ? "application/octet-stream" : mime;
+                    byte[] bytes = Base64.decode(base64, Base64.DEFAULT);
+                    if (android.os.Build.VERSION.SDK_INT >= 29) {
+                        ContentValues values = new ContentValues();
+                        values.put(MediaStore.Downloads.DISPLAY_NAME, seguro);
+                        values.put(MediaStore.Downloads.MIME_TYPE, tipo);
+                        values.put(MediaStore.Downloads.IS_PENDING, 1);
+                        Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                        if (uri == null) throw new IllegalStateException("No se pudo crear el archivo");
+                        try (OutputStream out = getContentResolver().openOutputStream(uri)) { if (out == null) throw new IllegalStateException("No se pudo escribir el archivo"); out.write(bytes); }
+                        values.clear(); values.put(MediaStore.Downloads.IS_PENDING, 0); getContentResolver().update(uri, values, null, null);
+                    } else {
+                        File dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS); if (dir == null) throw new IllegalStateException("Carpeta de descargas no disponible");
+                        try (FileOutputStream out = new FileOutputStream(new File(dir, seguro))) { out.write(bytes); }
+                    }
+                    Toast.makeText(MainActivity.this, "Archivo guardado en Descargas: " + seguro, Toast.LENGTH_LONG).show();
+                } catch (Exception e) { Toast.makeText(MainActivity.this, "No se pudo guardar el archivo: " + e.getMessage(), Toast.LENGTH_LONG).show(); }
+            });
+        }
     }
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
