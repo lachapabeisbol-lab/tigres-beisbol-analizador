@@ -10,7 +10,7 @@ assert.match(root.innerHTML,/Bateador/);
 assert.match(root.innerHTML,/Campocorto/);
 assert.match(root.innerHTML,/200/);
 api.renderizar(root,[],[{area:"defensa",jugadorNombre:"Sin posición"}],[]);
-assert.match(root.innerHTML,/Sin posición registrada/);
+assert.match(root.innerHTML,/Sin posición defensiva registrada/);
 console.log("Mapas de terreno: pruebas correctas");
 
 api.renderizar(root,[{tipo:"single",area:"ofensiva",jugadorId:"b1",batazo:{x:240,y:210},recorridosCorredores:[{jugador:"Corredor",desde:"home",hasta:"1"}]}],[{area:"defensa",jugadorId:"d1",ubicacionDefensiva:{x:300,y:300}}],[{id:"b1",nombre:"Bateador"},{id:"d1",nombre:"Defensor"}]);
