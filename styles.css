@@ -434,3 +434,6 @@ body {
 .mapa-batazos-jugador svg{display:block;width:100%;max-width:540px;height:auto;margin:8px auto 14px;border-radius:10px}
 .mapa-batazos-jugador button{min-height:46px;margin:5px;padding:10px 14px}
 @media print{.mapa-batazos-jugador button{display:none}}
+
+/* Visualización doble de terreno Tigres */
+.tigres-dual-maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;margin:14px 0}.tigres-field-card{background:#111;border:1px solid #76552b;border-radius:14px;padding:10px}.tigres-field-card h4{color:#f2c46d;margin:4px 0 8px}.tigres-field-card svg{display:block;width:100%;height:auto;max-height:390px}.tigres-field-card p,.tigres-map-note{font-size:.9rem;color:#ddd}.tigres-map-note{margin:8px 2px}
