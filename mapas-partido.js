@@ -35,7 +35,7 @@ function renderizar(contenedor, ofensivas, defensivas, roster=[]){
   if(!propuesta.batazo)arr.forEach(b=>o.push({x:b.x,y:b.y,color:b.color||propuesta.colorBatazo||"#79d8ff",codigo:b.codigo||propuesta.codigoBatazo,etiqueta:(propuesta.jugadorNombre||e.jugadorNombre||(roster||[]).find(j=>j.id===(propuesta.jugadorId||e.jugadorId))?.nombre||"Bateador")+" · "+(b.codigo||propuesta.codigoBatazo||"Conexión")}));
   if(propuesta.batazo&&Number.isFinite(Number(propuesta.batazo.x))&&Number.isFinite(Number(propuesta.batazo.y)))o.push({x:propuesta.batazo.x,y:propuesta.batazo.y,color:propuesta.colorBatazo||"#79d8ff",codigo:propuesta.codigoBatazo,etiqueta:(propuesta.jugadorNombre||e.jugadorNombre||(roster||[]).find(j=>j.id===(propuesta.jugadorId||e.jugadorId))?.nombre||"Bateador")+" · Punto marcado"});
   (propuesta.recorridosCorredores||e.recorridosCorredores||[]).forEach(r=>rutas.push(r));
-  if(!arr.length){
+  if(!arr.length&&!propuesta.batazo){
    const destino=pos(propuesta.posicionDestino||propuesta.direccion);
    if(Number.isFinite(Number(propuesta.x))&&Number.isFinite(Number(propuesta.y))&&propuesta.x!==null&&propuesta.y!==null){o.push({x:propuesta.x,y:propuesta.y,color:propuesta.colorBatazo||"#79d8ff",codigo:propuesta.codigoBatazo,etiqueta:propuesta.jugadorNombre||e.jugadorNombre||"Conexión"});}
    else if(destino){const q=POS[destino];o.push({x:q.x,y:q.y,color:propuesta.colorBatazo||"#79d8ff",codigo:propuesta.codigoBatazo,etiqueta:propuesta.jugadorNombre||e.jugadorNombre||"Conexión"});}
