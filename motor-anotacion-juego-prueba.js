@@ -12,7 +12,7 @@ function suggest(kind,bases){
  double:{third:"home",second:"home",first:"3B"},
  triple:{third:"home",second:"home",first:"home"},
  hr:{third:"home",second:"home",first:"home"},
- walk:{third:full?"home":"hold",second:b.first&&b.second?(b.third?"home":"3B"):"hold",first:b.first?"2B":"hold"},
+ walk:{third:full?"home":"hold",second:b.first?"3B":"hold",first:b.first?"2B":"hold"},
  hbp:{third:full?"home":"hold",second:b.first&&b.second?(b.third?"home":"3B"):"hold",first:b.first?"2B":"hold"},
  error:{third:"home",second:"3B",first:"2B"},
  out:{third:"hold",second:"hold",first:"hold"},
