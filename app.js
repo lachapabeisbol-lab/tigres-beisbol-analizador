@@ -648,6 +648,9 @@ function mostrarModulo(nombre) {
     mostrarPartidos(contenido);
   } else if (nombre === "anotacion") {
     mostrarAnotacion(contenido);
+  } else if (nombre === "recreacion") {
+    contenido.innerHTML = "<h2>Recrear partido</h2><div id=\"partidoPortatilAnalizador\"></div>";
+    window.TigresPartidoPortatil?.mount(document.getElementById("partidoPortatilAnalizador"), "analizador");
   } else if (nombre === "estadisticas") {
     mostrarEstadisticas(contenido);
   } else if (nombre === "lanzadores") {
