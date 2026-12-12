@@ -19,7 +19,7 @@ function suggest(kind,bases){
  k:{third:"hold",second:"hold",first:"hold"},
  sf:{third:"home",second:"hold",first:"hold"},
  fc:{third:"hold",second:"hold",first:"out"},
- dp:{third:"hold",second:"hold",first:"out"}
+ dp:{third:"hold",second:"hold",first:"out"},triple_play:{third:"hold",second:"out",first:"out"}
  };
  return m[kind]||{third:"hold",second:"hold",first:"hold"};
 }
@@ -45,13 +45,11 @@ function resolve(state,play){
  move(play.batter,"home",batterDest);
  s.bases=next;
  s.outs=Math.min(3,Number(s.outs||0)+outs.length);
- if(["out","k","sf"].includes(kind))s.outs=Math.min(3,s.outs+1);
- if(kind==="dp")s.outs=Math.min(3,s.outs+1);
- if(kind==="triple_play")s.outs=Math.min(3,s.outs+2);
+ 
  const scoringTeam=play.team==="Rival"?"Rival":"Tigres";
  s.marcador=s.marcador||{Tigres:0,Rival:0};
  s.marcador[scoringTeam]=(Number(s.marcador[scoringTeam])||0)+runs.length;
- const record={entrada:s.inning,mitad:s.mitad,equipo:scoringTeam,bateador:play.batter||"",orden:play.order||null,resultado:kind,descripcion:play.description||"",carreras:runs.length,outs:outs.length+((["out","k","sf"].includes(kind)||kind==="dp")?1:0),rutas,puntoBatazo:play.puntoBatazo||null,zona:play.zone||"",contacto:play.contact||"",dureza:play.hardness||"",antes:clone(before.bases||{}),despues:clone(s.bases),corredoresQueAnotan:runs,corredoresOut:outs};
+ const record={entrada:s.inning,mitad:s.mitad,equipo:scoringTeam,bateador:play.batter||"",orden:play.order||null,resultado:kind,descripcion:play.description||"",carreras:runs.length,outs:outs.length,rutas,puntoBatazo:play.puntoBatazo||null,zona:play.zone||"",contacto:play.contact||"",dureza:play.hardness||"",antes:clone(before.bases||{}),despues:clone(s.bases),corredoresQueAnotan:runs,corredoresOut:outs};
  s.jugadas=(s.jugadas||[]).concat([record]);
  s.undo=(s.undo||[]).concat([{snapshot:before}]);
  s.conteo={b:0,s:0};
