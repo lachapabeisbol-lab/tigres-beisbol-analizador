@@ -33,6 +33,8 @@ jobs:
           node --check motor-estadisticas.js
           node --check mapas-partido.js
           node --check interaccion-terreno.js
+          node --check partido-portatil.js
+          node tests/partido-portatil.test.cjs
           node --check marcador-en-vivo.js
           node tests/marcador-en-vivo.test.cjs
           node tests/mapas-partido.test.cjs
@@ -90,11 +92,11 @@ jobs:
           # Empaquetar una copia independiente de cada PWA dentro de su APK.
           # Así la APK de prueba no depende de Pages ni de una actualización de la app principal.
           mkdir -p android/app/src/analizador/assets/www
-          cp index.html app.js styles.css integracion-excel.js mapas-partido.js interaccion-terreno.js motor-anotacion-compartido.js motor-estadisticas.js manual-anotacion.js marcador-en-vivo.js narraciones-admin.js reglamento-interno.js reglas-mlb.js buscador-jugadores-grupo.js calendario-torneo.js lector-pdf.js service-worker.js manifest.json android/app/src/analizador/assets/www/
+          cp index.html app.js styles.css integracion-excel.js mapas-partido.js interaccion-terreno.js partido-portatil.js motor-anotacion-compartido.js motor-estadisticas.js manual-anotacion.js marcador-en-vivo.js narraciones-admin.js reglamento-interno.js reglas-mlb.js buscador-jugadores-grupo.js calendario-torneo.js lector-pdf.js service-worker.js manifest.json android/app/src/analizador/assets/www/
           cp -a assets android/app/src/analizador/assets/www/
 
           mkdir -p android/app/src/narrador/assets/www
-          cp styles.css integracion-excel.js mapas-partido.js interaccion-terreno.js motor-anotacion-compartido.js manual-anotacion.js android/app/src/narrador/assets/www/
+          cp styles.css integracion-excel.js mapas-partido.js interaccion-terreno.js partido-portatil.js motor-anotacion-compartido.js manual-anotacion.js android/app/src/narrador/assets/www/
           cp -a assets narrador android/app/src/narrador/assets/www/
 
       - name: Compilar instaladores independientes
