@@ -38,6 +38,7 @@ jobs:
           node --check interaccion-terreno.js
           node --check partido-portatil.js
           node tests/partido-portatil.test.cjs
+          node tests/panel-completo.test.cjs
           node --check marcador-en-vivo.js
           node --check motor-estado-partido.js
           node tests/motor-estado-partido.test.cjs
