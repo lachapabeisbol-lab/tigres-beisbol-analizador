@@ -1,4 +1,4 @@
-const CACHE = "tigres-narrador-v47";
+const CACHE = "tigres-narrador-v48";
 const BASE = self.registration.scope;
 const CORE = [
   "./",
@@ -9,6 +9,7 @@ const CORE = [
   "../integracion-excel.js","../motor-anotacion-compartido.js",
   "../mapas-partido.js",
   "../interaccion-terreno.js",
+  "../partido-portatil.js",
   "./manifest.json",
   "./icono-narrador.svg",
   "../styles.css",
