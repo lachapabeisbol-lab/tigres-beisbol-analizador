@@ -255,6 +255,8 @@ function guardarAnotacionRapida(){
 }
 $("guardarRapido").onclick=guardarAnotacionRapida;
 function actualizarMarcadorGC(){
+ const motor=paquete?.partido?.estadoMotor;
+ if(motor){if($("gcMarcadorTigres"))$("gcMarcadorTigres").textContent=String(motor.score.tigres);if($("gcMarcadorRival"))$("gcMarcadorRival").textContent=String(motor.score.rival);return;}
  const actual=jugadas.filter(j=>j.partidoId===paquete?.partido?.id);
  const marcador=actual.reduce((m,j)=>{
   const p=j.propuesta||{};
