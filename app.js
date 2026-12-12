@@ -274,7 +274,7 @@ function mostrarAnotacion(c,partidoId) {
     const m=window.TigresStats.calcularMVP(p.eventos||[],p.ajustesDT||[],p.participantesTigres||[]);
     const persona=js.find(j=>j.id===personaId);
     const opciones=js.filter(j=>!buscar||j.nombre.toLowerCase().includes(buscar.toLowerCase()));
-    c.innerHTML="<h2>Anotación rápida</h2><p><b>Tigres vs. "+escapar(p.rival)+"</b> · "+escapar(p.fecha)+" · "+escapar(p.estado)+"</p>"+
+    c.innerHTML="<div class="gc-topline"><span>ANOTACIÓN EN VIVO · TIGRES BC</span><span>PRUEBA</span></div><h2>Marcador y control del partido</h2><p><b>Tigres vs. "+escapar(p.rival)+"</b> · "+escapar(p.fecha)+" · "+escapar(p.estado)+"</p><section class="gc-score"><div><small>TIGRES</small><strong>"+(p.carrerasTigres||0)+"</strong></div><div class="gc-versus">—</div><div><small>RIVAL</small><strong>"+(p.carrerasRival||0)+"</strong></div></section><div id="partidoPortatilAnalizador" class="gc-lineup-manager"></div>"+
       '<label>Partido <select id="selPartido">'+datos.partidos.filter(x=>x.estado!=="finalizado").map(x=>'<option value="'+escapar(x.id)+'" '+(x.id===p.id?"selected":"")+'>'+escapar(x.fecha+" vs. "+x.rival)+"</option>").join("")+"</select></label>"+
       (p.estado==="finalizado"?"<p>Partido finalizado: no admite nuevas acciones.</p>":
       '<label>Buscar jugador o lanzador <input id="buscarAccion" type="search" placeholder="Escribe el nombre" value="'+escapar(buscar)+'"></label>'+
@@ -294,6 +294,7 @@ function mostrarAnotacion(c,partidoId) {
       "<h3>Acciones registradas</h3><ol>"+(p.eventos||[]).map(ev=>'<li>'+escapar((TIPOS_EVENTO.find(t=>t[0]===ev.tipo)||[ev.tipo,ev.tipo])[1])+" × "+(Number(ev.cantidad)||1)+" — "+escapar(textoJugador(ev.jugadorId||ev.lanzadorId))+' <button data-quitar="'+escapar(ev.id)+'">Quitar</button></li>').join("")+"</ol>"+
       '<button id="verMvp">Volver al resumen del partido</button>';
     editorTerreno=window.TigresTerreno?.mount(document.getElementById("editorTerreno"))||null;
+    window.TigresPartidoPortatil?.mount(document.getElementById("partidoPortatilAnalizador"),"analizador");
     const selPartido=document.getElementById("selPartido");
     if(selPartido)selPartido.onchange=ev=>mostrarAnotacion(c,ev.target.value);
     const buscador=document.getElementById("buscarAccion");
