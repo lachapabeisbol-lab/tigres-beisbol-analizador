@@ -201,6 +201,19 @@ function pintarAccionesRapidas(){
 pintarAccionesRapidas();
 let cantidadRapida=1;
 let editorTerrenoNarrador=window.TigresTerreno?.mount($("editorTerrenoNarrador"))||null;
+function editarCorredorGC(base){
+ if(!paquete?.partido||!window.TigresEstadoPartido)return;
+ const M=window.TigresEstadoPartido, s=paquete.partido.estadoMotor||M.fresh(paquete.partido.local||"Tigres");
+ const key=({"1":"first","2":"second","3":"third"})[String(base)];
+ const actual=s.bases[key]||"";
+ const nombre=prompt("Corredor en "+base+"B. Deja vacío para liberar la base:",actual);
+ if(nombre===null)return;
+ paquete.partido.estadoMotor=M.setRunner(s,key,nombre.trim());
+ document.querySelectorAll("#panelRapido [data-base]").forEach(el=>{const k=({"1":"first","2":"second","3":"third"})[el.dataset.base];const runner=paquete.partido.estadoMotor.bases[k];el.textContent=el.dataset.base+"B"+(runner?" · "+runner:"");el.classList.toggle("ocupada",!!runner);});
+ guardar();
+}
+document.querySelectorAll("#panelRapido [data-base]").forEach(el=>{el.setAttribute("role","button");el.setAttribute("tabindex","0");el.title="Toca para asignar o liberar corredor";el.addEventListener("click",()=>editarCorredorGC(el.dataset.base));el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();editarCorredorGC(el.dataset.base);}});});
+
 $("cantidadMenosNarrador").onclick=()=>{$("cantidadNarrador").textContent=cantidadRapida=Math.max(1,cantidadRapida-1);};
 $("cantidadMasNarrador").onclick=()=>{$("cantidadNarrador").textContent=cantidadRapida=Math.min(99,cantidadRapida+1);};
 function actualizarEstadoMotorGC(accion,jugador){
@@ -214,7 +227,7 @@ function actualizarEstadoMotorGC(accion,jugador){
  s=M.setCount(s,Number($("bolasRapido")?.value)||0,Number($("strikesRapido")?.value)||0);
  const tipos={single:"single",double:"double",triple:"triple",home_run:"home_run",walk:"walk",intentional_walk:"intentional_walk",hit_by_pitch:"hit_by_pitch",strikeout:"strikeout",out:"out",productive_out:"productive_out",sacrifice_fly:"sacrifice_fly",double_play:"double_play",triple_play:"triple_play",fielders_choice:"fielders_choice",baserunning_out:"baserunning_out",run_scored:"run_scored",fielding_error:"error"};
  const kind=tipos[accion];
- if(kind)s=M.apply(s,{kind,batter:jugador,description:accion});
+ if(kind){s=M.apply(s,{kind,batter:jugador,description:accion});if(s.outs>=3)s=M.nextHalf(s);}
  paquete.partido.estadoMotor=s;
  if($("gcEntrada"))$("gcEntrada").value=String(s.inning);
  if($("gcMitad"))$("gcMitad").value=s.half;
