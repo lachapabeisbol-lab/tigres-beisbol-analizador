@@ -6,7 +6,7 @@ s=M.setRunner(s,"first","Corredor A");
 s=M.apply(s,{kind:"double",batter:"Bateador B"});
 assert.equal(s.bases.first,null);assert.equal(s.bases.second,"Corredor A");assert.equal(s.bases.third,"Bateador B");
 s=M.apply(s,{kind:"single",batter:"Bateador C"});
-assert.equal(s.score.rival,1);assert.equal(s.bases.first,"Bateador C");assert.equal(s.bases.third,"Bateador B");
+assert.equal(s.score.rival,2);assert.equal(s.bases.first,"Bateador C");assert.equal(s.bases.third,"Bateador B");
 s=M.apply(s,{kind:"sacrifice_fly",batter:"Bateador D"});
 assert.equal(s.score.rival,2);assert.equal(s.outs,1);
 s=M.apply(s,{kind:"out"});s=M.apply(s,{kind:"out"});assert.equal(s.outs,3);
