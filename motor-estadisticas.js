@@ -20,7 +20,8 @@
     const TB = (H - dobles - triples - HR) + dobles * 2 + triples * 3 + HR * 4;
     const AVE = ratio(H, VB);
     const SLU = ratio(TB, VB);
-    const OBP = ratio(H + DB + BB, CB);
+    // IO registra bases intencionales por separado en el Excel; también cuentan para OBP.
+    const OBP = ratio(H + DB + BB + IO, CB);
     return { CB, TB, AVE: round3(AVE), SLU: round3(SLU), OBP: round3(OBP),
       OPS: OBP == null || SLU == null ? null : round3(OBP + SLU) };
   }
@@ -44,6 +45,77 @@
     return Number.isFinite(v) && v >= 0 ? v : null;
   }
 
+  // Outs del lanzador: ponches, putouts y outs faltantes en DP/TP, sin duplicar la misma jugada.
+  function outsLanzador(eventos = [], lanzadorId) {
+    if(!lanzadorId)return 0;
+    const tiposPitcheo=new Set(["pitch_strikeout","pitch_hit","pitch_double","pitch_triple","pitch_home_run","pitch_walk","intentional_walk_allowed","earned_run_allowed","unearned_run_allowed","rival_run_scored","pitching_out","scoreless_inning","pitch_win","pitch_loss"]);
+    const clave=(ev,i)=>ev.narracionId?String(ev.narracionId):String(ev.id||i);
+    const cantidad=ev=>ev.multiplicar?Math.max(0,ev.cantidad==null?1:n(ev.cantidad)):1;
+    const putouts=new Map(),ponches=new Set();
+    eventos.forEach((ev,i)=>{
+      const pid=ev.lanzadorId||(tiposPitcheo.has(ev.tipo)?ev.jugadorId:null);
+      if(pid!==lanzadorId)return;
+      const k=clave(ev,i);
+      if(ev.tipo==="putout")putouts.set(k,(putouts.get(k)||0)+cantidad(ev));
+      if(ev.tipo==="pitch_strikeout")ponches.add(k);
+    });
+    let outsSinEntrada=0;
+    const outsPorEntrada=new Map(),minimoPorEntrada=new Map();
+    const sumar=(ev,q)=>{
+      const entrada=Number(ev.inning);
+      if(Number.isInteger(entrada)&&entrada>0)outsPorEntrada.set(entrada,(outsPorEntrada.get(entrada)||0)+q);
+      else outsSinEntrada+=q;
+    };
+    eventos.forEach((ev,i)=>{
+      const pid=ev.lanzadorId||(tiposPitcheo.has(ev.tipo)?ev.jugadorId:null);
+      if(pid!==lanzadorId)return;
+      const k=clave(ev,i),q=cantidad(ev);
+      if(ev.tipo==="pitch_strikeout")sumar(ev,q);
+      else if(ev.tipo==="putout"&&!ponches.has(k))sumar(ev,q);
+      else if(ev.tipo==="pitching_out"&&!putouts.has(k)&&!ponches.has(k))sumar(ev,q);
+      else if(ev.tipo==="double_play"&&ev.area==="defensiva")sumar(ev,Math.max(0,q*2-(putouts.get(k)||0)));
+      else if(ev.tipo==="triple_play"&&ev.area==="defensiva")sumar(ev,Math.max(0,q*3-(putouts.get(k)||0)));
+      if(ev.tipo==="scoreless_inning"&&Number.isInteger(Number(ev.inning))&&Number(ev.inning)>0){
+        const entrada=Number(ev.inning);
+        minimoPorEntrada.set(entrada,Math.max(minimoPorEntrada.get(entrada)||0,3*q));
+      }
+    });
+    const entradas=new Set([...outsPorEntrada.keys(),...minimoPorEntrada.keys()]);
+    return outsSinEntrada+[...entradas].reduce((total,entrada)=>total+Math.max(outsPorEntrada.get(entrada)||0,minimoPorEntrada.get(entrada)||0),0);
+  }
+
+  function pitcheoPorEntrada(eventos = [], lanzadorId) {
+    if(!lanzadorId)return [];
+    const tiposPitcheo=new Set(["pitch_strikeout","pitch_hit","pitch_double","pitch_triple","pitch_home_run","pitch_walk","intentional_walk_allowed","earned_run_allowed","unearned_run_allowed","rival_run_scored","pitching_out","scoreless_inning","pitch_win","pitch_loss"]);
+    const grupos=new Map();
+    eventos.forEach(ev=>{
+      const pid=ev.lanzadorId||(tiposPitcheo.has(ev.tipo)?ev.jugadorId:null);
+      if(["pitch_win","pitch_loss"].includes(ev.tipo))return;
+      const inning=Number(ev.inning);
+      if(pid!==lanzadorId||!Number.isInteger(inning)||inning<1)return;
+      const q=ev.multiplicar?Math.max(0,ev.cantidad==null?1:n(ev.cantidad)):1;
+      if(q===0)return;
+      if(!grupos.has(inning))grupos.set(inning,{inning,C:0,CL:0,CS:0,H:0,"2B":0,"3B":0,HR:0,BB:0,BBI:0,K:0,I0:0});
+      const g=grupos.get(inning);
+      if(ev.tipo==="rival_run_scored")g.C+=q;
+      if(ev.tipo==="earned_run_allowed")g.CL+=q;
+      if(ev.tipo==="unearned_run_allowed")g.CS+=q;
+      if(ev.tipo==="pitch_hit")g.H+=q;
+      if(ev.tipo==="pitch_double"){g.H+=q;g["2B"]+=q;}
+      if(ev.tipo==="pitch_triple"){g.H+=q;g["3B"]+=q;}
+      if(ev.tipo==="pitch_home_run"){g.H+=q;g.HR+=q;}
+      if(ev.tipo==="pitch_walk")g.BB+=q;
+      if(ev.tipo==="intentional_walk_allowed"){g.BB+=q;g.BBI+=q;}
+      if(ev.tipo==="pitch_strikeout")g.K+=q;
+      if(ev.tipo==="scoreless_inning")g.I0+=q;
+    });
+    return [...grupos.values()].sort((a,b)=>a.inning-b.inning).map(g=>{
+      const delInning=eventos.filter(ev=>Number(ev.inning)===g.inning);
+      const outs=outsLanzador(delInning,lanzadorId);
+      return {...g,outs,EL:Math.floor(outs/3)+"."+outs%3};
+    });
+  }
+
   // Fórmulas estándar propuestas anteriormente; no están incluidas en el Excel.
   function pitcheo(x = {}) {
     const entradas = convertirEntradas(x.EL);
@@ -62,15 +134,19 @@
     hit: 1, single: 1, double: 1, triple: 1, home_run: 1, rbi: 1,
     stolen_base: 1, sacrifice_fly: 1, productive_out: 1, sacrifice_bunt: 1,
     walk: 2, intentional_walk: 1, hit_by_pitch: 1, caught_stealing: -3,
+    caught_reaching: -1, advance_authorized: 1, fielders_choice: -1, double_play: -1, triple_play: -1,
+    strikeout_looking: -1, strikeout_swinging: -1, error_mental: -1, interference: -1,
     run_scored: 1, rival_run_scored: -1, putout: 1, assist: 1,
-    pitching_out: 1, pitch_hit: -1, pitch_walk: -1, pitch_strikeout: 2,
+    pitching_out: 1, pitch_hit: -1, pitch_double: -1, pitch_triple: -1, pitch_home_run: -1,
+    pitch_walk: -1, intentional_walk_allowed: -1, unearned_run_allowed: -1, pitch_strikeout: 2,
     pitch_win: 2, pitch_loss: -1, scoreless_inning: 1,
     strikeout: -1, fielding_error: -1, baserunning_out: -1,
     earned_run_allowed: -1
   };
   const eventosDeLanzador = new Set([
-    "earned_run_allowed", "rival_run_scored", "pitching_out", "pitch_hit",
-    "pitch_walk", "pitch_strikeout", "pitch_win", "pitch_loss", "scoreless_inning"
+    "earned_run_allowed", "unearned_run_allowed", "rival_run_scored", "pitching_out", "pitch_hit",
+    "pitch_double", "pitch_triple", "pitch_home_run", "pitch_walk", "intentional_walk_allowed",
+    "pitch_strikeout", "pitch_win", "pitch_loss", "scoreless_inning"
   ]);
 
   function calcularMVP(eventos = [], ajustes = [], participantes = []) {
@@ -96,8 +172,10 @@
         : evento.jugadorId;
       const fila = obtener(id);
       if (!fila) return;
-      const puntos = n(puntosMVP[tipo]);
-      const cantidad = Math.max(0, n(evento.cantidad));
+      let puntos = n(puntosMVP[tipo]);
+      if(evento.origen==="narrador-relacionado"&&["rival_run_scored","earned_run_allowed","unearned_run_allowed"].includes(tipo))puntos=0;
+      if((tipo==="double_play"||tipo==="triple_play")&&evento.area==="defensiva")puntos=1;
+      const cantidad = Math.max(0, evento.cantidad == null ? 1 : n(evento.cantidad));
       const multiplicador = evento.multiplicar ? cantidad : (["rbi", "run_scored", "rival_run_scored"].includes(tipo) ? cantidad : 1);
       let total = puntos * multiplicador;
       if (tipo === "plate_appearance") {
@@ -151,6 +229,6 @@
     return tabla.map((fila, i) => ({ ...fila, posicion: i + 1 }));
   }
 
-  root.TigresStats = { bateo, fildeo, pitcheo, convertirEntradas,
+  root.TigresStats = { bateo, fildeo, pitcheo, convertirEntradas, outsLanzador, pitcheoPorEntrada,
     calcularMVP, calcularMVPTemporada };
 })(typeof window !== "undefined" ? window : globalThis);

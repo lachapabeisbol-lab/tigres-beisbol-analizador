@@ -427,3 +427,37 @@ body {
 .interpretacion-local label{display:grid;gap:7px;color:var(--dorado)}
 .interpretacion-local textarea{width:100%;min-height:76px;padding:10px;border:1px solid #666;border-radius:7px;background:#101010;color:#fff;font:inherit}
 .interpretacion-local #resultadoInterpretacion{margin-top:10px;padding:9px;background:#202020;border-radius:7px}
+
+/* Informes individuales de batazos */
+.mapa-batazos-jugador{margin:18px 0;padding:14px;background:#171717;border:1px solid #68401e;border-radius:12px}
+.mapa-batazos-jugador h4{margin:0 0 10px;color:#f2c46d}
+.mapa-batazos-jugador svg{display:block;width:100%;max-width:540px;height:auto;margin:8px auto 14px;border-radius:10px}
+.mapa-batazos-jugador button{min-height:46px;margin:5px;padding:10px 14px}
+@media print{.mapa-batazos-jugador button{display:none}}
+
+/* Visualización doble de terreno Tigres */
+.tigres-dual-maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;margin:14px 0}.tigres-field-card{background:#111;border:1px solid #76552b;border-radius:14px;padding:10px}.tigres-field-card h4{color:#f2c46d;margin:4px 0 8px}.tigres-field-card svg{display:block;width:100%;height:auto;max-height:390px}.tigres-field-card p,.tigres-map-note{font-size:.9rem;color:#ddd}.tigres-map-note{margin:8px 2px}
+
+/* Marcador visual de juego en vivo */
+.tg-live-panel{margin:14px 0;padding:13px;border:1px solid #805a2b;border-left:4px solid #e5b84f;border-radius:12px;background:#171717;color:#fff}
+.tg-live-panel h3{color:#f1c45f;margin-top:0}
+.tg-live-score{display:grid;gap:10px}
+.tg-live-top,.tg-live-runners{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px}
+.tg-live-score label{display:grid;gap:4px;color:#f2ca72;font-size:.9rem}
+.tg-live-score input,.tg-live-score select{width:100%;min-width:0;padding:9px;border:1px solid #666;border-radius:7px;background:#101010;color:#fff;font:inherit}
+.tg-live-diamond{max-width:320px;margin:0 auto}
+.tg-live-diamond svg{display:block;width:100%;height:auto}
+.tg-live-hint{font-size:.85rem;color:#ccc;margin:0}
+.tg-live-panel button{min-height:44px;margin-top:10px}
+.tigres-play-by-play li{padding:7px 4px;border-bottom:1px solid #444}
+
+.tg-coord{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0;padding:10px;border:1px solid #80622f;border-radius:9px}
+.tg-coord legend{padding:0 5px;color:#efc66f;font-weight:700}
+.tg-coord label{display:grid;gap:4px}
+.tg-coord input{min-width:0;width:100%;padding:9px;border-radius:7px;background:#101010;color:#fff;border:1px solid #666}
+.tg-coord small{grid-column:1/-1;color:#aaa}
+
+.tg-terreno-editor{display:grid;gap:10px;margin:14px 0;padding:12px;border:1px solid #9b7135;border-radius:10px;background:#171b17}.tg-interactive-field{display:block;width:100%;max-height:430px;touch-action:manipulation;cursor:crosshair;border-radius:10px}.tg-runner-editor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.tg-runner-editor>b,.tg-runner-editor ul{grid-column:1/-1}.tg-runner-editor label{display:grid;gap:5px}.tg-runner-editor input,.tg-runner-editor select{width:100%;min-height:42px;background:#101010;color:#fff;border:1px solid #777;border-radius:7px;padding:8px}.tg-runner-editor button,.tg-clear-terrain{min-height:44px;background:#392719;color:#fff;border:1px solid #d18a35;border-radius:8px;padding:8px}.tg-route-list{margin:0;padding-left:22px}.tg-terreno-status{color:#ffdc85;font-weight:700}@media(max-width:520px){.tg-runner-editor{grid-template-columns:1fr 1fr}.tg-interactive-field{max-height:340px}}
+
+/* Selector táctil de ubicación: pelota y defensor */
+.tg-terrain-modes{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.tg-terrain-modes button[aria-pressed="true"]{background:#f07818;color:#111;border:2px solid #ffd36a;font-weight:800}.tg-terrain-modes button[aria-pressed="false"]{background:#263b31;color:#fff;border:1px solid #8caa92}.tg-interactive-field{touch-action:manipulation;cursor:crosshair}

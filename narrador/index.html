@@ -15,7 +15,7 @@
 <header class="header">
 <img class="header-logo header-poster" src="../assets/tigres-presentacion(2).webp" alt="Tigres de Marianao BC" width="1404" height="1536" loading="eager" decoding="async">
 </header>
-<div class="version-manager" aria-label="Versión del Narrador" style="display:flex!important;visibility:visible!important;opacity:1!important;justify-content:center!important;align-items:center!important;min-height:46px!important;padding:10px!important;background:#080808!important;color:#ffd36a!important;border-bottom:2px solid #f07818!important;font-size:16px!important;font-weight:800!important;letter-spacing:.5px!important"><strong style="display:inline-block!important;color:#ffd36a!important;background:#21170f!important;border:1px solid #f07818!important;border-radius:8px!important;padding:7px 14px!important">NARRADOR · v0.1.0</strong><button id="actualizarAplicacion" type="button" style="margin:8px;padding:9px 14px;background:#f07818;color:#fff;border:2px solid #ffd36a;border-radius:8px;font-weight:900;font-size:14px">ACTUALIZAR A LA ÚLTIMA VERSIÓN</button></div>
+<div class="version-manager" aria-label="Versión del Narrador" style="display:flex!important;visibility:visible!important;opacity:1!important;justify-content:center!important;align-items:center!important;min-height:46px!important;padding:10px!important;background:#080808!important;color:#ffd36a!important;border-bottom:2px solid #f07818!important;font-size:16px!important;font-weight:800!important;letter-spacing:.5px!important"><strong style="display:inline-block!important;color:#ffd36a!important;background:#21170f!important;border:1px solid #f07818!important;border-radius:8px!important;padding:7px 14px!important">NARRADOR · PRUEBA vp0.1.1</strong><button id="actualizarAplicacion" type="button" style="margin:8px;padding:9px 14px;background:#f07818;color:#fff;border:2px solid #ffd36a;border-radius:8px;font-weight:900;font-size:14px">ACTUALIZAR A LA ÚLTIMA VERSIÓN</button></div>
 
 <main>
 <section class="intro"><h2>Narrar el partido</h2><p>Escribe cada jugada. Se conserva el relato original y la propuesta; nada modifica las estadísticas oficiales hasta que el DT lo valide en Administración.</p><span id="estadoConexion">Modo local disponible</span><button type="button" id="abrirManualAnotacion" class="principal">📖 LEER REGLAS DE ANOTACIÓN</button></section>
@@ -26,11 +26,12 @@
 <input id="archivoPartido" type="file" accept=".json,application/json" hidden>
 <div id="datosPartido"><p>Aún no hay un partido seleccionado.</p></div>
 </section>
+<section class="panel"><div id="partidoPortatilNarrador"></div></section>
 <section class="panel" id="panelNarracion" hidden>
 <h2>3. Relato escrito e interpretación automática</h2>
 <p>Registra un jugador sin completar el partido. Cada comparecencia ofensiva y cada intervención defensiva se guardan por separado.</p>
 <label>Jugador que se va a analizar<input id="jugadorRegistro" list="listaJugadores" placeholder="Nombre del jugador"><datalist id="listaJugadores"></datalist></label>
-<label>Área del registro<select id="areaRegistro"><option value="ofensiva">Ofensiva · comparecencia al bate</option><option value="defensiva">Defensiva · intervención en el terreno</option></select></label>
+<label>Área del registro<select id="areaRegistro"><option value="ofensiva">Ofensiva · comparecencia al bate</option><option value="defensiva">Defensiva · intervención en el terreno</option><option value="pitcheo">Pitcheo · lanzador Tigres</option></select></label>
 <label>Nombre del narrador<input id="narrador" placeholder="Quién está narrando"></label>
 <label>Relato de esta acción<textarea id="relato" rows="4" placeholder="Describe una sola comparecencia al bate o una intervención defensiva."></textarea></label>
 <h3>Interpretación automática de esta acción</h3><div id="propuestaAutomatica" class="jugada">Escribe una jugada para generar su interpretación automáticamente.</div>
@@ -42,23 +43,26 @@
 <p><b>Grupo de acciones</b></p><div class="grupos-rapidos"><button type="button" data-grupo-rapido="Bateo" aria-pressed="true">Bateo</button><button type="button" data-grupo-rapido="Defensa">Defensa</button><button type="button" data-grupo-rapido="Pitcheo">Pitcheo</button></div>
 <div id="accionesBotonesRapido" class="acciones-botones-rapido"></div><select id="accionRapida" hidden></select>
 <label>Jugador relacionado con la acción<input id="jugadorRapido" list="listaJugadores" placeholder="Nombre del jugador"></label>
+<label>Código del batazo · dirección ofensiva<input id="codigoBatazoRapido" placeholder="Ej.: LS-9, RD-6 o FD-8"></label><div id="editorTerrenoNarrador"></div><label>Posición del defensor (si corresponde)<select id="posicionDefensivaRapido"><option value="">No especificada</option><option value="1">1 · Lanzador</option><option value="2">2 · Receptor</option><option value="3">3 · Primera base</option><option value="4">4 · Segunda base</option><option value="5">5 · Tercera base</option><option value="6">6 · Campocorto</option><option value="7">7 · Jardín izquierdo</option><option value="8">8 · Jardín central</option><option value="9">9 · Jardín derecho</option></select></label>
 <div class="contador-narrador"><b>Cantidad</b><button type="button" id="cantidadMenosNarrador">−</button><output id="cantidadNarrador">1</output><button type="button" id="cantidadMasNarrador">+</button></div>
 <div class="conteo-narrador"><h3>Conteo de la comparecencia</h3><label>Bolas<input id="bolasRapido" type="number" min="0" max="4" value="0"></label><label>Strikes<input id="strikesRapido" type="number" min="0" max="3" value="0"></label><label>Lanzamientos recibidos<input id="lanzamientosRapido" type="number" min="1" max="99" value="1"></label></div>
 <label>Quién impulsa la carrera · CI<input id="impulsorRapido" list="listaJugadores" placeholder="Nombre del impulsor"></label>
 <label>Quién anota la carrera · CA<input id="anotadorRapido" list="listaJugadores" placeholder="Nombre del anotador"></label>
 <button class="principal" id="guardarRapido">Guardar anotación rápida como borrador</button>
 </section>
+
+<section class="panel"><h2>5. Mapas del partido</h2><p>Vista separada de las conexiones ofensivas y las intervenciones defensivas.</p><div id="mapasJugador"><p>Importa un partido y registra jugadas para construir los mapas.</p></div></section>
 <section class="panel">
-<h2>4. Mapas individuales</h2>
-<p>Los registros ofensivos y defensivos se agrupan por jugador y permanecen separados.</p>
-<div id="mapasJugador"><p>Selecciona un partido y registra acciones para construir los mapas.</p></div>
-</section>
-<section class="panel">
-<h2>5. Acciones guardadas</h2><p id="contador">0 borradores</p><div id="listaJugadas"><p>No hay jugadas guardadas.</p></div>
+<h2>4. Acciones guardadas</h2><p id="contador">0 borradores</p><div id="listaJugadas"><p>No hay jugadas guardadas.</p></div>
 <div class="acciones"><button id="exportar">Exportar paquete para Administración</button><button id="borrarTodo" class="peligro">Borrar borradores de este dispositivo</button></div>
 </section>
 </main>
 <footer>Tigres Narrador · Aplicación independiente · Funciona localmente sin conexión</footer>
+<script src="../integracion-excel.js"></script>
+<script src="../motor-anotacion-compartido.js"></script>
+<script src="../mapas-partido.js"></script>
+<script src="../interaccion-terreno.js"></script>
+<script src="../partido-portatil.js"></script>
 <script src="../manual-anotacion.js"></script>
 <script src="app.js"></script>
 

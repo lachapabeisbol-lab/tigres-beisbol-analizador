@@ -2,11 +2,16 @@ name: Build APKs Tigres
 
 on:
   workflow_dispatch:
+    inputs:
+      build_apks:
+        description: "Compilar instaladores de prueba (desmarcado = solo pruebas)"
+        required: false
+        type: boolean
+        default: false
   push:
+    branches: [funcion-nueva-anotacion-prueba]
+  pull_request:
     branches: [main]
-    paths:
-      - "android/**"
-      - ".github/workflows/android-apks.yml"
 
 permissions:
   contents: write
@@ -18,18 +23,42 @@ jobs:
       - name: Obtener código
         uses: actions/checkout@v4
 
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js
+          node --check narrador/app.js
+          node --check narraciones-admin.js
+          node --check integracion-excel.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node --check mapas-partido.js
+          node --check interaccion-terreno.js
+          node --check partido-portatil.js
+          node tests/partido-portatil.test.cjs
+          node --check marcador-en-vivo.js
+          node tests/marcador-en-vivo.test.cjs
+          node tests/mapas-partido.test.cjs
+          node tests/interaccion-terreno.test.cjs
+          node tests/integracion-excel.test.cjs
+          node tests/motor-anotacion.test.cjs
+          node tests/flujo-narrador-analizador.test.cjs
+          node tests/integracion-narrador.test.cjs
+
       - name: Configurar Java 17
+        if: inputs.build_apks == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build-apks]'))
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
 
       - name: Instalar Gradle
+        if: inputs.build_apks == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build-apks]'))
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
 
       - name: Preparar iconos oficiales de cada aplicación
+        if: inputs.build_apks == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build-apks]'))
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq webp
@@ -60,22 +89,44 @@ jobs:
           rm -f android/app/src/analizador/res/drawable/ic_tigres.xml
           rm -f android/app/src/narrador/res/drawable/ic_tigres.xml
 
+          # Empaquetar una copia independiente de cada PWA dentro de su APK.
+          # Así la APK de prueba no depende de Pages ni de una actualización de la app principal.
+          mkdir -p android/app/src/analizador/assets/www
+          cp index.html app.js styles.css integracion-excel.js mapas-partido.js interaccion-terreno.js partido-portatil.js motor-anotacion-compartido.js motor-estadisticas.js manual-anotacion.js marcador-en-vivo.js narraciones-admin.js reglamento-interno.js reglas-mlb.js buscador-jugadores-grupo.js calendario-torneo.js lector-pdf.js service-worker.js manifest.json android/app/src/analizador/assets/www/
+          cp -a assets android/app/src/analizador/assets/www/
+
+          mkdir -p android/app/src/narrador/assets/www
+          cp styles.css integracion-excel.js mapas-partido.js interaccion-terreno.js partido-portatil.js motor-anotacion-compartido.js manual-anotacion.js android/app/src/narrador/assets/www/
+          cp -a assets narrador android/app/src/narrador/assets/www/
+
       - name: Compilar instaladores independientes
+        if: inputs.build_apks == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build-apks]'))
         working-directory: android
         run: gradle --no-daemon assembleAnalizadorDebug assembleNarradorDebug
 
       - name: Preparar nombres de APK
+        if: inputs.build_apks == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build-apks]'))
         run: |
           mkdir -p dist
           cp android/app/build/outputs/apk/analizador/debug/app-analizador-debug.apk dist/Tigres-Analizador-debug.apk
           cp android/app/build/outputs/apk/narrador/debug/app-narrador-debug.apk dist/Tigres-Narrador-debug.apk
 
       - name: Empaquetar los dos instaladores en ZIP
+        if: inputs.build_apks == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build-apks]'))
         run: |
           cd dist
           zip Tigres-Instaladores-Prueba.zip Tigres-Analizador-debug.apk Tigres-Narrador-debug.apk
 
+      - name: Guardar instaladores como artefacto de revisión
+        if: inputs.build_apks == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build-apks]'))
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tigres-Instaladores-Prueba
+          path: dist/*
+          retention-days: 14
+
       - name: Publicar instaladores
+        if: inputs.build_apks == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build-apks]'))
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apks-prueba-${{ github.run_number }}
