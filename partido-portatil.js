@@ -90,7 +90,7 @@ function mount(root,modo){
    $("#rpHomeBatter").textContent=lineup.find(x=>Number(x.orden)===Number(actual.turnoBateo))?.jugador||"Al bate";
    const choices=$("#rpRunnerChoices");choices.innerHTML=["third","second","first"].filter(k=>st.bases[k]).map(k=>'<label>'+baseNames[k]+' · '+esc(st.bases[k])+'<select data-runner="'+k+'"><option value="">Automático</option><option value="hold">Se queda</option><option value="1B">Avanza a 1B</option><option value="2B">Avanza a 2B</option><option value="3B">Avanza a 3B</option><option value="home">Llega a Home y anota</option><option value="out">Es Out</option></select></label>').join("")||"<p>No hay corredores en base.</p>";
    $("#rpLiveSummary").textContent="Marcador: Tigres "+(st.marcador.tigres||0)+" — "+(st.marcador.rival||0)+" "+esc(actual.rival||"Rival")+" · Hits "+(st.estadisticas.hits||0)+" · Errores "+(st.estadisticas.errores||0)+" · Outs "+(st.outs||0);
-   $("#rpLiveHistory").innerHTML='<h4>Jugadas del panel</h4><ol>'+actual.jugadas.filter(x=>x.panelCompleto).map(x=>'<li>Entrada '+x.entrada+' · '+esc(x.bateador)+' · '+esc(x.tipo)+' · '+(x.carreras||0)+' carrera(s) · '+esc(x.recorridos.map(r=>r.jugador+': '+r.desde+' → '+r.hasta).join('; ')))+'</li>').join("")+'</ol>';
+   $("#rpLiveHistory").innerHTML='<h4>Jugadas del panel</h4><ol>'+actual.jugadas.filter(x=>x.panelCompleto).map(x=>'<li>Entrada '+x.entrada+' · '+esc(x.bateador)+' · '+esc(x.tipo)+' · '+(x.carreras||0)+' carrera(s) · '+esc(x.recorridos.map(r=>r.jugador+': '+r.desde+' → '+r.hasta).join('; '))+'</li>').join("")+'</ol>';
   };
   $("#rpApplyPlay").onclick=()=>{
    const batter=getLineup().find(x=>Number(x.orden)===Number($("#rpTurno").value))?.jugador;
