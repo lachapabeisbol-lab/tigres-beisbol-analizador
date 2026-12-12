@@ -496,3 +496,20 @@ body {
  #partidoPortatilNarrador [style*="grid-template-columns:42px 1fr"]{grid-template-columns:28px minmax(0,1fr) minmax(84px,.75fr)!important}
  #partidoPortatilAnalizador,#partidoPortatilNarrador{padding:10px!important}
 }
+
+
+/* Panel completo de anotación compartido por Narrador y Analizador */
+.rp-live-panel{margin:18px 0;padding:14px;border:2px solid #d18a34;border-radius:14px;background:linear-gradient(145deg,#21180f,#121212);color:#fff}
+.rp-live-panel h3{color:#f2c46d;margin-top:4px}
+.rp-live-panel h4{color:#ffd98b}
+.rp-live-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin:12px 0}
+.rp-live-panel label{display:grid;gap:5px;color:#f2c46d;font-weight:700}
+.rp-live-panel input,.rp-live-panel select{width:100%;min-width:0;min-height:43px;padding:9px;border:1px solid #80613a;border-radius:8px;background:#090909;color:#fff;font:inherit}
+.rp-diamond{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:14px 0}
+.rp-diamond>div{min-height:74px;padding:9px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border:1px solid #b17a35;border-radius:9px;background:#302217;text-align:center}
+.rp-diamond small{color:#ffd98b;font-weight:800}
+.rp-diamond b{font-size:13px;overflow-wrap:anywhere}
+.rp-confirm{width:100%;min-height:56px;margin:12px 0;background:#e87518!important;color:#111!important;border:2px solid #ffd36a!important;border-radius:10px;font-size:16px;font-weight:900}
+#rpLiveSummary{padding:10px;border-radius:8px;background:#101010;color:#ffe0a0;font-weight:700}
+#rpLiveHistory li{margin:7px 0;line-height:1.5}
+@media(max-width:480px){.rp-live-panel{padding:10px}.rp-diamond{grid-template-columns:repeat(2,minmax(0,1fr))}.rp-diamond>div{min-height:60px}}
