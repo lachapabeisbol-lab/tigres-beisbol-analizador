@@ -1,7 +1,7 @@
 (function(){
 "use strict";
 const KEY="tigres_recreacion_partidos_prueba_v1";
-const POS=[["P","1 · Lanzador"],["C","2 · Receptor"],["1B","3 · Primera base"],["2B","4 · Segunda base"],["3B","5 · Tercera base"],["SS","6 · Campocorto"],["LF","7 · Jardín izquierdo"],["CF","8 · Jardín central"],["RF","9 · Jardín derecho"],["BD","BD · Bateador designado"]];
+const POS=[["P","1 · Lanzador"],["C","2 · Receptor"],["1B","3 · Primera base"],["2B","4 · Segunda base"],["3B","5 · Tercera base"],["SS","6 · Campocorto"],["LF","7 · Jardín izquierdo"],["CF","8 · Jardín central"],["RF","9 · Jardín derecho"],["BD","BD · Bateador designado"],["BA","BA · Bateador asignado"]];
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const read=()=>{try{const x=JSON.parse(localStorage.getItem(KEY)||"[]");return Array.isArray(x)?x:[]}catch{return[]}};
 const write=x=>localStorage.setItem(KEY,JSON.stringify(x));
@@ -40,13 +40,13 @@ function simularJugada(estado, jugada){
   sacrifice_fly:{third:"home",second:"hold",first:"hold",batter:"out"},
   productive_out:{third:"home",second:"hold",first:"hold",batter:"out"}
  };
- const d=defaults[tipo]||defaults.out;
+ const d={...(defaults[tipo]||defaults.out)};\n if(tipo==="walk"||tipo==="hit_by_pitch"){d.third=antes.third?"home":"hold";d.second=antes.second?(antes.third?"3B":"hold"):"hold";d.first=antes.first?"2B":"hold";}\n if(tipo==="double_play"||tipo==="triple_play")d.batter="out";
  for(const key of ["third","second","first"])mover(antes[key],key,destinos[key]||d[key]);
  const batter=jugada.bateador||"Bateador";
  mover(batter,"home",jugada.destinoBateador||d.batter);
  if(["single","double","triple","home_run"].includes(tipo))s.estadisticas.hits++;
  if(tipo==="error")s.estadisticas.errores++;
- if(["out","strikeout","sacrifice_fly","productive_out","double_play","triple_play"].includes(tipo)&&!jugada.destinoBateador){s.estadisticas.outs+=tipo==="double_play"?2:tipo==="triple_play"?3:1;}
+ if(tipo==="double_play")s.estadisticas.outs++;if(tipo==="triple_play")s.estadisticas.outs+=2;
  s.bases=despues;
  return {estado:s,rutas,antes,despues:{...despues},carreras: s.marcador[team]-(Number(estado?.marcador?.[team])||0),hits:s.estadisticas.hits-(Number(estado?.estadisticas?.hits)||0),errores:s.estadisticas.errores-(Number(estado?.estadisticas?.errores)||0)};
 }
@@ -71,12 +71,12 @@ function mount(root,modo){
   /* Panel de anotación de campo: turno, bases, decisiones y resultado automático. */
   a.insertAdjacentHTML("beforeend",'<section class="rp-live-panel"><h3>Panel completo de anotación</h3><p>El turno se toma de la alineación. Al registrar un batazo se resuelven por separado los avances de los corredores.</p><div class="rp-live-grid"><label>Turno al bate <select id="rpTurno"></select></label><label>Equipo al bate <select id="rpEquipo"><option value="Tigres">Tigres</option><option value="Rival">'+esc(actual.rival||"Rival")+'</option></select></label><label>Entrada <input id="rpLiveInning" type="number" min="1" value="1"></label><label>Mitad <select id="rpLiveHalf"><option value="alta">Alta</option><option value="baja">Baja</option></select></label><label>Outs <select id="rpLiveOuts"><option>0</option><option>1</option><option>2</option></select></label></div><div class="rp-diamond"><div><small>3B</small><b id="rpBaseThird">Vacía</b></div><div><small>2B</small><b id="rpBaseSecond">Vacía</b></div><div><small>1B</small><b id="rpBaseFirst">Vacía</b></div><div><small>HOME</small><b id="rpHomeBatter">Al bate</b></div></div><div class="rp-live-grid"><label>Resultado del bateador <select id="rpLiveType"><option value="single">Hit sencillo</option><option value="double">Doble</option><option value="triple">Triple</option><option value="home_run">Jonrón</option><option value="walk">Base por bolas</option><option value="hit_by_pitch">Pelotazo</option><option value="error">Alcanza por error</option><option value="out">Out</option><option value="strikeout">Ponche</option><option value="sacrifice_fly">Fly de sacrificio</option><option value="productive_out">Out productivo</option><option value="double_play">Doble play</option><option value="triple_play">Triple play</option></select></label><label>Destino del bateador <select id="rpBatterDest"><option value="">Automático según resultado</option><option value="1B">Primera base</option><option value="2B">Segunda base</option><option value="3B">Tercera base</option><option value="home">Anota</option><option value="out">Out</option></select></label></div><h4>Decisión de cada corredor</h4><div id="rpRunnerChoices" class="rp-live-grid"></div><button id="rpApplyPlay" type="button" class="rp-confirm">CONFIRMAR JUGADA Y ACTUALIZAR MARCADOR</button><p id="rpLiveSummary" aria-live="polite"></p><div id="rpLiveHistory"></div></section>');
   actual.estadoJuego=actual.estadoJuego||{inning:1,half:"alta",outs:0,bases:{first:null,second:null,third:null},marcador:{tigres:0,rival:0},estadisticas:{hits:0,errores:0,outs:0}};
-  const $turn=$("#rpTurno"),$choices=$("#rpRunnerChoices");
+  const $choices=$("#rpRunnerChoices");
   const baseNames={first:"Primera base",second:"Segunda base",third:"Tercera base"};
   const getLineup=()=>actual.alineacion.filter(x=>x.jugador);
   const renderLive=()=>{
    const lineup=getLineup();if(!actual.turnoBateo)actual.turnoBateo=1;
-   $turn.innerHTML=lineup.map(x=>'<option value="'+x.orden+'" '+(Number(actual.turnoBateo)===Number(x.orden)?"selected":"")+'>'+x.orden+'. '+esc(x.jugador)+' · '+esc(x.posicion)+'</option>').join("")||'<option value="">Guarda primero la alineación</option>';
+   const turn=$("#rpTurno");turn.innerHTML=lineup.map(x=>'<option value="'+x.orden+'" '+(Number(actual.turnoBateo)===Number(x.orden)?"selected":"")+'>'+x.orden+'. '+esc(x.jugador)+' · '+esc(x.posicion)+'</option>').join("")||'<option value="">Guarda primero la alineación</option>';
    const st=actual.estadoJuego;
    $("#rpLiveInning").value=st.inning||1;$("#rpLiveHalf").value=st.half||"alta";$("#rpLiveOuts").value=st.outs||0;
    $("#rpBaseFirst").textContent=st.bases.first||"Vacía";$("#rpBaseSecond").textContent=st.bases.second||"Vacía";$("#rpBaseThird").textContent=st.bases.third||"Vacía";
@@ -86,19 +86,33 @@ function mount(root,modo){
    $("#rpLiveHistory").innerHTML='<h4>Jugadas del panel</h4><ol>'+actual.jugadas.filter(x=>x.panelCompleto).map(x=>'<li>Entrada '+x.entrada+' · '+esc(x.bateador)+' · '+esc(x.tipo)+' · '+(x.carreras||0)+' carrera(s) · '+esc(x.recorridos.map(r=>r.jugador+': '+r.desde+' → '+r.hasta).join('; ')))+'</li>').join("")+'</ol>';
   };
   $("#rpApplyPlay").onclick=()=>{
-   const batter=getLineup().find(x=>Number(x.orden)===Number($turn.value))?.jugador;
+   const batter=getLineup().find(x=>Number(x.orden)===Number($("#rpTurno").value))?.jugador;
    if(!batter){alert("Completa y guarda la alineación antes de anotar.");return;}
    const st=actual.estadoJuego;st.inning=Math.max(1,Number($("#rpLiveInning").value)||1);st.half=$("#rpLiveHalf").value;st.outs=Number($("#rpLiveOuts").value)||0;
    const corredores={};$choices.querySelectorAll("[data-runner]").forEach(el=>{corredores[el.dataset.runner]=el.value;});
    const sim=simularJugada(st,{tipo:$("#rpLiveType").value,bateador:batter,equipoBateador:$("#rpEquipo").value,corredores,destinoBateador:$("#rpBatterDest").value});
    actual.estadoJuego=sim.estado;
-   const evento={id:id(),panelCompleto:true,entrada:st.inning,mitad:st.half,equipoBateador:$("#rpEquipo").value,bateador:batter,orden:Number($turn.value),tipo:$("#rpLiveType").value,carreras:sim.carreras,hits:sim.hits,errores:sim.errores,recorridos:sim.rutas,basesAntes:sim.antes,basesDespues:sim.despues,marcador:{...sim.estado.marcador},creado:new Date().toISOString()};
+   const evento={id:id(),panelCompleto:true,entrada:st.inning,mitad:st.half,equipoBateador:$("#rpEquipo").value,bateador:batter,orden:Number($("#rpTurno").value),tipo:$("#rpLiveType").value,carreras:sim.carreras,hits:sim.hits,errores:sim.errores,recorridos:sim.rutas,basesAntes:sim.antes,basesDespues:sim.despues,marcador:{...sim.estado.marcador},creado:new Date().toISOString()};
    actual.jugadas.push(evento);
-   const lineup=getLineup(),idx=lineup.findIndex(x=>Number(x.orden)===Number($turn.value));actual.turnoBateo=lineup[(idx+1)%lineup.length]?.orden||1;
+   const lineup=getLineup(),idx=lineup.findIndex(x=>Number(x.orden)===Number($("#rpTurno").value));actual.turnoBateo=lineup[(idx+1)%lineup.length]?.orden||1;
    if(sim.estado.outs>=3){sim.estado.outs=0;sim.estado.bases={first:null,second:null,third:null};sim.estado.half=sim.estado.half==="alta"?"baja":"alta";if(sim.estado.half==="alta")sim.estado.inning++;}
    save();renderLive();
   };
   renderLive();
+
+
+  a.insertAdjacentHTML("beforeend",'<div class="rp-live-grid"><label>Cantidad de bateadores<select id="rpBattersCount"><option value="9">9 bateadores</option><option value="10">10 bateadores</option></select></label><label>Uso del BD / lanzador<select id="rpDhMode"><option value="bd">Con bateador designado</option><option value="pitcher">El lanzador ocupa turno al bate</option></select></label><button id="rpApplyLineupMode" type="button">Aplicar configuración de alineación</button></div>');
+  $("#rpBattersCount").value=String(actual.alineacion.length===10?10:9);
+  $("#rpDhMode").value=actual.usaBD===false?"pitcher":"bd";
+  $("#rpApplyLineupMode").onclick=()=>{
+   const n=Number($("#rpBattersCount").value)||9, useDH=$("#rpDhMode").value==="bd";
+   while(actual.alineacion.length<n)actual.alineacion.push({orden:actual.alineacion.length+1,jugador:"",posicion:actual.alineacion.length===9?"BA":"P"});
+   actual.alineacion=actual.alineacion.slice(0,n).map((x,i)=>({...x,orden:i+1}));
+   actual.usaBD=useDH;
+   if(!useDH){const bd=actual.alineacion.find(x=>x.posicion==="BD");if(bd)bd.posicion="P";}
+   else if(!actual.alineacion.some(x=>x.posicion==="BD"))actual.alineacion[actual.alineacion.length-1].posicion="BD";
+   save();
+  };
 
   $("#rpLineup").onclick=()=>{root.querySelectorAll("[data-rpj]").forEach(n=>actual.alineacion[Number(n.dataset.rpj)].jugador=n.value.trim());root.querySelectorAll("[data-rpp]").forEach(n=>actual.alineacion[Number(n.dataset.rpp)].posicion=n.value);actual.lanzadorInicial=$("#rpPitcher").value.trim();save();};
   $("#rpCambio").onclick=()=>{actual.cambios.push({id:id(),entrada:Number($("#rpChIn").value)||1,sale:$("#rpSale").value.trim(),entra:$("#rpEntra").value.trim(),orden:Number($("#rpOrden").value)||null,posicion:$("#rpPos").value,motivo:$("#rpMotivo").value.trim(),fecha:new Date().toISOString()});save();};
