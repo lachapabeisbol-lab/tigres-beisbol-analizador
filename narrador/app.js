@@ -285,7 +285,7 @@ if(pack&&window.TigresPartidoPortatil?.read){
  const portatiles=window.TigresPartidoPortatil.read();
  const normRival=normalizar(paquete.partido.rival),fechaPartido=String(paquete.partido.fecha||"");
  const ficha=portatiles.slice().reverse().find(x=>normalizar(x.rival)===normRival&&String(x.fecha||"")===fechaPartido);
- if(ficha){Object.assign(pack.partido,{alineacion:ficha.alineacion||[],lanzadorInicial:ficha.lanzadorInicial||"",cambios:ficha.cambios||[],marcador:ficha.marcador||null,local:ficha.local||"Tigres",entradas:ficha.entradas||9,jugadasPortatiles:ficha.jugadas||[]});}
+ if(ficha){Object.assign(pack.partido,{alineacion:ficha.alineacion||[],lanzadorInicial:ficha.lanzadorInicial||"",cambios:ficha.cambios||[],marcador:ficha.marcador||null,estadoJuego:ficha.estadoJuego||null,turnoBateo:ficha.turnoBateo||1,usaBD:ficha.usaBD!==false,local:ficha.local||"Tigres",entradas:ficha.entradas||9,jugadasPortatiles:ficha.jugadas||[]});}
 }
 if(!pack){alert("No se pudo preparar el archivo de transferencia.");return;}if(paquete.partido.estadoMotor)pack.partido.estadoMotor=paquete.partido.estadoMotor;descargar(nombre,pack);};
 $("borrarTodo").onclick=()=>{if(confirm("¿Borrar todos los borradores guardados en este dispositivo? Esta acción no se puede deshacer.")){jugadas=[];guardar();pintarJugadas();}};
