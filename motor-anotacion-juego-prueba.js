@@ -3,7 +3,7 @@
 const clone=x=>JSON.parse(JSON.stringify(x));
 const BASES=["first","second","third"];
 const LABEL={first:"1B",second:"2B",third:"3B"};
-const DEST={single:"1B",double:"2B",triple:"3B",hr:"home",walk:"1B",hbp:"1B",error:"1B",out:"out",k:"out",sf:"out",fc:"1B",dp:"out",other:"1B"};
+const DEST={single:"1B",double:"2B",triple:"3B",hr:"home",walk:"1B",hbp:"1B",error:"1B",out:"out",k:"out",sf:"out",fc:"1B",dp:"out",other:"1B",triple_play:"out"};
 function suggest(kind,bases){
  const b=bases||{};
  const full=!!(b.first&&b.second&&b.third);
@@ -47,7 +47,7 @@ function resolve(state,play){
  s.outs=Math.min(3,Number(s.outs||0)+outs.length);
  if(["out","k","sf"].includes(kind))s.outs=Math.min(3,s.outs+1);
  if(kind==="dp")s.outs=Math.min(3,s.outs+1);
- if(kind==="triple_play")s.outs=Math.min(3,s.outs+3);
+ if(kind==="triple_play")s.outs=Math.min(3,s.outs+2);
  const scoringTeam=play.team==="Rival"?"Rival":"Tigres";
  s.marcador=s.marcador||{Tigres:0,Rival:0};
  s.marcador[scoringTeam]=(Number(s.marcador[scoringTeam])||0)+runs.length;
