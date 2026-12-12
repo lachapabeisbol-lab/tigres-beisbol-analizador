@@ -7,7 +7,7 @@ const read=()=>{try{const x=JSON.parse(localStorage.getItem(KEY)||"[]");return A
 const write=x=>localStorage.setItem(KEY,JSON.stringify(x));
 const id=()=>"rp-"+Date.now()+"-"+Math.random().toString(36).slice(2,7);
 
-/* PANEL ANOTACIÓN COMPLETA · PRUEBA 464. Motor de resolución de jugadas.\n   Motor de resolución de jugadas del panel completo. Cada corredor tiene una
+/* PANEL ANOTACIÓN COMPLETA · PRUEBA 464. Motor de resolución de jugadas del panel completo. Cada corredor tiene una
    decisión explícita; los recorridos y el marcador se derivan del resultado. */
 function simularJugada(estado, jugada){
  const s=JSON.parse(JSON.stringify(estado||{}));
@@ -27,7 +27,8 @@ function simularJugada(estado, jugada){
   const key=({"1B":"first","2B":"second","3B":"third","first":"first","second":"second","third":"third","hold":desde})[destino];
   if(key){if(despues[key])throw Error("Dos corredores no pueden ocupar la misma base. Revisa los avances.");despues[key]=nombre;rutas.push({jugador:nombre,desde,hasta:key==="first"?"1B":key==="second"?"2B":"3B"});}
  };
- const tipo=jugada.tipo;\n if(tipo==="double_play"&&!antes.first&&!antes.second&&!antes.third)throw Error("No hay corredores para completar una doble matanza.");\n if(tipo==="triple_play"&&[antes.first,antes.second,antes.third].filter(Boolean).length<2)throw Error("Una triple matanza requiere al menos dos corredores en base.");
+ const tipo=jugada.tipo;
+ if(tipo==="double_play"&&!antes.first&&!antes.second&&!antes.third)throw Error("No hay corredores para completar una doble matanza.");\n if(tipo==="triple_play"&&[antes.first,antes.second,antes.third].filter(Boolean).length<2)throw Error("Una triple matanza requiere al menos dos corredores en base.");
  const defaults={
   single:{third:"home",second:"3B",first:"2B",batter:"1B"},
   double:{third:"home",second:"home",first:"3B",batter:"2B"},
