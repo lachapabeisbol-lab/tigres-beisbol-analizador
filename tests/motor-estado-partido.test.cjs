@@ -15,4 +15,6 @@ const reverted=M.undo(after);assert.equal(reverted.outs,3);assert.equal(reverted
 const hr=M.apply(M.fresh(),{kind:"home_run",batter:"Jonronero"});assert.equal(hr.score.rival,1);
 const bb=M.setRunner(M.setRunner(M.setRunner(M.fresh(),"first","A"),"second","B"),"third","C");
 const walk=M.apply(bb,{kind:"walk",batter:"D"});assert.equal(walk.score.rival,1);assert.equal(walk.bases.third,"B");assert.equal(walk.bases.second,"A");assert.equal(walk.bases.first,"D");
-console.log("OK: avances, carreras, fly de sacrificio, outs, cambio de mitad, jonrón, BB y reversión.");
+const hbp=M.apply(M.setRunner(M.fresh(),"first","Corredor E"),{kind:"hit_by_pitch",batter:"F"});assert.equal(hbp.bases.second,"Corredor E");assert.equal(hbp.bases.first,"F");
+const home=M.fresh("Rival");home.half="baja";const homeRun=M.apply(home,{kind:"run_scored"});assert.equal(homeRun.score.rival,1);
+console.log("OK: avances, carreras, fly de sacrificio, outs, cambio de mitad, jonrón, BB, golpeado y reversión.");
