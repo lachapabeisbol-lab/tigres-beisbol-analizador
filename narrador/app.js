@@ -255,8 +255,17 @@ function guardarAnotacionRapida(){
 }
 $("guardarRapido").onclick=guardarAnotacionRapida;
 function actualizarMarcadorGC(){
- const motor=paquete?.partido?.estadoMotor;
- if(motor){if($("gcMarcadorTigres"))$("gcMarcadorTigres").textContent=String(motor.score.tigres);if($("gcMarcadorRival"))$("gcMarcadorRival").textContent=String(motor.score.rival);return;}
+ let motor=paquete?.partido?.estadoMotor;
+ if(!motor&&paquete?.partido?.id){try{motor=JSON.parse(localStorage.getItem("tigres_narrador_estado_gc_v1_"+paquete.partido.id)||"null");if(motor)paquete.partido.estadoMotor=motor;}catch{}}
+ if(motor){
+  if($("gcMarcadorTigres"))$("gcMarcadorTigres").textContent=String(motor.score.tigres);
+  if($("gcMarcadorRival"))$("gcMarcadorRival").textContent=String(motor.score.rival);
+  if($("gcEntrada"))$("gcEntrada").value=String(motor.inning);
+  if($("gcMitad"))$("gcMitad").value=motor.half;
+  if($("gcOuts"))$("gcOuts").value=String(Math.min(2,motor.outs));
+  document.querySelectorAll("#panelRapido [data-base]").forEach(el=>{const k=({"1":"first","2":"second","3":"third"})[el.dataset.base];const runner=motor.bases[k];el.textContent=el.dataset.base+"B"+(runner?" · "+runner:"");el.classList.toggle("ocupada",!!runner);});
+  return;
+ }
  const actual=jugadas.filter(j=>j.partidoId===paquete?.partido?.id);
  const marcador=actual.reduce((m,j)=>{
   const p=j.propuesta||{};
