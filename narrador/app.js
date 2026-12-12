@@ -225,7 +225,7 @@ function actualizarEstadoMotorGC(accion,jugador){
  s.half=$("gcMitad")?.value||s.half||"alta";
  s.outs=Math.max(0,Math.min(3,Number($("gcOuts")?.value)||0));
  s=M.setCount(s,Number($("bolasRapido")?.value)||0,Number($("strikesRapido")?.value)||0);
- const tipos={single:"single",double:"double",triple:"triple",home_run:"home_run",walk:"walk",intentional_walk:"intentional_walk",hit_by_pitch:"hit_by_pitch",strikeout:"strikeout",out:"out",productive_out:"productive_out",sacrifice_fly:"sacrifice_fly",double_play:"double_play",triple_play:"triple_play",fielders_choice:"fielders_choice",baserunning_out:"baserunning_out",run_scored:"run_scored",fielding_error:"error"};
+ const tipos={single:"single",double:"double",triple:"triple",home_run:"home_run",walk:"walk",intentional_walk:"intentional_walk",hit_by_pitch:"hit_by_pitch",strikeout:"strikeout",out:"out",productive_out:"productive_out",sacrifice_fly:"sacrifice_fly",double_play:"double_play",triple_play:"triple_play",fielders_choice:"fielders_choice",baserunning_out:"baserunning_out",run_scored:"run_scored",rival_run_scored:"run_scored",earned_run_allowed:"run_scored",unearned_run_allowed:"run_scored",fielding_error:"error"};
  const kind=tipos[accion];
  if(kind){s=M.apply(s,{kind,batter:jugador,description:accion});if(s.outs>=3)s=M.nextHalf(s);}
  paquete.partido.estadoMotor=s;localStorage.setItem("tigres_narrador_estado_gc_v1_"+paquete.partido.id,JSON.stringify(s));
