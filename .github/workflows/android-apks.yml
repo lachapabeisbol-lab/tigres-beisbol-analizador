@@ -27,6 +27,7 @@ jobs:
         run: |
           node --check app.js
           node --check narrador/app.js
+          node tests/narrador-jugada-simple.test.cjs
           node --check narraciones-admin.js
           node --check integracion-excel.js
           node --check motor-anotacion-compartido.js
