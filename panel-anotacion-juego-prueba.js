@@ -39,7 +39,7 @@ function mount(root){
  const result=engine.resolve(state,{kind:type,batter:batter.nombre,order:batter.orden,team:$("#tg-batting-team").value,description:$("#tg-description").value.trim(),runnerDestinations:decisions,puntoBatazo:state.puntoBatazo||null,zone:$("#tg-zone").value,contact:$("#tg-contact").value,hardness:$("#tg-hardness").value});
  state=result.state;state.turno=state.turno%state.orden+1;persist();render();
  $("#tg-feedback").textContent="Jugada registrada por el motor. Carreras: "+result.record.carreras+" · Outs: "+result.record.outs+". Revisa la situación antes de continuar.";
-catch(err){$("#tg-feedback").textContent=err.message;}};
+ }catch(err){$("#tg-feedback").textContent=err.message;}};
  $("#tg-undo").onclick=()=>{if(!state.jugadas.length)return;state=window.TigresAnotacionJuegoPrueba.undo(state);persist();render();};
  $("#tg-field").onclick=e=>{const r=e.currentTarget.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*320,y=(e.clientY-r.top)/r.height*260;state.puntoBatazo={x:Math.round(x),y:Math.round(y)};$("#tg-ball-dot").setAttribute("cx",x);$("#tg-ball-dot").setAttribute("cy",y);$("#tg-field-point").textContent="Punto del batazo: "+Math.round(x)+", "+Math.round(y);persist()};
  $("#tg-export").onclick=()=>{const blob=new Blob([JSON.stringify({formato:"tigres-anotacion-prueba-v1",partido:state},null,2)],{type:"application/json"}),u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="Tigres-"+(state.rival||"Rival")+"-"+state.fecha+"-Prueba.json";a.click();URL.revokeObjectURL(u)};
