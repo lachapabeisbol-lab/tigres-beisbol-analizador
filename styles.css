@@ -470,3 +470,13 @@ body {
 .gc-lineup-manager{margin:14px 0;padding:12px;border:1px solid #80552c;border-radius:10px;background:#111}
 .gc-lineup-manager label{display:grid;gap:6px;color:#f3c66d;font-weight:800}.gc-lineup-manager input,.gc-lineup-manager select{max-width:100%;min-width:0;box-sizing:border-box}
 @media(max-width:420px){.gc-score strong{font-size:32px}}
+
+.gc-card{margin:14px 0;padding:13px;border:1px solid rgba(240,120,24,.55);border-radius:12px;background:rgba(12,12,12,.72)}
+.gc-card h3{margin:4px 0 12px;color:#f2c46d;font-size:16px}
+#contenido .gc-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#contenido .gc-tabs button{min-height:52px;font-size:14px}
+#contenido .gc-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#contenido .gc-actions button{min-height:56px;font-weight:800}
+#contenido .gc-save{width:100%;min-height:60px;font-size:18px;font-weight:900}
+#contenido .contador-cantidad{display:grid;grid-template-columns:1fr 56px 56px 56px;align-items:center;gap:8px}
+@media(max-width:420px){#contenido .gc-actions{grid-template-columns:repeat(2,minmax(0,1fr))}#contenido .contador-cantidad{grid-template-columns:1fr 48px 48px 48px}}
