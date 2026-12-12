@@ -39,6 +39,7 @@ jobs:
           node --check interaccion-terreno.js
           node --check partido-portatil.js
           node --check panel-anotacion-juego-prueba.js
+          node tests/panel-anotacion-juego-prueba.test.cjs
           node tests/partido-portatil.test.cjs
           node tests/panel-completo.test.cjs
           node --check marcador-en-vivo.js
