@@ -12,7 +12,7 @@ function advance(s,kind,batter){
  if(kind==="triple"){if(b.third)score(s);if(b.second)score(s);if(b.first)score(s);s.bases={first:null,second:null,third:batter||"Bateador"};return;}
  if(kind==="double"){if(b.third)score(s);if(b.second)score(s);s.bases={first:null,second:b.first||null,third:batter||"Bateador"};return;}
  if(kind==="single"||kind==="error"){if(b.third)score(s);if(b.second){score(s);b.second=null;}b.third=b.first||null;b.first=batter||"Bateador";return;}
- if(kind==="run_scored"){score(1);return;}
+ if(kind==="run_scored"){score(s,1);return;}
  if(kind==="walk"||kind==="intentional_walk"||kind==="hit_by_pitch"){if(b.first){if(b.second){if(b.third)score(s);b.third=b.second;}b.second=b.first;}b.first=batter||"Bateador";return;}
  if(kind==="sacrifice_fly"){if(b.third){score(s);b.third=null;}s.outs=Math.min(3,s.outs+1);return;}
  if(kind==="double_play"){s.outs=Math.min(3,s.outs+2);if(b.first){b.first=null;}else if(b.second){b.second=null;}return;}
