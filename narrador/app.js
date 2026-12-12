@@ -208,7 +208,7 @@ function editarCorredorGC(base){
  const actual=s.bases[key]||"";
  const nombre=prompt("Corredor en "+base+"B. Deja vacío para liberar la base:",actual);
  if(nombre===null)return;
- paquete.partido.estadoMotor=M.setRunner(s,key,nombre.trim());
+ paquete.partido.estadoMotor=M.setRunner(s,key,nombre.trim());localStorage.setItem("tigres_narrador_estado_gc_v1_"+paquete.partido.id,JSON.stringify(paquete.partido.estadoMotor));
  document.querySelectorAll("#panelRapido [data-base]").forEach(el=>{const k=({"1":"first","2":"second","3":"third"})[el.dataset.base];const runner=paquete.partido.estadoMotor.bases[k];el.textContent=el.dataset.base+"B"+(runner?" · "+runner:"");el.classList.toggle("ocupada",!!runner);});
  guardar();
 }
@@ -228,7 +228,7 @@ function actualizarEstadoMotorGC(accion,jugador){
  const tipos={single:"single",double:"double",triple:"triple",home_run:"home_run",walk:"walk",intentional_walk:"intentional_walk",hit_by_pitch:"hit_by_pitch",strikeout:"strikeout",out:"out",productive_out:"productive_out",sacrifice_fly:"sacrifice_fly",double_play:"double_play",triple_play:"triple_play",fielders_choice:"fielders_choice",baserunning_out:"baserunning_out",run_scored:"run_scored",fielding_error:"error"};
  const kind=tipos[accion];
  if(kind){s=M.apply(s,{kind,batter:jugador,description:accion});if(s.outs>=3)s=M.nextHalf(s);}
- paquete.partido.estadoMotor=s;
+ paquete.partido.estadoMotor=s;localStorage.setItem("tigres_narrador_estado_gc_v1_"+paquete.partido.id,JSON.stringify(s));
  if($("gcEntrada"))$("gcEntrada").value=String(s.inning);
  if($("gcMitad"))$("gcMitad").value=s.half;
  if($("gcOuts"))$("gcOuts").value=String(Math.min(2,s.outs));
@@ -276,7 +276,7 @@ if(pack&&window.TigresPartidoPortatil?.read){
  const ficha=portatiles.slice().reverse().find(x=>normalizar(x.rival)===normRival&&String(x.fecha||"")===fechaPartido);
  if(ficha){Object.assign(pack.partido,{alineacion:ficha.alineacion||[],lanzadorInicial:ficha.lanzadorInicial||"",cambios:ficha.cambios||[],marcador:ficha.marcador||null,local:ficha.local||"Tigres",entradas:ficha.entradas||9,jugadasPortatiles:ficha.jugadas||[]});}
 }
-if(!pack){alert("No se pudo preparar el archivo de transferencia.");return;}descargar(nombre,pack);};
+if(!pack){alert("No se pudo preparar el archivo de transferencia.");return;}if(paquete.partido.estadoMotor)pack.partido.estadoMotor=paquete.partido.estadoMotor;descargar(nombre,pack);};
 $("borrarTodo").onclick=()=>{if(confirm("¿Borrar todos los borradores guardados en este dispositivo? Esta acción no se puede deshacer.")){jugadas=[];guardar();pintarJugadas();}};
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js",{updateViaCache:"none"}).then(reg=>reg.update()).catch(()=>{}));
 $("estadoConexion").textContent=navigator.onLine?"Interpretación automática local disponible; conexión actual detectada.":"Sin Internet: narración e interpretación automática disponibles en este dispositivo.";
