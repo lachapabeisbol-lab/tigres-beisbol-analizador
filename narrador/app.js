@@ -13,7 +13,31 @@ function contarEventos(texto,patron){
  while((m=re.exec(texto))!==null)total+=Number(m[1]||m[2]||1);
  return total;
 }
+function extraerResumenAccionSimple(relato){
+ const limpio=String(relato||"").trim();
+ const m=limpio.match(/^([\\p{L}][\\p{L}'’.-]*(?:\\s+[\\p{L}][\\p{L}'’.-]*){0,4})\\s*:\\s*(.+)$/u);
+ if(!m)return null;
+ const nombre=m[1].trim(), detalle=m[2], t=normalizar(detalle);
+ const tieneBB=/\\b(?:bb|boleto|base por bolas)\\b/i.test(t);
+ const pelotazo=/\\b(?:pelotazo|golpeado)\\b/i.test(t);
+ const jonron=/\\b(?:hr|jonron|cuadrangular|vuelacerca)\\b/i.test(t);
+ const doble=/\\b(?:2b|doble)\\b/i.test(t), triple=/\\b(?:3b|triple)\\b/i.test(t);
+ const sencillo=/^\\s*(?:h|hit)\\b/i.test(detalle)||/\\b(?:hit|sencillo|imparable)\\b/i.test(t);
+ const hit=jonron||doble||triple||sencillo;
+ const batted=/\\b(?:rodado|roletazo|fly|elevado|linea|línea|foul|out)\\b/i.test(detalle);
+ const outs=!hit&&!tieneBB&&!pelotazo&&batted?1:0;
+ const jonrones=jonron?1:0, dobles=doble&&!jonron?1:0, triples=triple&&!jonron&&!doble?1:0;
+ const sencillos=hit&&!jonron&&!doble&&!triple?1:0;
+ const hitsDetalle=sencillos+dobles+triples+jonrones;
+ const bbIntencional=/\\b(?:ibb|intencional)\\b/i.test(tieneBB?detalle:"")?1:0;
+ const bb=tieneBB&&!bbIntencional?1:0, pelotazosCount=pelotazo?1:0;
+ if(!hit&&!outs&&!bb&&!bbIntencional&&!pelotazosCount)return null;
+ const conteo=detalle.match(/\\b([0-3])\\s*[-–]\\s*([0-2])\\b/);
+ return {jugadorNombre:nombre,vecesAlBate:hit||outs?1:0,hitsDeclarados:hitsDetalle,hitsDetalle,sencillos,dobles,triples,jonrones,outs,flies:/\\b(?:fly|elevado)\\b/i.test(detalle)?1:0,ponches:/\\b(?:ponche|strikeout|ks|kl)\\b/i.test(t)?1:0,bb,bbIntencional,pelotazos:pelotazosCount,comparecencias:1,asistencias:0,errores:/\\b(?:error|e[1-9])\\b/i.test(t)?1:0,detalle,conteo:conteo?conteo[0]:"",avisos:[],coincide:true,formato:"jugada_simple"};
+}
 function extraerResumenBateador(relato){
+ const simple=extraerResumenAccionSimple(relato);
+ if(simple)return simple;
  const limpio=String(relato||"").trim();
  const cabecera=limpio.match(/^\s*(.*?)\s*(?:\r?\n\s*|\s+)(\d+)\s*[-–]\s*(\d+)\b/i);
  if(!cabecera)return null;
@@ -103,6 +127,10 @@ function interpretar(relato){
    resumen.jugadorNombre=(exact||parcial)?.nombre||resumen.jugadorNombre;
    p.tipo="resumen_bateador";p.jugadorNombre=resumen.jugadorNombre;p.resultado="Resumen ofensivo";p.resumenBateador=resumen;
    Object.assign(p,normalizarNombresCarreras(extraerCarreras(relato,resumen.jugadorNombre),relato,roster));
+   const rbiExplicito=relato.match(/\\b(\\d+)\\s*(?:rbi|ci)\\b/i);
+   if(rbiExplicito)p.carrerasImpulsadas=Number(rbiExplicito[1]);
+   const caExplicitos=[...relato.matchAll(/\\bca\\s+([\\p{L}][\\p{L}'’-]*)/giu)].map(x=>x[1]);
+   if(caExplicitos.length){p.anotadores=[...new Set([...(p.anotadores||[]),...caExplicitos])];p.carrerasAnotadas=Math.max(p.carrerasAnotadas||0,caExplicitos.length);}
    const comun=window.TigresAnotacion?.interpretarJugada(relato,roster)||{};
    Object.assign(p,{codigoBatazo:comun.codigoBatazo||"",codigoExcel:comun.codigoExcel||"",tipoBatazo:comun.tipoBatazo||"",dureza:comun.dureza||"",direccion:comun.direccion||"",posicionDestino:comun.posicionDestino||"",colorBatazo:comun.colorBatazo||"",batazos:comun.batazos||[]});
    p.observaciones=resumen.avisos.length?"Revisión necesaria: "+resumen.avisos.join(" "):"Resumen pendiente de validación del DT.";
