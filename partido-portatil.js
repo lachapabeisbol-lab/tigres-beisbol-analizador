@@ -14,7 +14,8 @@ function simularJugada(estado, jugada){
  s.bases=s.bases||{first:null,second:null,third:null};
  s.marcador=s.marcador||{tigres:0,rival:0};
  s.estadisticas=s.estadisticas||{hits:0,errores:0,outs:0};
- const antes={...s.bases}, despues={first:null,second:null,third:null};\n const outsAntes=Number(s.outs)||0, outsStatsAntes=Number(s.estadisticas.outs)||0;
+ const antes={...s.bases}, despues={first:null,second:null,third:null};
+ const outsAntes=Number(s.outs)||0, outsStatsAntes=Number(s.estadisticas.outs)||0;
  const destinos={first:jugada.corredores?.first||"",second:jugada.corredores?.second||"",third:jugada.corredores?.third||""};
  const team=jugada.equipoBateador==="Rival"?"rival":"tigres";
  const rutas=[];
