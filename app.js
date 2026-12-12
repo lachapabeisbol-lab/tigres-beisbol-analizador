@@ -290,7 +290,7 @@ function mostrarAnotacion(c,partidoId) {
       '<p>Seleccionado: <b>'+(persona?escapar(persona.nombre):"Ninguno")+'</b></p>')+
       '<section class="gc-card"><h3>SECUENCIA Y RESUMEN DEL PARTIDO</h3><p>Marcador: Tigres '+(p.carrerasTigres||0)+' — '+(p.carrerasRival||0)+' Rival</p>'+
       "<h3>Resumen MVP del partido</h3><ol>"+m.tabla.map(x=>"<li>"+escapar(textoJugador(x.jugadorId))+": "+x.total+" puntos (+"+x.positivos+" / -"+x.negativos+" / DT "+x.ajustesDT+")</li>").join("")+"</ol>"+
-      "<h3>Acciones registradas</h3><ol>"+(p.eventos||[]).map(ev=>'<li>'+escapar((TIPOS_EVENTO.find(t=>t[0]===ev.tipo)||[ev.tipo,ev.tipo])[1])+" × "+(Number(ev.cantidad)||1)+" — "+escapar(textoJugador(ev.jugadorId||ev.lanzadorId))+' <button data-quitar="'+escapar(ev.id)+'">Quitar</button></li>').join("")+"</ol>"+
+      "<h3>Acciones registradas</h3><ol>"+(p.eventos||[]).map(ev=>'<li>'+escapar((TIPOS_EVENTO.find(t=>t[0]===ev.tipo)||[ev.tipo,ev.tipo])[1])+" × "+(Number(ev.cantidad)||1)+" — "+escapar(textoJugador(ev.jugadorId||ev.lanzadorId))+' <button data-quitar="'+escapar(ev.id)+'">Quitar</button></li>').join("")+"</ol></section>"+
       '<button id="verMvp">Volver al resumen del partido</button>';
     editorTerreno=window.TigresTerreno?.mount(document.getElementById("editorTerreno"))||null;
     window.TigresPartidoPortatil?.mount(document.getElementById("partidoPortatilAnalizador"),"analizador");
