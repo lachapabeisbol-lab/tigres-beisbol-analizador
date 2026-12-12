@@ -287,7 +287,7 @@ if(pack&&window.TigresPartidoPortatil?.read){
  const ficha=portatiles.slice().reverse().find(x=>normalizar(x.rival)===normRival&&String(x.fecha||"")===fechaPartido);
  if(ficha){Object.assign(pack.partido,{alineacion:ficha.alineacion||[],lanzadorInicial:ficha.lanzadorInicial||"",cambios:ficha.cambios||[],marcador:ficha.marcador||null,estadoJuego:ficha.estadoJuego||null,turnoBateo:ficha.turnoBateo||1,usaBD:ficha.usaBD!==false,local:ficha.local||"Tigres",entradas:ficha.entradas||9,jugadasPortatiles:ficha.jugadas||[]});}
 }
-if(!pack){alert("No se pudo preparar el archivo de transferencia.");return;}if(paquete.partido.estadoMotor)pack.partido.estadoMotor=paquete.partido.estadoMotor;descargar(nombre,pack);};
+if(!pack){alert("No se pudo preparar el archivo de transferencia.");return;}if(paquete.partido.estadoMotor)pack.partido.estadoMotor=paquete.partido.estadoMotor;const anotacionPrueba=window.TigresPanelAnotacionNuevo?.read?.();if(anotacionPrueba){pack.partido.anotacionJuegoPrueba=anotacionPrueba;pack.partido.alineacionAnotacionPrueba=anotacionPrueba.alineacion;pack.partido.marcadorAnotacionPrueba=anotacionPrueba.marcador;}descargar(nombre,pack);};
 $("borrarTodo").onclick=()=>{if(confirm("¿Borrar todos los borradores guardados en este dispositivo? Esta acción no se puede deshacer.")){jugadas=[];guardar();pintarJugadas();}};
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js",{updateViaCache:"none"}).then(reg=>reg.update()).catch(()=>{}));
 $("estadoConexion").textContent=navigator.onLine?"Interpretación automática local disponible; conexión actual detectada.":"Sin Internet: narración e interpretación automática disponibles en este dispositivo.";
