@@ -1,4 +1,4 @@
-const CACHE_NAME = "tigres-bc-v62";
+const CACHE_NAME = "tigres-bc-v63";
 
 const ARCHIVOS = [
   "./", "./index.html", "./interaccion-terreno.js", "./partido-portatil.js", "./integracion-excel.js", "./motor-anotacion-compartido.js", "./mapas-partido.js", "./marcador-en-vivo.js", "./styles.css", "./app.js", "./manual-anotacion.js", "./narraciones-admin.js",
