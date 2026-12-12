@@ -341,6 +341,7 @@ function mostrarAnotacion(c,partidoId) {
       p.estadoJuego=window.TigresMarcadorVivo.read(document.getElementById("marcadorVivo"),p.estadoJuego||{});
       let estadoMotor=p.estadoMotor||window.TigresEstadoPartido?.fresh(p.local||"Tigres");
       if(estadoMotor&&window.TigresEstadoPartido){
+        if(!p.estadoMotor)estadoMotor.score={tigres:Number(p.carrerasTigres)||0,rival:Number(p.carrerasRival)||0};
         const M=window.TigresEstadoPartido;
         estadoMotor.local=p.local||"Tigres";
         estadoMotor.inning=p.estadoJuego.inning||1;
@@ -348,17 +349,15 @@ function mostrarAnotacion(c,partidoId) {
         estadoMotor.outs=p.estadoJuego.outs||0;
         estadoMotor.balls=p.estadoJuego.balls||0;estadoMotor.strikes=p.estadoJuego.strikes||0;
         estadoMotor.bases={first:p.estadoJuego.bases.first||null,second:p.estadoJuego.bases.second||null,third:p.estadoJuego.bases.third||null};
-        const tipos={single:"single",double:"double",triple:"triple",home_run:"home_run",walk:"walk",intentional_walk:"intentional_walk",hit_by_pitch:"hit_by_pitch",strikeout:"strikeout",out:"out",productive_out:"productive_out",sacrifice_fly:"sacrifice_fly",double_play:"double_play",triple_play:"triple_play",fielders_choice:"fielders_choice",baserunning_out:"baserunning_out",run_scored:"run_scored",rival_run_scored:"run_scored",fielding_error:"error",putout:"out",pitching_out:"out",pitch_strikeout:"strikeout"};
+        const tipos={single:"single",double:"double",triple:"triple",home_run:"home_run",walk:"walk",intentional_walk:"intentional_walk",hit_by_pitch:"hit_by_pitch",strikeout:"strikeout",out:"out",productive_out:"productive_out",sacrifice_fly:"sacrifice_fly",double_play:"double_play",triple_play:"triple_play",fielders_choice:"fielders_choice",baserunning_out:"baserunning_out",run_scored:"run_scored",rival_run_scored:"run_scored",earned_run_allowed:"run_scored",unearned_run_allowed:"run_scored",fielding_error:"error",putout:"out",pitching_out:"out",pitch_strikeout:"strikeout"};
         if(tipos[tipo])estadoMotor=M.apply(estadoMotor,{kind:tipos[tipo],batter:persona?persona.nombre:"",description:tipo});
         if(estadoMotor.outs>=3)estadoMotor=M.nextHalf(estadoMotor);
-        p.estadoMotor=estadoMotor;
+        p.estadoMotor=estadoMotor;p.carrerasTigres=estadoMotor.score.tigres;p.carrerasRival=estadoMotor.score.rival;
         p.estadoJuego={inning:estadoMotor.inning,half:((estadoMotor.half==="baja")!==(estadoMotor.local==="Rival"))?"Tigres batea":"Rival batea",outs:estadoMotor.outs,balls:estadoMotor.balls,strikes:estadoMotor.strikes,bases:{first:estadoMotor.bases.first||"",second:estadoMotor.bases.second||"",third:estadoMotor.bases.third||""}};
       }
       const categoriaExcel=grupo==="Defensa"?"defensa":grupo==="Pitcheo"?"pitcheo":"ofensiva";const terreno=editorTerreno?.read()||{};const evento={id:nuevoId(),estadoMotor:p.estadoMotor?JSON.parse(JSON.stringify(p.estadoMotor)):null,estadoJuego:{...p.estadoJuego,bases:{...p.estadoJuego.bases}},area:categoriaExcel,posicionDefensiva:document.getElementById("posicionDefensivaAccion")?.value||"",x:terreno.batazo?.x??null,y:terreno.batazo?.y??null,batazo:terreno.batazo||null,ubicacionDefensiva:terreno.ubicacionDefensiva||null,recorridosCorredores:terreno.recorridosCorredores||[],codigoEventoExcel:window.TigresAnotacion?.codigoEvento(categoriaExcel,tipo)?.codigo||"",campoEstadisticoExcel:window.TigresAnotacion?.codigoEvento(categoriaExcel,tipo)?.campoExcel??null,columnaEstadisticaExcel:window.TigresAnotacion?.codigoEvento(categoriaExcel,tipo)?.columnaExcel??null,requiereDetalleExcel:window.TigresAnotacion?.codigoEvento(categoriaExcel,tipo)?.requiereDetalleExcel??true,jugadorId:esPitcheo?null:personaId,lanzadorId:esPitcheo?p.lanzadorActivoId:(tipo==="putout"?p.lanzadorActivoId:null),cantidad,multiplicar:true,tipoBatazo:batazo.tipoBatazo||"",dureza:batazo.dureza||"",direccion:batazo.direccion||"",codigoBatazo:batazo.codigoBatazo||"",codigoExcel:batazo.codigoExcel||"",posicionDestino:batazo.posicionDestino||"",colorBatazo:batazo.colorBatazo||"",batazos:batazo.batazos||[]};
       p.participantesTigres=p.participantesTigres||[];if(personaId&&!p.participantesTigres.includes(personaId))p.participantesTigres.push(personaId);
       p.eventos=p.eventos||[];p.eventos.push(evento);
-      if(tipo==="run_scored")p.carrerasTigres=(Number(p.carrerasTigres)||0)+cantidad;
-      if(tipo==="rival_run_scored")p.carrerasRival=(Number(p.carrerasRival)||0)+cantidad;
       if(guardarDatos()){cantidad=1;accionPendiente=null;pintar();}
     };
     c.querySelectorAll("[data-quitar]").forEach(b=>b.onclick=()=>{
