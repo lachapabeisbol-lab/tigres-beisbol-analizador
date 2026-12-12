@@ -52,7 +52,7 @@ function simularJugada(estado, jugada){
  mover(batter,"home",jugada.destinoBateador||d.batter);
  if(["single","double","triple","home_run"].includes(tipo))s.estadisticas.hits++;
  if(tipo==="error")s.estadisticas.errores++;
- 
+ s.outs=outsAntes+(Number(s.estadisticas.outs)||0)-outsStatsAntes;
  s.bases=despues;
  return {estado:s,rutas,antes,despues:{...despues},carreras: s.marcador[team]-(Number(estado?.marcador?.[team])||0),hits:s.estadisticas.hits-(Number(estado?.estadisticas?.hits)||0),errores:s.estadisticas.errores-(Number(estado?.estadisticas?.errores)||0)};
 }
