@@ -8,3 +8,4 @@ assert(src.includes("JSON.stringify(actual,null,2)"));
 assert(src.includes('localStorage.setItem(KEY'));
 assert(src.includes('TigresPartidoPortatil'));
 console.log("OK: módulo portátil contiene alineación, historial de cambios, jugadas y exportación JSON offline.");
+// Compilación de instaladores de prueba solicitada tras integrar el módulo.
