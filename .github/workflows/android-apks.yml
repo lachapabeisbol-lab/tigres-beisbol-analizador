@@ -1,4 +1,5 @@
 name: Build APKs Tigres
+# Panel nuevo de anotación GC: empaquetado de prueba en ambas aplicaciones.
 
 on:
   workflow_dispatch:
