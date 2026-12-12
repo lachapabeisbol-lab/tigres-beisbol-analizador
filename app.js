@@ -348,7 +348,7 @@ function mostrarAnotacion(c,partidoId) {
         estadoMotor.outs=p.estadoJuego.outs||0;
         estadoMotor.balls=p.estadoJuego.balls||0;estadoMotor.strikes=p.estadoJuego.strikes||0;
         estadoMotor.bases={first:p.estadoJuego.bases.first||null,second:p.estadoJuego.bases.second||null,third:p.estadoJuego.bases.third||null};
-        const tipos={single:"single",double:"double",triple:"triple",home_run:"home_run",walk:"walk",intentional_walk:"intentional_walk",hit_by_pitch:"hit_by_pitch",strikeout:"strikeout",out:"out",productive_out:"productive_out",sacrifice_fly:"sacrifice_fly",double_play:"double_play",triple_play:"triple_play",fielders_choice:"fielders_choice",baserunning_out:"baserunning_out",run_scored:"run_scored",rival_run_scored:"run_scored",fielding_error:"error"};
+        const tipos={single:"single",double:"double",triple:"triple",home_run:"home_run",walk:"walk",intentional_walk:"intentional_walk",hit_by_pitch:"hit_by_pitch",strikeout:"strikeout",out:"out",productive_out:"productive_out",sacrifice_fly:"sacrifice_fly",double_play:"double_play",triple_play:"triple_play",fielders_choice:"fielders_choice",baserunning_out:"baserunning_out",run_scored:"run_scored",rival_run_scored:"run_scored",fielding_error:"error",putout:"out",pitching_out:"out",pitch_strikeout:"strikeout"};
         if(tipos[tipo])estadoMotor=M.apply(estadoMotor,{kind:tipos[tipo],batter:persona?persona.nombre:"",description:tipo});
         if(estadoMotor.outs>=3)estadoMotor=M.nextHalf(estadoMotor);
         p.estadoMotor=estadoMotor;
