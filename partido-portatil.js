@@ -28,7 +28,8 @@ function simularJugada(estado, jugada){
   if(key){if(despues[key])throw Error("Dos corredores no pueden ocupar la misma base. Revisa los avances.");despues[key]=nombre;rutas.push({jugador:nombre,desde,hasta:key==="first"?"1B":key==="second"?"2B":"3B"});}
  };
  const tipo=jugada.tipo;
- if(tipo==="double_play"&&!antes.first&&!antes.second&&!antes.third)throw Error("No hay corredores para completar una doble matanza.");\n if(tipo==="triple_play"&&[antes.first,antes.second,antes.third].filter(Boolean).length<2)throw Error("Una triple matanza requiere al menos dos corredores en base.");
+ if(tipo==="double_play"&&!antes.first&&!antes.second&&!antes.third)throw Error("No hay corredores para completar una doble matanza.");
+ if(tipo==="triple_play"&&[antes.first,antes.second,antes.third].filter(Boolean).length<2)throw Error("Una triple matanza requiere al menos dos corredores en base.");
  const defaults={
   single:{third:"home",second:"3B",first:"2B",batter:"1B"},
   double:{third:"home",second:"home",first:"3B",batter:"2B"},
