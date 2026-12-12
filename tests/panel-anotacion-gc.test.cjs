@@ -1,0 +1,12 @@
+const fs=require("fs"),assert=require("assert");
+const html=fs.readFileSync("narrador/index.html","utf8");
+const css=fs.readFileSync("narrador/styles.css","utf8");
+const app=fs.readFileSync("app.js","utf8");
+assert(html.includes('id="panelRapido"')&&html.includes("gc-scoreboard"),"El Narrador debe montar el panel nuevo en vivo");
+assert(html.includes('id="partidoPortatilNarrador"'),"Debe conservar la ficha de alineación y cambios");
+assert(html.includes('id="gcEntrada"')&&html.includes('id="gcMitad"')&&html.includes('id="gcOuts"'),"Debe capturar entrada, mitad y outs");
+assert(html.includes('id="editorTerrenoNarrador"'),"Debe conservar el mapa de batazos");
+assert(!html.includes("<h2>2. Panel de anotación</h2>")&&!html.includes("<h2>3. Relato escrito e interpretación automática</h2>"),"No debe quedar el panel antiguo");
+assert(css.includes(".gc-scoreboard")&&css.includes(".gc-actions"),"Debe existir estilo móvil del panel nuevo");
+assert(app.includes('id="partidoPortatilAnalizador"')&&app.includes('ANOTACIÓN EN VIVO'),"El Analizador debe usar el nuevo panel y el editor de alineación");
+console.log("OK: panel GC de prueba en las dos APK, lineup, situación y mapas conservados.");
