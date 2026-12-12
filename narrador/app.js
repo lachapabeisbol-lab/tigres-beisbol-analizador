@@ -198,3 +198,4 @@ if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serv
 $("estadoConexion").textContent=navigator.onLine?"Interpretación automática local disponible; conexión actual detectada.":"Sin Internet: narración e interpretación automática disponibles en este dispositivo.";
 window.addEventListener("online",()=>{$("estadoConexion").textContent="Conexión disponible; la interpretación sigue funcionando localmente.";});window.addEventListener("offline",()=>{$("estadoConexion").textContent="Sin Internet: narración e interpretación automática disponibles.";});
 pintarPartido();actualizarJugadores();pintarInterpretacion();pintarJugadas();pintarMapas();
+window.TigresPartidoPortatil?.mount($("partidoPortatilNarrador"),"narrador");
