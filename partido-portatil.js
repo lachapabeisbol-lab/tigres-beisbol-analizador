@@ -43,7 +43,9 @@ function simularJugada(estado, jugada){
   sacrifice_fly:{third:"home",second:"hold",first:"hold",batter:"out"},
   productive_out:{third:"home",second:"hold",first:"hold",batter:"out"}
  };
- const d={...(defaults[tipo]||defaults.out)};\n if(tipo==="walk"||tipo==="hit_by_pitch"){d.third=antes.third?"home":"hold";d.second=antes.second?(antes.third?"3B":"hold"):"hold";d.first=antes.first?"2B":"hold";}\n if(tipo==="double_play"){d.batter="out";if(antes.first)d.first="out";else if(antes.second)d.second="out";else if(antes.third)d.third="out";}
+ const d={...(defaults[tipo]||defaults.out)};
+ if(tipo==="walk"||tipo==="hit_by_pitch"){d.third=antes.third?"home":"hold";d.second=antes.second?(antes.third?"3B":"hold"):"hold";d.first=antes.first?"2B":"hold";}
+ if(tipo==="double_play"){d.batter="out";if(antes.first)d.first="out";else if(antes.second)d.second="out";else if(antes.third)d.third="out";}
  if(tipo==="triple_play"){d.batter="out";if(antes.first)d.first="out";if(antes.second)d.second="out";if(antes.third)d.third="out";}
  for(const key of ["third","second","first"])mover(antes[key],key,destinos[key]||d[key]);
  const batter=jugada.bateador||"Bateador";
