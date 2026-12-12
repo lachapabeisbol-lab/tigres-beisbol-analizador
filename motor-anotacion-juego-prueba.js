@@ -1,0 +1,64 @@
+(function(root){
+"use strict";
+const clone=x=>JSON.parse(JSON.stringify(x));
+const BASES=["first","second","third"];
+const LABEL={first:"1B",second:"2B",third:"3B"};
+const DEST={single:"1B",double:"2B",triple:"3B",hr:"home",walk:"1B",hbp:"1B",error:"1B",out:"out",k:"out",sf:"out",fc:"1B",dp:"out",other:"1B"};
+function suggest(kind,bases){
+ const b=bases||{};
+ const full=!!(b.first&&b.second&&b.third);
+ const m={
+ single:{third:"home",second:"3B",first:"2B"},
+ double:{third:"home",second:"home",first:"3B"},
+ triple:{third:"home",second:"home",first:"home"},
+ hr:{third:"home",second:"home",first:"home"},
+ walk:{third:full?"home":"hold",second:b.first&&b.second?(b.third?"home":"3B"):"hold",first:b.first?"2B":"hold"},
+ hbp:{third:full?"home":"hold",second:b.first&&b.second?(b.third?"home":"3B"):"hold",first:b.first?"2B":"hold"},
+ error:{third:"home",second:"3B",first:"2B"},
+ out:{third:"hold",second:"hold",first:"hold"},
+ k:{third:"hold",second:"hold",first:"hold"},
+ sf:{third:"home",second:"hold",first:"hold"},
+ fc:{third:"hold",second:"hold",first:"out"},
+ dp:{third:"hold",second:"hold",first:"out"}
+ };
+ return m[kind]||{third:"hold",second:"hold",first:"hold"};
+}
+function resolve(state,play){
+ const s=clone(state),before=clone(state),kind=play.kind||"other",runs=[],outs=[],routes=[],next={first:null,second:null,third:null};
+ if(Number(s.outs)>=3)throw Error("La entrada ya tiene tres outs.");
+ const decisions=play.runnerDestinations||{},defaults=suggest(kind,s.bases);
+ function move(name,from,to){
+  if(!name)return;
+  const dest=to||"hold";
+  if(dest==="home"){runs.push(name);routes.push({nombre:name,de:LABEL[from]||"Home",a:"Home"});return;}
+  if(dest==="out"){outs.push(name);routes.push({nombre:name,de:LABEL[from]||"Home",a:"Out"});return;}
+  const key=dest==="hold"?from:({"1B":"first","2B":"second","3B":"third"})[dest];
+  if(!key)throw Error("Destino no válido para "+name);
+  if(next[key])throw Error("Dos corredores quedarían en "+LABEL[key]+". Corrige los avances.");
+  next[key]=name;routes.push({nombre:name,de:LABEL[from]||"Home",a:LABEL[key]});
+ }
+ BASES.slice().reverse().forEach(base=>{
+  const name=s.bases?.[base],chosen=decisions[base];
+  move(name,base,chosen&&chosen!=="auto"?chosen:defaults[base]||"hold");
+ });
+ const batterDest=play.batterDestination||DEST[kind]||"1B";
+ move(play.batter,"home",batterDest);
+ s.bases=next;
+ s.outs=Math.min(3,Number(s.outs||0)+outs.length);
+ if(["out","k","sf"].includes(kind))s.outs=Math.min(3,s.outs+1);
+ if(kind==="dp")s.outs=Math.min(3,s.outs+1);
+ if(kind==="triple_play")s.outs=Math.min(3,s.outs+3);
+ const scoringTeam=play.team==="Rival"?"Rival":"Tigres";
+ s.marcador=s.marcador||{Tigres:0,Rival:0};
+ s.marcador[scoringTeam]=(Number(s.marcador[scoringTeam])||0)+runs.length;
+ const record={entrada:s.inning,mitad:s.mitad,equipo:scoringTeam,bateador:play.batter||"",orden:play.order||null,resultado:kind,descripcion:play.description||"",carreras:runs.length,outs:outs.length+((["out","k","sf"].includes(kind)||kind==="dp")?1:0),rutas,puntoBatazo:play.puntoBatazo||null,zona:play.zone||"",contacto:play.contact||"",dureza:play.hardness||"",antes:clone(before.bases||{}),despues:clone(s.bases),corredoresQueAnotan:runs,corredoresOut:outs};
+ s.jugadas=(s.jugadas||[]).concat([record]);
+ s.undo=(s.undo||[]).concat([{snapshot:before}]);
+ s.conteo={b:0,s:0};
+ if(s.outs>=3){s.outs=0;s.bases={first:null,second:null,third:null};s.mitad=s.mitad==="alta"?"baja":"alta";if(s.mitad==="alta")s.inning=(Number(s.inning)||1)+1;}
+ return {state:s,record};
+}
+function undo(state){const s=clone(state);const last=(s.undo||[]).pop();if(!last)return s;const restored=clone(last.snapshot);restored.undo=s.undo;return restored;}
+function setRunner(state,base,name){if(!BASES.includes(base))throw Error("Base inválida");const s=clone(state);s.bases[base]=name||null;return s;}
+root.TigresAnotacionJuegoPrueba={resolve,suggest,undo,setRunner};
+})(typeof window!=="undefined"?window:globalThis);
