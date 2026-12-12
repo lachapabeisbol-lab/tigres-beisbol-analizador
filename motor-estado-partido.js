@@ -25,8 +25,8 @@ function apply(state,play){
  if(s.outs>=3){s.outs=3;s.bases={first:null,second:null,third:null};}
  return s;
 }
-function nextHalf(state){const s=clone(state);if(s.half==="alta")s.half="baja";else{s.half="alta";s.inning+=1;}s.outs=0;s.balls=0;s.strikes=0;s.bases={first:null,second:null,third:null};ensure(s,team(s));return s;}
-function undo(state){const s=clone(state);const last=s.undo.pop();if(!last)return s;const restored=last.before;restored.plays=(s.plays||[]).slice(0,-1);restored.undo=s.undo;return restored;}
+function nextHalf(state){const s=clone(state);s.undo.push({before:clone({...s,undo:[]}),label:"cambio de mitad"});if(s.half==="alta")s.half="baja";else{s.half="alta";s.inning+=1;}s.outs=0;s.balls=0;s.strikes=0;s.bases={first:null,second:null,third:null};ensure(s,team(s));return s;}
+function undo(state){const s=clone(state);const last=s.undo.pop();if(!last)return s;const restored=last.before;restored.undo=s.undo;return restored;}
 function setRunner(state,base,name){if(!["first","second","third"].includes(base))throw new Error("Base inválida");const s=clone(state);s.bases[base]=name?String(name):null;return s;}
 function setCount(state,balls,strikes){const s=clone(state);s.balls=Math.max(0,Math.min(3,Number(balls)||0));s.strikes=Math.max(0,Math.min(2,Number(strikes)||0));return s;}
 root.TigresEstadoPartido={fresh,apply,nextHalf,undo,setRunner,setCount,team};
