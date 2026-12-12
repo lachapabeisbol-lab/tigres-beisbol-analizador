@@ -50,7 +50,7 @@ function resolve(state,play){
  s.marcador=s.marcador||{Tigres:0,Rival:0};
  s.marcador[scoringTeam]=(Number(s.marcador[scoringTeam])||0)+runs.length;
  s.lineScore=s.lineScore||{Tigres:{},Rival:{}};s.lineScore[scoringTeam]=s.lineScore[scoringTeam]||{};const inningKey=String(Number(s.inning)||1);s.lineScore[scoringTeam][inningKey]=s.lineScore[scoringTeam][inningKey]||{alta:0,baja:0};const halfKey=scoringTeam==="Tigres"?"baja":"alta";s.lineScore[scoringTeam][inningKey][halfKey]=(Number(s.lineScore[scoringTeam][inningKey][halfKey])||0)+runs.length;s.validacionDT={validado:false,fecha:null};
- const record={entrada:s.inning,mitad:s.mitad,equipo:scoringTeam,bateador:play.batter||"",orden:play.order||null,resultado:kind,descripcion:play.description||"",carreras:runs.length,outs:outs.length,rutas:routes,puntoBatazo:play.puntoBatazo||null,zona:play.zone||"",contacto:play.contact||"",dureza:play.hardness||"",antes:clone(before.bases||{}),despues:clone(s.bases),corredoresQueAnotan:runs,corredoresOut:outs};
+ const record={entrada:s.inning,mitad:s.mitad,equipo:scoringTeam,bateador:play.batter||"",orden:play.order||null,resultado:kind,descripcion:play.description||"",carreras:runs.length,outs:outs.length,rutas:routes,puntoBatazo:play.puntoBatazo||null,zona:play.zone||"",contacto:play.contact||"",dureza:play.hardness||"",defensor:play.fielder||"",modoIdentificacionDefensor:play.fielderMode||"numero",antes:clone(before.bases||{}),despues:clone(s.bases),corredoresQueAnotan:runs,corredoresOut:outs};
  s.jugadas=(s.jugadas||[]).concat([record]);
  s.undo=(s.undo||[]).concat([{snapshot:before}]);
  s.conteo={b:0,s:0};
