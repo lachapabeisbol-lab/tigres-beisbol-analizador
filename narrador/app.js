@@ -203,6 +203,27 @@ let cantidadRapida=1;
 let editorTerrenoNarrador=window.TigresTerreno?.mount($("editorTerrenoNarrador"))||null;
 $("cantidadMenosNarrador").onclick=()=>{$("cantidadNarrador").textContent=cantidadRapida=Math.max(1,cantidadRapida-1);};
 $("cantidadMasNarrador").onclick=()=>{$("cantidadNarrador").textContent=cantidadRapida=Math.min(99,cantidadRapida+1);};
+function actualizarEstadoMotorGC(accion,jugador){
+ if(!paquete?.partido||!window.TigresEstadoPartido)return;
+ const M=window.TigresEstadoPartido, local=paquete.partido.local||"Tigres";
+ let s=paquete.partido.estadoMotor||M.fresh(local);
+ s.local=local;
+ s.inning=Math.max(1,Number($("gcEntrada")?.value)||s.inning||1);
+ s.half=$("gcMitad")?.value||s.half||"alta";
+ s.outs=Math.max(0,Math.min(3,Number($("gcOuts")?.value)||0));
+ s=M.setCount(s,Number($("bolasRapido")?.value)||0,Number($("strikesRapido")?.value)||0);
+ const tipos={single:"single",double:"double",triple:"triple",home_run:"home_run",walk:"walk",intentional_walk:"intentional_walk",hit_by_pitch:"hit_by_pitch",strikeout:"strikeout",out:"out",productive_out:"productive_out",sacrifice_fly:"sacrifice_fly",double_play:"double_play",triple_play:"triple_play",fielders_choice:"fielders_choice",baserunning_out:"baserunning_out",run_scored:"run_scored",fielding_error:"error"};
+ const kind=tipos[accion];
+ if(kind)s=M.apply(s,{kind,batter:jugador,description:accion});
+ paquete.partido.estadoMotor=s;
+ if($("gcEntrada"))$("gcEntrada").value=String(s.inning);
+ if($("gcMitad"))$("gcMitad").value=s.half;
+ if($("gcOuts"))$("gcOuts").value=String(Math.min(2,s.outs));
+ if($("gcMarcadorTigres"))$("gcMarcadorTigres").textContent=String(s.score.tigres);
+ if($("gcMarcadorRival"))$("gcMarcadorRival").textContent=String(s.score.rival);
+ document.querySelectorAll("#panelRapido [data-base]").forEach(el=>{const k=({"1":"first","2":"second","3":"third"})[el.dataset.base];const runner=s.bases[k];el.textContent=el.dataset.base+"B"+(runner?" · "+runner:"");el.classList.toggle("ocupada",!!runner);});
+ guardar();
+}
 function guardarAnotacionRapida(){
  if(!paquete){alert("Importa o crea primero la ficha del partido.");return;}
  const accion=$("accionRapida").value, jugador=$("jugadorRapido").value.trim(), ci=$("impulsorRapido").value.trim(), ca=$("anotadorRapido").value.trim();
@@ -216,6 +237,7 @@ function guardarAnotacionRapida(){
  const categoriaExcel=["putout","assist","fielding_error","error_mental","interference","double_play","triple_play","baserunning_out"].includes(accion)?"defensa":["pitching_out","scoreless_inning","pitch_strikeout","pitch_hit","pitch_double","pitch_triple","pitch_home_run","pitch_walk","intentional_walk_allowed","earned_run_allowed","unearned_run_allowed","pitch_win","pitch_loss"].includes(accion)?"pitcheo":"ofensiva";const gcSituacion={entrada:Number($("gcEntrada")?.value||1),mitad:$("gcMitad")?.value||"alta",outs:Number($("gcOuts")?.value||0)};const propuesta={entrada:gcSituacion.entrada,mitad:gcSituacion.mitad,outsAntes:gcSituacion.outs,tipo:accion,codigoEventoExcel:window.TigresAnotacion?.codigoEvento(categoriaExcel,accion)?.codigo||"",campoEstadisticoExcel:window.TigresAnotacion?.codigoEvento(categoriaExcel,accion)?.campoExcel??null,columnaEstadisticaExcel:window.TigresAnotacion?.codigoEvento(categoriaExcel,accion)?.columnaExcel??null,requiereDetalleExcel:window.TigresAnotacion?.codigoEvento(categoriaExcel,accion)?.requiereDetalleExcel??true,jugadorNombre:jugador,resultado:nombres[accion]||accion,codigoBatazo:datosBatazo.codigoBatazo||"",codigoExcel:datosBatazo.codigoExcel||"",tipoBatazo:datosBatazo.tipoBatazo||"",dureza:datosBatazo.dureza||"",direccion:datosBatazo.direccion||"",posicionDestino:datosBatazo.posicionDestino||"",posicionDefensiva:$("posicionDefensivaRapido")?.value||"",x:editorTerrenoNarrador?.read().batazo?.x??null,y:editorTerrenoNarrador?.read().batazo?.y??null,batazo:editorTerrenoNarrador?.read().batazo||null,ubicacionDefensiva:editorTerrenoNarrador?.read().ubicacionDefensiva||null,recorridosCorredores:editorTerrenoNarrador?.read().recorridosCorredores||[],colorBatazo:datosBatazo.colorBatazo||"",batazos:datosBatazo.batazos||[],carrerasImpulsadas:esCI?cantidadRapida:0,carrerasAnotadas:esCA?cantidadRapida:0,impulsorNombre:esCI?ci:"",anotadores:esCA?Array(cantidadRapida).fill(ca):[],anotaJugador:esCA&&normalizar(ca)===normalizar(jugador),cantidad:cantidadRapida,bolas,strikes,lanzamientos,exencionPrimerLanzamiento:false,observaciones:"Anotación rápida guardada como borrador; pendiente de validación del DT.",metodo:"panel-gc-prueba",situacion:gcSituacion};
   const relato="Anotación rápida: "+nombres[accion]+". Jugador: "+jugador+(esCI?". CI impulsada por: "+ci:"")+(esCA?". CA anotada por: "+ca:"");
  jugadas.push({id:"nar-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),partidoId:paquete.partido.id,area:["putout","assist","fielding_error","error_mental","interference","double_play","triple_play","baserunning_out"].includes(accion)?"defensiva":["pitching_out","scoreless_inning","pitch_strikeout","pitch_hit","pitch_double","pitch_triple","pitch_home_run","pitch_walk","intentional_walk_allowed","earned_run_allowed","unearned_run_allowed","rival_run_scored","pitch_win","pitch_loss"].includes(accion)?"pitcheo":"ofensiva",jugadorNombre:jugador,zona:"",narrador:$("narrador").value.trim(),relatoOriginal:relato,propuesta,estado:"pendiente",creado:new Date().toISOString()});
+ actualizarEstadoMotorGC(accion,jugador);
  guardar();pintarJugadas();pintarMapas();cantidadRapida=1;$("cantidadNarrador").textContent="1";$("jugadorRapido").value="";$("impulsorRapido").value="";$("anotadorRapido").value="";if($("codigoBatazoRapido"))$("codigoBatazoRapido").value="";if($("posicionDefensivaRapido"))$("posicionDefensivaRapido").value="";editorTerrenoNarrador?.clear();
 }
 $("guardarRapido").onclick=guardarAnotacionRapida;
