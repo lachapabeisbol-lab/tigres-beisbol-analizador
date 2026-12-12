@@ -7,7 +7,7 @@ const read=()=>{try{const x=JSON.parse(localStorage.getItem(KEY)||"[]");return A
 const write=x=>localStorage.setItem(KEY,JSON.stringify(x));
 const id=()=>"rp-"+Date.now()+"-"+Math.random().toString(36).slice(2,7);
 
-/* Motor de resolución de jugadas del panel completo. Cada corredor tiene una
+/* PANEL ANOTACIÓN COMPLETA · PRUEBA 464. Motor de resolución de jugadas.\n   Motor de resolución de jugadas del panel completo. Cada corredor tiene una
    decisión explícita; los recorridos y el marcador se derivan del resultado. */
 function simularJugada(estado, jugada){
  const s=JSON.parse(JSON.stringify(estado||{}));
@@ -27,7 +27,7 @@ function simularJugada(estado, jugada){
   const key=({"1B":"first","2B":"second","3B":"third","first":"first","second":"second","third":"third","hold":desde})[destino];
   if(key){if(despues[key])throw Error("Dos corredores no pueden ocupar la misma base. Revisa los avances.");despues[key]=nombre;rutas.push({jugador:nombre,desde,hasta:key==="first"?"1B":key==="second"?"2B":"3B"});}
  };
- const tipo=jugada.tipo;
+ const tipo=jugada.tipo;\n if(tipo==="double_play"&&!antes.first&&!antes.second&&!antes.third)throw Error("No hay corredores para completar una doble matanza.");\n if(tipo==="triple_play"&&[antes.first,antes.second,antes.third].filter(Boolean).length<2)throw Error("Una triple matanza requiere al menos dos corredores en base.");
  const defaults={
   single:{third:"home",second:"3B",first:"2B",batter:"1B"},
   double:{third:"home",second:"home",first:"3B",batter:"2B"},
@@ -96,7 +96,7 @@ function mount(root,modo){
    let sim;try{sim=simularJugada(st,{tipo:$("#rpLiveType").value,bateador:batter,equipoBateador:$("#rpEquipo").value,corredores,destinoBateador:$("#rpBatterDest").value});}catch(err){alert(err.message);return;}
    const terreno=playField?.read()||{};
    actual.estadoJuego=sim.estado;actual.marcador={...sim.estado.marcador};actual.terrenoActivo={};
-   const evento={id:id(),panelCompleto:true,entrada:st.inning,mitad:st.half,equipoBateador:$("#rpEquipo").value,bateador:batter,orden:Number($("#rpTurno").value),tipo:$("#rpLiveType").value,carreras:sim.carreras,hits:sim.hits,errores:sim.errores,recorridos:sim.rutas,basesAntes:sim.antes,basesDespues:sim.despues,marcador:{...sim.estado.marcador},batazo:terreno.batazo||null,ubicacionDefensiva:terreno.ubicacionDefensiva||null,recorridosCorredores:sim.rutas,terrenoRecorridos:terreno.recorridosCorredores||[],creado:new Date().toISOString()};
+   const evento={id:id(),panelCompleto:true,entrada:st.inning,mitad:st.half,equipoBateador:$("#rpEquipo").value,bateador:batter,orden:Number($("#rpTurno").value),tipo:$("#rpLiveType").value,carreras:sim.carreras,hits:sim.hits,errores:sim.errores,recorridos:sim.rutas,basesAntes:sim.antes,basesDespues:sim.despues,marcador:{...sim.estado.marcador},batazo:terreno.batazo||null,ubicacionDefensiva:terreno.ubicacionDefensiva||null,recorridosCorredores:sim.rutas.map(r=>({jugador:r.jugador,desde:({home:"home",first:"1",second:"2",third:"3"})[r.desde]||r.desde,hasta:({home:"home","1B":"1","2B":"2","3B":"3",out:"out"})[r.hasta]||r.hasta})),terrenoRecorridos:terreno.recorridosCorredores||[],creado:new Date().toISOString()};
    actual.jugadas.push(evento);
    const lineup=getLineup(),idx=lineup.findIndex(x=>Number(x.orden)===Number($("#rpTurno").value));actual.turnoBateo=lineup[(idx+1)%lineup.length]?.orden||1;
    if(sim.estado.outs>=3){sim.estado.outs=0;sim.estado.bases={first:null,second:null,third:null};sim.estado.half=sim.estado.half==="alta"?"baja":"alta";if(sim.estado.half==="alta")sim.estado.inning++;}
