@@ -1,6 +1,6 @@
 (function(){
 "use strict";
-const KEY="tigres_panel_anotacion_nuevo_prueba_v1";
+const KEY="tigres_panel_anotacion_nuevo_prueba_v1"+(location.pathname.includes("/narrador/")?"_narrador":"_analizador");
 const POS=["P","C","1B","2B","3B","SS","LF","CF","RF","BD","BA"];
 const $=(r,s)=>r.querySelector(s), esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fresh=()=>({rival:"",local:"Tigres",fecha:new Date().toISOString().slice(0,10),entradas:9,usaBD:true,orden:9,alineacion:Array.from({length:9},(_,i)=>({orden:i+1,nombre:"",posicion:["CF","SS","LF","1B","3B","RF","2B","C","BD"][i]})),turno:1,inning:1,mitad:"alta",outs:0,conteo:{b:0,s:0},bases:{first:null,second:null,third:null},marcador:{Tigres:0,Rival:0},jugadas:[],cambios:[]});
@@ -32,8 +32,15 @@ function mount(root){
  $("#tg-batter").onchange=e=>{state.turno=Number(e.target.value);render()};
  $("#tg-half").onchange=e=>state.mitad=e.target.value;$("#tg-inning").onchange=e=>state.inning=Number(e.target.value)||1;$("#tg-outs").onchange=e=>state.outs=Number(e.target.value)||0;
  $("#tg-confirm-play").onclick=()=>{const type=$("#tg-result").value,batter=state.alineacion.find(p=>p.orden===Number($("#tg-batter").value));if(!batter?.nombre){$("#tg-feedback").textContent="Completa y guarda la alineación antes de anotar.";return;}const before=JSON.parse(JSON.stringify(state));const after={first:null,second:null,third:null},rutas=[];let runs=0,outs=0;const dest={};root.querySelectorAll("[data-runner]").forEach(e=>dest[e.dataset.runner]=e.value);const place=(name,from,to)=>{if(!name)return;if(to==="home"){runs++;rutas.push({nombre:name,de:from,a:"Home"});return}if(to==="out"){outs++;rutas.push({nombre:name,de:from,a:"Out"});return}const k=({ "1B":"first","2B":"second","3B":"third",hold:from})[to];if(k){if(after[k])throw Error("Dos corredores quedarían en la misma base.");after[k]=name;rutas.push({nombre:name,de:from,a:to==="hold"?({first:"1B",second:"2B",third:"3B"}[from]):to});}};
- try{["third","second","first"].forEach(k=>place(state.bases[k],k,dest[k]&&dest[k]!=="auto"?dest[k]:suggested(type,k)));const batterDest=({single:"1B",double:"2B",triple:"3B",hr:"home",walk:"1B",hbp:"1B",error:"1B",out:"out",k:"out",sf:"out",fc:"1B",dp:"out"})[type]||"1B";place(batter.nombre,"home",batterDest);if(["out","k","sf","dp"].includes(type))outs+=1;const team=$("#tg-batting-team").value;state.marcador[team]+=runs;state.bases=after;state.outs+=outs;if(state.outs>=3){state.outs=0;state.bases={first:null,second:null,third:null};state.mitad=state.mitad==="alta"?"baja":"alta";if(state.mitad==="alta")state.inning++}const j={entrada:before.inning,mitad:before.mitad,equipo:team,bateador:batter.nombre,orden:batter.orden,resultado:type,descripcion:$("#tg-description").value.trim(),carreras:runs,outs,rutas,puntoBatazo:state.puntoBatazo||null,zona:$("#tg-zone").value,contacto:$("#tg-contact").value,dureza:$("#tg-hardness").value,antes:before.bases,despues:state.bases};state.jugadas.push(j);state.turno=state.turno%state.orden+1;state.conteo={b:0,s:0};persist();render();$("#tg-feedback").textContent="Jugada guardada. Revisa los avances y el marcador antes de continuar.";}catch(err){$("#tg-feedback").textContent=err.message;}};
- $("#tg-undo").onclick=()=>{const j=state.jugadas.pop();if(!j)return;state.marcador[j.equipo]=Math.max(0,state.marcador[j.equipo]-j.carreras);state.bases=j.antes;state.inning=j.entrada;state.mitad=j.mitad;state.outs=Math.max(0,state.outs-j.outs);state.turno=j.orden;persist();render();};
+ try{
+ const decisions={};root.querySelectorAll("[data-runner]").forEach(e=>{if(e.value!=="auto")decisions[e.dataset.runner]=e.value;});
+ const engine=window.TigresAnotacionJuegoPrueba;
+ if(!engine)throw Error("No está cargado el motor de jugadas.");
+ const result=engine.resolve(state,{kind:type,batter:batter.nombre,order:batter.orden,team:$("#tg-batting-team").value,description:$("#tg-description").value.trim(),runnerDestinations:decisions,puntoBatazo:state.puntoBatazo||null,zone:$("#tg-zone").value,contact:$("#tg-contact").value,hardness:$("#tg-hardness").value});
+ state=result.state;state.turno=state.turno%state.orden+1;persist();render();
+ $("#tg-feedback").textContent="Jugada registrada por el motor. Carreras: "+result.record.carreras+" · Outs: "+result.record.outs+". Revisa la situación antes de continuar.";
+catch(err){$("#tg-feedback").textContent=err.message;}};
+ $("#tg-undo").onclick=()=>{if(!state.jugadas.length)return;state=window.TigresAnotacionJuegoPrueba.undo(state);persist();render();};
  $("#tg-field").onclick=e=>{const r=e.currentTarget.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*320,y=(e.clientY-r.top)/r.height*260;state.puntoBatazo={x:Math.round(x),y:Math.round(y)};$("#tg-ball-dot").setAttribute("cx",x);$("#tg-ball-dot").setAttribute("cy",y);$("#tg-field-point").textContent="Punto del batazo: "+Math.round(x)+", "+Math.round(y);persist()};
  $("#tg-export").onclick=()=>{const blob=new Blob([JSON.stringify({formato:"tigres-anotacion-prueba-v1",partido:state},null,2)],{type:"application/json"}),u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="Tigres-"+(state.rival||"Rival")+"-"+state.fecha+"-Prueba.json";a.click();URL.revokeObjectURL(u)};
  $("#tg-reset").onclick=()=>{if(!confirm("¿Crear un partido nuevo en este panel de prueba? El historial anterior se reemplazará solo en este espacio de prueba."))return;state=fresh();persist();render()};
@@ -42,5 +49,5 @@ function mount(root){
 function auto(){["partidoPortatilAnalizador","partidoPortatilNarrador"].forEach(id=>{const r=document.getElementById(id);if(r)mount(r)})}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",auto);else auto();
 new MutationObserver(auto).observe(document.documentElement,{childList:true,subtree:true});
-window.TigresPanelAnotacionNuevo={mount};
+window.TigresPanelAnotacionNuevo={mount,read:()=>JSON.parse(JSON.stringify(state)),load:(data)=>{if(!data||!Array.isArray(data.jugadas))throw Error("Archivo de anotación no válido");state=JSON.parse(JSON.stringify(data));persist();return state;}};
 })();
