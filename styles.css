@@ -480,3 +480,19 @@ body {
 #contenido .gc-save{width:100%;min-height:60px;font-size:18px;font-weight:900}
 #contenido .contador-cantidad{display:grid;grid-template-columns:1fr 56px 56px 56px;align-items:center;gap:8px}
 @media(max-width:420px){#contenido .gc-actions{grid-template-columns:repeat(2,minmax(0,1fr))}#contenido .contador-cantidad{grid-template-columns:1fr 48px 48px 48px}}
+
+
+/* Alineación, cambios y hoja de juego: rejilla adaptable para teléfonos pequeños. */
+#partidoPortatilAnalizador,#partidoPortatilNarrador{min-width:0;max-width:100%;overflow:hidden}
+#partidoPortatilAnalizador input,#partidoPortatilAnalizador select,
+#partidoPortatilNarrador input,#partidoPortatilNarrador select{width:100%;min-width:0;max-width:100%;box-sizing:border-box;font-size:16px}
+#partidoPortatilAnalizador button,#partidoPortatilNarrador button{min-height:44px;white-space:normal;overflow-wrap:anywhere}
+#partidoPortatilAnalizador [style*="grid-template-columns:42px 1fr"],
+#partidoPortatilNarrador [style*="grid-template-columns:42px 1fr"]{grid-template-columns:34px minmax(0,1fr) minmax(92px,.8fr)!important;gap:5px!important}
+#partidoPortatilAnalizador [style*="grid-template-columns:repeat(auto-fit"],
+#partidoPortatilNarrador [style*="grid-template-columns:repeat(auto-fit"]{grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr))!important}
+@media(max-width:380px){
+ #partidoPortatilAnalizador [style*="grid-template-columns:42px 1fr"],
+ #partidoPortatilNarrador [style*="grid-template-columns:42px 1fr"]{grid-template-columns:28px minmax(0,1fr) minmax(84px,.75fr)!important}
+ #partidoPortatilAnalizador,#partidoPortatilNarrador{padding:10px!important}
+}
