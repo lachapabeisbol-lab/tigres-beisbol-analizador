@@ -38,4 +38,9 @@ s={...base(),bases:{first:null,second:null,third:null}};
 r=E.resolve(s,{kind:"single",batter:"D",team:"Rival",fielderMode:"nombre",fieldingActions:[{defensor:"Juan",modo:"nombre",rol:"assist"}]});
 assert.equal(r.record.intervencionesDefensivas[0].defensor,"Juan","debe admitir identificación por nombre");
 
-console.log("Motor de anotación: boleto forzado, doble, jonrón, doble play, triple play, deshacer y colisiones OK, intervenciones múltiples, error y nombres OK.");
+
+assert.throws(()=>E.resolve({...base(),bases:{first:null,second:null,third:null}},{kind:"out",batter:"D",fieldingActions:[{defensor:"10",modo:"numero",rol:"putout"}]}),/del 1 al 9/,"no debe aceptar posiciones inexistentes");
+assert.throws(()=>E.resolve({...base(),bases:{first:null,second:null,third:null}},{kind:"out",batter:"D",fieldingActions:[{defensor:"",modo:"nombre",rol:"assist"}]}),/Falta identificar/,"no debe aceptar defensor vacío");
+assert.throws(()=>E.resolve({...base(),bases:{first:null,second:null,third:null}},{kind:"out",batter:"D",fieldingActions:[{defensor:"6",modo:"numero",rol:"unknown"}]}),/Selecciona asistencia/,"no debe aceptar funciones desconocidas");
+
+console.log("Motor de anotación: boleto forzado, doble, jonrón, doble play, triple play, deshacer y colisiones OK, intervenciones múltiples, error y nombres y validación de entradas incorrectas OK.");
