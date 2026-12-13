@@ -427,3 +427,18 @@ body {
 .interpretacion-local label{display:grid;gap:7px;color:var(--dorado)}
 .interpretacion-local textarea{width:100%;min-height:76px;padding:10px;border:1px solid #666;border-radius:7px;background:#101010;color:#fff;font:inherit}
 .interpretacion-local #resultadoInterpretacion{margin-top:10px;padding:9px;background:#202020;border-radius:7px}
+
+/* Conexión segura con Torneos+ — rama de prueba */
+.torneos-sync-dialog{width:min(92vw,460px);padding:0;border:1px solid #d9a441;background:#17191e;color:#f5f3ed;border-radius:8px}
+.torneos-sync-dialog::backdrop{background:#000b;backdrop-filter:blur(3px)}
+.torneos-sync-box{padding:24px;display:grid;gap:12px}
+.torneos-sync-box h3{margin:0;color:#d9a441}
+.torneos-sync-box p{font-size:13px;line-height:1.6;color:#bbb}
+.torneos-sync-box label{display:grid;gap:6px;font-size:12px}
+.torneos-sync-box input{padding:12px;background:#24262c;color:#fff;border:1px solid #555;border-radius:4px}
+.torneos-sync-box button{padding:12px;background:#d9a441;color:#17130c;border:1px solid #d9a441;font-weight:800;border-radius:4px}
+.torneos-sync-box .torneos-sync-cancel{background:transparent;color:#eee;border-color:#555}
+#torneosSyncStatus{font-size:12px;line-height:1.5}
+#torneosSyncStatus[data-kind=success]{color:#6fbd83}
+#torneosSyncStatus[data-kind=error]{color:#ef9b9b}
+#torneosSyncStatus[data-kind=pending]{color:#d9a441}
