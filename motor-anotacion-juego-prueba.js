@@ -50,7 +50,16 @@ function resolve(state,play){
  s.marcador=s.marcador||{Tigres:0,Rival:0};
  s.marcador[scoringTeam]=(Number(s.marcador[scoringTeam])||0)+runs.length;
  s.lineScore=s.lineScore||{Tigres:{},Rival:{}};s.lineScore[scoringTeam]=s.lineScore[scoringTeam]||{};const inningKey=String(Number(s.inning)||1);s.lineScore[scoringTeam][inningKey]=s.lineScore[scoringTeam][inningKey]||{alta:0,baja:0};const halfKey=scoringTeam==="Tigres"?"baja":"alta";s.lineScore[scoringTeam][inningKey][halfKey]=(Number(s.lineScore[scoringTeam][inningKey][halfKey])||0)+runs.length;s.validacionDT={validado:false,fecha:null};
- const fieldingActions=(play.fieldingActions||[]).map(a=>({defensor:String(a.defensor||""),modo:a.modo||play.fielderMode||"numero",rol:a.rol})).filter(a=>a.defensor&&["assist","putout","error"].includes(a.rol));
+ const rawFielding=play.fieldingActions||[];
+ if(!Array.isArray(rawFielding))throw Error("Las intervenciones defensivas deben enviarse como una lista.");
+ const fieldingActions=rawFielding.map((a,i)=>{
+  const defensor=String(a.defensor||"").trim(),modo=a.modo||play.fielderMode||"numero",rol=a.rol;
+  if(modo!=="numero"&&modo!=="nombre")throw Error("Identificación no válida en la intervención defensiva "+(i+1)+".");
+  if(!defensor)throw Error("Falta identificar al defensor en la intervención "+(i+1)+".");
+  if(modo==="numero"&&!/^[1-9]$/.test(defensor))throw Error("La posición defensiva debe ser un número del 1 al 9.");
+  if(!["assist","putout","error"].includes(rol))throw Error("Selecciona asistencia, out realizado o error en la intervención "+(i+1)+".");
+  return {defensor,modo,rol};
+ });
  const record={intervencionesDefensivas:fieldingActions,entrada:s.inning,mitad:s.mitad,equipo:scoringTeam,bateador:play.batter||"",orden:play.order||null,resultado:kind,descripcion:play.description||"",carreras:runs.length,outs:outs.length,rutas:routes,puntoBatazo:play.puntoBatazo||null,zona:play.zone||"",contacto:play.contact||"",dureza:play.hardness||"",defensor:play.fielder||"",modoIdentificacionDefensor:play.fielderMode||"numero",posicionDefensiva:play.fielderMode==="numero"?String(play.fielder||""):"",antes:clone(before.bases||{}),despues:clone(s.bases),corredoresQueAnotan:runs,corredoresOut:outs};
  s.jugadas=(s.jugadas||[]).concat([record]);
  s.undo=(s.undo||[]).concat([{snapshot:before}]);
