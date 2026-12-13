@@ -209,10 +209,19 @@ function mostrarDetallePartido(c,p) {
     "<h3>Lanzamientos recibidos por CB · este partido</h3><ul>"+(p.eventos||[]).filter(ev=>ev.tipo==="plate_appearance").map(ev=>"<li>"+escapar(textoJugador(ev.jugadorId))+": "+(Number(ev.lanzamientos)||0)+" lanzamientos · conteo "+(Number(ev.bolas)||0)+"-"+(Number(ev.strikes)||0)+"</li>").join("")+"</ul>"+
     '<h3>Ajuste del director técnico</h3><form id="formAjuste"><select id="ajJugador">'+(p.participantesTigres||[]).map(id=>'<option value="'+escapar(id)+'">'+escapar(textoJugador(id))+"</option>").join("")+'</select><input id="ajPuntos" type="number" step="1" placeholder="Puntos +/-" required><input id="ajMotivo" placeholder="Justificación" required><button>Guardar ajuste</button></form>'+
     "<ul>"+(p.ajustesDT||[]).map(a=>"<li>"+escapar(textoJugador(a.jugadorId))+": "+a.puntos+" — "+escapar(a.motivo)+"</li>").join("")+"</ul>"+
-    '<button id="detalleAnotar" class="boton-anotacion-rapida">⚾ ABRIR ANOTACIÓN RÁPIDA</button> <button id="volverPartidos">Volver</button>';
+    '<button id="detalleAnotar" class="boton-anotacion-rapida">⚾ ABRIR ANOTACIÓN RÁPIDA</button>' +
+    (p.estado==="finalizado"&&p.esPrueba!==true?' <button id="validarPublicarTorneos" type="button" class="boton-anotacion-rapida">VALIDAR Y PUBLICAR A TORNEOS+</button>':'') +
+    '<p id="torneosSyncStatus" role="status" aria-live="polite"></p> <button id="volverPartidos">Volver</button>';
   document.getElementById("formMarcador").onsubmit=ev=>{ev.preventDefault();p.carrerasTigres=Number(document.getElementById("ct").value)||0;p.carrerasRival=Number(document.getElementById("cr").value)||0;if(guardarDatos())mostrarDetallePartido(c,p);};
   document.getElementById("formAjuste").onsubmit=ev=>{ev.preventDefault();p.ajustesDT=p.ajustesDT||[];p.ajustesDT.push({id:nuevoId(),jugadorId:document.getElementById("ajJugador").value,puntos:Number(document.getElementById("ajPuntos").value),motivo:document.getElementById("ajMotivo").value.trim()});if(guardarDatos())mostrarDetallePartido(c,p);};
   document.getElementById("detalleAnotar").onclick=()=>mostrarAnotacion(c,p.id);
+  const publicarTorneos=document.getElementById("validarPublicarTorneos");
+  if(publicarTorneos)publicarTorneos.onclick=async()=>{
+    if(!window.TigresTorneosSync){alert("El módulo de sincronización todavía no está disponible.");return}
+    publicarTorneos.disabled=true;
+    await window.TigresTorneosSync.validarYEncolar(p.id);
+    publicarTorneos.disabled=false;
+  };
   document.getElementById("volverPartidos").onclick=()=>mostrarPartidos(c);
 }
 const TIPOS_EVENTO=[
@@ -822,6 +831,7 @@ enlace.download = (errorCargaDatos ? "Tigres_BC_Respaldo_Original_" : "Tigres_BC
 window.TigresNarraciones = {
   partidos: () => datos.partidos,
   jugadores: () => datos.jugadores,
+  lanzadores: () => datos.lanzadores,
   prepararEvento: (partidoId, tipo, jugadorId, lanzadorId, narracionId, correccionDT, metadatos) => {
     const p=datos.partidos.find(x=>x.id===partidoId);
     if(!p) return {ok:false,mensaje:"El partido no existe."};
