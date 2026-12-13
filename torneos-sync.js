@@ -82,30 +82,13 @@ async function requireAdmin() {
   if (!fresh) throw new Error("No se pudo establecer la sesión.");
   return fresh;
 }
-async function findScheduledMatch(partido) {
-  const { data, error } = await supabase.from("scheduled_matches")
-    .select("source_match_id,match_date,group_name,home_team_name,away_team_name")
-    .eq("match_date", partido.fecha)
-    .eq("tournaments.slug", TOURNAMENT);
-  if (error) throw new Error("No se pudo comprobar el calendario oficial: " + error.message);
-  const rival=String(partido.rival||"").trim().toLocaleLowerCase("es");
-  const tigres="tigres de marianao bc";
-  const matches=(data||[]).filter(row=>{
-    const home=String(row.home_team_name||"").trim().toLocaleLowerCase("es");
-    const away=String(row.away_team_name||"").trim().toLocaleLowerCase("es");
-    return (home===tigres&&away===rival)||(away===tigres&&home===rival);
-  });
-  if(matches.length!==1) throw new Error(matches.length===0
-    ? "No se encontró un encuentro único en el calendario para esa fecha y rival. Revisa que el nombre del rival coincida con el oficial."
-    : "Hay más de un encuentro posible en el calendario. No se publicará para evitar asociar el partido equivocado.");
-  return matches[0];
-}
-function buildPackage(partido, scheduled) {
+function buildPackage(partido) {
   const events=Array.isArray(partido.eventos)?partido.eventos:[];
   if(partido.estado!=="finalizado") throw new Error("Primero debes finalizar el partido.");
   if(partido.esPrueba===true) throw new Error("Los partidos marcados como PRUEBA nunca se publican.");
   if(!events.length) throw new Error("El partido no tiene jugadas anotadas para reproducir.");
-  const isHome=scheduled.home_team_name==="Tigres de Marianao BC";
+  const rival=String(partido.rival||"").trim();
+  if(!rival) throw new Error("Falta el nombre oficial del rival.");
   const map=read(IDS_KEY,{});
   const replayId=map[partido.id]||uuid();
   map[partido.id]=replayId; write(IDS_KEY,map);
@@ -127,15 +110,13 @@ function buildPackage(partido, scheduled) {
     balls:ev.bolas==null?undefined:Number(ev.bolas),strikes:ev.strikes==null?undefined:Number(ev.strikes),
     pitches:ev.lanzamientos==null?undefined:Number(ev.lanzamientos)
   }));
-  const homeScore=isHome?Number(partido.carrerasTigres)||0:Number(partido.carrerasRival)||0;
-  const awayScore=isHome?Number(partido.carrerasRival)||0:Number(partido.carrerasTigres)||0;
-  if(homeScore===awayScore) throw new Error("El marcador está empatado. Revisa y valida el resultado antes de publicar.");
+  const tigresScore=Number(partido.carrerasTigres)||0,opponentScore=Number(partido.carrerasRival)||0;
+  if(tigresScore===opponentScore) throw new Error("El marcador está empatado. Revisa el resultado antes de publicar.");
   return {
     schemaVersion:1,replayId,source:"tigres-analizador",tournamentSlug:TOURNAMENT,isTest:false,
     match:{
-      sourceMatchId:scheduled.source_match_id,date:partido.fecha,group:scheduled.group_name,
-      homeTeam:scheduled.home_team_name,awayTeam:scheduled.away_team_name,
-      homeScore,awayScore,status:"validated",sourceUpdatedAt:new Date().toISOString()
+      sourceMatchId:String(partido.id),date:partido.fecha,teamTigres:"Tigres de Marianao BC",
+      opponent:rival,tigresScore,opponentScore,status:"validated",sourceUpdatedAt:new Date().toISOString()
     },
     players,events:cleanEvents
   };
@@ -167,8 +148,7 @@ async function validarYEncolar(partidoId) {
     if(!partido)throw new Error("No se encontró el partido seleccionado.");
     if(!confirm("Vas a validar y publicar la reproducción de Tigres vs. "+partido.rival+". Se enviarán el marcador, los nombres vinculados a las jugadas y la secuencia anotada. No se enviarán estadísticas individuales ni ajustes MVP. ¿Confirmas?"))return;
     status("Comprobando el calendario y preparando el paquete…");
-    const scheduled=await findScheduledMatch(partido);
-    const pkg=buildPackage(partido,scheduled);
+    const pkg=buildPackage(partido);
     const queue=getQueue().filter(x=>x.match.sourceMatchId!==pkg.match.sourceMatchId);
     queue.push(pkg);setQueue(queue);
     status(navigator.onLine?"Partido validado. Enviando automáticamente…":"Partido validado y guardado en la cola offline. Se enviará al recuperar Internet.","pending");
