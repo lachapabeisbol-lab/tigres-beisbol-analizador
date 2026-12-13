@@ -90,8 +90,11 @@ function buildPackage(partido) {
   const rival=String(partido.rival||"").trim();
   if(!rival) throw new Error("Falta el nombre oficial del rival.");
   const map=read(IDS_KEY,{});
-  const replayId=map[partido.id]||uuid();
-  map[partido.id]=replayId; write(IDS_KEY,map);
+  const fingerprint=JSON.stringify({events,carrerasTigres:partido.carrerasTigres||0,carrerasRival:partido.carrerasRival||0,rival});
+  const previous=map[partido.id];
+  const replayId=previous&&typeof previous==="object"&&previous.fingerprint===fingerprint
+    ? previous.replayId : uuid();
+  map[partido.id]={replayId,fingerprint}; write(IDS_KEY,map);
   const playersSource=window.TigresNarraciones.jugadores()||[];
   const pitchersSource=window.TigresNarraciones.lanzadores()||[];
   const ids=new Set();
