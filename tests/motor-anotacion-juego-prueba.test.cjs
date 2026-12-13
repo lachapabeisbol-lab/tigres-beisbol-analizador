@@ -21,4 +21,21 @@ const restored=E.undo(r.state);assert.equal(restored.outs,1);assert.equal(restor
 s={...base(),outs:2,bases:{first:"A",second:"B",third:null}};r=E.resolve(s,{kind:"triple_play",batter:"D",team:"Tigres"});
 assert.equal(r.state.mitad,"baja","triple play debe completar tres outs");assert.equal(r.record.outs,3);
 assert.throws(()=>E.resolve(base(),{kind:"single",batter:"D",team:"Tigres",runnerDestinations:{third:"2B",second:"2B"}}),/Dos corredores/);
-console.log("Motor de anotación: boleto forzado, doble, jonrón, doble play, triple play, deshacer y colisiones OK.");
+
+s={...base(),bases:{first:null,second:null,third:null}};
+r=E.resolve(s,{kind:"dp",batter:"D",team:"Rival",fielder:"6",fielderMode:"numero",fieldingActions:[
+ {defensor:"6",modo:"numero",rol:"assist"},
+ {defensor:"4",modo:"numero",rol:"assist"},
+ {defensor:"3",modo:"numero",rol:"putout"}
+]});
+assert.equal(r.record.intervencionesDefensivas.length,3,"una jugada puede guardar varias intervenciones");
+assert.deepEqual(r.record.intervencionesDefensivas.map(x=>x.rol),["assist","assist","putout"]);
+assert.equal(r.record.posicionDefensiva,"6","debe conservar el defensor principal por posición");
+s={...base(),bases:{first:null,second:null,third:null}};
+r=E.resolve(s,{kind:"error",batter:"D",team:"Rival",fielderMode:"numero",fieldingActions:[{defensor:"5",modo:"numero",rol:"error"}]});
+assert.deepEqual(r.record.intervencionesDefensivas,[{defensor:"5",modo:"numero",rol:"error"}],"el error debe quedar separado de asistencias y outs");
+s={...base(),bases:{first:null,second:null,third:null}};
+r=E.resolve(s,{kind:"single",batter:"D",team:"Rival",fielderMode:"nombre",fieldingActions:[{defensor:"Juan",modo:"nombre",rol:"assist"}]});
+assert.equal(r.record.intervencionesDefensivas[0].defensor,"Juan","debe admitir identificación por nombre");
+
+console.log("Motor de anotación: boleto forzado, doble, jonrón, doble play, triple play, deshacer y colisiones OK, intervenciones múltiples, error y nombres OK.");
