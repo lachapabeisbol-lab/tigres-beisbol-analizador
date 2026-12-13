@@ -106,10 +106,10 @@ function buildPackage(partido) {
   const cleanEvents=events.map((ev,index)=>({
     sequence:index+1,sourceEventId:String(ev.id||("event-"+(index+1))),type:String(ev.tipo||"action"),
     playerId:ev.jugadorId?String(ev.jugadorId):null,pitcherId:ev.lanzadorId?String(ev.lanzadorId):null,
-    quantity:Math.max(1,Math.min(99,Number(ev.cantidad)||1)),
+    quantity:Math.max(1,Math.min(99,Math.round(Number(ev.cantidad)||1))),
     origin:ev.origen||undefined,narrationId:ev.narracionId||undefined,
-    originalNarration:ev.relatoOriginal||undefined,hitType:ev.tipoBatazo||undefined,
-    hardness:ev.dureza||undefined,direction:ev.direccion||undefined,result:ev.resultadoBatazo||undefined,
+    originalNarration:ev.relatoOriginal?String(ev.relatoOriginal).slice(0,500):undefined,hitType:ev.tipoBatazo?String(ev.tipoBatazo).slice(0,80):undefined,
+    hardness:ev.dureza?String(ev.dureza).slice(0,40):undefined,direction:ev.direccion?String(ev.direccion).slice(0,80):undefined,result:ev.resultadoBatazo?String(ev.resultadoBatazo).slice(0,80):undefined,
     balls:ev.bolas==null?undefined:Number(ev.bolas),strikes:ev.strikes==null?undefined:Number(ev.strikes),
     pitches:ev.lanzamientos==null?undefined:Number(ev.lanzamientos)
   }));
