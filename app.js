@@ -209,11 +209,12 @@ function mostrarDetallePartido(c,p) {
     "<h3>Lanzamientos recibidos por CB · este partido</h3><ul>"+(p.eventos||[]).filter(ev=>ev.tipo==="plate_appearance").map(ev=>"<li>"+escapar(textoJugador(ev.jugadorId))+": "+(Number(ev.lanzamientos)||0)+" lanzamientos · conteo "+(Number(ev.bolas)||0)+"-"+(Number(ev.strikes)||0)+"</li>").join("")+"</ul>"+
     '<h3>Ajuste del director técnico</h3><form id="formAjuste"><select id="ajJugador">'+(p.participantesTigres||[]).map(id=>'<option value="'+escapar(id)+'">'+escapar(textoJugador(id))+"</option>").join("")+'</select><input id="ajPuntos" type="number" step="1" placeholder="Puntos +/-" required><input id="ajMotivo" placeholder="Justificación" required><button>Guardar ajuste</button></form>'+
     "<ul>"+(p.ajustesDT||[]).map(a=>"<li>"+escapar(textoJugador(a.jugadorId))+": "+a.puntos+" — "+escapar(a.motivo)+"</li>").join("")+"</ul>"+
-    '<button id="detalleAnotar" class="boton-anotacion-rapida">⚾ ABRIR ANOTACIÓN RÁPIDA</button> <button id="volverPartidos">Volver</button>';
+    '<section id="publicarReplayPanel" aria-live="polite"></section><button id="detalleAnotar" class="boton-anotacion-rapida">⚾ ABRIR ANOTACIÓN RÁPIDA</button> <button id="volverPartidos">Volver</button>';
   document.getElementById("formMarcador").onsubmit=ev=>{ev.preventDefault();p.carrerasTigres=Number(document.getElementById("ct").value)||0;p.carrerasRival=Number(document.getElementById("cr").value)||0;if(guardarDatos())mostrarDetallePartido(c,p);};
   document.getElementById("formAjuste").onsubmit=ev=>{ev.preventDefault();p.ajustesDT=p.ajustesDT||[];p.ajustesDT.push({id:nuevoId(),jugadorId:document.getElementById("ajJugador").value,puntos:Number(document.getElementById("ajPuntos").value),motivo:document.getElementById("ajMotivo").value.trim()});if(guardarDatos())mostrarDetallePartido(c,p);};
   document.getElementById("detalleAnotar").onclick=()=>mostrarAnotacion(c,p.id);
   document.getElementById("volverPartidos").onclick=()=>mostrarPartidos(c);
+  if(window.TigresReplaySync)window.TigresReplaySync.renderizarAccion(p,document.getElementById("publicarReplayPanel"),datos.jugadores);
 }
 const TIPOS_EVENTO=[
  ["plate_appearance","Comparecencia · conteo y lanzamientos (MVP automático)"],["single","Hit sencillo (+1 MVP)"],["double","Doble (+1 MVP)"],["triple","Triple (+1 MVP)"],["home_run","Jonrón (+1 MVP)"],
