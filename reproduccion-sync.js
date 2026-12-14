@@ -41,7 +41,8 @@ function crearPaquete(p,jugadores){
  const events=p.eventos.map((e,i)=>{
   const type=String(e.tipo||e.type||"").trim();
   if(!/^[A-Za-z0-9_-]{1,80}$/.test(type))throw new Error("Hay una jugada sin tipo válido en la secuencia "+(i+1)+".");
-  const quantity=Number(e.cantidad??e.quantity??1);if(!Number.isInteger(quantity)||quantity<1||quantity>99)throw new Error("Cantidad inválida en la jugada "+(i+1)+".");\n  const ev={sequence:i+1,sourceEventId:String(e.id||("evento-"+(i+1))),type,quantity};
+  const quantity=Number(e.cantidad??e.quantity??1);if(!Number.isInteger(quantity)||quantity<1||quantity>99)throw new Error("Cantidad inválida en la jugada "+(i+1)+".");
+  const ev={sequence:i+1,sourceEventId:String(e.id||("evento-"+(i+1))),type,quantity};
   const fields={playerId:e.jugadorId,pitcherId:e.lanzadorId,origin:e.origen,narrationId:e.narracionId,originalNarration:e.relatoOriginal,hitType:e.tipoBatazo,hardness:e.dureza,direction:e.direccion,result:e.resultadoBatazo,balls:e.bolas,strikes:e.strikes,pitches:e.lanzamientos};
   for(const [k,v] of Object.entries(fields)){if(v!==undefined&&v!==null&&v!=="")ev[k]=["balls","strikes","pitches"].includes(k)?Number(v):String(v)}
   return ev;
