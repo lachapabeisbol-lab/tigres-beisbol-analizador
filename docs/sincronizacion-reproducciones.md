@@ -23,3 +23,7 @@
 - El torneo debe estar publicado para que la función pública de consulta muestre los paquetes.
 - La cuenta administradora debe existir y estar activa.
 - La prueba final requiere iniciar sesión y validar un partido real autorizado. No se crea un resultado ficticio para probar la publicación.
+
+
+## Estado actual del torneo en Supabase
+La consulta de control del 14 de diciembre de 2026 encontró el torneo `wilmer-chadi-2026-2027` en estado `draft`, con 67 encuentros programados y 0 paquetes de reproducción. La función pública de consulta filtra por torneos con estado `published`; por tanto, los paquetes enviados no aparecerán aún en la biblioteca pública de Torneos+ hasta que el torneo se publique mediante la decisión administrativa correspondiente. No se cambia el estado del torneo desde esta rama.
