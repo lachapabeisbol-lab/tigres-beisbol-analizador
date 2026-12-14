@@ -13,7 +13,7 @@ function client(){
    const c=window.supabase.createClient(URL,KEY,{auth:{storageKey:AUTH_KEY,persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
    resolve(c);
   };
-  if(window.supabase)start();else{const s=document.querySelector('script[data-tigres-supabase]');if(s)s.addEventListener("load",start,{once:true});else reject(new Error("Falta la biblioteca de conexión."));}
+  if(window.supabase)start();else{const s=document.querySelector('script[data-tigres-supabase]');if(s){s.addEventListener("load",start,{once:true});s.addEventListener("error",()=>reject(new Error("No se pudo descargar la biblioteca de conexión.")),{once:true});}else reject(new Error("Falta la biblioteca de conexión."));}
  });
  return clientPromise;
 }
@@ -41,7 +41,7 @@ function crearPaquete(p,jugadores){
  const events=p.eventos.map((e,i)=>{
   const type=String(e.tipo||e.type||"").trim();
   if(!/^[A-Za-z0-9_-]{1,80}$/.test(type))throw new Error("Hay una jugada sin tipo válido en la secuencia "+(i+1)+".");
-  const ev={sequence:i+1,sourceEventId:String(e.id||("evento-"+(i+1))),type,quantity:Math.max(1,Math.min(99,Number(e.cantidad)||1))};
+  const quantity=Number(e.cantidad??e.quantity??1);if(!Number.isInteger(quantity)||quantity<1||quantity>99)throw new Error("Cantidad inválida en la jugada "+(i+1)+".");\n  const ev={sequence:i+1,sourceEventId:String(e.id||("evento-"+(i+1))),type,quantity};
   const fields={playerId:e.jugadorId,pitcherId:e.lanzadorId,origin:e.origen,narrationId:e.narracionId,originalNarration:e.relatoOriginal,hitType:e.tipoBatazo,hardness:e.dureza,direction:e.direccion,result:e.resultadoBatazo,balls:e.bolas,strikes:e.strikes,pitches:e.lanzamientos};
   for(const [k,v] of Object.entries(fields)){if(v!==undefined&&v!==null&&v!=="")ev[k]=["balls","strikes","pitches"].includes(k)?Number(v):String(v)}
   return ev;
@@ -90,7 +90,7 @@ async function renderizarAccion(p,root,jugadores){
    const email=document.createElement("input");email.type="email";email.required=true;email.autocomplete="username";email.placeholder="Correo de la cuenta administradora";
    const pass=document.createElement("input");pass.type="password";pass.required=true;pass.autocomplete="current-password";pass.placeholder="Contraseña de Supabase";
    const login=document.createElement("button");login.type="submit";login.textContent="Iniciar sesión administradora";
-   form.append(email,pass,login);form.onsubmit=async ev=>{ev.preventDefault();login.disabled=true;try{const {error}=await c.auth.signInWithPassword({email:email.value.trim(),password:pass.value});if(error)throw error;status.textContent="Sesión iniciada.";await paint();}catch(e){status.textContent=e.message||"No se pudo iniciar sesión."}finally{login.disabled=false;pass.value=""}};
+   form.append(email,pass,login);form.onsubmit=async ev=>{ev.preventDefault();login.disabled=true;try{const {error}=await c.auth.signInWithPassword({email:email.value.trim(),password:pass.value});if(error)throw error;status.textContent="Sesión iniciada.";await paint();const r=await sincronizar();status.textContent=r.sent?"Sesión iniciada. Enviadas: "+r.sent+" · Pendientes: "+r.pending:"Sesión iniciada. Pendientes: "+r.pending;}catch(e){status.textContent=e.message||"No se pudo iniciar sesión."}finally{login.disabled=false;pass.value=""}};
    sessionArea.append(form);
   }
   const pending=(await all()).filter(x=>x.status==="pending").length;
