@@ -427,3 +427,14 @@ body {
 .interpretacion-local label{display:grid;gap:7px;color:var(--dorado)}
 .interpretacion-local textarea{width:100%;min-height:76px;padding:10px;border:1px solid #666;border-radius:7px;background:#101010;color:#fff;font:inherit}
 .interpretacion-local #resultadoInterpretacion{margin-top:10px;padding:9px;background:#202020;border-radius:7px}
+
+
+/* Panel de validación y cola de publicación de reproducciones */
+#publicarReplayPanel{margin:18px 0;padding:15px;border:1px solid var(--naranja);border-left:5px solid var(--dorado);border-radius:12px;background:#171717;color:#fff}
+#publicarReplayPanel h3{color:var(--dorado);margin-top:0}
+#publicarReplayPanel p{line-height:1.45}
+#publicarReplayPanel button{display:block;width:100%;min-height:48px;margin:10px 0;background:#352315;color:#fff;border:1px solid var(--naranja);border-radius:9px;font-weight:800}
+#publicarReplayPanel button:disabled{opacity:.45}
+#publicarReplayPanel .replay-login-form{display:grid;gap:10px;margin:12px 0}
+#publicarReplayPanel input{width:100%;min-height:44px;padding:10px;border:1px solid #777;border-radius:8px;background:#090909;color:#fff}
+#publicarReplayPanel [role="status"]{padding:9px;border-radius:7px;background:#24201b;color:#ffd36a;overflow-wrap:anywhere}
