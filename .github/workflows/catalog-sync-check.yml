@@ -1,0 +1,29 @@
+name: Analizador catalog synchronization checks
+
+on:
+  push:
+    branches: [sincronizacion-calendario-nominas-prueba]
+    paths:
+      - 'app.js'
+      - 'buscador-jugadores-grupo.js'
+      - 'calendario-torneo.js'
+      - 'catalogo-sync.js'
+      - '.github/workflows/catalog-sync-check.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check Analizador JavaScript
+        run: |
+          node --check app.js
+          node --check buscador-jugadores-grupo.js
+          node --check calendario-torneo.js
+          node --check catalogo-sync.js
