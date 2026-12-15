@@ -46,6 +46,7 @@ $("#tg-batter").onchange=e=>{state.turno=Number(e.target.value);render()};
  }catch(err){$("#tg-feedback").textContent=err.message;}};
  function rebuildFromActions(data){
  if(!data||!data.estadoInicial||!Array.isArray(data.jugadas)||data.jugadas.some(j=>!j.accion))throw Error("Faltan el estado inicial o acciones originales para reconstruir el partido.");
+ if((data.cambios||[]).length||JSON.stringify(data.alineacion)!==JSON.stringify(data.estadoInicial.alineacion))throw Error("Hay sustituciones o cambios de alineación que aún no están incluidos en la secuencia reproducible.");
  let rebuilt=JSON.parse(JSON.stringify(data.estadoInicial));
  for(let i=0;i<data.jugadas.length;i++){const result=window.TigresAnotacionJuegoPrueba.resolve(rebuilt,data.jugadas[i].accion);rebuilt=result.state;rebuilt.turno=rebuilt.turno%rebuilt.orden+1;}
  return rebuilt;
