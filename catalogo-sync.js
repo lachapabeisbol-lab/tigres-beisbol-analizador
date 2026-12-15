@@ -138,4 +138,5 @@ async function retry(){
 window.addEventListener("online",retry);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&navigator.onLine)retry();});
 window.TigresCatalogoSync={renderizarPanel,packageNow,sincronizar:syncQueue,listar:all};
+window.addEventListener("load",()=>{const root=document.getElementById("contenido");if(root)renderizarPanel(root);});
 })();
