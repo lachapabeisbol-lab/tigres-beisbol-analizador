@@ -16,6 +16,12 @@ const actions=[
 ];
 const substitution={id:"sub-e2e-1",despuesDeJugada:1,orden:1,sale:"Ana",entra:"Carla",posicionAnterior:"SS",posicionNueva:"CF"};
 const originalNarrador={formato:"narrador-prueba",partido:{rival:"Varona"},jugadas:actions.map(x=>({...x}))};
+const narradorEnvelope={formato:"tigres-narraciones-transferencia-v1",partido:{id:"partido-e2e",rival:"Varona",fecha:"2026-12-15",anotacionJuegoPrueba:{estadoInicial:initial,jugadas:actions.map((a,i)=>({id:"nar-play-"+i,accion:{...a}})),cambios:[substitution]}},narraciones:[{id:"narracion-1",relatoOriginal:"Ana conecta hit",estado:"pendiente"}],exportado:"2026-12-15T15:00:00.000Z"};
+const transferRoundTrip=JSON.parse(JSON.stringify(narradorEnvelope));
+assert.equal(transferRoundTrip.formato,"tigres-narraciones-transferencia-v1","debe reconocer el formato emitido por el Narrador");
+assert.ok(transferRoundTrip.partido.anotacionJuegoPrueba.jugadas.length,"el paquete del Narrador debe transportar el historial completo del panel");
+assert.equal(transferRoundTrip.narraciones[0].estado,"pendiente","las narraciones se transfieren como borradores");
+
 const packageV2={formato:"tigres-anotacion-prueba-v2",version:2,archivoNarradorOriginal:originalNarrador,partido:{estadoInicial:initial,jugadas:actions.map((a,i)=>({id:"play-"+i,accion:{...a}})),cambios:[substitution]}};
 const imported=JSON.parse(JSON.stringify(packageV2));
 const working=imported.partido;
