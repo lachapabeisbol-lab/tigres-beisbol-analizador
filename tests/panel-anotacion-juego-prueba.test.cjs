@@ -29,7 +29,7 @@ assert(js.includes("Tigres_vs_"),"El nombre exportado debe identificar Tigres fr
 assert(js.includes("pad(now.getHours())"),"El nombre exportado debe incluir hora y minuto");
 
 assert(js.includes("tigres-narraciones-transferencia-v1"),"El Analizador debe aceptar el paquete que exporta el Narrador");
-assert(s.includes("const original=pack.archivoNarradorOriginal||data.archivoNarradorOriginal||pack"),"La copia original debe conservar el paquete completo recibido");
+assert(js.includes("const original=pack.archivoNarradorOriginal||data.archivoNarradorOriginal||pack"),"La copia original debe conservar el paquete completo recibido");
 const sw=fs.readFileSync("service-worker.js","utf8"),narradorSW=fs.readFileSync("narrador/service-worker.js","utf8");
 assert(sw.includes("tigres-bc-v70")&&sw.includes("./panel-anotacion-juego-prueba.js")&&sw.includes("./motor-anotacion-juego-prueba.js"),"El Analizador debe precargar el motor de revisión en la caché offline nueva");
 assert(narradorSW.includes("tigres-narrador-v58")&&narradorSW.includes("../panel-anotacion-juego-prueba.js")&&narradorSW.includes("../motor-anotacion-juego-prueba.js"),"El Narrador debe precargar el motor de revisión en la caché offline nueva");
