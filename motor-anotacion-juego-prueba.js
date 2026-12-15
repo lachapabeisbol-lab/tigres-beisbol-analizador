@@ -93,6 +93,14 @@ function replay(initial,actions,changes){
  s.cambios=all;
  return {state:s};
 }
+function readTransfer(pack,filename,receivedAt){
+ if(!pack||typeof pack!=="object"||Array.isArray(pack))throw Error("El archivo de transferencia no es un objeto JSON válido.");
+ const supported=["tigres-anotacion-prueba-v1","tigres-anotacion-prueba-v2","tigres-narraciones-transferencia-v1"];
+ if(pack.formato&&!supported.includes(pack.formato))throw Error("La versión del archivo no es compatible.");
+ const data=pack.partido?.anotacionJuegoPrueba||pack.anotacionJuegoPrueba||pack.partido||pack;
+ if(!data||!Array.isArray(data.jugadas))throw Error("El JSON no contiene una lista de jugadas válida.");
+ return {state:clone(data),original:clone(pack.archivoNarradorOriginal||data.archivoNarradorOriginal||pack),transferencia:{formato:pack.formato||"legado",recibidoEn:receivedAt||new Date().toISOString(),archivo:filename||""}};
+}
 function setRunner(state,base,name){if(!BASES.includes(base))throw Error("Base inválida");const s=clone(state);s.bases[base]=name||null;return s;}
-root.TigresAnotacionJuegoPrueba={resolve,suggest,undo,setRunner,replay};
+root.TigresAnotacionJuegoPrueba={resolve,suggest,undo,setRunner,replay,readTransfer};
 })(typeof window!=="undefined"?window:globalThis);
