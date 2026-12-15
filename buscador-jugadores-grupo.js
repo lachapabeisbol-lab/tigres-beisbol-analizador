@@ -230,4 +230,7 @@
   window.NOMINAS_GRUPO_CONSULTA = NOMINAS_GRUPO.map(g => ({
     equipo: g.equipo, cantidad: g.jugadores.length
   }));
+  window.TigresNominasGrupoPublicacion = () => NOMINAS_GRUPO.map(g => ({
+    equipo: g.equipo, jugadores: [...g.jugadores]
+  }));
 })();
