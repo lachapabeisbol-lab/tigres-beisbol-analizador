@@ -68,6 +68,31 @@ function resolve(state,play){
  return {state:s,record};
 }
 function undo(state){const s=clone(state);const last=(s.undo||[]).pop();if(!last)return s;const restored=clone(last.snapshot);restored.undo=s.undo;return restored;}
+function replay(initial,actions,changes){
+ if(!initial||!Array.isArray(actions))throw Error("Faltan estado inicial o lista de acciones.");
+ let s=clone(initial);const all=Array.isArray(changes)?clone(changes):[];
+ const baseline=Array.isArray(initial.cambios)?initial.cambios:[];
+ const baselineIds=new Set(baseline.map(c=>c.id).filter(Boolean));
+ const pending=all.filter(c=>!(c.id&&baselineIds.has(c.id))&&!baseline.some(b=>JSON.stringify(b)===JSON.stringify(c)));
+ if(pending.some(c=>!Number.isInteger(c.despuesDeJugada)||c.despuesDeJugada<0||c.despuesDeJugada>actions.length))throw Error("Sustitución sin posición cronológica válida.");
+ const apply=count=>pending.filter(c=>c.despuesDeJugada===count).forEach(c=>{
+  const player=s.alineacion?.find(p=>Number(p.orden)===Number(c.orden));
+  if(!player)throw Error("No existe el turno al bate de la sustitución "+c.orden+".");
+  if(String(player.nombre||"")!==String(c.sale||""))throw Error("La sustitución "+c.sale+" → "+c.entra+" no coincide con la alineación en ese momento.");
+  player.nombre=c.entra;player.posicion=c.posicionNueva||player.posicion;
+ });
+ apply(0);
+ for(let i=0;i<actions.length;i++){
+  const a=actions[i];
+  if(Array.isArray(s.alineacion)&&Number.isInteger(Number(a.order))){
+   const slot=s.alineacion.find(p=>Number(p.orden)===Number(a.order));
+   if(slot&&slot.nombre&&String(slot.nombre)!==String(a.batter||""))throw Error("El bateador de la jugada "+(i+1)+" no coincide con la alineación vigente después de las sustituciones.");
+  }
+  const result=resolve(s,a);s=result.state;s.turno=(Number(s.turno||1)%Number(s.orden||9))+1;apply(i+1);
+ }
+ s.cambios=all;
+ return {state:s};
+}
 function setRunner(state,base,name){if(!BASES.includes(base))throw Error("Base inválida");const s=clone(state);s.bases[base]=name||null;return s;}
-root.TigresAnotacionJuegoPrueba={resolve,suggest,undo,setRunner};
+root.TigresAnotacionJuegoPrueba={resolve,suggest,undo,setRunner,replay};
 })(typeof window!=="undefined"?window:globalThis);
