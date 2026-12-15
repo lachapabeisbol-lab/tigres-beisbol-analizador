@@ -1,4 +1,4 @@
-const CACHE_NAME = "tigres-bc-v52-catalog-sync";
+const CACHE_NAME = "tigres-bc-v53-catalog-sync";
 
 const ARCHIVOS = [
   "./", "./index.html", "./styles.css", "./app.js", "./reproduccion-sync.js", "./catalogo-sync.js", "./manual-anotacion.js", "./narraciones-admin.js",
