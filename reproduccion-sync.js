@@ -116,5 +116,5 @@ async function reintentar(){try{await sincronizar()}catch(e){console.warn("Cola 
 window.addEventListener("online",reintentar);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&navigator.onLine)reintentar()});
 window.addEventListener("load",()=>{if(navigator.onLine)reintentar()});
-window.TigresReplaySync={renderizarAccion,crearPaquete,encolar,sincronizar,listar:all};
+window.TigresReplaySync={renderizarAccion,crearPaquete,encolar,sincronizar,listar:all,obtenerCliente:client};
 })();
