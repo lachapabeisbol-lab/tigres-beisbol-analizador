@@ -868,8 +868,8 @@ if ("serviceWorker" in navigator) {
 // No modifica ni reemplaza la base local tigres_beisbol_datos_v3.
 window.TigresCatalogoFuente = function () {
   const normalizar = valor => String(valor || "").toLocaleLowerCase("es").normalize("NFD")
-    .replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9 ]/g, " ")
-    .replace(/\\s+/g, " ").trim();
+    .replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]/g, " ")
+    .replace(/\s+/g, " ").trim();
   const alias = {
     "carlos p s": "Carlos por Siempre",
     "los piratas": "Piratas",
@@ -920,6 +920,6 @@ window.TigresCatalogoFuente = function () {
     } else if (type === "event") item.event = String(p.evento || "Evento especial");
     else item.restingTeam = canonical(p.equipo);
     return item;
-  }).filter(item => /^\\d{4}-\\d{2}-\\d{2}$/.test(item.date));
+  }).filter(item => /^\d{4}-\d{2}-\d{2}$/.test(item.date));
   return { teams, calendar };
 };
