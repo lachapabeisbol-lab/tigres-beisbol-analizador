@@ -60,7 +60,7 @@ function resolve(state,play){
   if(!["assist","putout","error"].includes(rol))throw Error("Selecciona asistencia, out realizado o error en la intervención "+(i+1)+".");
   return {defensor,modo,rol};
  });
- const record={intervencionesDefensivas:fieldingActions,entrada:s.inning,mitad:s.mitad,equipo:scoringTeam,bateador:play.batter||"",orden:play.order||null,resultado:kind,descripcion:play.description||"",carreras:runs.length,outs:outs.length,rutas:routes,puntoBatazo:play.puntoBatazo||null,zona:play.zone||"",contacto:play.contact||"",dureza:play.hardness||"",defensor:play.fielder||"",modoIdentificacionDefensor:play.fielderMode||"numero",posicionDefensiva:play.fielderMode==="numero"?String(play.fielder||""):"",antes:clone(before.bases||{}),despues:clone(s.bases),corredoresQueAnotan:runs,corredoresOut:outs};
+ const record={accion:clone({...play,kind,batter:play.batter||"",team:scoringTeam,fieldingActions}),intervencionesDefensivas:fieldingActions,entrada:s.inning,mitad:s.mitad,equipo:scoringTeam,bateador:play.batter||"",orden:play.order||null,resultado:kind,descripcion:play.description||"",carreras:runs.length,outs:outs.length,rutas:routes,puntoBatazo:play.puntoBatazo||null,zona:play.zone||"",contacto:play.contact||"",dureza:play.hardness||"",defensor:play.fielder||"",modoIdentificacionDefensor:play.fielderMode||"numero",posicionDefensiva:play.fielderMode==="numero"?String(play.fielder||""):"",antes:clone(before.bases||{}),despues:clone(s.bases),corredoresQueAnotan:runs,corredoresOut:outs};
  s.jugadas=(s.jugadas||[]).concat([record]);
  s.undo=(s.undo||[]).concat([{snapshot:before}]);
  s.conteo={b:0,s:0};
