@@ -14,3 +14,6 @@ assert(js.includes("function editPlay"),"El historial debe permitir revisar y ed
 assert(js.includes("estadoInicial"),"El panel debe conservar el estado inicial para reconstrucción");
 assert(js.includes("No se puede validar"),"La validación debe bloquear archivos sin datos reproducibles");
 assert(js.includes("historialCorrecciones"),"Las correcciones del DT deben quedar registradas");
+
+assert(js.includes("function rebuildFromActions"),"La validación debe reconstruir el partido completo");
+assert(js.includes("archivoNarradorOriginal"),"La importación debe preservar una copia del archivo original del Narrador");
