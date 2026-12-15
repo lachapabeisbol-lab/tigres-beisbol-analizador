@@ -55,3 +55,20 @@ assert.equal(replay.state.jugadas.length,2,"la secuencia corregida debe reconstr
 assert.equal(replay.state.jugadas[0].resultado,"single","el cambio de resultado debe quedar en la jugada revisada");
 assert.equal(replay.state.marcador.Tigres,1,"el marcador debe recalcularse desde el inicio");
 assert.throws(()=>E.resolve({...start,bases:{first:"A",second:"B",third:null}},{kind:"single",batter:"B",team:"Tigres",runnerDestinations:{first:"2B",second:"2B"}}),/Dos corredores/,"una reconstrucción inválida debe rechazarse");
+
+const initialSub={...base(),orden:2,turno:1,bases:{first:null,second:null,third:null},alineacion:[
+ {orden:1,nombre:"Ana",posicion:"SS"},{orden:2,nombre:"Beto",posicion:"1B"}
+],cambios:[]};
+const actionsSub=[
+ {kind:"single",batter:"Ana",order:1,team:"Tigres"},
+ {kind:"out",batter:"Beto",order:2,team:"Tigres"},
+ {kind:"single",batter:"Carla",order:1,team:"Tigres"}
+];
+const changeSub={id:"sub-test",despuesDeJugada:1,orden:1,sale:"Ana",entra:"Carla",posicionAnterior:"SS",posicionNueva:"CF"};
+const replaySub=E.replay(initialSub,actionsSub,[changeSub]).state;
+assert.equal(replaySub.alineacion[0].nombre,"Carla","la sustitución debe aplicarse al turno correcto");
+assert.equal(replaySub.alineacion[0].posicion,"CF","la nueva posición debe reproducirse");
+assert.equal(replaySub.jugadas.length,3,"la secuencia completa debe reconstruirse con sustituciones");
+assert.equal(replaySub.jugadas[2].bateador,"Carla","la jugada posterior debe aceptar al sustituto");
+assert.throws(()=>E.replay(initialSub,actionsSub,[{...changeSub,despuesDeJugada:undefined}]),/posición cronológica/,"no se debe adivinar el momento de sustituciones antiguas");
+assert.throws(()=>E.replay(initialSub,[...actionsSub.slice(0,1),{...actionsSub[1]}, {...actionsSub[2],batter:"Ana"}],[changeSub]),/alineación vigente/,"no se debe aceptar un bateador que ya fue sustituido");
