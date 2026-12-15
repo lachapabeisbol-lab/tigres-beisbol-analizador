@@ -38,3 +38,5 @@ assert(js.includes("tg-original-json")&&js.includes("solo lectura"),"El DT debe 
 
 assert(narradorApp.includes("dos(ahora.getSeconds())"),"El Narrador debe incluir segundos para evitar nombres repetidos en la misma hora");
 assert(js.includes("pad(now.getSeconds())"),"La exportación del panel debe incluir segundos en el nombre");
+
+assert(js.includes("Quitar intervención"),"Las intervenciones no confirmadas deben indicar que se pueden quitar, no editar jugadas");
