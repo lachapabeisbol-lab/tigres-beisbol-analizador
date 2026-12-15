@@ -872,6 +872,9 @@ window.TigresCatalogoFuente = function () {
     .replace(/\s+/g, " ").trim();
   const alias = {
     "carlos p s": "Carlos por Siempre",
+    "tigres": "Tigres de Marianao BC",
+    "santa fe": "Santa Felicia",
+    "hermandad": "La Hermandad",
     "los piratas": "Piratas",
     "royals del cerro": "Royals",
     "guerreros de centro habana": "Guerreros",
