@@ -33,3 +33,5 @@ assert(js.includes("const original=pack.archivoNarradorOriginal||data.archivoNar
 const sw=fs.readFileSync("service-worker.js","utf8"),narradorSW=fs.readFileSync("narrador/service-worker.js","utf8");
 assert(sw.includes("tigres-bc-v70")&&sw.includes("./panel-anotacion-juego-prueba.js")&&sw.includes("./motor-anotacion-juego-prueba.js"),"El Analizador debe precargar el motor de revisión en la caché offline nueva");
 assert(narradorSW.includes("tigres-narrador-v58")&&narradorSW.includes("../panel-anotacion-juego-prueba.js")&&narradorSW.includes("../motor-anotacion-juego-prueba.js"),"El Narrador debe precargar el motor de revisión en la caché offline nueva");
+
+assert(js.includes("tg-original-json")&&js.includes("solo lectura"),"El DT debe poder consultar el original del Narrador sin modificarlo");
