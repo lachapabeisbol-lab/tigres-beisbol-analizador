@@ -75,5 +75,6 @@ function mostrarCalendarioTorneo(c){
  function posiciones(){panel.innerHTML=tabla("A")+tabla("B")+"<p><small>* = empate que continúa después del artículo IX.1 y requiere juego según IX.2. AVG = G ÷ (G + P). DIF = CA − CP. Los partidos entre grupos diferentes y el Juego de las Estrellas no cuentan para las posiciones.</small></p><p><small>Desempates según artículo IX.1: resultados particulares; diferencia de carreras en esos juegos; carreras anotadas en esos juegos; diferencia de carreras en todos los partidos; carreras anotadas en todos los partidos. Si persiste, artículo IX.2: celebrar un juego.</small></p>";}
  c.querySelector("#calLista").onclick=lista;c.querySelector("#calPos").onclick=posiciones;lista();
 }
+window.TigresCalendarioPublicacion = function(){ init(); return datos.calendarioTorneo.map(p => ({...p})); };
 window.mostrarCalendarioTorneo=mostrarCalendarioTorneo;
 })();
