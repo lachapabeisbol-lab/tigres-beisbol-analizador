@@ -44,3 +44,14 @@ assert.throws(()=>E.resolve({...base(),bases:{first:null,second:null,third:null}
 assert.throws(()=>E.resolve({...base(),bases:{first:null,second:null,third:null}},{kind:"out",batter:"D",fieldingActions:[{defensor:"6",modo:"numero",rol:"unknown"}]}),/Selecciona asistencia/,"no debe aceptar funciones desconocidas");
 
 console.log("Motor de anotación: boleto forzado, doble, jonrón, doble play, triple play, deshacer y colisiones OK, intervenciones múltiples, error y nombres y validación de entradas incorrectas OK.");
+
+const start={...base(),bases:{first:"A",second:null,third:null},turno:1,orden:9};
+const one=E.resolve(start,{kind:"double",batter:"B",order:1,team:"Tigres",runnerDestinations:{first:"home"}});
+assert.equal(one.record.accion.kind,"double","la jugada debe conservar la acción que permite reconstruirla");
+const two=E.resolve(one.state,{kind:"single",batter:"C",order:2,team:"Tigres"});
+let replay=E.resolve(start,{...one.record.accion,kind:"single"});
+replay=E.resolve(replay.state,{...two.record.accion});
+assert.equal(replay.state.jugadas.length,2,"la secuencia corregida debe reconstruir todas las jugadas");
+assert.equal(replay.state.jugadas[0].resultado,"single","el cambio de resultado debe quedar en la jugada revisada");
+assert.equal(replay.state.marcador.Tigres,1,"el marcador debe recalcularse desde el inicio");
+assert.throws(()=>E.resolve(start,{kind:"single",batter:"B",team:"Tigres",runnerDestinations:{first:"2B",second:"2B"}}),/Dos corredores/,"una reconstrucción inválida debe rechazarse");
