@@ -45,17 +45,11 @@ $("#tg-batter").onchange=e=>{state.turno=Number(e.target.value);render()};
  $("#tg-feedback").textContent="Jugada registrada por el motor. Carreras: "+result.record.carreras+" · Outs: "+result.record.outs+". Revisa la situación antes de continuar.";
  }catch(err){$("#tg-feedback").textContent=err.message;}};
  function rebuildFromActions(data){
- if(!data||!data.estadoInicial||!Array.isArray(data.jugadas)||data.jugadas.some(j=>!j.accion))throw Error("Faltan el estado inicial o acciones originales para reconstruir el partido.");
- let rebuilt=JSON.parse(JSON.stringify(data.estadoInicial));
- const allChanges=Array.isArray(data.cambios)?data.cambios:[],baseline=Array.isArray(data.estadoInicial.cambios)?data.estadoInicial.cambios:[];
- const baselineIds=new Set(baseline.map(c=>c.id).filter(Boolean));
- const pending=allChanges.filter(c=>!(c.id&&baselineIds.has(c.id))&&!baseline.some(b=>JSON.stringify(b)===JSON.stringify(c)));
- if(pending.some(c=>!Number.isInteger(c.despuesDeJugada)||c.despuesDeJugada<0||c.despuesDeJugada>data.jugadas.length))throw Error("Hay una sustitución antigua sin posición exacta en la secuencia. No se puede reconstruir con seguridad.");
- const applyChanges=count=>{pending.filter(c=>c.despuesDeJugada===count).forEach(c=>{const player=rebuilt.alineacion?.find(p=>Number(p.orden)===Number(c.orden));if(!player)throw Error("No existe el turno al bate de la sustitución "+c.orden+".");if(String(player.nombre||"")!==String(c.sale||""))throw Error("La sustitución "+c.sale+" → "+c.entra+" no coincide con la alineación en ese momento.");player.nombre=c.entra;player.posicion=c.posicionNueva||player.posicion;});};
- applyChanges(0);
- for(let i=0;i<data.jugadas.length;i++){const result=window.TigresAnotacionJuegoPrueba.resolve(rebuilt,data.jugadas[i].accion);rebuilt=result.state;rebuilt.turno=rebuilt.turno%rebuilt.orden+1;applyChanges(i+1);}
- rebuilt={...JSON.parse(JSON.stringify(data)),...rebuilt,cambios:JSON.parse(JSON.stringify(allChanges)),alineacion:JSON.parse(JSON.stringify(rebuilt.alineacion||data.alineacion))};
- return rebuilt;
+ if(!data||!data.estadoInicial||!Array.isArray(data.jugadas)||data.jugadas.some(j=>!j.accion))throw Error("Faltan el estado inicial o las acciones originales para reconstruir el partido.");
+ const engine=window.TigresAnotacionJuegoPrueba;
+ if(!engine||typeof engine.replay!=="function")throw Error("El motor de reconstrucción no está disponible.");
+ const result=engine.replay(data.estadoInicial,data.jugadas.map(j=>j.accion),data.cambios||[]);
+ return {...JSON.parse(JSON.stringify(data)),...result.state,cambios:JSON.parse(JSON.stringify(data.cambios||[])),alineacion:JSON.parse(JSON.stringify(result.state.alineacion||data.alineacion))};
 }
 function editPlay(index){
  const play=state.jugadas[index];
