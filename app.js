@@ -619,6 +619,7 @@ function mostrarEquipos(c) {
 
   // Buscador independiente: no modifica la base principal ni las nóminas registradas.
   if (window.inicializarBuscadorGrupo) window.inicializarBuscadorGrupo(c);
+  if (window.TigresCatalogoSync) window.TigresCatalogoSync.renderizarPanel(c);
 }
 
 function mostrarJugadores(c) {
@@ -861,3 +862,64 @@ if ("serviceWorker" in navigator) {
   });
        }
             
+
+
+// Fuente de solo lectura para publicar el calendario y las nóminas en Torneos+.
+// No modifica ni reemplaza la base local tigres_beisbol_datos_v3.
+window.TigresCatalogoFuente = function () {
+  const normalizar = valor => String(valor || "").toLocaleLowerCase("es").normalize("NFD")
+    .replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9 ]/g, " ")
+    .replace(/\\s+/g, " ").trim();
+  const alias = {
+    "carlos p s": "Carlos por Siempre",
+    "los piratas": "Piratas",
+    "royals del cerro": "Royals",
+    "guerreros de centro habana": "Guerreros",
+    "swuinhavana": "Swing Habana"
+  };
+  const canonical = name => alias[normalizar(name)] || String(name || "").trim();
+  const grupoA = ["Varona","Guardianes","Tigres de Marianao BC","Habana Vieja","Calle 13","La Unión","La Familia","Carlos por Siempre","Piratas","Santa Felicia"];
+  const grupoB = ["Royals","Guerreros","Titanes","Swing Habana","Juveniles","La Farándula","Tiburones","Indios","La Hermandad"];
+  const groupOf = name => grupoA.some(x => normalizar(x) === normalizar(name)) ? "A" :
+    grupoB.some(x => normalizar(x) === normalizar(name)) ? "B" : null;
+  const source = typeof window.TigresNominasGrupoPublicacion === "function"
+    ? window.TigresNominasGrupoPublicacion() : [];
+  const teams = source.map(item => {
+    const name = canonical(item.equipo);
+    const group = groupOf(name);
+    let roster = (item.jugadores || []).map(nombre => ({ name: String(nombre).trim() })).filter(x => x.name);
+    if (normalizar(name) === normalizar("Tigres de Marianao BC")) {
+      roster = datos.jugadores.filter(j => j && j.nombre &&
+        (j.equipoId === "tigres-marianao" || /tigres/i.test(nombreEquipo(j.equipoId))))
+        .map(j => ({ name: String(j.nombre).trim(),
+          ...(j.numero ? { number: String(j.numero).trim() } : {}),
+          ...(j.posicion ? { position: String(j.posicion).trim() } : {}) }));
+    }
+    return { name, group, roster };
+  }).filter(team => team.group && team.roster.length);
+  const rawCalendar = typeof window.TigresCalendarioPublicacion === "function"
+    ? window.TigresCalendarioPublicacion() : (datos.calendarioTorneo || []);
+  const calendar = rawCalendar.map((p, i) => {
+    const type = p.tipo === "evento" ? "event" : p.tipo === "descanso" ? "rest" : "match";
+    const item = {
+      id: String(p.id || ("cal-" + i)),
+      date: String(p.fecha || ""),
+      group: ["A","B","Especial"].includes(p.grupo) ? p.grupo : "Especial",
+      type,
+      status: type === "event" ? "event" : type === "rest" ? "rest" :
+        p.estado === "finalizado" ? "finalized" : "pending"
+    };
+    if (type === "match") {
+      item.homeTeam = canonical(p.local);
+      item.awayTeam = canonical(p.visitante);
+      if (p.hora) item.time = String(p.hora);
+      if (p.carrerasLocal !== null && p.carrerasLocal !== undefined && p.carrerasLocal !== "")
+        item.homeScore = Number(p.carrerasLocal);
+      if (p.carrerasVisitante !== null && p.carrerasVisitante !== undefined && p.carrerasVisitante !== "")
+        item.awayScore = Number(p.carrerasVisitante);
+    } else if (type === "event") item.event = String(p.evento || "Evento especial");
+    else item.restingTeam = canonical(p.equipo);
+    return item;
+  }).filter(item => /^\\d{4}-\\d{2}-\\d{2}$/.test(item.date));
+  return { teams, calendar };
+};
