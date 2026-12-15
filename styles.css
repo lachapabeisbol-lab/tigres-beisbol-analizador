@@ -438,3 +438,19 @@ body {
 #publicarReplayPanel .replay-login-form{display:grid;gap:10px;margin:12px 0}
 #publicarReplayPanel input{width:100%;min-height:44px;padding:10px;border:1px solid #777;border-radius:8px;background:#090909;color:#fff}
 #publicarReplayPanel [role="status"]{padding:9px;border-radius:7px;background:#24201b;color:#ffd36a;overflow-wrap:anywhere}
+
+
+/* Vista previa y autorización separadas para la publicación del catálogo en Torneos+. */
+#publicarCatalogoTorneos{margin:18px 0;padding:16px;border:1px solid var(--naranja);border-left:5px solid var(--dorado);border-radius:12px;background:#171717;color:#fff}
+#publicarCatalogoTorneos h3,#publicarCatalogoTorneos h4{color:var(--dorado)}
+#publicarCatalogoTorneos p{line-height:1.45;overflow-wrap:anywhere}
+#publicarCatalogoTorneos button{display:block;width:100%;min-height:48px;margin:10px 0;background:#352315;color:#fff;border:1px solid var(--naranja);border-radius:9px;font-weight:800}
+#publicarCatalogoTorneos .catalog-authorize{background:var(--naranja);color:#111;border:2px solid var(--dorado)}
+#publicarCatalogoTorneos button:disabled{opacity:.5}
+#publicarCatalogoTorneos [role=status]{padding:10px;border-radius:8px;background:#24201b;color:#ffd36a}
+#publicarCatalogoTorneos .catalog-preview{margin:14px 0;padding:12px;border:1px solid #66502c;border-radius:10px;background:#101010}
+#publicarCatalogoTorneos .catalog-preview-summary{padding:10px;border-radius:8px;background:#272018;color:#ffd36a;font-weight:800}
+#publicarCatalogoTorneos .catalog-preview-list{display:grid;gap:8px;max-height:420px;overflow:auto}
+#publicarCatalogoTorneos .catalog-preview-card{margin:0;padding:10px;border:1px solid #49413a;border-radius:8px;background:#1b1b1b}
+#publicarCatalogoTorneos .catalog-preview-card p{margin-bottom:0;color:#ddd}
+@media(max-width:520px){#publicarCatalogoTorneos{padding:12px}#publicarCatalogoTorneos .catalog-preview{padding:8px}}
