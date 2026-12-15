@@ -9,13 +9,16 @@ const ARCHIVOS = [
   "./assets/tigres-neon-icon.webp", "./assets/tigres-presentacion(2).webp",
   "./assets/tigres-icono-512(2).webp", "./assets/tigres-identidad-fondo.webp"
 ];
+const DEPENDENCIAS_EXTERNA = [
+  "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.0"
+];
 const PDFJS_ARCHIVOS = [
   "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",
   "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"
 ];
 self.addEventListener("install", event => event.waitUntil(caches.open(CACHE_NAME).then(async cache => {
   await cache.addAll(ARCHIVOS);
-  await Promise.allSettled(PDFJS_ARCHIVOS.map(url => cache.add(url)));
+  await Promise.allSettled(PDFJS_ARCHIVOS.concat(DEPENDENCIAS_EXTERNA).map(url => cache.add(url)));
 }).then(() => self.skipWaiting())));
 self.addEventListener("activate", event => event.waitUntil(caches.keys().then(keys => Promise.all(
   keys.filter(key => key.startsWith("tigres-bc-") && key !== CACHE_NAME).map(key => caches.delete(key))
@@ -24,7 +27,8 @@ self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) {
-    if (url.hostname === "cdnjs.cloudflare.com" && url.pathname.startsWith("/ajax/libs/pdf.js/3.11.174/")) {
+    if ((url.hostname === "cdnjs.cloudflare.com" && url.pathname.startsWith("/ajax/libs/pdf.js/3.11.174/")) ||
+        (url.hostname === "cdn.jsdelivr.net" && url.pathname === "/npm/@supabase/supabase-js@2.95.0")) {
       event.respondWith(caches.open(CACHE_NAME).then(async cache => {
         const saved = await cache.match(event.request);
         if (saved) return saved;
