@@ -49,3 +49,7 @@ assert.equal(JSON.stringify(invalidInitial),before,"un replay fallido no debe mu
 assert.throws(()=>E.replay(initial,actions,[{...substitution,despuesDeJugada:null}]),/posición cronológica/,"no debe adivinar el momento de sustituciones antiguas");
 assert.throws(()=>E.replay(initial,[...actions.slice(0,2),{...actions[2],batter:"Ana"}],[substitution]),/alineación vigente/,"no debe aceptar jugadas posteriores con el jugador sustituido");
 console.log("OK revisión DT: transferencia v2, original intacto, sustituciones cronológicas, replay corregido y rollback seguro.");
+
+const rivalReplay=E.replay(initial,[{kind:"single",batter:"Bateador rival",order:1,team:"Rival"}],[]).state;
+assert.equal(rivalReplay.jugadas[0].bateador,"Bateador rival","la alineación de Tigres no debe bloquear la anotación del rival");
+assert.throws(()=>E.replay(initial,[{kind:"single",batter:"Nombre incorrecto",order:1,team:"Tigres"}],[]),/alineación vigente/,"debe detectar un bateador de Tigres que no corresponde al turno");
