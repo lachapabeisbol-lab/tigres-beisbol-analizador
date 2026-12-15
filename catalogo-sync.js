@@ -41,7 +41,7 @@ function packageNow(){
  const teams=source.teams.map(t=>({name:String(t.name||"").trim(),group:t.group,roster:(t.roster||[]).map(p=>({name:String(p.name||"").trim(),...(p.number?{number:String(p.number)}:{}),...(p.position?{position:String(p.position)}:{})})).filter(p=>p.name)}));
  const calendar=source.calendar.map(p=>({...p}));
  if(teams.some(t=>!t.name||!["A","B"].includes(t.group)||!t.roster.length))throw new Error("Hay equipos sin nombre, grupo o nómina. Corrige el catálogo antes de crear la vista previa.");
- if(calendar.some(p=>!p.id||!/^\\d{4}-\\d{2}-\\d{2}$/.test(p.date)||!["A","B","Especial"].includes(p.group)||!["match","event","rest"].includes(p.type)))throw new Error("Hay elementos del calendario con datos incompletos o inválidos.");
+ if(calendar.some(p=>!p.id||!/^\d{4}-\d{2}-\d{2}$/.test(p.date)||!["A","B","Especial"].includes(p.group)||!["match","event","rest"].includes(p.type)))throw new Error("Hay elementos del calendario con datos incompletos o inválidos.");
  return {schemaVersion:1,source:"tigres-analizador",tournamentSlug:"wilmer-chadi-2026-2027",publicationId:uuid(),sourceUpdatedAt:new Date().toISOString(),teams,calendar};
 }
 async function enqueue(payload){
