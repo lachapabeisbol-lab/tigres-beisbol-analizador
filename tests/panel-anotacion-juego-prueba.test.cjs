@@ -17,3 +17,8 @@ assert(js.includes("historialCorrecciones"),"Las correcciones del DT deben queda
 
 assert(js.includes("function rebuildFromActions"),"La validación debe reconstruir el partido completo");
 assert(js.includes("archivoNarradorOriginal"),"La importación debe preservar una copia del archivo original del Narrador");
+
+assert(js.includes("despuesDeJugada"),"Las sustituciones deben guardar su posición en la secuencia");
+assert(js.includes("engine.replay"),"La revisión debe usar el motor cronológico para reproducir sustituciones");
+assert(!js.includes('data-remove'),"El historial no debe presentar quitar como mecanismo de corrección");
+assert(js.includes("Revisar / editar"),"El historial debe ofrecer revisión y edición de jugadas");
