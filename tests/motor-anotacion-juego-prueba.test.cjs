@@ -54,4 +54,4 @@ replay=E.resolve(replay.state,{...two.record.accion});
 assert.equal(replay.state.jugadas.length,2,"la secuencia corregida debe reconstruir todas las jugadas");
 assert.equal(replay.state.jugadas[0].resultado,"single","el cambio de resultado debe quedar en la jugada revisada");
 assert.equal(replay.state.marcador.Tigres,1,"el marcador debe recalcularse desde el inicio");
-assert.throws(()=>E.resolve(start,{kind:"single",batter:"B",team:"Tigres",runnerDestinations:{first:"2B",second:"2B"}}),/Dos corredores/,"una reconstrucción inválida debe rechazarse");
+assert.throws(()=>E.resolve({...start,bases:{first:"A",second:"B",third:null}},{kind:"single",batter:"B",team:"Tigres",runnerDestinations:{first:"2B",second:"2B"}}),/Dos corredores/,"una reconstrucción inválida debe rechazarse");
