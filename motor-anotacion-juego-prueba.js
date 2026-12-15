@@ -84,7 +84,7 @@ function replay(initial,actions,changes){
  apply(0);
  for(let i=0;i<actions.length;i++){
   const a=actions[i];
-  if(Array.isArray(s.alineacion)&&Number.isInteger(Number(a.order))){
+  if((a.team||"Tigres")!=="Rival"&&Array.isArray(s.alineacion)&&Number.isInteger(Number(a.order))){
    const slot=s.alineacion.find(p=>Number(p.orden)===Number(a.order));
    if(slot&&slot.nombre&&String(slot.nombre)!==String(a.batter||""))throw Error("El bateador de la jugada "+(i+1)+" no coincide con la alineación vigente después de las sustituciones.");
   }
