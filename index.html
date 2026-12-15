@@ -69,28 +69,66 @@
 (function(){
  const boton=document.getElementById("actualizarAplicacion");
  if(!boton)return;
+ const textoOriginal=boton.textContent;
+ const esperarEstado=(worker,estados,limite=20000)=>new Promise(resolve=>{
+   if(!worker){resolve(false);return;}
+   if(estados.includes(worker.state)){resolve(worker.state);return;}
+   let terminado=false;
+   const cerrar=valor=>{if(terminado)return;terminado=true;clearTimeout(reloj);worker.removeEventListener("statechange",cambio);resolve(valor);};
+   const cambio=()=>{if(estados.includes(worker.state))cerrar(worker.state);};
+   const reloj=setTimeout(()=>cerrar("timeout"),limite);
+   worker.addEventListener("statechange",cambio);
+   cambio();
+ });
  boton.addEventListener("click",async()=>{
-   const texto=boton.textContent;
-   boton.disabled=true;boton.textContent="BUSCANDO ACTUALIZACIÓN…";
+   boton.disabled=true;
+   boton.textContent="COMPROBANDO LA ÚLTIMA VERSIÓN…";
+   let cambioDeControlador=false;
+   let recargar=false;
+   const alCambiarControlador=()=>{
+     cambioDeControlador=true;
+     if(!recargar){recargar=true;boton.textContent="VERSIÓN NUEVA INSTALADA…";window.location.reload();}
+   };
    try{
+     if(!navigator.onLine)throw new Error("No hay conexión a Internet. La versión instalada sigue disponible sin conexión.");
      if(!("serviceWorker" in navigator))throw new Error("Este navegador no permite actualizar la aplicación.");
      const reg=await navigator.serviceWorker.getRegistration("./") || await navigator.serviceWorker.register("./service-worker.js");
+     const controladorAnterior=navigator.serviceWorker.controller;
+     navigator.serviceWorker.addEventListener("controllerchange",alCambiarControlador,{once:true});
+     let huboInstalacion=false;
+     const detectarInstalacion=new Promise(resolve=>{
+       const alEncontrar=()=>{
+         const worker=reg.installing;
+         if(!worker){resolve(false);return;}
+         esperarEstado(worker,["activated","redundant"]).then(estado=>resolve(estado==="activated"));
+       };
+       reg.addEventListener("updatefound",alEncontrar,{once:true});
+     });
      await reg.update();
-     const worker=reg.installing;
-     if(worker && worker.state!=="activated"){
-       await new Promise(resolve=>{
-         const fin=()=>{if(worker.state==="activated"||worker.state==="redundant")resolve();};
-         worker.addEventListener("statechange",fin);fin();
-       });
+     if(reg.installing){
+       const estado=await esperarEstado(reg.installing,["activated","redundant"]);
+       huboInstalacion=estado==="activated";
+     }else{
+       huboInstalacion=await Promise.race([detectarInstalacion,new Promise(resolve=>setTimeout(()=>resolve(false),1200))]);
      }
-     const keys=await caches.keys();
-     await Promise.all(keys.filter(k=>k.startsWith("tigres-bc-")).map(k=>caches.delete(k)));
-     boton.textContent="ACTUALIZANDO…";
-     const destino=window.location.pathname+"?actualizar="+Date.now();
-     window.location.replace(destino);
+     if(reg.waiting){
+       reg.waiting.postMessage({tipo:"ACTIVAR_ACTUALIZACION"});
+     }
+     if(cambioDeControlador)return;
+     if(huboInstalacion && controladorAnterior){
+       await new Promise(resolve=>setTimeout(resolve,700));
+       if(!cambioDeControlador)window.location.reload();
+       return;
+     }
+     boton.textContent="YA TIENES LA ÚLTIMA VERSIÓN";
+     alert("El Analizador ya está actualizado. No hay una versión más reciente disponible.");
+     boton.disabled=false;
+     setTimeout(()=>{if(!boton.disabled)boton.textContent=textoOriginal;},3500);
    }catch(error){
-     alert("No se pudo comprobar la actualización. Conéctate a Internet e inténtalo de nuevo.\n"+(error.message||""));
-     boton.disabled=false;boton.textContent=texto;
+     navigator.serviceWorker?.removeEventListener("controllerchange",alCambiarControlador);
+     alert("No se pudo completar la actualización.\n"+(error.message||"Comprueba la conexión e inténtalo de nuevo.")+"\n\nTus partidos, estadísticas y datos guardados no se han borrado.");
+     boton.disabled=false;
+     boton.textContent=textoOriginal;
    }
  });
 })();
