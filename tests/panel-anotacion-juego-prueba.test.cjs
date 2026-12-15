@@ -35,3 +35,6 @@ assert(sw.includes("tigres-bc-v70")&&sw.includes("./panel-anotacion-juego-prueba
 assert(narradorSW.includes("tigres-narrador-v58")&&narradorSW.includes("../panel-anotacion-juego-prueba.js")&&narradorSW.includes("../motor-anotacion-juego-prueba.js"),"El Narrador debe precargar el motor de revisión en la caché offline nueva");
 
 assert(js.includes("tg-original-json")&&js.includes("solo lectura"),"El DT debe poder consultar el original del Narrador sin modificarlo");
+
+assert(narradorApp.includes("dos(ahora.getSeconds())"),"El Narrador debe incluir segundos para evitar nombres repetidos en la misma hora");
+assert(js.includes("pad(now.getSeconds())"),"La exportación del panel debe incluir segundos en el nombre");
