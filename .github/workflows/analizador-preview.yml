@@ -1,0 +1,55 @@
+name: Analizador preview de sincronización
+
+on:
+  push:
+    branches:
+      - sincronizacion-calendario-nominas-prueba
+    paths:
+      - '**'
+      - '.github/workflows/analizador-preview.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: analizador-preview-pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: qa-preview
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Preparar GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Descargar base estable
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: site
+
+      - name: Descargar rama de sincronización
+        uses: actions/checkout@v4
+        with:
+          ref: sincronizacion-calendario-nominas-prueba
+          path: preview-source
+
+      - name: Crear vista previa aislada
+        run: |
+          mkdir -p site/preview
+          rsync -a --delete             --exclude='.git'             --exclude='.github'             preview-source/ site/preview/
+
+      - name: Subir contenido
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Publicar vista previa
+        id: deployment
+        uses: actions/deploy-pages@v4
