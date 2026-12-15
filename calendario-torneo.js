@@ -57,6 +57,7 @@ function tabla(g){return "<h3>Grupo "+g+"</h3><div class='tabla-responsive'><tab
 function mostrarCalendarioTorneo(c){
  init();if(!guardarDatos())return;
  c.innerHTML="<h2>⚾ Calendario del Torneo</h2><p>11.º Torneo «Wilmer Chadi» · 2026-2027</p><div class='acciones-grupo'><button id='calLista'>Calendario y resultados</button><button id='calPos'>Tablas de posiciones</button></div><section id='calPanel'></section>";
+ if (window.TigresCatalogoSync) window.TigresCatalogoSync.renderizarPanel(c);
  let panel=c.querySelector("#calPanel");
  function lista(){
  panel.innerHTML="<label>Buscar equipo<input id='calBuscar' type='search' placeholder='Tigres, Piratas...'></label><label>Grupo<select id='calGrupo'><option value=''>Todos</option><option>A</option><option>B</option><option>Especial</option></select></label><label>Fecha<input id='calFecha' type='date'></label><div id='calItems'></div>";
