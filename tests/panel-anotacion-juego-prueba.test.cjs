@@ -9,3 +9,8 @@ assert(narradorApp.includes("anotacionJuegoPrueba"),"El Narrador debe incluir el
 assert(js.includes("tigres_panel_anotacion_nuevo_prueba_v1")&&js.includes("_narrador")&&js.includes("_analizador"),"Narrador y Analizador deben mantener borradores separados");
 assert(!js.includes("tigres_beisbol_datos_v3"),"El panel no debe escribir la base estable");
 console.log("Panel nuevo: estructura, integración doble y aislamiento de datos verificados.");
+
+assert(js.includes("function editPlay"),"El historial debe permitir revisar y editar una jugada");
+assert(js.includes("estadoInicial"),"El panel debe conservar el estado inicial para reconstrucción");
+assert(js.includes("No se puede validar"),"La validación debe bloquear archivos sin datos reproducibles");
+assert(js.includes("historialCorrecciones"),"Las correcciones del DT deben quedar registradas");
