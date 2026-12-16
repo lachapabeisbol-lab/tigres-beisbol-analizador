@@ -10,12 +10,13 @@
   <link rel="icon" type="image/webp" sizes="512x512" href="assets/tigres-icono-512(2).webp">
   <link rel="apple-touch-icon" href="assets/tigres-icono-512(2).webp">
   <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="panel-anotacion-juego-prueba.css">
 </head>
 <body>
   <header class="header">
     <img class="header-logo header-poster" src="./assets/tigres-presentacion(2).webp" alt="Tigres de Marianao BC Analizador de Béisbol. Creada por Ewy.D" width="1404" height="1536" loading="eager" decoding="async">
   </header>
-  <div class="version-manager" aria-label="Versión del Analizador" style="display:flex!important;visibility:visible!important;opacity:1!important;justify-content:center!important;align-items:center!important;min-height:46px!important;padding:10px!important;background:#080808!important;color:#ffd36a!important;border-bottom:2px solid #f07818!important;font-size:16px!important;font-weight:800!important;letter-spacing:.5px!important"><strong style="display:inline-block!important;color:#ffd36a!important;background:#21170f!important;border:1px solid #f07818!important;border-radius:8px!important;padding:7px 14px!important">ANALIZADOR · v0.0.8</strong><button id="actualizarAplicacion" type="button" style="margin:8px;padding:9px 14px;background:#f07818;color:#fff;border:2px solid #ffd36a;border-radius:8px;font-weight:900;font-size:14px">ACTUALIZAR A LA ÚLTIMA VERSIÓN</button></div>
+  <div class="version-manager" aria-label="Versión del Analizador" style="display:flex!important;visibility:visible!important;opacity:1!important;justify-content:center!important;align-items:center!important;min-height:46px!important;padding:10px!important;background:#080808!important;color:#ffd36a!important;border-bottom:2px solid #f07818!important;font-size:16px!important;font-weight:800!important;letter-spacing:.5px!important"><strong style="display:inline-block!important;color:#ffd36a!important;background:#21170f!important;border:1px solid #f07818!important;border-radius:8px!important;padding:7px 14px!important">ANALIZADOR · PRUEBA vp0.0.9</strong><button id="actualizarAplicacion" type="button" style="margin:8px;padding:9px 14px;background:#f07818;color:#fff;border:2px solid #ffd36a;border-radius:8px;font-weight:900;font-size:14px">ACTUALIZAR A LA ÚLTIMA VERSIÓN</button></div>
   <main id="app">
     <section class="welcome">
       <h2>Panel principal</h2>
@@ -26,6 +27,7 @@
       <button data-module="jugadores">Jugadores</button>
       <button data-module="partidos">Partidos</button>
       <button data-module="anotacion">Anotación</button>
+      <button data-module="recreacion">Recrear partido · JSON</button>
       <button data-module="estadisticas">Estadísticas</button>
       <button data-module="lanzadores">Lanzadores</button>
       <button data-module="reglamentos">Reglamentos</button>
@@ -43,6 +45,16 @@
     <p>Tigres de Marianao BC</p>
     <p>Sistema local de béisbol</p>
   </footer>
+  <script src="integracion-excel.js"></script>
+  <script src="motor-anotacion-compartido.js"></script>
+  <script src="mapas-partido.js"></script>
+<script src="interaccion-terreno.js"></script>
+  <script src="partido-portatil.js"></script>
+<script src="modelo-jugadas-iscore.js"></script>
+  <script src="motor-anotacion-juego-prueba.js"></script>
+<script src="panel-anotacion-juego-prueba.js"></script>
+  <script src="marcador-en-vivo.js"></script>
+  <script src="motor-estado-partido.js"></script>
   <script src="motor-estadisticas.js"></script>
   <script src="reglamento-interno.js"></script>
   <script src="manual-anotacion.js"></script>
@@ -58,28 +70,66 @@
 (function(){
  const boton=document.getElementById("actualizarAplicacion");
  if(!boton)return;
+ const textoOriginal=boton.textContent;
+ const esperarEstado=(worker,estados,limite=20000)=>new Promise(resolve=>{
+   if(!worker){resolve(false);return;}
+   if(estados.includes(worker.state)){resolve(worker.state);return;}
+   let terminado=false;
+   const cerrar=valor=>{if(terminado)return;terminado=true;clearTimeout(reloj);worker.removeEventListener("statechange",cambio);resolve(valor);};
+   const cambio=()=>{if(estados.includes(worker.state))cerrar(worker.state);};
+   const reloj=setTimeout(()=>cerrar("timeout"),limite);
+   worker.addEventListener("statechange",cambio);
+   cambio();
+ });
  boton.addEventListener("click",async()=>{
-   const texto=boton.textContent;
-   boton.disabled=true;boton.textContent="BUSCANDO ACTUALIZACIÓN…";
+   boton.disabled=true;
+   boton.textContent="COMPROBANDO LA ÚLTIMA VERSIÓN…";
+   let cambioDeControlador=false;
+   let recargar=false;
+   const alCambiarControlador=()=>{
+     cambioDeControlador=true;
+     if(!recargar){recargar=true;boton.textContent="VERSIÓN NUEVA INSTALADA…";window.location.reload();}
+   };
    try{
+     if(!navigator.onLine)throw new Error("No hay conexión a Internet. La versión instalada sigue disponible sin conexión.");
      if(!("serviceWorker" in navigator))throw new Error("Este navegador no permite actualizar la aplicación.");
      const reg=await navigator.serviceWorker.getRegistration("./") || await navigator.serviceWorker.register("./service-worker.js");
+     const controladorAnterior=navigator.serviceWorker.controller;
+     navigator.serviceWorker.addEventListener("controllerchange",alCambiarControlador,{once:true});
+     let huboInstalacion=false;
+     const detectarInstalacion=new Promise(resolve=>{
+       const alEncontrar=()=>{
+         const worker=reg.installing;
+         if(!worker){resolve(false);return;}
+         esperarEstado(worker,["activated","redundant"]).then(estado=>resolve(estado==="activated"));
+       };
+       reg.addEventListener("updatefound",alEncontrar,{once:true});
+     });
      await reg.update();
-     const worker=reg.installing;
-     if(worker && worker.state!=="activated"){
-       await new Promise(resolve=>{
-         const fin=()=>{if(worker.state==="activated"||worker.state==="redundant")resolve();};
-         worker.addEventListener("statechange",fin);fin();
-       });
+     if(reg.installing){
+       const estado=await esperarEstado(reg.installing,["activated","redundant"]);
+       huboInstalacion=estado==="activated";
+     }else{
+       huboInstalacion=await Promise.race([detectarInstalacion,new Promise(resolve=>setTimeout(()=>resolve(false),1200))]);
      }
-     const keys=await caches.keys();
-     await Promise.all(keys.filter(k=>k.startsWith("tigres-bc-")).map(k=>caches.delete(k)));
-     boton.textContent="ACTUALIZANDO…";
-     const destino=window.location.pathname+"?actualizar="+Date.now();
-     window.location.replace(destino);
+     if(reg.waiting){
+       reg.waiting.postMessage({tipo:"ACTIVAR_ACTUALIZACION"});
+     }
+     if(cambioDeControlador)return;
+     if(huboInstalacion && controladorAnterior){
+       await new Promise(resolve=>setTimeout(resolve,700));
+       if(!cambioDeControlador)window.location.reload();
+       return;
+     }
+     boton.textContent="YA TIENES LA ÚLTIMA VERSIÓN";
+     alert("El Analizador ya está actualizado. No hay una versión más reciente disponible.");
+     boton.disabled=false;
+     setTimeout(()=>{if(!boton.disabled)boton.textContent=textoOriginal;},3500);
    }catch(error){
-     alert("No se pudo comprobar la actualización. Conéctate a Internet e inténtalo de nuevo.\n"+(error.message||""));
-     boton.disabled=false;boton.textContent=texto;
+     navigator.serviceWorker?.removeEventListener("controllerchange",alCambiarControlador);
+     alert("No se pudo completar la actualización.\n"+(error.message||"Comprueba la conexión e inténtalo de nuevo.")+"\n\nTus partidos, estadísticas y datos guardados no se han borrado.");
+     boton.disabled=false;
+     boton.textContent=textoOriginal;
    }
  });
 })();

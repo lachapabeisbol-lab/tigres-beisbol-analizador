@@ -1,11 +1,20 @@
-const CACHE = "tigres-narrador-v37";
+const CACHE = "tigres-narrador-v59";
 const BASE = self.registration.scope;
 const CORE = [
   "./",
   "./index.html",
   "./styles.css",
   "./app.js",
+  "../motor-estado-partido.js",
   "../manual-anotacion.js",
+  "../integracion-excel.js","../motor-anotacion-compartido.js",
+  "../mapas-partido.js",
+  "../interaccion-terreno.js",
+  "../partido-portatil.js",
+  "../panel-anotacion-juego-prueba.js",
+  "../motor-anotacion-juego-prueba.js",
+  "../modelo-jugadas-iscore.js",
+  "../panel-anotacion-juego-prueba.css",
   "./manifest.json",
   "./icono-narrador.svg",
   "../styles.css",
