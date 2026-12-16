@@ -1,0 +1,12 @@
+const fs=require("fs"),assert=require("assert");
+const app=fs.readFileSync("app.js","utf8"),html=fs.readFileSync("index.html","utf8"),screen=fs.readFileSync("anotacion-iscore-analizador.js","utf8"),css=fs.readFileSync("anotacion-iscore-analizador.css","utf8");
+assert.match(app,/function mostrarAnotacion\(c,partidoId\)[\s\S]*TigresAnotacionIScoreAnalizador\.mount/,"La pantalla nueva debe estar conectada al módulo Anotación.");
+assert.match(html,/anotacion-iscore-analizador\.css/,"Falta cargar los estilos iScore.");
+assert.match(html,/anotacion-iscore-analizador\.js/,"Falta cargar el módulo iScore.");
+for(const id of ["ia-home","ia-away","ia-inning","ia-outs","ia-count","ia-first","ia-second","ia-third","ia-actions","ia-field","ia-undo","ia-export"])assert(screen.includes(id),"Falta control iScore: "+id);
+assert.match(screen,/TigresAnotacionJuegoPrueba\.resolve/,"Las jugadas deben pasar por el motor compartido.");
+assert.match(screen,/TigresAnotacionJuegoPrueba\.undo/,"Deshacer debe restaurar el estado con el motor.");
+assert.match(screen,/COPIA DE PRUEBA/,"Debe advertir que no son estadísticas oficiales.");
+assert.match(screen,/localStorage\.setItem\(storeKey/,"La copia de prueba debe usar un espacio separado.");
+assert(css.length>500,"Faltan estilos responsivos de la pantalla.");
+console.log("OK: pantalla iScore del Analizador conectada y aislada de estadísticas oficiales.");
