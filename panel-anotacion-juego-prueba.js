@@ -72,7 +72,7 @@ $("#tg-undo").onclick=()=>{if(!state.jugadas.length)return;state=window.TigresAn
  $("#tg-reset").onclick=()=>{if(!confirm("¿Crear un partido nuevo en este panel de prueba? El historial anterior se reemplazará solo en este espacio de prueba."))return;state=fresh();state.partidoId=state.id;persist();render()};
  render();persist();
 }
-function auto(){["partidoPortatilAnalizador","partidoPortatilNarrador"].forEach(id=>{const r=document.getElementById(id);if(r)mount(r)})}
+function auto(){["partidoPortatilAnalizador","partidoPortatilNarrador","panelAnotacionNuevoAnalizador","panelAnotacionNuevoNarrador"].forEach(id=>{const r=document.getElementById(id);if(r)mount(r)})}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",auto);else auto();
 new MutationObserver(auto).observe(document.documentElement,{childList:true,subtree:true});
 window.TigresPanelAnotacionNuevo={mount,read:()=>JSON.parse(JSON.stringify(state)),load:(data)=>{if(!data||!Array.isArray(data.jugadas))throw Error("Archivo de anotación no válido");state=JSON.parse(JSON.stringify(data));persist();return state;}};
