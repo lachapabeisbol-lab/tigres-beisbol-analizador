@@ -4,7 +4,7 @@
 "use strict";
 const VERSION=1,FORMAT="tigres-jugada-iscore-v1";
 const VARIANTES=Object.freeze(["9_con_L_al_turno","9_sin_L_con_BD","10_con_L_y_BA","10_con_BA_y_BD"]);
-const TIPOS=Object.freeze(["rodado","linea","elevado"]);
+const TIPOS=Object.freeze(["rodado","linea","elevado","toque"]);\nfunction tipoContacto(v){const s=str(v).toLowerCase();return ({rodado:"rodado",línea:"linea",linea:"linea",elevado:"elevado",fly:"elevado",toque:"toque"})[s]||"";}\nfunction calidadContacto(v){const s=str(v).toLowerCase();return s==="suave"?"suave":(s==="dura"||s==="duro"||s==="fuerte")?"fuerte":"";}
 const CALIDADES=Object.freeze(["suave","fuerte"]);
 const RESULTADOS=Object.freeze(["single","double","triple","home_run","out","strikeout","walk","intentional_walk","hit_by_pitch","error","fielders_choice","sacrifice_fly","double_play","triple_play","other"]);
 const clone=x=>JSON.parse(JSON.stringify(x??null));
