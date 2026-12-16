@@ -242,137 +242,23 @@ function interpretarTextoPartido(relato, roster) {
 }
 function mostrarAnotacion(c,partidoId) {
   const p=datos.partidos.find(x=>x.id===partidoId)||datos.partidos.find(x=>x.estado!=="finalizado");
-  if(!p){c.innerHTML='<h2>Anotación rápida</h2><p>Primero crea un partido.</p><button id="irPartidos">Ir a Partidos</button>';document.getElementById("irPartidos").onclick=()=>mostrarPartidos(c);return;}
-  const idsParticipantes = Array.isArray(p.participantesTigres) && p.participantesTigres.length
-    ? p.participantesTigres
-    : jugadoresTigres().map(j => j.id);
-  const js = idsParticipantes.map(id => datos.jugadores.find(j => j.id === id)).filter(Boolean);
-  const acciones=[
-    ["Bateo",[
-      ["single","Hit sencillo",1],["double","Doble",1],["triple","Triple",1],["home_run","Jonrón",1],
-      ["walk","Base por bolas",2],["intentional_walk","Base intencional",1],["hit_by_pitch","Golpeado",1],
-      ["strikeout","Ponche recibido",-1],["out","Out normal",0],["productive_out","Out productivo",1],
-      ["sacrifice_fly","Fly de sacrificio",1],["sacrifice_bunt","Toque de sacrificio",1],
-      ["stolen_base","Base robada",1],["caught_stealing","Cogido robando",-3],
-      ["run_scored","Carrera anotada",1],["rbi","Carrera impulsada",1]
-    ]],
-    ["Defensa",[
-      ["putout","Out de fildeo",1],["assist","Asistencia",1],["fielding_error","Error defensivo",-1],
-      ["baserunning_out","Out por descuido",-1]
-    ]],
-    ["Pitcheo",[
-      ["pitching_out","Out del lanzador",1],["scoreless_inning","Inning sin carreras",1],
-      ["pitch_strikeout","Ponche propinado",2],["pitch_hit","Hit permitido",-1],
-      ["pitch_walk","Base por bolas permitida",-1],["earned_run_allowed","Carrera limpia permitida",-1],
-      ["rival_run_scored","Carrera del rival", -1],["pitch_win","Victoria del lanzador",2],
-      ["pitch_loss","Derrota del lanzador",-1]
-    ]]
-  ];
-  let grupo="Bateo", cantidad=1, personaId="", buscar="", accionPendiente=null, editorTerreno=null;
-  const porGrupo=()=>acciones.find(x=>x[0]===grupo)[1];
-  function pintar(){
-    const m=window.TigresStats.calcularMVP(p.eventos||[],p.ajustesDT||[],p.participantesTigres||[]);
-    const persona=js.find(j=>j.id===personaId);
-    const opciones=js.filter(j=>!buscar||j.nombre.toLowerCase().includes(buscar.toLowerCase()));
-    c.innerHTML='<div class="gc-topline"><span>ANOTACIÓN EN VIVO · TIGRES BC</span><span>PRUEBA</span></div><h2>Marcador y control del partido</h2><p><b>Tigres vs. '+escapar(p.rival)+'</b> · '+escapar(p.fecha)+' · '+escapar(p.estado)+'</p><section class="gc-score"><div><small>TIGRES</small><strong>'+(p.carrerasTigres||0)+'</strong></div><div class="gc-versus">—</div><div><small>RIVAL</small><strong>'+(p.carrerasRival||0)+'</strong></div></section><div id="partidoPortatilAnalizador" class="gc-lineup-manager"></div>'+'<label>Partido <select id="selPartido">'+datos.partidos.filter(x=>x.estado!=="finalizado").map(x=>'<option value="'+escapar(x.id)+'" '+(x.id===p.id?"selected":"")+'>'+escapar(x.fecha+" vs. "+x.rival)+"</option>").join("")+"</select></label>"+
-      (p.estado==="finalizado"?"<p>Partido finalizado: no admite nuevas acciones.</p>":
-      '<section class="gc-card"><h3>1 · BATEADOR / JUGADOR EN ACCIÓN</h3><label>Buscar jugador o lanzador <input id="buscarAccion" type="search" placeholder="Escribe el nombre" value="'+escapar(buscar)+'"></label>'+
-      '<label>Seleccionar jugador o lanzador <select id="personaAccion"><option value="">Selecciona un nombre</option>'+opciones.map(j=>'<option value="'+escapar(j.id)+'" '+(j.id===personaId?"selected":"")+'>'+escapar(j.nombre)+"</option>").join("")+'</select></label>'+
-      '<label>Código del batazo (ofensiva) <input id="codigoBatazoAccion" placeholder="LS-9, RD-6 o FD-8"></label><div id="editorTerreno"></div><label>Posición del defensor (si corresponde) <select id="posicionDefensivaAccion"><option value="">No especificada</option><option value="1">1 · Lanzador</option><option value="2">2 · Receptor</option><option value="3">3 · Primera base</option><option value="4">4 · Segunda base</option><option value="5">5 · Tercera base</option><option value="6">6 · Campocorto</option><option value="7">7 · Jardín izquierdo</option><option value="8">8 · Jardín central</option><option value="9">9 · Jardín derecho</option></select></label>'+
-      '<label><b>Lanzador activo</b> <select id="lanzadorActivo"><option value="">Selecciona el lanzador que está en el montículo</option>'+js.map(j=>'<option value="'+escapar(j.id)+'" '+(j.id===p.lanzadorActivoId?"selected":"")+'>'+escapar(j.nombre)+"</option>").join("")+'</select></label>'+
-      '<p><small>Al cambiar de lanzador, los próximos outs defensivos y ponches se acreditarán al nuevo lanzador.</small></p>'+
-      '<section class="tg-live-panel"><h3>Situación del partido · en vivo</h3><div id="marcadorVivo">'+(window.TigresMarcadorVivo?window.TigresMarcadorVivo.render(p.estadoJuego||{}):"")+'</div><button type="button" id="guardarSituacion">GUARDAR SITUACIÓN DEL JUEGO</button></section>'+
-      '<h3>2 · TIPO DE JUGADA</h3><div class="acciones-grupo gc-tabs">'+acciones.map(x=>'<button type="button" data-grupo="'+x[0]+'" '+(grupo===x[0]?'aria-pressed="true"':'')+'>'+x[0]+'</button>').join(" ")+'</div>'+
-      '<div class="contador-cantidad"><b>Cantidad de acciones</b><button type="button" id="cantidadMenos">−</button><output>'+cantidad+'</output><button type="button" id="cantidadMas">+</button></div>'+
-      '<h3>3 · SELECCIONA EL RESULTADO · '+grupo+'</h3><div class="acciones-botones gc-actions">'+porGrupo().map(x=>'<button type="button" data-accion="'+x[0]+'" '+(accionPendiente===x[0]?'aria-pressed="true"':'')+'>'+x[1]+' <small>('+((x[2]>0?"+":"")+x[2]+' MVP por unidad')+')</small></button>').join("")+'</div>'+
-      '<section class="registro-cb"><h3>Conteo de la comparecencia</h3><div class="campos-cb"><label>Bolas <input id="conteoBolas" type="number" min="0" max="4" value="0"></label><label>Strikes <input id="conteoStrikes" type="number" min="0" max="3" value="0"></label><label>Lanzamientos recibidos <input id="lanzamientosCB" type="number" min="1" max="99" value="1"></label></div><button type="button" id="guardarConteoCB">Guardar conteo y lanzamientos</button></section>'+
-      '<button type="button" class="boton-anotacion-rapida gc-save" id="confirmarAccion">REGISTRAR JUGADA</button></section>'+
-      '<p>Seleccionado: <b>'+(persona?escapar(persona.nombre):"Ninguno")+'</b></p>')+
-      '<section class="gc-card"><h3>SECUENCIA Y RESUMEN DEL PARTIDO</h3><p>Marcador: Tigres '+(p.carrerasTigres||0)+' — '+(p.carrerasRival||0)+' Rival</p>'+
-      "<h3>Resumen MVP del partido</h3><ol>"+m.tabla.map(x=>"<li>"+escapar(textoJugador(x.jugadorId))+": "+x.total+" puntos (+"+x.positivos+" / -"+x.negativos+" / DT "+x.ajustesDT+")</li>").join("")+"</ol>"+
-      "<h3>Acciones registradas</h3><ol>"+(p.eventos||[]).map(ev=>'<li>'+escapar((TIPOS_EVENTO.find(t=>t[0]===ev.tipo)||[ev.tipo,ev.tipo])[1])+" × "+(Number(ev.cantidad)||1)+" — "+escapar(textoJugador(ev.jugadorId||ev.lanzadorId))+' <button data-quitar="'+escapar(ev.id)+'">Quitar</button></li>').join("")+"</ol></section>"+
-      '<button id="verMvp">Volver al resumen del partido</button>';
-    editorTerreno=window.TigresTerreno?.mount(document.getElementById("editorTerreno"))||null;
-    window.TigresPartidoPortatil?.mount(document.getElementById("partidoPortatilAnalizador"),"analizador");
-    const selPartido=document.getElementById("selPartido");
-    if(selPartido)selPartido.onchange=ev=>mostrarAnotacion(c,ev.target.value);
-    const buscador=document.getElementById("buscarAccion");
-    if(buscador)buscador.oninput=ev=>{buscar=ev.target.value;const sel=document.getElementById("personaAccion");const actual=personaId;sel.innerHTML='<option value="">Selecciona un nombre</option>'+js.filter(j=>!buscar||j.nombre.toLowerCase().includes(buscar.toLowerCase())).map(j=>'<option value="'+escapar(j.id)+'" '+(j.id===actual?"selected":"")+'>'+escapar(j.nombre)+"</option>").join("");};
-    const selector=document.getElementById("personaAccion");
-    if(selector)selector.onchange=ev=>{personaId=ev.target.value;pintar();};
-    const selectorLanzador=document.getElementById("lanzadorActivo");
-    if(selectorLanzador)selectorLanzador.onchange=ev=>{
-      const nuevo=ev.target.value;
-      if(nuevo===(p.lanzadorActivoId||""))return;
-      const anterior=p.lanzadorActivoId||null;
-      p.lanzadorActivoId=nuevo||null;
-      p.eventos=p.eventos||[];
-      if(nuevo)p.eventos.push({id:nuevoId(),tipo:"pitcher_change",lanzadorId:nuevo,lanzadorAnteriorId:anterior,cantidad:1,multiplicar:false});
-      if(!guardarDatos())p.lanzadorActivoId=anterior;
-      pintar();
-    };
-    const guardarSituacion=document.getElementById("guardarSituacion");
-    if(guardarSituacion)guardarSituacion.onclick=()=>{
-      p.estadoJuego=window.TigresMarcadorVivo.read(document.getElementById("marcadorVivo"),p.estadoJuego||{});
-      if(guardarDatos())pintar();
-    };
-    c.querySelectorAll("[data-grupo]").forEach(b=>b.onclick=()=>{grupo=b.dataset.grupo;accionPendiente=null;pintar();});
-    document.getElementById("cantidadMenos").onclick=()=>{cantidad=Math.max(1,cantidad-1);pintar();};
-    document.getElementById("cantidadMas").onclick=()=>{cantidad=Math.min(99,cantidad+1);pintar();};
-    c.querySelectorAll("[data-accion]").forEach(b=>b.onclick=()=>{accionPendiente=b.dataset.accion;pintar();});
-    document.getElementById("guardarConteoCB").onclick=()=>{
-      if(!personaId){alert("Selecciona primero al bateador.");return;}
-      const bolas=Math.max(0,Math.min(4,Number(document.getElementById("conteoBolas").value)||0));
-      const strikes=Math.max(0,Math.min(3,Number(document.getElementById("conteoStrikes").value)||0));
-      const lanzamientos=Math.max(1,Math.min(99,Number(document.getElementById("lanzamientosCB").value)||1));
-      const exencionPrimerLanzamiento=false;
-      p.eventos=p.eventos||[];p.participantesTigres=p.participantesTigres||[];
-      p.estadoJuego=window.TigresMarcadorVivo.read(document.getElementById("marcadorVivo"),p.estadoJuego||{});
-      p.eventos.push({id:nuevoId(),tipo:"plate_appearance",jugadorId:personaId,cantidad:1,multiplicar:false,bolas,strikes,lanzamientos,exencionPrimerLanzamiento,estadoJuego:{...p.estadoJuego,bases:{...p.estadoJuego.bases}}});
-      if(!p.participantesTigres.includes(personaId))p.participantesTigres.push(personaId);
-      if(guardarDatos()){cantidad=1;pintar();}
-    };
-    document.getElementById("confirmarAccion").onclick=()=>{
-      const tipo=accionPendiente;if(!tipo){alert("Selecciona una acción antes de confirmar.");return;}
-      const esPitcheo=["earned_run_allowed","pitching_out","pitch_hit","pitch_walk","pitch_strikeout","pitch_win","pitch_loss","rival_run_scored","scoreless_inning"].includes(tipo);
-      if((esPitcheo||tipo==="putout")&&!p.lanzadorActivoId){alert("Selecciona primero el lanzador activo para registrar esta acción.");return;}
-      if(!esPitcheo&&!personaId){alert("Busca y selecciona primero el jugador que realizó la acción.");return;}
-      const codigoTexto=document.getElementById("codigoBatazoAccion")?.value.trim()||"";const batazo=window.TigresAnotacion?.interpretarJugada(codigoTexto)||{};
-      p.estadoJuego=window.TigresMarcadorVivo.read(document.getElementById("marcadorVivo"),p.estadoJuego||{});
-      let estadoMotor=p.estadoMotor||window.TigresEstadoPartido?.fresh(p.local||"Tigres");
-      if(estadoMotor&&window.TigresEstadoPartido){
-        if(!p.estadoMotor)estadoMotor.score={tigres:Number(p.carrerasTigres)||0,rival:Number(p.carrerasRival)||0};
-        const M=window.TigresEstadoPartido;
-        estadoMotor.local=p.local||"Tigres";
-        estadoMotor.inning=p.estadoJuego.inning||1;
-        estadoMotor.half=((p.estadoJuego.half==="Tigres batea")!==(estadoMotor.local==="Rival"))?"baja":"alta";
-        estadoMotor.outs=p.estadoJuego.outs||0;
-        estadoMotor.balls=p.estadoJuego.balls||0;estadoMotor.strikes=p.estadoJuego.strikes||0;
-        estadoMotor.bases={first:p.estadoJuego.bases.first||null,second:p.estadoJuego.bases.second||null,third:p.estadoJuego.bases.third||null};
-        const tipos={single:"single",double:"double",triple:"triple",home_run:"home_run",walk:"walk",intentional_walk:"intentional_walk",hit_by_pitch:"hit_by_pitch",strikeout:"strikeout",out:"out",productive_out:"productive_out",sacrifice_fly:"sacrifice_fly",double_play:"double_play",triple_play:"triple_play",fielders_choice:"fielders_choice",baserunning_out:"baserunning_out",run_scored:"run_scored",rival_run_scored:"run_scored",earned_run_allowed:"run_scored",unearned_run_allowed:"run_scored",fielding_error:"error",putout:"out",pitching_out:"out",pitch_strikeout:"strikeout"};
-        if(tipos[tipo])estadoMotor=M.apply(estadoMotor,{kind:tipos[tipo],batter:persona?persona.nombre:"",description:tipo});
-        if(estadoMotor.outs>=3)estadoMotor=M.nextHalf(estadoMotor);
-        p.estadoMotor=estadoMotor;p.carrerasTigres=estadoMotor.score.tigres;p.carrerasRival=estadoMotor.score.rival;
-        p.estadoJuego={inning:estadoMotor.inning,half:((estadoMotor.half==="baja")!==(estadoMotor.local==="Rival"))?"Tigres batea":"Rival batea",outs:estadoMotor.outs,balls:estadoMotor.balls,strikes:estadoMotor.strikes,bases:{first:estadoMotor.bases.first||"",second:estadoMotor.bases.second||"",third:estadoMotor.bases.third||""}};
-      }
-      const categoriaExcel=grupo==="Defensa"?"defensa":grupo==="Pitcheo"?"pitcheo":"ofensiva";const terreno=editorTerreno?.read()||{};const evento={id:nuevoId(),estadoMotor:p.estadoMotor?JSON.parse(JSON.stringify(p.estadoMotor)):null,estadoJuego:{...p.estadoJuego,bases:{...p.estadoJuego.bases}},area:categoriaExcel,posicionDefensiva:document.getElementById("posicionDefensivaAccion")?.value||"",x:terreno.batazo?.x??null,y:terreno.batazo?.y??null,batazo:terreno.batazo||null,ubicacionDefensiva:terreno.ubicacionDefensiva||null,recorridosCorredores:terreno.recorridosCorredores||[],codigoEventoExcel:window.TigresAnotacion?.codigoEvento(categoriaExcel,tipo)?.codigo||"",campoEstadisticoExcel:window.TigresAnotacion?.codigoEvento(categoriaExcel,tipo)?.campoExcel??null,columnaEstadisticaExcel:window.TigresAnotacion?.codigoEvento(categoriaExcel,tipo)?.columnaExcel??null,requiereDetalleExcel:window.TigresAnotacion?.codigoEvento(categoriaExcel,tipo)?.requiereDetalleExcel??true,jugadorId:esPitcheo?null:personaId,lanzadorId:esPitcheo?p.lanzadorActivoId:(tipo==="putout"?p.lanzadorActivoId:null),cantidad,multiplicar:true,tipoBatazo:batazo.tipoBatazo||"",dureza:batazo.dureza||"",direccion:batazo.direccion||"",codigoBatazo:batazo.codigoBatazo||"",codigoExcel:batazo.codigoExcel||"",posicionDestino:batazo.posicionDestino||"",colorBatazo:batazo.colorBatazo||"",batazos:batazo.batazos||[]};
-      p.participantesTigres=p.participantesTigres||[];if(personaId&&!p.participantesTigres.includes(personaId))p.participantesTigres.push(personaId);
-      p.eventos=p.eventos||[];p.eventos.push(evento);
-      if(guardarDatos()){cantidad=1;accionPendiente=null;pintar();}
-    };
-    c.querySelectorAll("[data-quitar]").forEach(b=>b.onclick=()=>{
-      if(!confirm("¿Quitar esta acción?"))return;
-      const ev=p.eventos.find(x=>x.id===b.dataset.quitar);
-      if(ev&&ev.tipo==="run_scored")p.carrerasTigres=Math.max(0,(Number(p.carrerasTigres)||0)-(Number(ev.cantidad)||1));
-      if(ev&&ev.tipo==="rival_run_scored")p.carrerasRival=Math.max(0,(Number(p.carrerasRival)||0)-(Number(ev.cantidad)||1));
-      p.eventos=p.eventos.filter(x=>x.id!==b.dataset.quitar);
-      if(guardarDatos())pintar();
-    });
-    const volver=document.getElementById("verMvp");
-    if(volver)volver.onclick=()=>mostrarDetallePartido(c,p);
+  if(!p){
+    c.innerHTML='<h2>Anotación</h2><p>Primero crea un partido para abrir la pantalla de anotación.</p><button id="irPartidos">Ir a Partidos</button>';
+    document.getElementById("irPartidos").onclick=()=>mostrarPartidos(c);
+    return;
   }
-  pintar();
+  const ids=Array.isArray(p.participantesTigres)&&p.participantesTigres.length?p.participantesTigres:jugadoresTigres().map(j=>j.id);
+  const roster=ids.map(id=>datos.jugadores.find(j=>j.id===id)).filter(Boolean);
+  c.innerHTML='<div id="pantallaIScoreAnalizador"></div>';
+  const volver=()=>mostrarDetallePartido(c,p);
+  if(window.TigresAnotacionIScoreAnalizador?.mount){
+    window.TigresAnotacionIScoreAnalizador.mount(document.getElementById("pantallaIScoreAnalizador"),p,roster,volver);
+  }else{
+    c.innerHTML='<h2>Anotación no disponible</h2><p>Falta cargar el módulo iScore. Actualiza la aplicación e inténtalo de nuevo.</p><button id="volverIScore">Volver al partido</button>';
+    document.getElementById("volverIScore").onclick=volver;
+  }
 }
+
 function calcularEstadisticasTigres() {
   const mapa=new Map();
   const get=id=>{
