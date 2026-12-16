@@ -661,7 +661,8 @@ function mostrarModulo(nombre) {
   } else if (nombre === "partidos") {
     mostrarPartidos(contenido);
   } else if (nombre === "anotacion") {
-    mostrarAnotacion(contenido);
+    contenido.innerHTML = "<h2>Anotación de partido</h2><p>Panel nuevo de prueba. Los registros permanecen separados de las estadísticas oficiales hasta su revisión y validación.</p><div id=\"panelAnotacionNuevoAnalizador\"></div>";
+    window.TigresPanelAnotacionNuevo?.mount(document.getElementById("panelAnotacionNuevoAnalizador"));
   } else if (nombre === "recreacion") {
     contenido.innerHTML = "<h2>Recrear partido</h2><div id=\"partidoPortatilAnalizador\"></div>";
     window.TigresPartidoPortatil?.mount(document.getElementById("partidoPortatilAnalizador"), "analizador");
