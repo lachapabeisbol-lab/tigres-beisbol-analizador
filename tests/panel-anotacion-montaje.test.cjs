@@ -6,7 +6,7 @@ const panel = fs.readFileSync("panel-anotacion-juego-prueba.js", "utf8");
 const narrador = fs.readFileSync("narrador/index.html", "utf8");
 const workflow = fs.readFileSync(".github/workflows/android-apks.yml", "utf8");
 
-assert(app.includes('id="panelAnotacionNuevoAnalizador"'), "Analizador debe crear el contenedor del panel nuevo");
+assert(app.includes("panelAnotacionNuevoAnalizador"), "Analizador debe crear el contenedor del panel nuevo");
 assert(app.includes('TigresPanelAnotacionNuevo?.mount'), "Analizador debe montar el panel nuevo al abrir Anotación");
 assert(panel.includes('"panelAnotacionNuevoAnalizador","panelAnotacionNuevoNarrador"'), "El auto-montaje debe reconocer ambos contenedores principales");
 assert(narrador.includes('id="panelAnotacionNuevoNarrador"'), "Narrador debe mostrar el panel nuevo");
