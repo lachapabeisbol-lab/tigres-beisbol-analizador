@@ -1,4 +1,5 @@
 const assert=require("node:assert/strict");
+require("../modelo-jugadas-iscore.js");
 require("../motor-anotacion-juego-prueba.js");
 const E=globalThis.TigresAnotacionJuegoPrueba;
 
