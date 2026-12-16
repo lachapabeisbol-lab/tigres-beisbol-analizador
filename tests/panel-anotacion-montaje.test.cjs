@@ -13,4 +13,4 @@ assert(narrador.includes('<details class="panel legacy-anotacion" id="panelRapid
 assert(narrador.indexOf('id="panelAnotacionNuevoNarrador"') < narrador.indexOf('id="panelRapido"'), "El panel nuevo debe aparecer antes que el respaldo");
 assert(workflow.includes("cp index.html app.js styles.css") && workflow.includes("panel-anotacion-juego-prueba.js"), "La APK Analizador debe empaquetar los archivos del panel");
 assert(workflow.includes("cp styles.css panel-anotacion-juego-prueba.css panel-anotacion-juego-prueba.js"), "La APK Narrador debe empaquetar los archivos del panel");
-console.log("Montaje UI iScore: 9 comprobaciones correctas.");
+console.log("Montaje UI iScore: 8 comprobaciones correctas.");
