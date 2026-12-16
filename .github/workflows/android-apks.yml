@@ -1,6 +1,6 @@
 name: Build APKs Tigres
 # Paneles completos de anotación · prueba 465
-# Panel nuevo iScore: interfaz principal conectada en ambas aplicaciones.
+# Panel nuevo iScore: interfaz principal conectada y prueba de montaje corregida.
 
 on:
   workflow_dispatch:
