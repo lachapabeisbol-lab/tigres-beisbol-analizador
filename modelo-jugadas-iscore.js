@@ -20,6 +20,12 @@ function validarAlineacion(lineup,variant){
  const orders=lineup.map(p=>Number(p.orden));
  if(new Set(orders).size!==orders.length||orders.some((n,i)=>n!==i+1))errors.push("El orden al bate debe estar completo y sin números repetidos.");
  if(lineup.some(p=>!str(p.jugadorId||p.id||p.nombre)))errors.push("Cada turno debe tener un jugador identificado.");
+  const positions=lineup.map(p=>String(p.posicion||"").toUpperCase());
+  const hasP=positions.includes("P"),hasBD=positions.includes("BD"),hasBA=positions.includes("BA");
+  if(variant==="9_con_L_al_turno"&&!hasP)errors.push("Esta variante exige al lanzador (L) en el orden al bate.");
+  if(variant==="9_sin_L_con_BD"&&(!hasBD||hasP))errors.push("Esta variante exige BD en el orden y al lanzador fuera del turno.");
+  if(variant==="10_con_L_y_BA"&&(!hasP||!hasBA||hasBD))errors.push("Esta variante exige L y BA en el orden, sin BD.");
+  if(variant==="10_con_BA_y_BD"&&(!hasBA||!hasBD||hasP))errors.push("Esta variante exige BA y BD en el orden, con el lanzador fuera del turno.");
  return {ok:errors.length===0,errors};
 }
 function crearEvento(input){
