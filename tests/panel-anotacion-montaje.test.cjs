@@ -1,3 +1,4 @@
+// Verifica que la interfaz nueva sea la entrada principal en ambas APK.
 const fs = require("fs");
 const assert = require("assert");
 const app = fs.readFileSync("app.js", "utf8");
