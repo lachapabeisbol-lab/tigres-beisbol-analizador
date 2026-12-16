@@ -103,7 +103,17 @@ function readTransfer(pack,filename,receivedAt){
  if(pack.formato&&!supported.includes(pack.formato))throw Error("La versión del archivo no es compatible.");
  const data=pack.partido?.anotacionJuegoPrueba||pack.anotacionJuegoPrueba||pack.partido||pack;
  if(!data||!Array.isArray(data.jugadas))throw Error("El JSON no contiene una lista de jugadas válida.");
- return {state:clone(data),original:clone(pack.archivoNarradorOriginal||data.archivoNarradorOriginal||pack),transferencia:{formato:pack.formato||"legado",recibidoEn:receivedAt||new Date().toISOString(),archivo:filename||""}};
+ const state=clone(data);
+  const partidoId=String(state.partidoId||state.id||pack.partido?.id||pack.partido?.transferencia?.partidoId||"");
+  if(!partidoId)throw Error("La transferencia no conserva el identificador del partido.");
+  state.id=state.id||partidoId;state.partidoId=partidoId;
+  state.jugadas=state.jugadas.map((j,i)=>{
+   const event=j.eventoCanonico||root.TigresModeloAnotacion?.crearEvento({partidoId,secuencia:i+1,entrada:j.entrada,mitad:j.mitad,equipoBateador:j.equipo||j.equipoBateador,batter:j.bateador||j.accion?.batter,orden:j.orden||j.accion?.order,resultado:j.resultado||j.accion?.kind,contacto:{tipo:j.contacto||j.accion?.contact,calidad:j.dureza||j.accion?.hardness,punto:j.puntoBatazo||j.accion?.puntoBatazo,direccion:j.direccion||"",ubicacionDefensiva:j.zona||null},corredoresAntes:j.antes,destinosCorredores:j.accion?.runnerDestinations,recorridos:j.rutas,carreras:j.carreras,outs:j.outs,descripcion:j.descripcion});
+   if(!event||event.partidoId!==partidoId)throw Error("La jugada "+(i+1)+" no conserva el identificador del partido.");
+   if(!event.bateador?.nombre&&!event.bateador?.id)throw Error("La jugada "+(i+1)+" no conserva el bateador.");
+   return {...j,id:j.id||event.id,partidoId,eventoCanonico:event,bateador:j.bateador||event.bateador.nombre,puntoBatazo:j.puntoBatazo||event.contacto?.punto||null,rutas:j.rutas||event.recorridos||[]};
+  });
+  return {state,original:clone(pack.archivoNarradorOriginal||data.archivoNarradorOriginal||pack),transferencia:{formato:pack.formato||"legado",recibidoEn:receivedAt||new Date().toISOString(),archivo:filename||""}};
 }
 function setRunner(state,base,name){if(!BASES.includes(base))throw Error("Base inválida");const s=clone(state);s.bases[base]=name||null;return s;}
 root.TigresAnotacionJuegoPrueba={resolve,suggest,undo,setRunner,replay,readTransfer};
