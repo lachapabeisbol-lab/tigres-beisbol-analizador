@@ -129,6 +129,7 @@ jobs:
         if: inputs.build_apks == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build-apks]'))
         run: |
           cd dist
+          rm -f Tigres-Instaladores-Prueba.zip
           zip Tigres-Instaladores-Prueba.zip Tigres-Analizador-debug.apk Tigres-Narrador-debug.apk
 
       - name: Guardar instaladores como artefacto de revisión
