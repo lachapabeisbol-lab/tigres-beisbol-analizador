@@ -4,7 +4,8 @@ const KEY="tigres_panel_anotacion_nuevo_prueba_v1"+(location.pathname.includes("
 const POS=["P","C","1B","2B","3B","SS","LF","CF","RF","BD","BA"];
 const $=(r,s)=>r.querySelector(s), esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fresh=()=>({id:"partido-"+Date.now()+"-"+Math.random().toString(36).slice(2,8),partidoId:"",varianteAlineacion:"9_sin_L_con_BD",rival:"",local:"Tigres",fecha:new Date().toISOString().slice(0,10),entradas:9,usaBD:true,orden:9,alineacion:Array.from({length:9},(_,i)=>({orden:i+1,nombre:"",posicion:["CF","SS","LF","1B","3B","RF","2B","C","BD"][i]})),turno:1,inning:1,mitad:"alta",outs:0,conteo:{b:0,s:0},bases:{first:null,second:null,third:null},marcador:{Tigres:0,Rival:0},jugadas:[],cambios:[]});
-let state;try{state=JSON.parse(localStorage.getItem(KEY))||fresh()}catch{state=fresh()}\nif(!state.id)state.id="partido-"+Date.now()+"-"+Math.random().toString(36).slice(2,8);state.partidoId=state.partidoId||state.id;
+let state;try{state=JSON.parse(localStorage.getItem(KEY))||fresh()}catch{state=fresh()}
+if(!state.id)state.id="partido-"+Date.now()+"-"+Math.random().toString(36).slice(2,8);state.partidoId=state.partidoId||state.id;
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch(error){return false}}
 function mount(root){
  if(!root||root.dataset.panelNuevo==="1")return;root.dataset.panelNuevo="1";
