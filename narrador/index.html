@@ -21,6 +21,7 @@
 <main>
 <section class="intro"><h2>Narrar el partido</h2><p>Escribe cada jugada. Se conserva el relato original y la propuesta; nada modifica las estadísticas oficiales hasta que el DT lo valide en Administración.</p><span id="estadoConexion">Modo local disponible</span><button type="button" id="abrirManualAnotacion" class="principal">📖 LEER REGLAS DE ANOTACIÓN</button></section>
 <section class="panel" id="manualAnotacionNarrador" hidden><button type="button" id="cerrarManualAnotacion">Cerrar manual</button><div id="contenidoManualAnotacion"></div></section>
+<section class="panel"><h2>2. Anotación tipo iScore · prueba</h2><p>Panel nuevo e independiente. Las jugadas quedan como borrador hasta revisión del DT.</p><div id="panelAnotacionNuevoNarrador"></div></section>
 <section class="panel">
 <h2>1. Partido</h2>
 <div class="acciones"><button id="importarPartido">Importar partido de Administración</button><button id="nuevoPartido">Crear ficha manual</button></div>
@@ -28,7 +29,7 @@
 <div id="datosPartido"><p>Aún no hay un partido seleccionado.</p></div>
 </section>
 <section class="panel"><div id="partidoPortatilNarrador"></div></section>
-<section class="panel gc-scoreboard" id="panelRapido">
+<details class="panel legacy-anotacion" id="panelRapido"><summary>Panel anterior de anotación rápida · respaldo</summary>
   <div class="gc-topline"><span>ANOTACIÓN EN VIVO</span><span id="gcEstadoPartido">PARTIDO DE PRUEBA</span></div>
   <div class="gc-score"><div><small>TIGRES</small><strong id="gcMarcadorTigres">0</strong></div><div class="gc-versus">—</div><div><small>RIVAL</small><strong id="gcMarcadorRival">0</strong></div></div>
   <div class="gc-situation"><label>Entrada<select id="gcEntrada"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></label><label>Mitad<select id="gcMitad"><option value="alta">Alta</option><option value="baja">Baja</option></select></label><label>Outs<select id="gcOuts"><option>0</option><option>1</option><option>2</option></select></label></div>
@@ -50,7 +51,7 @@
     <div id="propuestaAutomatica" class="jugada">La interpretación aparecerá aquí.</div>
     <button type="button" id="guardarJugada">Guardar nota</button>
   </details>
-</section>
+</section></details>
 
 <section class="panel"><h2>5. Mapas del partido</h2><p>Vista separada de las conexiones ofensivas y las intervenciones defensivas.</p><div id="mapasJugador"><p>Importa un partido y registra jugadas para construir los mapas.</p></div></section>
 <section class="panel">
