@@ -1,0 +1,39 @@
+(function(root){
+"use strict";
+const KEY="tigres_iscore_analizador_prueba_v1";
+const $=(r,s)=>r.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fresh=(p)=>({id:p.id,partidoId:p.id,rival:p.rival||"Rival",fecha:p.fecha||"",inning:1,mitad:"alta",outs:0,conteo:{b:0,s:0},bases:{first:null,second:null,third:null},marcador:{Tigres:Number(p.carrerasTigres)||0,Rival:Number(p.carrerasRival)||0},lineScore:{Tigres:{},Rival:{}},jugadas:[],undo:[],batter:"",pitcher:"",team:"Tigres",puntoBatazo:null,contactType:"linea",hardness:"",fieldingActions:[]});
+function mount(c,p,players,onBack){
+ const storeKey=KEY+"_"+String(p.id).replace(/[^a-z0-9_-]/gi,"_");
+ let state;try{state=JSON.parse(localStorage.getItem(storeKey))||fresh(p)}catch{state=fresh(p)}
+ if(!state.partidoId)state=fresh(p);
+ let tab="PITCH",pending=null;
+ const save=()=>{try{localStorage.setItem(storeKey,JSON.stringify(state));return true}catch(e){$("#ia-feedback",c).textContent="No hay espacio para guardar esta copia de prueba.";return false}};
+ const names=(players||[]).map(x=>({id:x.id,name:x.nombre||x.name||String(x)}));
+ if(!names.length)names.push({id:"",name:"Jugador por identificar"});
+ c.innerHTML=`<section class="ia-score" aria-label="Anotación iScore de prueba">
+ <header class="ia-head"><div><small>TIGRES DE MARIANAO BC · ANALIZADOR</small><h2>Anotación de partido</h2><p>${esc(p.fecha)} · ${esc(p.rival)}</p></div><span class="ia-test">COPIA DE PRUEBA</span></header>
+ <section class="ia-scoreboard"><div><small>TIGRES</small><strong id="ia-home">0</strong></div><div class="ia-versus">VS</div><div><small id="ia-away-label">RIVAL</small><strong id="ia-away">0</strong></div></section>
+ <div class="ia-game-meta"><span>ENTRADA <b id="ia-inning">1</b></span><span id="ia-half">ALTA</span><span>OUTS <b id="ia-outs">0</b></span><span>B-S <b id="ia-count">0-0</b></span></div>
+ <div class="ia-diamond" aria-label="Corredores en bases"><button data-base="third" id="ia-third">3B · Vacía</button><button data-base="second" id="ia-second">2B · Vacía</button><button data-base="first" id="ia-first">1B · Vacía</button><div class="ia-homeplate">HOME</div></div>
+ <div class="ia-batter-row"><label>BATEADOR<select id="ia-batter">${names.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join("")}</select></label><label>LANZADOR<input id="ia-pitcher" placeholder="Lanzador activo"></label></div>
+ <nav class="ia-tabs" aria-label="Tipo de anotación"><button data-tab="PITCH" class="active">PITCH</button><button data-tab="HIT">HIT</button><button data-tab="EXTRA">EXTRA</button></nav>
+ <section id="ia-actions" class="ia-actions"></section>
+ <section class="ia-field-card"><h3>Ubicación del batazo</h3><div class="ia-field-tools"><label>Contacto<select id="ia-contact"><option value="linea">Línea</option><option value="rodado">Rodado</option><option value="elevado">Elevado</option><option value="toque">Toque</option></select></label><label>Fuerza<select id="ia-hardness"><option value="">Sin indicar</option><option value="suave">Suave</option><option value="media">Media</option><option value="dura">Dura</option></select></label></div>
+ <svg id="ia-field" viewBox="0 0 320 250" role="img" aria-label="Toca el terreno para marcar donde fue el batazo"><path d="M160 232 L22 95 Q160 -30 298 95 Z" fill="#27613a" stroke="#f3d5a0" stroke-width="3"/><path d="M160 212 L57 106 L160 22 L263 106 Z" fill="#b58a50" stroke="#fff" stroke-width="2"/><path d="M160 212 L160 22 M57 106 L263 106" stroke="#fff" stroke-width="2"/><circle id="ia-dot" cx="160" cy="105" r="7" fill="#ffd45d" stroke="#151515" stroke-width="2"/></svg><p id="ia-point">Toca el terreno para señalar el contacto.</p></section>
+ <div class="ia-bottom-actions"><button id="ia-undo">DESHACER</button><button id="ia-export">EXPORTAR COPIA JSON</button><button id="ia-back">VOLVER</button></div>
+ <section class="ia-history"><h3>Secuencia de jugadas</h3><ol id="ia-history-list"></ol></section><p id="ia-feedback" aria-live="polite"></p>
+ <p class="ia-warning">Esta pantalla está aislada en modo de prueba. No modifica estadísticas oficiales, MVP ni los partidos guardados del Analizador.</p></section>`;
+ function render(){ $("#ia-home",c).textContent=state.marcador.Tigres||0;$("#ia-away",c).textContent=state.marcador.Rival||0;$("#ia-away-label",c).textContent=state.rival.toUpperCase();$("#ia-inning",c).textContent=state.inning;$("#ia-half",c).textContent=state.mitad.toUpperCase();$("#ia-outs",c).textContent=state.outs;$("#ia-count",c).textContent=(state.conteo.b||0)+"-"+(state.conteo.s||0);["first","second","third"].forEach(k=>$("#ia-"+k,c).textContent=({first:"1B",second:"2B",third:"3B"}[k])+" · "+(state.bases[k]||"Vacía"));$("#ia-history-list",c).innerHTML=state.jugadas.slice().reverse().map(j=>"<li><b>"+esc(j.bateador||"Bateador")+"</b> · "+esc(j.resultado)+" · "+j.carreras+" CA · "+j.outs+" outs</li>").join("")||"<li>Sin jugadas registradas.</li>";}
+ function renderActions(){const groups={PITCH:[["ball","BOLA"],["strike","STRIKE"],["foul","FOUL"],["k","PONCHE"]],HIT:[["single","SENCILLO"],["double","DOBLE"],["triple","TRIPLE"],["hr","JONRÓN"],["walk","BB"],["hbp","GOLPEADO"]],EXTRA:[["out","OUT"],["sf","SACRIFICIO"],["fc","BOLA OCUPADA"],["error","ERROR"],["dp","DOBLE PLAY"]]};$("#ia-actions",c).innerHTML=groups[tab].map(([k,label])=>'<button data-action="'+k+'" class="'+(pending===k?"selected":"")+'">'+label+'</button>').join("");c.querySelectorAll("[data-action]").forEach(b=>b.onclick=()=>{const k=b.dataset.action;if(k==="ball"||k==="strike"||k==="foul"){pitch(k);return;}pending=k;renderActions();if(tab!=="PITCH")commit(k);});}
+ function pitch(k){if(k==="ball")state.conteo.b++;if(k==="strike")state.conteo.s++;if(k==="foul"&&state.conteo.s<2)state.conteo.s++;if(state.conteo.b>=4){commit("walk");return;}if(state.conteo.s>=3){commit("k");return;}save();render();}
+ function commit(kind){const batter=$("#ia-batter",c).selectedOptions[0]?.textContent||"Bateador";const play={kind,batter,team:"Tigres",pitcher:$("#ia-pitcher",c).value,contactType:$("#ia-contact",c).value,hardness:$("#ia-hardness",c).value,puntoBatazo:state.puntoBatazo,description:kind.toUpperCase(),runnerDestinations:{}};try{const result=root.TigresAnotacionJuegoPrueba.resolve(state,play);state=result.state;state.conteo={b:0,s:0};save();pending=null;render();renderActions();$("#ia-feedback",c).textContent="Jugada registrada en la copia de prueba.";}catch(e){$("#ia-feedback",c).textContent="No se pudo registrar: "+e.message;}}
+ c.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;c.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));renderActions();});
+ $("#ia-field",c).onclick=e=>{const r=e.currentTarget.getBoundingClientRect();state.puntoBatazo={x:Math.round((e.clientX-r.left)/r.width*800),y:Math.round((e.clientY-r.top)/r.height*700)};const sx=(e.clientX-r.left)/r.width*320,sy=(e.clientY-r.top)/r.height*250;$("#ia-dot",c).setAttribute("cx",sx);$("#ia-dot",c).setAttribute("cy",sy);$("#ia-point",c).textContent="Punto del batazo marcado.";save();};
+ $("#ia-undo",c).onclick=()=>{if(!state.undo?.length){$("#ia-feedback",c).textContent="No hay jugadas para deshacer.";return;}state=root.TigresAnotacionJuegoPrueba.undo(state);save();render();$("#ia-feedback",c).textContent="Última jugada deshecha.";};
+ $("#ia-export",c).onclick=()=>{const blob=new Blob([JSON.stringify({formato:"tigres-iscore-analizador-prueba-v1",partido:state},null,2)],{type:"application/json"});const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="Tigres_vs_"+String(state.rival).replace(/[^a-z0-9_-]/gi,"_")+"_"+state.fecha+"_anotacion_prueba.json";a.click();URL.revokeObjectURL(u);};
+ $("#ia-back",c).onclick=()=>onBack?.();render();renderActions();
+}
+root.TigresAnotacionIScoreAnalizador={mount};
+})(window);
