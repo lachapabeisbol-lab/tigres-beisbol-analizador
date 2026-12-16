@@ -12,7 +12,7 @@ const CORE = [
   "../interaccion-terreno.js",
   "../partido-portatil.js",
   "../panel-anotacion-juego-prueba.js",
-  "../motor-anotacion-juego-prueba.js",
+  "../motor-anotacion-juego-prueba.js",\n  "../modelo-jugadas-iscore.js",
   "../panel-anotacion-juego-prueba.css",
   "./manifest.json",
   "./icono-narrador.svg",
