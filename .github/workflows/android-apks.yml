@@ -110,7 +110,7 @@ jobs:
           cp -a assets android/app/src/analizador/assets/www/
 
           mkdir -p android/app/src/narrador/assets/www
-          cp styles.css panel-anotacion-juego-prueba.css panel-anotacion-juego-prueba.js motor-anotacion-juego-prueba.js integracion-excel.js mapas-partido.js interaccion-terreno.js partido-portatil.js motor-estado-partido.js motor-anotacion-compartido.js manual-anotacion.js android/app/src/narrador/assets/www/
+          cp styles.css panel-anotacion-juego-prueba.css panel-anotacion-juego-prueba.js modelo-jugadas-iscore.js motor-anotacion-juego-prueba.js integracion-excel.js mapas-partido.js interaccion-terreno.js partido-portatil.js motor-estado-partido.js motor-anotacion-compartido.js manual-anotacion.js android/app/src/narrador/assets/www/
           cp -a assets narrador android/app/src/narrador/assets/www/
 
       - name: Compilar instaladores independientes
