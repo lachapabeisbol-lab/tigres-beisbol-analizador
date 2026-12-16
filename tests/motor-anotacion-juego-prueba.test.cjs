@@ -1,7 +1,8 @@
 const assert=require("assert");
+require("../modelo-jugadas-iscore.js");
 require("../motor-anotacion-juego-prueba.js");
 const E=globalThis.TigresAnotacionJuegoPrueba;
-const base=()=>({inning:1,mitad:"alta",outs:0,conteo:{b:0,s:0},bases:{first:"A",second:"B",third:"C"},marcador:{Tigres:0,Rival:0},jugadas:[],undo:[],turno:1,orden:9});
+const base=()=>({id:"partido-test-001",partidoId:"partido-test-001",inning:1,mitad:"alta",outs:0,conteo:{b:0,s:0},bases:{first:"A",second:"B",third:"C"},marcador:{Tigres:0,Rival:0},jugadas:[],undo:[],turno:1,orden:9});
 let s=base(),r=E.resolve(s,{kind:"walk",batter:"D",team:"Tigres"});
 assert.equal(r.state.marcador.Tigres,1,"bases llenas + boleto debe impulsar una carrera");
 assert.equal(r.state.lineScore.Tigres["1"].baja,1,"la carrera debe quedar anotada en la entrada correspondiente");
@@ -72,3 +73,15 @@ assert.equal(replaySub.jugadas.length,3,"la secuencia completa debe reconstruirs
 assert.equal(replaySub.jugadas[2].bateador,"Carla","la jugada posterior debe aceptar al sustituto");
 assert.throws(()=>E.replay(initialSub,actionsSub,[{...changeSub,despuesDeJugada:undefined}]),/posición cronológica/,"no se debe adivinar el momento de sustituciones antiguas");
 assert.throws(()=>E.replay(initialSub,[...actionsSub.slice(0,1),{...actionsSub[1]}, {...actionsSub[2],batter:"Ana"}],[changeSub]),/alineación vigente/,"no se debe aceptar un bateador que ya fue sustituido");
+
+const canonicalStart={...base(),bases:{first:"Corredor Uno",second:null,third:null}};
+const canonicalPlay=E.resolve(canonicalStart,{kind:"double",batter:"Bateador Real",order:1,team:"Tigres",puntoBatazo:{x:142,y:88},contact:"Línea",hardness:"Dura",runnerDestinations:{first:"home"}});
+assert.equal(canonicalPlay.record.partidoId,"partido-test-001","cada jugada debe conservar el ID del partido");
+assert.equal(canonicalPlay.record.eventoCanonico.bateador.nombre,"Bateador Real","debe conservar el nombre real del bateador");
+assert.deepEqual(canonicalPlay.record.eventoCanonico.contacto.punto,{x:142,y:88},"debe conservar el punto del batazo");
+assert.deepEqual(canonicalPlay.record.eventoCanonico.recorridos,[{nombre:"Corredor Uno",de:"1B",a:"Home"},{nombre:"Bateador Real",de:"Home",a:"2B"}],"debe conservar las rutas de los corredores");
+const imported=E.readTransfer({formato:"tigres-anotacion-prueba-v2",partido:{id:"partido-test-001",anotacionJuegoPrueba:canonicalPlay.state}}, "prueba.json","2026-12-16T12:00:00.000Z");
+assert.equal(imported.state.jugadas[0].eventoCanonico.partidoId,"partido-test-001","importación conserva ID de partido");
+assert.equal(imported.state.jugadas[0].bateador,"Bateador Real","importación conserva bateador");
+assert.deepEqual(imported.state.jugadas[0].puntoBatazo,{x:142,y:88},"importación conserva punto del batazo");
+assert.deepEqual(imported.state.jugadas[0].rutas,canonicalPlay.record.rutas,"importación conserva recorridos");
