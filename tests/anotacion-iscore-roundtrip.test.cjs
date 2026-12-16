@@ -62,4 +62,5 @@ test("las cuatro variantes de alineación se validan con su estructura correcta"
 
 test("rechaza transferencias sin identificador de partido o sin bateador", () => {
   assert.throws(() => motor.readTransfer({ partido: { anotacionJuegoPrueba: { jugadas: [] } } }), /identificador del partido/);
+  assert.throws(() => motor.readTransfer({ partido: { id: "partido-sin-bateador", anotacionJuegoPrueba: { id: "partido-sin-bateador", jugadas: [{ id: "jugada-sin-bateador", bateador: "", accion: {} }] } } }), /no conserva el bateador/);
 });
