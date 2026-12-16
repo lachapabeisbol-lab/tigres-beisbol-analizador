@@ -1,5 +1,6 @@
 (function(){
 "use strict";
+// ID persistente del partido para asociar cada evento transferido.
 const KEY="tigres_panel_anotacion_nuevo_prueba_v1"+(location.pathname.includes("/narrador/")?"_narrador":"_analizador");
 const POS=["P","C","1B","2B","3B","SS","LF","CF","RF","BD","BA"];
 const $=(r,s)=>r.querySelector(s), esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
