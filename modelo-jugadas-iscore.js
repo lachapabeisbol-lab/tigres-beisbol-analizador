@@ -35,8 +35,8 @@ function crearEvento(input){
   lanzador:{id:str(x.lanzador?.id||x.lanzadorId),nombre:str(x.lanzador?.nombre||x.lanzadorNombre)},
   resultado:RESULTADOS.includes(x.resultado||x.kind)?(x.resultado||x.kind):"other",
   contacto:{
-   tipo:TIPOS.includes(contacto.tipo||x.tipoBatazo)?(contacto.tipo||x.tipoBatazo):"",
-   calidad:CALIDADES.includes(contacto.calidad||x.dureza?.toLowerCase())?(contacto.calidad||x.dureza.toLowerCase()):"",
+   tipo:tipoContacto(contacto.tipo||x.tipoBatazo),
+   calidad:calidadContacto(contacto.calidad||x.dureza),
    direccion:str(contacto.direccion||x.direccion||x.zone),
    punto:point&&Number.isFinite(Number(point.x))&&Number.isFinite(Number(point.y))?{x:Number(point.x),y:Number(point.y)}:null,
    ubicacionDefensiva:x.ubicacionDefensiva?clone(x.ubicacionDefensiva):null
