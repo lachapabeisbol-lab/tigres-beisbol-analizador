@@ -28,6 +28,7 @@ jobs:
       - name: Verificar sintaxis e interpretación de batazos
         run: |
           node --check app.js
+          node tests/panel-anotacion-montaje.test.cjs
           node tests/panel-anotacion-gc.test.cjs
           node --check narrador/app.js
           node tests/narrador-jugada-simple.test.cjs
