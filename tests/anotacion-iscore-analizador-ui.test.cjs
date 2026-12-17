@@ -17,3 +17,6 @@ assert.match(screen,/j.validado/,"Cada jugada debe conservar el estado de valida
 assert.match(screen,/ya está validada y no puede borrarse/,"No debe permitirse deshacer una jugada oficial.");
 assert.match(app,/confirmarJugadaIScore\(partido, registro, sustituciones/,"La aprobación debe conectar con el Analizador.");
 console.log("OK: pantalla iScore del Analizador conectada y aislada de estadísticas oficiales.");
+
+assert.match(screen,/mitad:"alta"/,"El partido debe comenzar con el visitante bateando en la parte alta.");
+assert.match(screen,/team:\/tigres\/i\.test\(p\.visitanteNombre/,"El equipo que batea primero debe ser el visitante.");
