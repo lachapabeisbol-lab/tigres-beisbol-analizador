@@ -50,7 +50,7 @@ function crearEvento(input){
   defensores:Array.isArray(x.defensores||x.fieldingActions)?clone(x.defensores||x.fieldingActions):[],
   corredoresAntes:clone(x.corredoresAntes||x.antes||{}),destinosCorredores:clone(x.destinosCorredores||x.runnerDestinations||{}),
   recorridos:Array.isArray(x.recorridos||x.rutas)?clone(x.recorridos||x.rutas):[],
-  carreras:Number(x.carreras)||0,outs:Number(x.outs)||0,descripcion:str(x.descripcion||x.description),
+  carreras:Number(x.carreras)||0,outs:Number(x.outs)||0,ca:Math.max(0,Number(x.ca)||0),ci:Math.max(0,Number(x.ci)||0),descripcion:str(x.descripcion||x.description),
   fuente:str(x.fuente)||"captura_manual",revisado:false
  };
  return event;
