@@ -256,7 +256,7 @@ function confirmarJugadaIScore(partido, registro, sustituciones=[]) {
     if (!jugadorId) return;
     nuevos.push({id:nuevoId(),iscoreJugadaId:registro.id,tipo:eventType,jugadorId,inning,area:extra.area||"ofensiva",cantidad:extra.cantidad||1,multiplicar:true,...extra});
   };
-  const bateadorTipo = ({single:"single",double:"double",triple:"triple",hr:"home_run",walk:"walk",intentional_walk:"intentional_walk",hbp:"hit_by_pitch",k:"strikeout",out:"out",sf:"sacrifice_fly",fc:"fielders_choice",dp:"double_play",triple_play:"triple_play",error:"fielding_error",stolen_base:"stolen_base",caught_stealing:"caught_stealing"})[tipo];
+  const bateadorTipo = ({single:"single",double:"double",triple:"triple",hr:"home_run",walk:"walk",intentional_walk:"intentional_walk",hbp:"hit_by_pitch",k:"strikeout",out:"out",sf:"sacrifice_fly",bunt:"sacrifice_bunt",fc:"fielders_choice",dp:"double_play",triple_play:"triple_play",error:"fielding_error",stolen_base:"stolen_base",caught_stealing:"caught_stealing"})[tipo];
   if (registro.equipo === "Tigres") {
     if (bateadorTipo) agregar(bateadorTipo,batterId,{area:"ofensiva",cantidad:1});
     if (["single","double","triple","hr"].includes(tipo) && registro.carreras>0) agregar("rbi",batterId,{cantidad:registro.carreras});
