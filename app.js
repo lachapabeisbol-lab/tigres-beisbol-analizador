@@ -280,6 +280,7 @@ function confirmarJugadaIScore(partido, registro, sustituciones=[]) {
   const oldParticipants=(partido.participantesTigres||[]).slice();
   partido.eventos.push(...nuevos);
   partido.sustitucionesIScore=Array.isArray(partido.sustitucionesIScore)?partido.sustitucionesIScore:[];
+  partido.participantesTigres=Array.isArray(partido.participantesTigres)?partido.participantesTigres:[];
   cambiosAplicables.forEach(c=>{partido.sustitucionesIScore.push({...c,partidoId:partido.id});if(c.enterId&&!partido.participantesTigres.includes(c.enterId))partido.participantesTigres.push(c.enterId);});
   if(registro.equipo==="Tigres")partido.carrerasTigres=oldT+Number(registro.carreras||0);
   else partido.carrerasRival=oldR+Number(registro.carreras||0);
