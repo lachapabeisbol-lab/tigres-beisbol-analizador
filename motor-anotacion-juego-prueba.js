@@ -58,7 +58,7 @@ function resolve(state,play){
   if(!defensor)throw Error("Falta identificar al defensor en la intervención "+(i+1)+".");
   if(modo==="numero"&&!/^[1-9]$/.test(defensor))throw Error("La posición defensiva debe ser un número del 1 al 9.");
   if(!["assist","putout","error"].includes(rol))throw Error("Selecciona asistencia, out realizado o error en la intervención "+(i+1)+".");
-  return {defensor,modo,rol};
+  return {defensor,modo,rol,jugadorId:String(a.defensorId|| (modo==="nombre"?defensor:""))};
  });
  const modelo= root.TigresModeloAnotacion;
  const resultadoCanonico=({hr:"home_run",k:"strikeout",fc:"fielders_choice",sf:"sacrifice_fly",dp:"double_play"})[kind]||kind;
