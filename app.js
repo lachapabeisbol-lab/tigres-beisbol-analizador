@@ -267,7 +267,9 @@ function confirmarJugadaIScore(partido, registro, sustituciones=[]) {
     const outsFildeo=(accion.fieldingActions||[]).filter(a=>a.rol==="putout").length;
     const outsPitcheo=Math.max(0,Number(registro.outs||0)-outsFildeo);
     if(pitcherId&&outsPitcheo>0&&tipo!=="k")agregar("pitching_out",pitcherId,{lanzadorId:pitcherId,area:"pitcheo",cantidad:outsPitcheo});
-    if(pitcherId&&registro.carreras>0)agregar("rival_run_scored",pitcherId,{lanzadorId:pitcherId,area:"pitcheo",cantidad:registro.carreras});\n    if(pitcherId&&Number(registro.cl)>0)agregar("earned_run_allowed",pitcherId,{lanzadorId:pitcherId,area:"pitcheo",cantidad:Number(registro.cl)});\n    if(pitcherId&&Number(registro.cs)>0)agregar("unearned_run_allowed",pitcherId,{lanzadorId:pitcherId,area:"pitcheo",cantidad:Number(registro.cs)});
+    if(pitcherId&&registro.carreras>0)agregar("rival_run_scored",pitcherId,{lanzadorId:pitcherId,area:"pitcheo",cantidad:registro.carreras});
+    if(pitcherId&&Number(registro.cl)>0)agregar("earned_run_allowed",pitcherId,{lanzadorId:pitcherId,area:"pitcheo",cantidad:Number(registro.cl)});
+    if(pitcherId&&Number(registro.cs)>0)agregar("unearned_run_allowed",pitcherId,{lanzadorId:pitcherId,area:"pitcheo",cantidad:Number(registro.cs)});
     if(pitcherId&&Number(registro.cl||0)>0)agregar("earned_run_allowed",pitcherId,{lanzadorId:pitcherId,area:"pitcheo",cantidad:Number(registro.cl)});
     if(pitcherId&&Number(registro.cs||0)>0)agregar("unearned_run_allowed",pitcherId,{lanzadorId:pitcherId,area:"pitcheo",cantidad:Number(registro.cs)});
     (accion.fieldingActions||[]).forEach(a=>{const id=a.defensorId||a.defensor;const t=({assist:"assist",putout:"putout",error:"fielding_error"})[a.rol];if(t&&id)agregar(t,id,{area:"defensiva",posicion:String(a.defensor||"")});});
