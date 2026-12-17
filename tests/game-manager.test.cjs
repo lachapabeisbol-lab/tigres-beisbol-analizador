@@ -8,6 +8,8 @@ const workflow=fs.readFileSync(".github/workflows/android-apks.yml","utf8");
 const app=fs.readFileSync("app.js","utf8");
 for(const token of ["Game Manager","VISITANTE · BATEA PRIMERO","LOCAL · FILDEA PRIMERO","programado","configuracionAlineacion","alineaciones","desempate","entradas:7"])assert.ok(js.includes(token),token);
 for(const id of ["9-pitcher","9-bd","10-ba","10-bd-ba"])assert.ok(js.includes(id),id);
+for(const token of ["function openLineups","function renderLineups","function validateSide","visitanteValidada","localValidada","Comenzar partido y abrir anotación","No repitas al mismo jugador","No repitas posiciones defensivas"])assert.ok(js.includes(token),token);
+assert.ok(js.includes("ctx.abrirAnotacion?.(actual)"),"La anotación solo se abre después de validar las dos alineaciones");
 assert.ok(css.includes(".gm-shell"));
 assert.ok(html.includes("game-manager.css")&&html.includes("game-manager.js"));
 assert.ok(sw.includes("./game-manager.js")&&sw.includes("./game-manager.css"));
