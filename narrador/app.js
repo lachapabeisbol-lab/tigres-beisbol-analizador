@@ -163,7 +163,7 @@ function pintarPartido(){
  $("panelNarracion").hidden=false;
  const panel=$("panelAnotacionNuevoNarrador");
  if(panel&&window.TigresAnotacionIScoreAnalizador?.mount){
-  window.TigresAnotacionIScoreAnalizador.mount(panel,paquete.partido,paquete.jugadores||[],()=>{},()=>true);
+  window.TigresAnotacionIScoreAnalizador.mount(panel,paquete.partido,paquete.jugadores||[],()=>{},()=>true,{role:"narrador"});
  }
 }
 function actualizarJugadores(){const dl=$("listaJugadores");if(dl)dl.innerHTML=(paquete?.jugadores||[]).map(j=>'<option value="'+esc(j.nombre)+'"></option>').join("");}
