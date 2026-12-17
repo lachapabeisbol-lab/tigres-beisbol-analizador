@@ -1,12 +1,12 @@
 (function(){
 "use strict";
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const POS=["1","2","3","4","5","6","7","8","9","BD","BA"];
+const POS=["P","2","3","4","5","6","7","8","9","BD","BA"];
 const VARIANTES=[
-{id:"9-pitcher",label:"9 jugadores · lanzador batea",total:9,field:9,bd:0,ba:0},
-{id:"9-bd",label:"9 jugadores · con BD",total:9,field:8,bd:1,ba:0},
-{id:"10-ba",label:"10 jugadores · lanzador + BA",total:10,field:9,bd:0,ba:1},
-{id:"10-bd-ba",label:"10 jugadores · BD + BA",total:10,field:8,bd:1,ba:1}
+{id:"9-pitcher",canonical:"9_con_L_al_turno",label:"9 jugadores · lanzador batea",total:9,field:9,bd:0,ba:0},
+{id:"9-bd",canonical:"9_sin_L_con_BD",label:"9 jugadores · con BD",total:9,field:8,bd:1,ba:0},
+{id:"10-ba",canonical:"10_con_L_y_BA",label:"10 jugadores · lanzador + BA",total:10,field:9,bd:0,ba:1},
+{id:"10-bd-ba",canonical:"10_con_BA_y_BD",label:"10 jugadores · BD + BA",total:10,field:8,bd:1,ba:1}
 ];
 function mount(root,ctx){
 if(!root||!ctx)return;
@@ -59,7 +59,7 @@ if(!vId||!lId||vId===lId){alert("Selecciona dos equipos diferentes.");return;}
 const vt=equipos.find(e=>e.id===vId),lt=equipos.find(e=>e.id===lId),vName=vId==="__manual__"?visitorName.value.trim():(vt?.nombre||"");
 if(!vName){alert("Escribe el nombre del equipo visitante.");return;}
 const variant=VARIANTES.find(x=>x.id===$("#gm-variant").value);
-const p={id:ctx.nuevoId(),nombre:$("#gm-name").value.trim(),rival:vName,visitanteId:vId==="__manual__"?null:vId,localId:lId,visitanteNombre:vName,localNombre:lt?.nombre||"Local",fecha:date.value,entradas:7,estado:"programado",desempate:$("#gm-tiebreak").checked,varianteAlineacion:variant.id,configuracionAlineacion:{total:variant.total,bd:!!variant.bd,ba:!!variant.ba},alineaciones:{visitante:[],local:[]},alineacionesValidadas:false,participantesTigres:[],carrerasTigres:0,carrerasRival:0,carrerasVisitante:0,carrerasLocal:0,eventos:[],ajustesDT:[]};
+const p={id:ctx.nuevoId(),nombre:$("#gm-name").value.trim(),rival:vName,visitanteId:vId==="__manual__"?null:vId,localId:lId,visitanteNombre:vName,localNombre:lt?.nombre||"Local",fecha:date.value,entradas:7,estado:"programado",desempate:$("#gm-tiebreak").checked,varianteAlineacion:variant.id,varianteAlineacionCanonica:variant.canonical,configuracionAlineacion:{total:variant.total,bd:!!variant.bd,ba:!!variant.ba},alineaciones:{visitante:[],local:[]},alineacionesValidadas:false,participantesTigres:[],carrerasTigres:0,carrerasRival:0,carrerasVisitante:0,carrerasLocal:0,eventos:[],ajustesDT:[]};
 if(ctx.crearPartido(p)===false)return;close();openLineups(p);render();
 };
 function equipoInfo(side,p){
@@ -101,7 +101,7 @@ const i=Number(sel.dataset.player);captureRows(i);const r=rows[i]||{orden:i+1};
 if(sel.value==="__manual__"){r.jugadorId="";r.nombre="";r.numero="";rows[i]=r;renderLineups();return;}
 const j=info.roster.find(x=>x.id===sel.value);r.jugadorId=j?.id||"";r.nombre=j?.nombre||"";r.numero=j?.numero||"";rows[i]=r;renderLineups();
 });
-wrap.querySelectorAll("[data-name]").forEach(inp=>inp.oninput=()=>{const i=Number(inp.dataset.name);const valor=inp.value.trim().toUpperCase();const posAuto=/^(?:[1-9]|BD|BA)$/.test(valor)?valor:"";rows[i]={...(rows[i]||{orden:i+1}),nombre:inp.value,jugadorId:"",posicion:posAuto||(rows[i]?.posicion||"")};const pos=wrap.querySelector("[data-pos=\""+i+"\"]");if(pos&&posAuto)pos.value=posAuto;});
+wrap.querySelectorAll("[data-name]").forEach(inp=>inp.oninput=()=>{const i=Number(inp.dataset.name);const valor=inp.value.trim().toUpperCase();const posAuto=valor==="1"?"P":(/^(?:[2-9]|BD|BA)$/.test(valor)?valor:"");rows[i]={...(rows[i]||{orden:i+1}),nombre:inp.value,jugadorId:"",posicion:posAuto||(rows[i]?.posicion||"")};const pos=wrap.querySelector("[data-pos=\""+i+"\"]");if(pos&&posAuto)pos.value=posAuto;});
 wrap.querySelectorAll("[data-pos]").forEach(sel=>sel.onchange=()=>{const i=Number(sel.dataset.pos);rows[i]={...(rows[i]||{orden:i+1}),posicion:sel.value||(draft[tab][i]?.posicion||"")};});
 $("#gm-save-draft").onclick=()=>{captureRows();if(!saveLineups()){$("#gm-validation-note").textContent="No se pudo guardar. Comprueba el espacio disponible y vuelve a intentar.";return;}$("#gm-validation-note").textContent="Alineación guardada. Aún falta validarla.";};
 $("#gm-validate").onclick=()=>{if(validado[tab]){validado[tab]=false;if(!saveLineups()){validado[tab]=true;$("#gm-validation-note").textContent="No se pudo guardar el cambio.";return;}renderLineups();return;}captureRows();const error=validateSide(tab,variant,info,draft[tab]);if(error){$("#gm-validation-note").textContent=error;return;}validado[tab]=true;if(!saveLineups()){validado[tab]=false;$("#gm-validation-note").textContent="No se pudo guardar la validación. Inténtalo otra vez.";return;}renderLineups();};
