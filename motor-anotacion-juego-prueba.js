@@ -46,10 +46,10 @@ function resolve(state,play){
  s.bases=next;
  s.outs=Math.min(3,Number(s.outs||0)+outs.length);
  
- const scoringTeam=play.team==="Rival"?"Rival":"Tigres";
+ const scoringTeam=(play.team||s.team)==="Rival"?"Rival":"Tigres";\n s.team=scoringTeam;\n s.mitad=scoringTeam==="Rival"?"alta":"baja";
  s.marcador=s.marcador||{Tigres:0,Rival:0};
  s.marcador[scoringTeam]=(Number(s.marcador[scoringTeam])||0)+runs.length;
- s.lineScore=s.lineScore||{Tigres:{},Rival:{}};s.lineScore[scoringTeam]=s.lineScore[scoringTeam]||{};const inningKey=String(Number(s.inning)||1);s.lineScore[scoringTeam][inningKey]=s.lineScore[scoringTeam][inningKey]||{alta:0,baja:0};const halfKey=scoringTeam==="Tigres"?"baja":"alta";s.lineScore[scoringTeam][inningKey][halfKey]=(Number(s.lineScore[scoringTeam][inningKey][halfKey])||0)+runs.length;s.validacionDT={validado:false,fecha:null};
+ s.lineScore=s.lineScore||{Tigres:{},Rival:{}};s.lineScore[scoringTeam]=s.lineScore[scoringTeam]||{};const inningKey=String(Number(s.inning)||1);s.lineScore[scoringTeam][inningKey]=s.lineScore[scoringTeam][inningKey]||{alta:0,baja:0};const halfKey=s.mitad;s.lineScore[scoringTeam][inningKey][halfKey]=(Number(s.lineScore[scoringTeam][inningKey][halfKey])||0)+runs.length;s.validacionDT={validado:false,fecha:null};
  const rawFielding=play.fieldingActions||[];
  if(!Array.isArray(rawFielding))throw Error("Las intervenciones defensivas deben enviarse como una lista.");
  const fieldingActions=rawFielding.map((a,i)=>{
@@ -68,7 +68,7 @@ function resolve(state,play){
  s.jugadas=(s.jugadas||[]).concat([record]);
  s.undo=(s.undo||[]).concat([{snapshot:before}]);
  s.conteo={b:0,s:0};
- if(s.outs>=3){s.outs=0;s.bases={first:null,second:null,third:null};s.mitad=s.mitad==="alta"?"baja":"alta";if(s.mitad==="alta")s.inning=(Number(s.inning)||1)+1;}
+ if(s.outs>=3){s.outs=0;s.bases={first:null,second:null,third:null};s.mitad=s.mitad==="alta"?"baja":"alta";if(s.mitad==="alta")s.inning=(Number(s.inning)||1)+1;s.team=s.mitad==="alta"?"Rival":"Tigres";}
  return {state:s,record};
 }
 function undo(state){const s=clone(state);const last=(s.undo||[]).pop();if(!last)return s;const restored=clone(last.snapshot);restored.undo=s.undo;return restored;}
