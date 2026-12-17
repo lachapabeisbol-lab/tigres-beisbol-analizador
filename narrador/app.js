@@ -154,11 +154,14 @@ function interpretar(relato){
  return p;
 }
 function pintarPartido(){
+ const pantallaComun=$("panelComunNarrador");
  if(!paquete){
   $("datosPartido").innerHTML="<p>Aún no hay un partido seleccionado.</p>";
   $("panelNarracion").hidden=true;
+  if(pantallaComun)pantallaComun.hidden=true;
   return;
  }
+ if(pantallaComun)pantallaComun.hidden=false;
  $("datosPartido").innerHTML="<p><b>Tigres vs. "+esc(paquete.partido.rival)+"</b><br>"+esc(paquete.partido.fecha)+" · "+esc(paquete.partido.id)+"</p><p>Jugadores disponibles: "+(paquete.jugadores||[]).length+"</p>";
  $("panelNarracion").hidden=false;
  const panel=$("panelAnotacionNuevoNarrador");
