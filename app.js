@@ -270,6 +270,7 @@ function confirmarJugadaIScore(partido, registro) {
     if(registro.outs>0 && tipo!=="k")agregar("pitching_out",pitcherId,{lanzadorId:pitcherId,area:"pitcheo",cantidad:registro.outs});
     if(registro.carreras>0)agregar("rival_run_scored",pitcherId,{lanzadorId:pitcherId,area:"pitcheo",cantidad:registro.carreras});
   }
+  (accion.fieldingActions||[]).forEach(a=>{const t=({assist:"assist",putout:"putout",error:"fielding_error"})[a.rol];if(t)agregar(t,a.defensor,{area:"defensiva"});});
   if(!nuevos.length)return false;
   partido.eventos.push(...nuevos);
   if(registro.equipo==="Tigres")partido.carrerasTigres=Number(partido.carrerasTigres||0)+Number(registro.carreras||0);
