@@ -272,7 +272,9 @@ function confirmarJugadaIScore(partido, registro, sustituciones=[]) {
   }
   (accion.fieldingActions||[]).forEach(a=>{const t=({assist:"assist",putout:"putout",error:"fielding_error"})[a.rol];if(t)agregar(t,a.defensor,{area:"defensiva"});});
   if(!nuevos.length)return false;
-  partido.eventos.push(...nuevos);\n  partido.sustitucionesIScore=Array.isArray(partido.sustitucionesIScore)?partido.sustitucionesIScore:[];\n  (sustituciones||[]).forEach(c=>{if(!partido.sustitucionesIScore.some(x=>x.id===c.id))partido.sustitucionesIScore.push({...c});if(c.enterId){partido.participantesTigres=Array.isArray(partido.participantesTigres)?partido.participantesTigres:[];if(!partido.participantesTigres.includes(c.enterId))partido.participantesTigres.push(c.enterId);}});
+  partido.eventos.push(...nuevos);
+  partido.sustitucionesIScore=Array.isArray(partido.sustitucionesIScore)?partido.sustitucionesIScore:[];
+  (sustituciones||[]).forEach(c=>{if(!partido.sustitucionesIScore.some(x=>x.id===c.id))partido.sustitucionesIScore.push({...c});if(c.enterId){partido.participantesTigres=Array.isArray(partido.participantesTigres)?partido.participantesTigres:[];if(!partido.participantesTigres.includes(c.enterId))partido.participantesTigres.push(c.enterId);}});
   if(registro.equipo==="Tigres")partido.carrerasTigres=Number(partido.carrerasTigres||0)+Number(registro.carreras||0);
   else partido.carrerasRival=Number(partido.carrerasRival||0)+Number(registro.carreras||0);
   partido.ultimaJugadaIScore=registro.id;
