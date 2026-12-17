@@ -240,6 +240,44 @@ function interpretarTextoPartido(relato, roster) {
   const impulsor=(original.match(/(?:impulsada?s? por|remolcada?s? por|impulsor(?:a)?[: ]+)\s*([\p{L}][\p{L}\x27’-]*(?:\s+[\p{L}][\p{L}\x27’-]*)?)/iu)||[])[1]||"",anotador=(original.match(/(?:anotada?s? por|anotador(?:a)?[: ]+|anota\s+)\s*([\p{L}][\p{L}\x27’-]*(?:\s+[\p{L}][\p{L}\x27’-]*)?)/iu)||[])[1]||"";
   return {jugador,accion,vecesAlBate:resumen?Number(resumen[2]):null,hitsDeclarados:resumen?Number(resumen[3]):null,hits,outs,flies,bb,pelotazos:pel,ci,ca,impulsor:impulsor.trim(),anotador:anotador.trim(),nota:resumen?"BB y pelotazos son comparecencias, no veces al bate.":"Interpretación automática inicial; revisar antes de validar."};
 }
+function confirmarJugadaIScore(partido, registro) {
+  if (!partido || !registro || !registro.id) return false;
+  partido.eventos = Array.isArray(partido.eventos) ? partido.eventos : [];
+  if (partido.eventos.some(e => e.iscoreJugadaId === registro.id)) return true;
+  const accion = registro.accion || {};
+  const tipo = registro.resultado;
+  const inning = Math.max(1, Number(registro.entrada) || 1);
+  const jugadorPorNombre = nombre => datos.jugadores.find(j => j.nombre === nombre);
+  const batterId = accion.batterId || jugadorPorNombre(registro.bateador)?.id || "";
+  const pitcher = jugadorPorNombre(accion.pitcher || "");
+  const pitcherId = accion.pitcherId || pitcher?.id || "";
+  const nuevos = [];
+  const agregar = (eventType, jugadorId, extra={}) => {
+    if (!jugadorId) return;
+    nuevos.push({id:nuevoId(),iscoreJugadaId:registro.id,tipo:eventType,jugadorId,inning,area:extra.area||"ofensiva",cantidad:extra.cantidad||1,multiplicar:true,...extra});
+  };
+  const bateadorTipo = ({single:"single",double:"double",triple:"triple",hr:"home_run",walk:"walk",intentional_walk:"intentional_walk",hbp:"hit_by_pitch",k:"strikeout",out:"out",sf:"sacrifice_fly",fc:"fielders_choice",dp:"double_play",triple_play:"triple_play",error:"fielding_error",stolen_base:"stolen_base",caught_stealing:"caught_stealing"})[tipo];
+  if (registro.equipo === "Tigres") {
+    if (bateadorTipo) agregar(bateadorTipo,batterId,{area:"ofensiva",cantidad:1});
+    if (["single","double","triple","hr"].includes(tipo) && registro.carreras>0) agregar("rbi",batterId,{cantidad:registro.carreras});
+    (registro.corredoresQueAnotan||[]).forEach(nombre=>{
+      const corredor=jugadorPorNombre(nombre);
+      if(corredor)agregar("run_scored",corredor.id,{area:"ofensiva"});
+    });
+  } else if (pitcherId) {
+    const permitidos=({single:"pitch_hit",double:"pitch_double",triple:"pitch_triple",hr:"pitch_home_run",walk:"pitch_walk",intentional_walk:"intentional_walk_allowed",k:"pitch_strikeout"})[tipo];
+    if(permitidos)agregar(permitidos,pitcherId,{lanzadorId:pitcherId,area:"pitcheo"});
+    if(registro.outs>0 && tipo!=="k")agregar("pitching_out",pitcherId,{lanzadorId:pitcherId,area:"pitcheo",cantidad:registro.outs});
+    if(registro.carreras>0)agregar("rival_run_scored",pitcherId,{lanzadorId:pitcherId,area:"pitcheo",cantidad:registro.carreras});
+  }
+  if(!nuevos.length)return false;
+  partido.eventos.push(...nuevos);
+  if(registro.equipo==="Tigres")partido.carrerasTigres=Number(partido.carrerasTigres||0)+Number(registro.carreras||0);
+  else partido.carrerasRival=Number(partido.carrerasRival||0)+Number(registro.carreras||0);
+  partido.ultimaJugadaIScore=registro.id;
+  return guardarDatos();
+}
+
 function mostrarAnotacion(c,partidoId) {
   const p=datos.partidos.find(x=>x.id===partidoId)||datos.partidos.find(x=>x.estado!=="finalizado");
   if(!p){
@@ -252,7 +290,7 @@ function mostrarAnotacion(c,partidoId) {
   c.innerHTML='<div id="pantallaIScoreAnalizador"></div>';
   const volver=()=>mostrarDetallePartido(c,p);
   if(window.TigresAnotacionIScoreAnalizador?.mount){
-    window.TigresAnotacionIScoreAnalizador.mount(document.getElementById("pantallaIScoreAnalizador"),p,roster,volver);
+    window.TigresAnotacionIScoreAnalizador.mount(document.getElementById("pantallaIScoreAnalizador"),p,roster,volver,registro=>confirmarJugadaIScore(p,registro));
   }else{
     c.innerHTML='<h2>Anotación no disponible</h2><p>Falta cargar el módulo iScore. Actualiza la aplicación e inténtalo de nuevo.</p><button id="volverIScore">Volver al partido</button>';
     document.getElementById("volverIScore").onclick=volver;
