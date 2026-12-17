@@ -12,3 +12,7 @@ assert.match(sw,/anotacion-iscore-analizador\.js/,"La pantalla debe estar en cac
 assert.match(sw,/anotacion-iscore-analizador\.css/,"Los estilos deben estar en caché offline.");
 assert.match(workflow,/cp styles\.css panel-anotacion-juego-prueba\.css panel-anotacion-juego-prueba\.js anotacion-iscore-analizador\.js anotacion-iscore-analizador\.css/,"El APK Narrador debe empaquetar el módulo y sus estilos.");
 console.log("OK: nueva pantalla iScore integrada en Narrador web, offline y APK.");
+
+assert.match(app,/role:\"narrador\"/,"El Narrador debe abrir el mismo módulo en modo independiente.");
+assert.match(html,/id=\"panelAnotacionNuevoNarrador\"/,"La pantalla común debe estar presente en la aplicación Narrador.");
+assert.match(workflow,/cp styles\.css panel-anotacion-juego-prueba\.css panel-anotacion-juego-prueba\.js anotacion-iscore-analizador\.js anotacion-iscore-analizador\.css/,"El APK Narrador debe empaquetar la pantalla común.");
