@@ -29,9 +29,7 @@ jobs:
 
       - name: Verificar sintaxis e interpretación de batazos
         run: |
-          node --check app.js
-          node --check game-manager.js
-          node tests/game-manager.test.cjs
+          node --check app.js && node --check game-manager.js && node tests/game-manager.test.cjs
           node --check anotacion-iscore-analizador.js
           node tests/anotacion-iscore-analizador-ui.test.cjs
           node tests/panel-anotacion-montaje.test.cjs
