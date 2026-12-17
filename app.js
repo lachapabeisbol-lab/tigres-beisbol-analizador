@@ -244,41 +244,46 @@ function confirmarJugadaIScore(partido, registro, sustituciones=[]) {
   if (!partido || !registro || !registro.id) return false;
   partido.eventos = Array.isArray(partido.eventos) ? partido.eventos : [];
   if (partido.eventos.some(e => e.iscoreJugadaId === registro.id)) return true;
-  const accion = registro.accion || {};
-  const tipo = registro.resultado;
-  const inning = Math.max(1, Number(registro.entrada) || 1);
-  const jugadorPorNombre = nombre => datos.jugadores.find(j => j.nombre === nombre);
-  const batterId = accion.batterId || jugadorPorNombre(registro.bateador)?.id || "";
-  const pitcher = jugadorPorNombre(accion.pitcher || "");
-  const pitcherId = accion.pitcherId || pitcher?.id || "";
-  const nuevos = [];
-  const agregar = (eventType, jugadorId, extra={}) => {
-    if (!jugadorId) return;
-    nuevos.push({id:nuevoId(),iscoreJugadaId:registro.id,tipo:eventType,jugadorId,inning,area:extra.area||"ofensiva",cantidad:extra.cantidad||1,multiplicar:true,...extra});
+  if (!registro.eventoCanonico || registro.eventoCanonico.partidoId !== partido.id) return false;
+  const accion=registro.accion||{},tipo=registro.resultado,inning=Math.max(1,Number(registro.entrada)||1);
+  const jugadorPorNombre=nombre=>datos.jugadores.find(j=>j.nombre===nombre);
+  const batterId=accion.batterId||jugadorPorNombre(registro.bateador)?.id||"";
+  const pitcher=jugadorPorNombre(accion.pitcher||"");
+  const pitcherId=accion.pitcherId||pitcher?.id||"";
+  const nuevos=[];
+  const agregar=(eventType,jugadorId,extra={})=>{
+    if(!jugadorId)return;
+    nuevos.push({id:nuevoId(),iscoreJugadaId:registro.id,tipo:eventType,jugadorId,inning,area:extra.area||"ofensiva",cantidad:extra.cantidad==null?1:Math.max(0,Number(extra.cantidad)||0),multiplicar:true,...extra});
   };
-  const bateadorTipo = ({single:"single",double:"double",triple:"triple",hr:"home_run",walk:"walk",intentional_walk:"intentional_walk",hbp:"hit_by_pitch",k:"strikeout",out:"out",sf:"sacrifice_fly",bunt:"sacrifice_bunt",fc:"fielders_choice",dp:"double_play",triple_play:"triple_play",error:"fielding_error",stolen_base:"stolen_base",caught_stealing:"caught_stealing"})[tipo];
-  if (registro.equipo === "Tigres") {
-    if (bateadorTipo) agregar(bateadorTipo,batterId,{area:"ofensiva",cantidad:1});
-    if (["single","double","triple","hr"].includes(tipo) && registro.carreras>0) agregar("rbi",batterId,{cantidad:registro.carreras});
-    (registro.corredoresQueAnotan||[]).forEach(nombre=>{
-      const corredor=jugadorPorNombre(nombre);
-      if(corredor)agregar("run_scored",corredor.id,{area:"ofensiva"});
-    });
-  } else if (pitcherId) {
+  const bateadorTipo=({single:"single",double:"double",triple:"triple",hr:"home_run",walk:"walk",intentional_walk:"intentional_walk",hbp:"hit_by_pitch",k:"strikeout",out:"out",sf:"sacrifice_fly",bunt:"sacrifice_bunt",fc:"fielders_choice",dp:"double_play",triple_play:"triple_play",error:"fielding_error",stolen_base:"stolen_base",caught_stealing:"caught_stealing"})[tipo];
+  if(registro.equipo==="Tigres"){
+    if(bateadorTipo)agregar(bateadorTipo,batterId,{area:"ofensiva",cantidad:1});
+    if(["single","double","triple","hr"].includes(tipo)&&registro.carreras>0)agregar("rbi",batterId,{cantidad:registro.carreras});
+    (registro.corredoresQueAnotan||[]).forEach(nombre=>{const corredor=jugadorPorNombre(nombre);if(corredor)agregar("run_scored",corredor.id,{area:"ofensiva"});});
+  }else{
     const permitidos=({single:"pitch_hit",double:"pitch_double",triple:"pitch_triple",hr:"pitch_home_run",walk:"pitch_walk",intentional_walk:"intentional_walk_allowed",k:"pitch_strikeout"})[tipo];
-    if(permitidos)agregar(permitidos,pitcherId,{lanzadorId:pitcherId,area:"pitcheo"});
-    if(registro.outs>0 && tipo!=="k")agregar("pitching_out",pitcherId,{lanzadorId:pitcherId,area:"pitcheo",cantidad:registro.outs});
-    if(registro.carreras>0)agregar("rival_run_scored",pitcherId,{lanzadorId:pitcherId,area:"pitcheo",cantidad:registro.carreras});
+    if(pitcherId&&permitidos)agregar(permitidos,pitcherId,{lanzadorId:pitcherId,area:"pitcheo"});
+    if(pitcherId&&registro.outs>0&&tipo!=="k")agregar("pitching_out",pitcherId,{lanzadorId:pitcherId,area:"pitcheo",cantidad:registro.outs});
+    if(pitcherId&&registro.carreras>0)agregar("rival_run_scored",pitcherId,{lanzadorId:pitcherId,area:"pitcheo",cantidad:registro.carreras});
+    (accion.fieldingActions||[]).forEach(a=>{const id=a.defensorId||a.defensor;const t=({assist:"assist",putout:"putout",error:"fielding_error"})[a.rol];if(t&&id)agregar(t,id,{area:"defensiva",posicion:String(a.defensor||"")});});
   }
-  (accion.fieldingActions||[]).forEach(a=>{const t=({assist:"assist",putout:"putout",error:"fielding_error"})[a.rol];if(t)agregar(t,a.defensor,{area:"defensiva"});});
-  if(!nuevos.length)return false;
+  const seq=Number(registro.eventoCanonico.secuencia)||0;
+  const cambiosAplicables=(sustituciones||[]).filter(c=>Number(c.despuesDeJugada)===seq-1&&!((partido.sustitucionesIScore||[]).some(x=>x.id===c.id)));
+  if(!nuevos.length&&!cambiosAplicables.length)return false;
+  const oldLength=partido.eventos.length,oldT=Number(partido.carrerasTigres||0),oldR=Number(partido.carrerasRival||0);
+  const oldSubs=JSON.parse(JSON.stringify(partido.sustitucionesIScore||[]));
+  const oldParticipants=(partido.participantesTigres||[]).slice();
   partido.eventos.push(...nuevos);
   partido.sustitucionesIScore=Array.isArray(partido.sustitucionesIScore)?partido.sustitucionesIScore:[];
-  (sustituciones||[]).forEach(c=>{if(!partido.sustitucionesIScore.some(x=>x.id===c.id))partido.sustitucionesIScore.push({...c});if(c.enterId){partido.participantesTigres=Array.isArray(partido.participantesTigres)?partido.participantesTigres:[];if(!partido.participantesTigres.includes(c.enterId))partido.participantesTigres.push(c.enterId);}});
-  if(registro.equipo==="Tigres")partido.carrerasTigres=Number(partido.carrerasTigres||0)+Number(registro.carreras||0);
-  else partido.carrerasRival=Number(partido.carrerasRival||0)+Number(registro.carreras||0);
+  cambiosAplicables.forEach(c=>{partido.sustitucionesIScore.push({...c,partidoId:partido.id});if(c.enterId&&!partido.participantesTigres.includes(c.enterId))partido.participantesTigres.push(c.enterId);});
+  if(registro.equipo==="Tigres")partido.carrerasTigres=oldT+Number(registro.carreras||0);
+  else partido.carrerasRival=oldR+Number(registro.carreras||0);
   partido.ultimaJugadaIScore=registro.id;
-  return guardarDatos();
+  if(!guardarDatos()){
+    partido.eventos.splice(oldLength);partido.carrerasTigres=oldT;partido.carrerasRival=oldR;
+    partido.sustitucionesIScore=oldSubs;partido.participantesTigres=oldParticipants;return false;
+  }
+  return true;
 }
 
 function mostrarAnotacion(c,partidoId) {
