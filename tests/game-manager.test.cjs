@@ -1,0 +1,16 @@
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const js=fs.readFileSync("game-manager.js","utf8");
+const css=fs.readFileSync("game-manager.css","utf8");
+const html=fs.readFileSync("index.html","utf8");
+const sw=fs.readFileSync("service-worker.js","utf8");
+const workflow=fs.readFileSync(".github/workflows/android-apks.yml","utf8");
+const app=fs.readFileSync("app.js","utf8");
+for(const token of ["Game Manager","VISITANTE · BATEA PRIMERO","LOCAL · FILDEA PRIMERO","programado","configuracionAlineacion","alineaciones","desempate","entradas:7"])assert.ok(js.includes(token),token);
+for(const id of ["9-pitcher","9-bd","10-ba","10-bd-ba"])assert.ok(js.includes(id),id);
+assert.ok(css.includes(".gm-shell"));
+assert.ok(html.includes("game-manager.css")&&html.includes("game-manager.js"));
+assert.ok(sw.includes("./game-manager.js")&&sw.includes("./game-manager.css"));
+assert.ok(workflow.includes("game-manager.js")&&workflow.includes("game-manager.css"));
+assert.ok(app.includes('nombre === "game-manager"')&&app.includes("TigresGameManager.mount"));
+console.log("Game Manager: estructura, reglas y empaquetado verificados.");
