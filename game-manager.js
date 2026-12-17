@@ -72,7 +72,7 @@ return {id,name,esTigres,roster};
 }
 function openLineups(p){
 if(!p)return;actual=p;
-draft={visitante:Array.isArray(p.alineaciones?.visitante)?p.alineaciones.visitante.map(x=>({...x||{}})):[],local:Array.isArray(p.alineaciones?.local)?p.alineaciones.local.map(x=>({...x||{}})):[]};
+draft={visitante:Array.isArray(p.alineaciones?.visitante)?p.alineaciones.visitante.map(x=>({... (x||{})})):[],local:Array.isArray(p.alineaciones?.local)?p.alineaciones.local.map(x=>({...x||{}})):[]};
 validado={visitante:!!p.alineaciones?.visitanteValidada,local:!!p.alineaciones?.localValidada};
 if(p.alineacionesValidadas){validado.visitante=true;validado.local=true;}
 renderLineups();
@@ -91,7 +91,7 @@ const r=rows[i]||{orden:i+1,nombre:"",jugadorId:"",posicion:""};
 const opts=info.roster.map(j=>'<option value="'+esc(j.id)+'" '+(r.jugadorId===j.id?"selected":"")+'>'+esc(j.nombre)+'</option>').join("");
 return '<div class="gm-lineup-row"><b>'+String(i+1).padStart(2,"0")+'</b><div class="gm-player-cell">'+(info.roster.length?'<select data-player="'+i+'"><option value="">Seleccionar jugador…</option>'+opts+'<option value="__manual__" '+(!r.jugadorId&&r.nombre?"selected":"")+'>Escribir / posición como identificación</option></select>':'')+'<input data-name="'+i+'" value="'+esc(r.nombre||"")+'" placeholder="Nombre o posición 1–9, BD, BA" '+(info.roster.length&&r.jugadorId?"hidden":"")+'><small class="gm-player-number">'+(r.numero?"#"+esc(r.numero):"")+'</small></div><select data-pos="'+i+'" aria-label="Posición defensiva del turno '+(i+1)+'">'+POS.map(x=>'<option value="'+x+'" '+(r.posicion===x?"selected":"")+'>'+x+'</option>').join("")+'</select></div>';
 }).join("")}</div>
-<div class="gm-lineup-actions"><button type="button" class="gm-secondary" id="gm-save-draft">Guardar alineación</button><button type="button" class="gm-primary" id="gm-validate" ${validado[tab]?"disabled":""}>Validar alineación ${tab}</button></div>
+<div class="gm-lineup-actions"><button type="button" class="gm-secondary" id="gm-save-draft">Guardar alineación</button><button type="button" class="gm-primary" id="gm-validate">${validado[tab]?"Modificar alineación":"Validar alineación "+tab}</button></div>
 <div class="gm-validation-note" id="gm-validation-note">${validado[tab]?"Alineación validada.":""}</div>
 <div class="gm-start-wrap"><p>${validado.visitante&&validado.local?"Las dos alineaciones están validadas. Ya se puede iniciar el partido.":"Para comenzar, valida las dos alineaciones."}</p><button type="button" class="gm-primary" id="gm-start" ${validado.visitante&&validado.local?"":"disabled"}>⚾ Comenzar partido y abrir anotación</button></div>`;
 $("#gm-lineup-close").onclick=()=>{wrap.hidden=true;actual=null;};
@@ -104,7 +104,7 @@ const j=info.roster.find(x=>x.id===sel.value);r.jugadorId=j?.id||"";r.nombre=j?.
 wrap.querySelectorAll("[data-name]").forEach(inp=>inp.oninput=()=>{const i=Number(inp.dataset.name);const valor=inp.value.trim().toUpperCase();const posAuto=/^(?:[1-9]|BD|BA)$/.test(valor)?valor:"";rows[i]={...(rows[i]||{orden:i+1}),nombre:inp.value,jugadorId:"",posicion:posAuto||(rows[i]?.posicion||"")};const pos=wrap.querySelector("[data-pos=\""+i+"\"]");if(pos&&posAuto)pos.value=posAuto;});
 wrap.querySelectorAll("[data-pos]").forEach(sel=>sel.onchange=()=>{const i=Number(sel.dataset.pos);rows[i]={...(rows[i]||{orden:i+1}),posicion:sel.value||(draft[tab][i]?.posicion||"")};});
 $("#gm-save-draft").onclick=()=>{captureRows();if(!saveLineups()){$("#gm-validation-note").textContent="No se pudo guardar. Comprueba el espacio disponible y vuelve a intentar.";return;}$("#gm-validation-note").textContent="Alineación guardada. Aún falta validarla.";};
-$("#gm-validate").onclick=()=>{captureRows();const error=validateSide(tab,variant,info,draft[tab]);if(error){$("#gm-validation-note").textContent=error;return;}validado[tab]=true;if(!saveLineups()){validado[tab]=false;$("#gm-validation-note").textContent="No se pudo guardar la validación. Inténtalo otra vez.";return;}renderLineups();};
+$("#gm-validate").onclick=()=>{if(validado[tab]){validado[tab]=false;if(!saveLineups()){validado[tab]=true;$("#gm-validation-note").textContent="No se pudo guardar el cambio.";return;}renderLineups();return;}captureRows();const error=validateSide(tab,variant,info,draft[tab]);if(error){$("#gm-validation-note").textContent=error;return;}validado[tab]=true;if(!saveLineups()){validado[tab]=false;$("#gm-validation-note").textContent="No se pudo guardar la validación. Inténtalo otra vez.";return;}renderLineups();};
 $("#gm-start").onclick=()=>{if(!(validado.visitante&&validado.local))return;captureRows();if(!saveLineups())return;const estadoAnterior=actual.estado,fechaAnterior=actual.fechaInicio;actual.alineacionesValidadas=true;actual.estado="en_curso";actual.fechaInicio=actual.fechaInicio||new Date().toISOString();const tigresSide=equipoInfo("visitante",actual).esTigres?"visitante":(equipoInfo("local",actual).esTigres?"local":null);if(tigresSide)actual.participantesTigres=draft[tigresSide].map(x=>x?.jugadorId).filter(Boolean);if(ctx.comenzarPartido&&ctx.comenzarPartido(actual)===false){actual.estado=estadoAnterior;actual.fechaInicio=fechaAnterior;return;}wrap.hidden=true;ctx.abrirAnotacion?.(actual);};
 }
 function captureRows(){
