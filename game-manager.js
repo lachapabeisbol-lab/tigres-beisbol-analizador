@@ -97,8 +97,8 @@ return '<div class="gm-lineup-row"><b>'+String(i+1).padStart(2,"0")+'</b><div cl
 $("#gm-lineup-close").onclick=()=>{wrap.hidden=true;actual=null;};
 wrap.querySelectorAll("[data-side]").forEach(b=>b.onclick=()=>{captureRows();tab=b.dataset.side;renderLineups();});
 wrap.querySelectorAll("[data-player]").forEach(sel=>sel.onchange=()=>{
-const i=Number(sel.dataset.player),r=rows[i]||{orden:i+1};
-if(sel.value==="__manual__"){r.jugadorId="";rows[i]=r;renderLineups();return;}
+const i=Number(sel.dataset.player);captureRows(i);const r=rows[i]||{orden:i+1};
+if(sel.value==="__manual__"){r.jugadorId="";r.nombre="";r.numero="";rows[i]=r;renderLineups();return;}
 const j=info.roster.find(x=>x.id===sel.value);r.jugadorId=j?.id||"";r.nombre=j?.nombre||"";r.numero=j?.numero||"";rows[i]=r;renderLineups();
 });
 wrap.querySelectorAll("[data-name]").forEach(inp=>inp.oninput=()=>{const i=Number(inp.dataset.name);const valor=inp.value.trim().toUpperCase();const posAuto=/^(?:[1-9]|BD|BA)$/.test(valor)?valor:"";rows[i]={...(rows[i]||{orden:i+1}),nombre:inp.value,jugadorId:"",posicion:posAuto||(rows[i]?.posicion||"")};const pos=wrap.querySelector("[data-pos=\""+i+"\"]");if(pos&&posAuto)pos.value=posAuto;});
@@ -107,11 +107,11 @@ $("#gm-save-draft").onclick=()=>{captureRows();if(!saveLineups()){$("#gm-validat
 $("#gm-validate").onclick=()=>{if(validado[tab]){validado[tab]=false;if(!saveLineups()){validado[tab]=true;$("#gm-validation-note").textContent="No se pudo guardar el cambio.";return;}renderLineups();return;}captureRows();const error=validateSide(tab,variant,info,draft[tab]);if(error){$("#gm-validation-note").textContent=error;return;}validado[tab]=true;if(!saveLineups()){validado[tab]=false;$("#gm-validation-note").textContent="No se pudo guardar la validación. Inténtalo otra vez.";return;}renderLineups();};
 $("#gm-start").onclick=()=>{if(!(validado.visitante&&validado.local))return;captureRows();if(!saveLineups())return;const estadoAnterior=actual.estado,fechaAnterior=actual.fechaInicio;actual.alineacionesValidadas=true;actual.estado="en_curso";actual.fechaInicio=actual.fechaInicio||new Date().toISOString();const tigresSide=equipoInfo("visitante",actual).esTigres?"visitante":(equipoInfo("local",actual).esTigres?"local":null);if(tigresSide)actual.participantesTigres=draft[tigresSide].map(x=>x?.jugadorId).filter(Boolean);if(ctx.comenzarPartido&&ctx.comenzarPartido(actual)===false){actual.estado=estadoAnterior;actual.fechaInicio=fechaAnterior;return;}wrap.hidden=true;ctx.abrirAnotacion?.(actual);};
 }
-function captureRows(){
+function captureRows(skipIndex=-1){
 if(!actual)return;const info=equipoInfo(tab,actual),els=$("#gm-lineup-wrap");
-els.querySelectorAll("[data-name]").forEach(inp=>{if(inp.hidden)return;const i=Number(inp.dataset.name);draft[tab][i]={...(draft[tab][i]||{orden:i+1}),nombre:inp.value.trim(),jugadorId:""};});
+els.querySelectorAll("[data-name]").forEach(inp=>{if(inp.hidden)return;const i=Number(inp.dataset.name);if(i===skipIndex)return;draft[tab][i]={...(draft[tab][i]||{orden:i+1}),nombre:inp.value.trim(),jugadorId:""};});
 els.querySelectorAll("[data-pos]").forEach(sel=>{const i=Number(sel.dataset.pos);draft[tab][i]={...(draft[tab][i]||{orden:i+1}),posicion:sel.value||(draft[tab][i]?.posicion||"")};});
-els.querySelectorAll("[data-player]").forEach(sel=>{const i=Number(sel.dataset.player);if(sel.value&&sel.value!=="__manual__"){const j=info.roster.find(x=>x.id===sel.value);draft[tab][i]={...(draft[tab][i]||{orden:i+1}),jugadorId:j?.id||"",nombre:j?.nombre||"",numero:j?.numero||""};}});
+els.querySelectorAll("[data-player]").forEach(sel=>{const i=Number(sel.dataset.player);if(i===skipIndex)return;if(sel.value&&sel.value!=="__manual__"){const j=info.roster.find(x=>x.id===sel.value);draft[tab][i]={...(draft[tab][i]||{orden:i+1}),jugadorId:j?.id||"",nombre:j?.nombre||"",numero:j?.numero||""};}});
 }
 function validateSide(side,variant,info,rows){
 if(rows.length!==variant.total)return "La alineación debe tener exactamente "+variant.total+" turnos.";
