@@ -31,7 +31,7 @@ assert(js.includes("pad(now.getHours())"),"El nombre exportado debe incluir hora
 assert(motor.includes("tigres-narraciones-transferencia-v1")&&motor.includes("function readTransfer"),"El motor debe aceptar el paquete que exporta el Narrador");
 assert(motor.includes("pack.archivoNarradorOriginal||data.archivoNarradorOriginal||pack"),"La copia original debe conservar el paquete completo recibido");
 const sw=fs.readFileSync("service-worker.js","utf8"),narradorSW=fs.readFileSync("narrador/service-worker.js","utf8");
-assert(sw.includes("tigres-bc-v76")&&sw.includes("./panel-anotacion-juego-prueba.js")&&sw.includes("./motor-anotacion-juego-prueba.js"),"El Analizador debe precargar el motor de revisión en la caché offline nueva");
+assert(sw.includes("tigres-bc-v77")&&sw.includes("./panel-anotacion-juego-prueba.js")&&sw.includes("./motor-anotacion-juego-prueba.js"),"El Analizador debe precargar el motor de revisión en la caché offline nueva");
 assert(narradorSW.includes("tigres-narrador-v61")&&narradorSW.includes("../anotacion-iscore-analizador.js")&&narradorSW.includes("../anotacion-iscore-analizador.css")&&narradorSW.includes("../motor-anotacion-juego-prueba.js"),"El Narrador debe precargar el motor de revisión en la caché offline nueva");
 
 assert(js.includes("tg-original-json")&&js.includes("solo lectura"),"El DT debe poder consultar el original del Narrador sin modificarlo");
