@@ -18,8 +18,12 @@ function mount(c,p,players,onBack,onValidate,options={}){
  const lineupFor=team=>{const side=team==="Tigres"?(visitanteEsTigres?"visitante":"local"):(visitanteEsTigres?"local":"visitante");return (Array.isArray(p.alineaciones?.[side])?p.alineaciones[side]:[]).map((x,i)=>({id:x.jugadorId||("lineup-"+side+"-"+i),name:x.nombre||x.posicion||("Turno "+(i+1))}));};
  state.variant=state.variant||p.varianteAlineacionCanonica||"9_con_L_al_turno";
  if(!state.jugadas?.length){state.mitad="alta";state.team=visitanteEsTigres?"Tigres":"Rival";state.activePlayers=lineupFor(state.team);}
- let names=lineupFor(state.team||"Rival");if(!names.length)names=tigresNames;
+ state.firstBattingTeam=state.firstBattingTeam||(visitanteEsTigres?"Tigres":"Rival");
+ let names=lineupFor(state.team||state.firstBattingTeam);if(!names.length)names=state.team==="Tigres"?tigresNames:[{id:"rival-unknown",name:"Jugador rival por identificar"}];
  if(!state.activePlayers?.length)state.activePlayers=names.slice(0,10);
+ let loadedRosterTeam=state.team||state.firstBattingTeam;
+ const fieldersFor=team=>{const fielding=team==="Tigres"?"Rival":"Tigres";const roster=lineupFor(fielding);return roster.length?roster:(fielding==="Tigres"?tigresNames:[]);};
+ let fielders=fieldersFor(state.team||state.firstBattingTeam);
  if(!state.substitutions?.length&&state.activePlayers.length>10)state.activePlayers=state.activePlayers.slice(0,10);
  state.substitutions=Array.isArray(state.substitutions)?state.substitutions:[];
  c.innerHTML=`<section class="ia-score" aria-label="Anotación iScore de prueba">
@@ -38,6 +42,7 @@ function mount(c,p,players,onBack,onValidate,options={}){
  <section class="ia-history" data-admin-only><h3>Revisión del director técnico</h3><ol id="ia-review-list"></ol></section><section class="ia-history"><h3>Secuencia de jugadas</h3><ol id="ia-history-list"></ol></section><p id="ia-feedback" aria-live="polite"></p>
  <p class="ia-warning">Las jugadas pendientes no modifican estadísticas oficiales.</p></section>`;
  function render(){
+  if(state.team!==loadedRosterTeam){loadedRosterTeam=state.team;names=lineupFor(state.team);if(!names.length)names=state.team==="Tigres"?tigresNames:[{id:"rival-unknown",name:"Jugador rival por identificar"}];state.activePlayers=names.slice(0,10);fielders=fieldersFor(state.team);}
   c.querySelectorAll("[data-admin-only]").forEach(el=>el.hidden=role==="narrador");
   $("#ia-variant",c).value=state.variant||"9_con_L_al_turno";
   $("#ia-batter",c).innerHTML=state.activePlayers.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join("");
