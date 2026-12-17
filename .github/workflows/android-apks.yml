@@ -34,6 +34,7 @@ jobs:
           node tests/panel-anotacion-montaje.test.cjs
           node tests/panel-anotacion-gc.test.cjs
           node --check narrador/app.js
+          node tests/narrador-iscore-integration.test.cjs
           node tests/narrador-jugada-simple.test.cjs
           node --check narraciones-admin.js
           node --check integracion-excel.js
