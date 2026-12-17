@@ -19,6 +19,7 @@ function suggest(kind,bases){
  k:{third:"hold",second:"hold",first:"hold"},
  sf:{third:"home",second:"hold",first:"hold"},
  fc:{third:"hold",second:"hold",first:"out"},
+ stolen_base:{third:"hold",second:"hold",first:"2B"},caught_stealing:{third:"hold",second:"hold",first:"out"},
  dp:{third:"hold",second:"hold",first:"out"},triple_play:{third:"hold",second:"out",first:"out"}
  };
  return m[kind]||{third:"hold",second:"hold",first:"hold"};
@@ -39,14 +40,17 @@ function resolve(state,play){
  }
  BASES.slice().reverse().forEach(base=>{
   const name=s.bases?.[base],chosen=decisions[base];
+  if(kind==="stolen_base"||kind==="caught_stealing"){if(base!==play.runnerBase){if(name)next[base]=name;return;}const fallback=kind==="caught_stealing"?"out":({first:"2B",second:"3B",third:"home"}[base]||"hold");move(name,base,chosen&&chosen!=="auto"?chosen:fallback);return;}
   move(name,base,chosen&&chosen!=="auto"?chosen:defaults[base]||"hold");
  });
  const batterDest=play.batterDestination||DEST[kind]||"1B";
- move(play.batter,"home",batterDest);
+ if(kind!=="stolen_base"&&kind!=="caught_stealing")move(play.batter,"home",batterDest);
  s.bases=next;
  s.outs=Math.min(3,Number(s.outs||0)+outs.length);
  
- const scoringTeam=(play.team||s.team)==="Rival"?"Rival":"Tigres";\n s.team=scoringTeam;\n s.mitad=scoringTeam==="Rival"?"alta":"baja";
+ const scoringTeam=(play.team||s.team)==="Rival"?"Rival":"Tigres";
+ s.team=scoringTeam;
+ s.mitad=scoringTeam==="Rival"?"alta":"baja";
  s.marcador=s.marcador||{Tigres:0,Rival:0};
  s.marcador[scoringTeam]=(Number(s.marcador[scoringTeam])||0)+runs.length;
  s.lineScore=s.lineScore||{Tigres:{},Rival:{}};s.lineScore[scoringTeam]=s.lineScore[scoringTeam]||{};const inningKey=String(Number(s.inning)||1);s.lineScore[scoringTeam][inningKey]=s.lineScore[scoringTeam][inningKey]||{alta:0,baja:0};const halfKey=s.mitad;s.lineScore[scoringTeam][inningKey][halfKey]=(Number(s.lineScore[scoringTeam][inningKey][halfKey])||0)+runs.length;s.validacionDT={validado:false,fecha:null};
