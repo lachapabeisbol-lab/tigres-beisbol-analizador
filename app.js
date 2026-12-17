@@ -264,7 +264,8 @@ function confirmarJugadaIScore(partido, registro, sustituciones=[]) {
     const permitidos=({single:"pitch_hit",double:"pitch_double",triple:"pitch_triple",hr:"pitch_home_run",walk:"pitch_walk",intentional_walk:"intentional_walk_allowed",k:"pitch_strikeout"})[tipo];
     if(pitcherId&&permitidos)agregar(permitidos,pitcherId,{lanzadorId:pitcherId,area:"pitcheo"});
     const outsFildeo=(accion.fieldingActions||[]).filter(a=>a.rol==="putout").length;
-    const outsPitcheo=Math.max(0,Number(registro.outs||0)-outsFildeo);\n    if(pitcherId&&outsPitcheo>0&&tipo!=="k")agregar("pitching_out",pitcherId,{lanzadorId:pitcherId,area:"pitcheo",cantidad:outsPitcheo});
+    const outsPitcheo=Math.max(0,Number(registro.outs||0)-outsFildeo);
+    if(pitcherId&&outsPitcheo>0&&tipo!=="k")agregar("pitching_out",pitcherId,{lanzadorId:pitcherId,area:"pitcheo",cantidad:outsPitcheo});
     if(pitcherId&&registro.carreras>0)agregar("rival_run_scored",pitcherId,{lanzadorId:pitcherId,area:"pitcheo",cantidad:registro.carreras});
     (accion.fieldingActions||[]).forEach(a=>{const id=a.defensorId||a.defensor;const t=({assist:"assist",putout:"putout",error:"fielding_error"})[a.rol];if(t&&id)agregar(t,id,{area:"defensiva",posicion:String(a.defensor||"")});});
   }
