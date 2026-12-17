@@ -45,8 +45,9 @@ function resolve(state,play){
  });
  const batterDest=play.batterDestination||DEST[kind]||"1B";
  if(kind!=="stolen_base"&&kind!=="caught_stealing")move(play.batter,"home",batterDest);
+ const outsJugada=kind==="triple_play"?Math.max(3,outs.length):kind==="dp"?Math.max(2,outs.length):outs.length;
  s.bases=next;
- s.outs=Math.min(3,Number(s.outs||0)+outs.length);
+ s.outs=Math.min(3,Number(s.outs||0)+outsJugada);
  
  const scoringTeam=(play.team||s.team)==="Rival"?"Rival":"Tigres";
  s.team=scoringTeam;
