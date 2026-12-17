@@ -240,7 +240,7 @@ function interpretarTextoPartido(relato, roster) {
   const impulsor=(original.match(/(?:impulsada?s? por|remolcada?s? por|impulsor(?:a)?[: ]+)\s*([\p{L}][\p{L}\x27’-]*(?:\s+[\p{L}][\p{L}\x27’-]*)?)/iu)||[])[1]||"",anotador=(original.match(/(?:anotada?s? por|anotador(?:a)?[: ]+|anota\s+)\s*([\p{L}][\p{L}\x27’-]*(?:\s+[\p{L}][\p{L}\x27’-]*)?)/iu)||[])[1]||"";
   return {jugador,accion,vecesAlBate:resumen?Number(resumen[2]):null,hitsDeclarados:resumen?Number(resumen[3]):null,hits,outs,flies,bb,pelotazos:pel,ci,ca,impulsor:impulsor.trim(),anotador:anotador.trim(),nota:resumen?"BB y pelotazos son comparecencias, no veces al bate.":"Interpretación automática inicial; revisar antes de validar."};
 }
-function confirmarJugadaIScore(partido, registro) {
+function confirmarJugadaIScore(partido, registro, sustituciones=[]) {
   if (!partido || !registro || !registro.id) return false;
   partido.eventos = Array.isArray(partido.eventos) ? partido.eventos : [];
   if (partido.eventos.some(e => e.iscoreJugadaId === registro.id)) return true;
@@ -272,7 +272,7 @@ function confirmarJugadaIScore(partido, registro) {
   }
   (accion.fieldingActions||[]).forEach(a=>{const t=({assist:"assist",putout:"putout",error:"fielding_error"})[a.rol];if(t)agregar(t,a.defensor,{area:"defensiva"});});
   if(!nuevos.length)return false;
-  partido.eventos.push(...nuevos);
+  partido.eventos.push(...nuevos);\n  partido.sustitucionesIScore=Array.isArray(partido.sustitucionesIScore)?partido.sustitucionesIScore:[];\n  (sustituciones||[]).forEach(c=>{if(!partido.sustitucionesIScore.some(x=>x.id===c.id))partido.sustitucionesIScore.push({...c});if(c.enterId){partido.participantesTigres=Array.isArray(partido.participantesTigres)?partido.participantesTigres:[];if(!partido.participantesTigres.includes(c.enterId))partido.participantesTigres.push(c.enterId);}});
   if(registro.equipo==="Tigres")partido.carrerasTigres=Number(partido.carrerasTigres||0)+Number(registro.carreras||0);
   else partido.carrerasRival=Number(partido.carrerasRival||0)+Number(registro.carreras||0);
   partido.ultimaJugadaIScore=registro.id;
@@ -291,7 +291,7 @@ function mostrarAnotacion(c,partidoId) {
   c.innerHTML='<div id="pantallaIScoreAnalizador"></div>';
   const volver=()=>mostrarDetallePartido(c,p);
   if(window.TigresAnotacionIScoreAnalizador?.mount){
-    window.TigresAnotacionIScoreAnalizador.mount(document.getElementById("pantallaIScoreAnalizador"),p,roster,volver,registro=>confirmarJugadaIScore(p,registro));
+    window.TigresAnotacionIScoreAnalizador.mount(document.getElementById("pantallaIScoreAnalizador"),p,roster,volver,(registro,cambios)=>confirmarJugadaIScore(p,registro,cambios));
   }else{
     c.innerHTML='<h2>Anotación no disponible</h2><p>Falta cargar el módulo iScore. Actualiza la aplicación e inténtalo de nuevo.</p><button id="volverIScore">Volver al partido</button>';
     document.getElementById("volverIScore").onclick=volver;
