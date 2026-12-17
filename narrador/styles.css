@@ -112,3 +112,6 @@ button{font-family:Arial,sans-serif!important}
 .gc-save{width:100%;min-height:60px!important;font-size:18px!important;font-weight:900!important;letter-spacing:.5px}
 .gc-narration{margin-top:14px;padding:10px;border:1px dashed #80552c;border-radius:9px}.gc-narration summary{color:#f3c66d;font-weight:800;cursor:pointer;padding:6px}.gc-narration label{display:grid;gap:6px;margin:10px 0}.gc-narration input,.gc-narration select,.gc-narration textarea{width:100%;box-sizing:border-box;background:#090909;color:#fff;border:1px solid #80552c;border-radius:8px;padding:10px}
 @media(max-width:420px){.gc-detail-grid{grid-template-columns:1fr}.gc-count{grid-template-columns:repeat(3,minmax(0,1fr))!important}.gc-score strong{font-size:32px}.gc-topline{font-size:10px}}
+
+/* La anotación antigua se conserva en el código como respaldo, pero no forma parte de la pantalla del Narrador. */
+#panelRapido{display:none!important}
