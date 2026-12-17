@@ -40,3 +40,13 @@ Reconstruir desde cero la pantalla de anotación del Analizador tomando como ref
 
 ## Evidencia de referencia
 Vídeo: `Screen_Recording_20261216_174302.mp4` (aportado por el usuario). En el vídeo se ven ficha del partido, marcador, entradas, outs, bateador, identificación de defensores, bases, resultado, intervenciones defensivas, mapa táctil, rutas automáticas, historial, revisión y transferencia JSON.
+
+
+## Estado de implementación · 16-12-2026
+- Implementada la pantalla iScore de prueba y conectada al flujo de anotación del Analizador.
+- Controles disponibles: PITCH/HIT/EXTRA, bases, avance de corredores, robo, outs, doble/triple play, defensores y sustituciones cronológicas.
+- Revisión DT con CA/CI y carreras limpias/sucias editables; la integración estadística ocurre únicamente al validar.
+- Persistencia de prueba separada; la aprobación usa el ID del partido y evita duplicar eventos.
+- Caché offline actualizada e inclusión de los archivos en el empaquetado Android del Analizador.
+- Validaciones automáticas de sintaxis, motor, transferencia y flujo Narrador→Analizador completadas con éxito en la rama.
+- Pendiente: compilación APK de esta revisión, prueba visual y funcional en Android físico, y verificación de casos reales de alineación/sustitución antes de integrar a estable.
