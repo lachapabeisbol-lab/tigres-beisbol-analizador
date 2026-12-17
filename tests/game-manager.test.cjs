@@ -12,5 +12,5 @@ assert.ok(css.includes(".gm-shell"));
 assert.ok(html.includes("game-manager.css")&&html.includes("game-manager.js"));
 assert.ok(sw.includes("./game-manager.js")&&sw.includes("./game-manager.css"));
 assert.ok(workflow.includes("game-manager.js")&&workflow.includes("game-manager.css"));
-assert.ok(app.includes('nombre === "game-manager"')&&app.includes("TigresGameManager.mount"));
+assert.ok(app.includes('nombre === "game-manager"')&&app.includes("TigresGameManager?.mount"));
 console.log("Game Manager: estructura, reglas y empaquetado verificados.");
