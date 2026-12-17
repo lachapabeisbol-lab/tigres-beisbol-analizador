@@ -25,3 +25,7 @@ assert.match(screen,/lineupFor=team/,"La pantalla debe resolver la alineación d
 assert.match(screen,/p\.alineaciones\?\./,"La pantalla debe recibir ambas alineaciones del Game Manager.");
 assert.match(screen,/options\.role/,"La pantalla compartida debe admitir roles de Narrador y Analizador.");
 assert.match(screen,/data-admin-only/,"Los controles del DT deben poder ocultarse en Narrador.");
+
+assert.match(screen,/firstBattingTeam/,"El motor debe conservar qué equipo batea primero.");
+assert.match(screen,/tigresNames\.map/,"El lanzador de Tigres debe salir de la nómina de Tigres.");
+assert.match(screen,/GUARDAR COPIA LOCAL/,"El Narrador no debe presentar la copia local como exportación final.");
