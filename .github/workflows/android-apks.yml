@@ -29,7 +29,7 @@ jobs:
 
       - name: Verificar sintaxis e interpretación de batazos
         run: |
-          node --check app.js
+          node --check app.js\n          node --check game-manager.js\n          node tests/game-manager.test.cjs
           node --check anotacion-iscore-analizador.js
           node tests/anotacion-iscore-analizador-ui.test.cjs
           node tests/panel-anotacion-montaje.test.cjs
@@ -113,7 +113,7 @@ jobs:
           # Empaquetar una copia independiente de cada PWA dentro de su APK.
           # Así la APK de prueba no depende de Pages ni de una actualización de la app principal.
           mkdir -p android/app/src/analizador/assets/www
-          cp index.html app.js styles.css integracion-excel.js mapas-partido.js interaccion-terreno.js partido-portatil.js panel-anotacion-juego-prueba.js modelo-jugadas-iscore.js motor-anotacion-juego-prueba.js panel-anotacion-juego-prueba.css anotacion-iscore-analizador.js anotacion-iscore-analizador.css motor-estado-partido.js motor-anotacion-compartido.js motor-estadisticas.js manual-anotacion.js marcador-en-vivo.js narraciones-admin.js reglamento-interno.js reglas-mlb.js buscador-jugadores-grupo.js calendario-torneo.js lector-pdf.js service-worker.js manifest.json android/app/src/analizador/assets/www/
+          cp index.html app.js styles.css integracion-excel.js mapas-partido.js interaccion-terreno.js partido-portatil.js panel-anotacion-juego-prueba.js modelo-jugadas-iscore.js motor-anotacion-juego-prueba.js panel-anotacion-juego-prueba.css anotacion-iscore-analizador.js anotacion-iscore-analizador.css game-manager.js game-manager.css motor-estado-partido.js motor-anotacion-compartido.js motor-estadisticas.js manual-anotacion.js marcador-en-vivo.js narraciones-admin.js reglamento-interno.js reglas-mlb.js buscador-jugadores-grupo.js calendario-torneo.js lector-pdf.js service-worker.js manifest.json android/app/src/analizador/assets/www/
           cp -a assets android/app/src/analizador/assets/www/
 
           mkdir -p android/app/src/narrador/assets/www
