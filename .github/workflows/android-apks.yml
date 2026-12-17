@@ -45,6 +45,7 @@ jobs:
           node tests/panel-anotacion-juego-prueba.test.cjs
           node --check motor-anotacion-juego-prueba.js
           node tests/motor-anotacion-juego-prueba.test.cjs
+          node tests/iscore-corredores-sustituciones.test.cjs
           node tests/anotacion-iscore-roundtrip.test.cjs
           node tests/revision-dt-transferencia.test.cjs
           node tests/partido-portatil.test.cjs
