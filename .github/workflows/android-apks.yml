@@ -1,6 +1,7 @@
 name: Build APKs Tigres
 # Paneles completos de anotación · prueba 465
 # Panel nuevo iScore: validación de ambas interfaces actualizada.
+# APK de prueba incluye pantalla iScore, revisión DT y controles de sustitución.
 
 on:
   workflow_dispatch:
