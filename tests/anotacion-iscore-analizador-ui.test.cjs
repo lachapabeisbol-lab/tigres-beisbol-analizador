@@ -9,4 +9,11 @@ assert.match(screen,/TigresAnotacionJuegoPrueba\.undo/,"Deshacer debe restaurar 
 assert.match(screen,/COPIA DE PRUEBA/,"Debe advertir que no son estadísticas oficiales.");
 assert.match(screen,/localStorage\.setItem\(storeKey/,"La copia de prueba debe usar un espacio separado.");
 assert(css.length>500,"Faltan estilos responsivos de la pantalla.");
+assert.match(screen,/ia-sub-add/,"Falta el control de sustituciones.");
+assert.match(screen,/state.substitutions.push/,"Las sustituciones deben quedar en la secuencia.");
+assert.match(screen,/ia-steal-base/,"Falta elegir el corredor para robo o cogido robando.");
+assert.match(screen,/ia-fielder-position/,"Falta registrar la posición defensiva.");
+assert.match(screen,/j.validado/,"Cada jugada debe conservar el estado de validación DT.");
+assert.match(screen,/ya está validada y no puede borrarse/,"No debe permitirse deshacer una jugada oficial.");
+assert.match(app,/confirmarJugadaIScore\(partido, registro, sustituciones/,"La aprobación debe conectar con el Analizador.");
 console.log("OK: pantalla iScore del Analizador conectada y aislada de estadísticas oficiales.");
