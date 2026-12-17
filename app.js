@@ -601,13 +601,17 @@ function mostrarModulo(nombre) {
   } else if (nombre === "game-manager") {
     window.TigresGameManager?.mount(contenido, {
       equipos: datos.equipos,
+      jugadores: datos.jugadores,
       partidos: datos.partidos,
       nuevoId,
       crearPartido: partido => {
         datos.partidos.push(partido);
         if (!guardarDatos()) { datos.partidos.pop(); return false; }
         return true;
-      }
+      },
+      guardarPartido: partido => guardarDatos(),
+      comenzarPartido: partido => guardarDatos(),
+      abrirAnotacion: partido => mostrarAnotacion(contenido, partido.id)
     });
   } else if (nombre === "partidos") {
     mostrarPartidos(contenido);
