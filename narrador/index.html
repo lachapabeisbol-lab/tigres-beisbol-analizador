@@ -21,12 +21,14 @@
 <main>
 <section class="intro"><h2>Narrar el partido</h2><p>Escribe cada jugada. Se conserva el relato original y la propuesta; nada modifica las estadísticas oficiales hasta que el DT lo valide en Administración.</p><span id="estadoConexion">Modo local disponible</span><button type="button" id="abrirManualAnotacion" class="principal">📖 LEER REGLAS DE ANOTACIÓN</button></section>
 <section class="panel" id="manualAnotacionNarrador" hidden><button type="button" id="cerrarManualAnotacion">Cerrar manual</button><div id="contenidoManualAnotacion"></div></section>
-<section class="panel"><h2>2. Anotación tipo iScore · prueba</h2><p>Panel nuevo e independiente. Las jugadas quedan como borrador hasta revisión del DT.</p><div id="panelAnotacionNuevoNarrador"></div></section>
-<section class="panel">
+<section class="panel" id="configurarPartidoNarrador">
 <h2>1. Partido</h2>
 <div class="acciones"><button id="importarPartido">Importar partido de Administración</button><button id="nuevoPartido">Crear ficha manual</button></div>
 <input id="archivoPartido" type="file" accept=".json,application/json" hidden>
 <div id="datosPartido"><p>Aún no hay un partido seleccionado.</p></div>
+</section>
+<section class="panel" id="panelComunNarrador" hidden>
+<h2>2. Anotación del partido</h2><p>La misma pantalla de anotación iScore del Analizador, en modo independiente y sin controles de validación del DT.</p><div id="panelAnotacionNuevoNarrador"></div>
 </section>
 <section class="panel"><div id="partidoPortatilNarrador"></div></section>
 <details class="panel legacy-anotacion" id="panelRapido"><summary>Panel anterior de anotación rápida · respaldo</summary>
@@ -54,9 +56,10 @@
 </section></details>
 
 <section hidden class="panel"><h2>5. Mapas del partido</h2><p>Vista separada de las conexiones ofensivas y las intervenciones defensivas.</p><div id="mapasJugador"><p>Importa un partido y registra jugadas para construir los mapas.</p></div></section>
-<section class="panel">
-<h2>4. Acciones guardadas</h2><p id="contador">0 borradores</p><div id="listaJugadas"><p>No hay jugadas guardadas.</p></div>
-<div class="acciones"><button id="exportar">Exportar paquete para Administración</button><button id="borrarTodo" class="peligro">Borrar borradores de este dispositivo</button></div>
+<section class="panel" id="transferirNarrador">
+<h2>3. Transferir anotación</h2><p>Al terminar, exporta el partido con su rival, fecha y hora para que el Analizador lo reciba y el DT lo revise.</p>
+<div class="acciones"><button id="exportar">Exportar partido para Administración</button></div>
+<p id="contador" hidden>0 borradores</p><div id="listaJugadas" hidden></div><button id="borrarTodo" hidden type="button">Borrar borradores de este dispositivo</button>
 </section>
 </main>
 <footer>Tigres Narrador · Aplicación independiente · Funciona localmente sin conexión</footer>
