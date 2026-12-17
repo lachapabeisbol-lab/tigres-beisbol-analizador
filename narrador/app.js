@@ -153,9 +153,19 @@ function interpretar(relato){
  if(!p.observaciones)p.observaciones=faltan.length?"Revisión necesaria: no se pudo identificar "+faltan.join(", ")+".":"Interpretación compartida; requiere revisión del DT.";
  return p;
 }
-function pintarPartido(){if(!paquete){$("datosPartido").innerHTML="<p>Aún no hay un partido seleccionado.</p>";$("panelNarracion").hidden=true;return;}
- $("datosPartido").innerHTML="<p><b>Tigres vs. "+esc(paquete.partido.rival)+"</b><br>"+esc(paquete.partido.fecha)+" · "+esc(paquete.partido.id)+"</p><p>Jugadores disponibles: "+(paquete.jugadores||[]).length+"</p>";$("panelNarracion").hidden=false;}
-
+function pintarPartido(){
+ if(!paquete){
+  $("datosPartido").innerHTML="<p>Aún no hay un partido seleccionado.</p>";
+  $("panelNarracion").hidden=true;
+  return;
+ }
+ $("datosPartido").innerHTML="<p><b>Tigres vs. "+esc(paquete.partido.rival)+"</b><br>"+esc(paquete.partido.fecha)+" · "+esc(paquete.partido.id)+"</p><p>Jugadores disponibles: "+(paquete.jugadores||[]).length+"</p>";
+ $("panelNarracion").hidden=false;
+ const panel=$("panelAnotacionNuevoNarrador");
+ if(panel&&window.TigresAnotacionIScoreAnalizador?.mount){
+  window.TigresAnotacionIScoreAnalizador.mount(panel,paquete.partido,paquete.jugadores||[],()=>{},()=>true);
+ }
+}
 function actualizarJugadores(){const dl=$("listaJugadores");if(dl)dl.innerHTML=(paquete?.jugadores||[]).map(j=>'<option value="'+esc(j.nombre)+'"></option>').join("");}
 function accionesDelPartido(){return jugadas.filter(j=>j.partidoId===paquete?.partido?.id);}
 function pintarMapas(){
@@ -280,7 +290,7 @@ function actualizarMarcadorGC(){
  if($("gcMarcadorRival"))$("gcMarcadorRival").textContent=String(marcador.rival);
 }
 function pintarJugadas(){actualizarMarcadorGC();let migradas=false;jugadas.forEach(j=>{if(!j.propuesta?.resumenBateador&&extraerResumenBateador(j.relatoOriginal)){j.propuesta=interpretar(j.relatoOriginal);migradas=true;}});if(migradas)guardar();$("contador").textContent=jugadas.length+" borrador(es) guardado(s)";$("listaJugadas").innerHTML=jugadas.length?jugadas.map(j=>{const r=j.propuesta?.resumenBateador;const resumen=r?"VB "+r.vecesAlBate+" · H "+r.hitsDeclarados+" · CB "+r.comparecencias+" · BB "+r.bb+" · IBB "+(r.bbIntencional||0)+" · Pelotazos "+r.pelotazos+" · AST "+r.asistencias+" · E "+r.errores:[j.propuesta.tipoBatazo,j.propuesta.dureza,j.propuesta.direccion,j.propuesta.resultado].filter(Boolean).join(" / ");return '<article class="jugada"><small>'+esc(j.area||"sin área")+' · '+esc(j.jugadorNombre||j.propuesta.jugadorNombre||"sin jugador")+' · '+esc(j.estado)+' · '+esc(new Date(j.creado).toLocaleString())+'</small><p><b>Relato original:</b><br>'+esc(j.relatoOriginal)+'</p><p><b>Interpretación automática:</b> '+esc(j.propuesta.tipo||"Acción no identificada")+' · '+esc(j.propuesta.jugadorNombre||"Jugador no identificado")+' · '+esc(resumen)+'</p><p><b>CI:</b> '+esc(j.propuesta.carrerasImpulsadas||0)+' · <b>Impulsor CI:</b> '+esc(j.propuesta.impulsorNombre||"No identificado")+' · <b>CA:</b> '+esc(j.propuesta.carrerasAnotadas||0)+' · <b>Anotador CA:</b> '+esc((j.propuesta.anotadores||[]).join(", ")||(j.propuesta.anotaJugador?j.jugadorNombre:"No identificado"))+'</p><p>'+esc(j.propuesta.observaciones)+'</p><button data-eliminar="'+esc(j.id)+'">Eliminar borrador</button></article>';}).join(""):"<p>No hay jugadas guardadas.</p>";document.querySelectorAll("[data-eliminar]").forEach(b=>b.onclick=()=>{jugadas=jugadas.filter(j=>j.id!==b.dataset.eliminar);guardar();pintarJugadas();pintarMapas();});}
-$("exportar").onclick=()=>{if(!paquete){alert("Importa o crea primero la ficha del partido.");return;}const lista=jugadas.filter(j=>j.partidoId===paquete.partido.id).map(j=>{if(!j.propuesta?.metodo){j.propuesta=interpretar(j.relatoOriginal||"");}return j;});guardar();const anotacionPrueba=window.TigresPanelAnotacionNuevo?.read?.();if(!lista.length&&!(anotacionPrueba?.jugadas?.length)){alert("No hay jugadas ni anotaciones del panel para transferir.");return;}const ahora=new Date();const dos=n=>String(n).padStart(2,"0");const fecha=String(paquete.partido.fecha||ahora.getFullYear()+"-"+dos(ahora.getMonth()+1)+"-"+dos(ahora.getDate())).replace(/[^0-9-]/g,"");const hora=dos(ahora.getHours())+"-"+dos(ahora.getMinutes())+"-"+dos(ahora.getSeconds());const rival=String(paquete.partido.rival||"Rival").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-zA-Z0-9]+/g,"_").replace(/^_|_$/g,"");const nombre="Tigres_vs_"+(rival||"Rival")+"_"+fecha+"_"+hora+".json";const pack=window.TigresAnotacion?.crearPaqueteTransferencia(paquete.partido,lista,ahora.toISOString(),nombre);
+$("exportar").onclick=()=>{if(!paquete){alert("Importa o crea primero la ficha del partido.");return;}const lista=jugadas.filter(j=>j.partidoId===paquete.partido.id).map(j=>{if(!j.propuesta?.metodo){j.propuesta=interpretar(j.relatoOriginal||"");}return j;});guardar();const anotacionPrueba=window.TigresAnotacionIScoreAnalizador?.read?.();if(!lista.length&&!(anotacionPrueba?.jugadas?.length)){alert("No hay jugadas ni anotaciones del panel para transferir.");return;}const ahora=new Date();const dos=n=>String(n).padStart(2,"0");const fecha=String(paquete.partido.fecha||ahora.getFullYear()+"-"+dos(ahora.getMonth()+1)+"-"+dos(ahora.getDate())).replace(/[^0-9-]/g,"");const hora=dos(ahora.getHours())+"-"+dos(ahora.getMinutes())+"-"+dos(ahora.getSeconds());const rival=String(paquete.partido.rival||"Rival").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-zA-Z0-9]+/g,"_").replace(/^_|_$/g,"");const nombre="Tigres_vs_"+(rival||"Rival")+"_"+fecha+"_"+hora+".json";const pack=window.TigresAnotacion?.crearPaqueteTransferencia(paquete.partido,lista,ahora.toISOString(),nombre);
 if(pack&&window.TigresPartidoPortatil?.read){
  const portatiles=window.TigresPartidoPortatil.read();
  const normRival=normalizar(paquete.partido.rival),fechaPartido=String(paquete.partido.fecha||"");
