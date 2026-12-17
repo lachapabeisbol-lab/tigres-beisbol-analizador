@@ -16,3 +16,4 @@ assert.ok(sw.includes("./game-manager.js")&&sw.includes("./game-manager.css"));
 assert.ok(workflow.includes("game-manager.js")&&workflow.includes("game-manager.css"));
 assert.ok(app.includes('nombre === "game-manager"')&&app.includes("TigresGameManager?.mount"));
 console.log("Game Manager: estructura, reglas y empaquetado verificados.");
+assert.match(fs.readFileSync("app.js","utf8"),/alineaciones:partido\.alineaciones\|\|\{\}/,"El paquete del Narrador debe llevar ambas alineaciones validadas.");
