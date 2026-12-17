@@ -20,3 +20,8 @@ console.log("OK: pantalla iScore del Analizador conectada y aislada de estadíst
 
 assert.match(screen,/mitad:"alta"/,"El partido debe comenzar con el visitante bateando en la parte alta.");
 assert.match(screen,/team:\/tigres\/i\.test\(p\.visitanteNombre/,"El equipo que batea primero debe ser el visitante.");
+
+assert.match(screen,/lineupFor=team/,"La pantalla debe resolver la alineación del equipo que batea.");
+assert.match(screen,/p\.alineaciones\?\./,"La pantalla debe recibir ambas alineaciones del Game Manager.");
+assert.match(screen,/options\.role/,"La pantalla compartida debe admitir roles de Narrador y Analizador.");
+assert.match(screen,/data-admin-only/,"Los controles del DT deben poder ocultarse en Narrador.");
