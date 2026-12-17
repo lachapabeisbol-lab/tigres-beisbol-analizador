@@ -4,7 +4,7 @@ const KEY="tigres_iscore_analizador_prueba_v1";
 let lastState=null;
 const $=(r,s)=>r.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const fresh=(p)=>({id:p.id,partidoId:p.id,rival:p.rival||p.visitanteNombre||"Rival",fecha:p.fecha||"",mitad:"alta",team:/tigres/i.test(p.visitanteNombre||p.rival||"")?"Tigres":"Rival",variant:p.varianteAlineacionCanonica||"9_con_L_al_turno",inning:1,mitad:"baja",outs:0,conteo:{b:0,s:0},bases:{first:null,second:null,third:null},marcador:{Tigres:Number(p.carrerasTigres)||0,Rival:Number(p.carrerasRival)||0},lineScore:{Tigres:{},Rival:{}},jugadas:[],undo:[],batter:"",pitcher:"",team:"Tigres",puntoBatazo:null,contactType:"linea",hardness:"",fieldingActions:[]});
+const fresh=(p)=>({id:p.id,partidoId:p.id,rival:p.rival||p.visitanteNombre||"Rival",fecha:p.fecha||"",mitad:"alta",firstBattingTeam:/tigres/i.test(p.visitanteNombre||p.rival||"")?"Tigres":"Rival",team:/tigres/i.test(p.visitanteNombre||p.rival||"")?"Tigres":"Rival",variant:p.varianteAlineacionCanonica||"9_con_L_al_turno",inning:1,outs:0,conteo:{b:0,s:0},bases:{first:null,second:null,third:null},marcador:{Tigres:Number(p.carrerasTigres)||0,Rival:Number(p.carrerasRival)||0},lineScore:{Tigres:{},Rival:{}},jugadas:[],undo:[],batter:"",pitcher:"",puntoBatazo:null,contactType:"linea",hardness:"",fieldingActions:[]});
 function mount(c,p,players,onBack,onValidate,options={}){
  const role=options.role||"analizador";
  const storeKey=KEY+(location.pathname.includes("/narrador/")?"_narrador_":"_analizador_")+String(p.id).replace(/[^a-z0-9_-]/gi,"_");
