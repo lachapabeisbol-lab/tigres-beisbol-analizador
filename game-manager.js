@@ -70,7 +70,7 @@
       const p={id:ctx.nuevoId(),nombre:root.querySelector("#gm-name").value.trim(),rival:vName,visitanteId:vId==="__manual__"?null:vId,localId:lId,visitanteNombre:vName,localNombre:lTeam?.nombre||"Local",fecha:date.value,entradas:7,estado:"programado",desempate:root.querySelector("#gm-tiebreak").checked,varianteAlineacion:variant.id,configuracionAlineacion:{total:variant.total,bd:variant.bd,ba:variant.ba},alineaciones:{visitante:[],local:[]},participantesTigres:[],carrerasTigres:0,carrerasRival:0,carrerasVisitante:0,carrerasLocal:0,eventos:[],ajustesDT:[]};
       const saved=ctx.crearPartido(p);
       if(saved===false)return;
-      partidos.push(p);close();render();root.dispatchEvent(new CustomEvent("tigres:game-created",{detail:{partido:p}}));
+      close();render();root.dispatchEvent(new CustomEvent("tigres:game-created",{detail:{partido:p}}));
     };
     render();
   }
