@@ -101,7 +101,7 @@ const i=Number(sel.dataset.player),r=rows[i]||{orden:i+1};
 if(sel.value==="__manual__"){r.jugadorId="";rows[i]=r;renderLineups();return;}
 const j=info.roster.find(x=>x.id===sel.value);r.jugadorId=j?.id||"";r.nombre=j?.nombre||"";r.numero=j?.numero||"";rows[i]=r;renderLineups();
 });
-wrap.querySelectorAll("[data-name]").forEach(inp=>inp.oninput=()=>{const i=Number(inp.dataset.name);rows[i]={...(rows[i]||{orden:i+1}),nombre:inp.value,jugadorId:""};});
+wrap.querySelectorAll("[data-name]").forEach(inp=>inp.oninput=()=>{const i=Number(inp.dataset.name);const valor=inp.value.trim().toUpperCase();const posAuto=/^(?:[1-9]|BD|BA)$/.test(valor)?valor:"";rows[i]={...(rows[i]||{orden:i+1}),nombre:inp.value,jugadorId:"",posicion:posAuto||(rows[i]?.posicion||"")};});
 wrap.querySelectorAll("[data-pos]").forEach(sel=>sel.onchange=()=>{const i=Number(sel.dataset.pos);rows[i]={...(rows[i]||{orden:i+1}),posicion:sel.value};});
 $("#gm-save-draft").onclick=()=>{captureRows();saveLineups();$("#gm-validation-note").textContent="Alineación guardada. Aún falta validarla.";};
 $("#gm-validate").onclick=()=>{captureRows();const error=validateSide(tab,variant,info,draft[tab]);if(error){$("#gm-validation-note").textContent=error;return;}validado[tab]=true;saveLineups();renderLineups();};
