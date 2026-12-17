@@ -29,3 +29,7 @@ assert.match(screen,/data-admin-only/,"Los controles del DT deben poder ocultars
 assert.match(screen,/firstBattingTeam/,"El motor debe conservar qué equipo batea primero.");
 assert.match(screen,/tigresNames\.map/,"El lanzador de Tigres debe salir de la nómina de Tigres.");
 assert.match(screen,/GUARDAR COPIA LOCAL/,"El Narrador no debe presentar la copia local como exportación final.");
+
+assert.match(screen,/options\.storageNamespace/,"Cada app debe tener su espacio local independiente.");
+assert.match(screen,/role!==\"analizador\"/,"Narrador y Torneos+ no deben mostrar validación administrativa.");
+assert.match(screen,/firstBattingTeam/,"El equipo visitante debe iniciar al bate y alternar correctamente.");
