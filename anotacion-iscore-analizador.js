@@ -4,7 +4,7 @@ const KEY="tigres_iscore_analizador_prueba_v1";
 let lastState=null;
 const $=(r,s)=>r.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const fresh=(p)=>({id:p.id,partidoId:p.id,rival:p.rival||"Rival",fecha:p.fecha||"",inning:1,mitad:"baja",outs:0,conteo:{b:0,s:0},bases:{first:null,second:null,third:null},marcador:{Tigres:Number(p.carrerasTigres)||0,Rival:Number(p.carrerasRival)||0},lineScore:{Tigres:{},Rival:{}},jugadas:[],undo:[],batter:"",pitcher:"",team:"Tigres",puntoBatazo:null,contactType:"linea",hardness:"",fieldingActions:[]});
+const fresh=(p)=>({id:p.id,partidoId:p.id,rival:p.rival||"Rival",fecha:p.fecha||"",variant:p.varianteAlineacionCanonica||"9_con_L_al_turno",inning:1,mitad:"baja",outs:0,conteo:{b:0,s:0},bases:{first:null,second:null,third:null},marcador:{Tigres:Number(p.carrerasTigres)||0,Rival:Number(p.carrerasRival)||0},lineScore:{Tigres:{},Rival:{}},jugadas:[],undo:[],batter:"",pitcher:"",team:"Tigres",puntoBatazo:null,contactType:"linea",hardness:"",fieldingActions:[]});
 function mount(c,p,players,onBack,onValidate){
  const storeKey=KEY+(location.pathname.includes("/narrador/")?"_narrador_":"_analizador_")+String(p.id).replace(/[^a-z0-9_-]/gi,"_");
  let state;try{state=JSON.parse(localStorage.getItem(storeKey))||fresh(p)}catch{state=fresh(p)}
@@ -14,7 +14,7 @@ function mount(c,p,players,onBack,onValidate){
  const save=()=>{try{localStorage.setItem(storeKey,JSON.stringify(state));return true}catch(e){$("#ia-feedback",c).textContent="No hay espacio para guardar esta copia de prueba.";return false}};
  const names=(players||[]).map(x=>({id:x.id,name:x.nombre||x.name||String(x)}));
  if(!names.length)names.push({id:"",name:"Jugador por identificar"});
- state.activePlayers=Array.isArray(state.activePlayers)?state.activePlayers:names.slice(0,9);if(!state.substitutions?.length&&state.activePlayers.length>9)state.activePlayers=state.activePlayers.slice(0,9);
+ state.activePlayers=Array.isArray(state.activePlayers)?state.activePlayers:names.slice(0,9);state.variant=state.variant||p.varianteAlineacionCanonica||"9_con_L_al_turno";if(!state.substitutions?.length&&state.activePlayers.length>9)state.activePlayers=state.activePlayers.slice(0,9);
  state.substitutions=Array.isArray(state.substitutions)?state.substitutions:[];
  c.innerHTML=`<section class="ia-score" aria-label="Anotación iScore de prueba">
  <header class="ia-head"><div><small>TIGRES DE MARIANAO BC · ANALIZADOR</small><h2>Anotación de partido</h2><p>${esc(p.fecha)} · ${esc(p.rival)}</p></div><span class="ia-test">COPIA DE PRUEBA</span></header>
