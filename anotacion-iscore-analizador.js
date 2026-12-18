@@ -31,7 +31,7 @@ function mount(c,p,players,onBack,onValidate,options={}){
  <header class="ia-head"><div><small>TIGRES DE MARIANAO BC</small><h2>Anotación de partido</h2><p>${esc(p.fecha)} · ${esc(p.rival)}</p></div><span class="ia-test">COPIA DE PRUEBA</span></header>
  <section class="ia-scoreboard">
   <div class="ia-team-score"><small id="ia-away-label">RIVAL</small><strong id="ia-away">0</strong></div>
-  <div class="ia-center-score"><div class="ia-inning-line"><span id="ia-half">▲</span><b id="ia-inning">1</b><span>▼</span></div><div class="ia-count-line"><span><i></i><i></i><i></i><small>BALLS</small></span><span><i></i><i></i><small>STRIKES</small></span><span><i></i><i></i><small>OUTS</small></span></div><b class="ia-count-value" id="ia-count">0-0</b><b class="ia-outs-value" id="ia-outs">0 OUT</b></div>
+  <div class="ia-center-score"><div class="ia-inning-line"><span id="ia-half">▲</span><b id="ia-inning">1</b><span>▼</span></div><div class="ia-count-line"><span data-counter="ball"><i></i><i></i><i></i><small>BALLS</small></span><span data-counter="strike"><i></i><i></i><small>STRIKES</small></span><span data-counter="outs"><i></i><i></i><small>OUTS</small></span></div><b class="ia-count-value" id="ia-count">0-0</b><b class="ia-outs-value" id="ia-outs">0 OUT</b></div>
   <div class="ia-team-score"><small id="ia-home-label">LOCAL</small><strong id="ia-home">0</strong></div>
  </section>
  <div class="ia-game-meta"><span>ENTRADA <b id="ia-inning">1</b></span><span id="ia-half">ALTA</span><span>OUTS <b id="ia-outs">0</b></span><span>B-S <b id="ia-count">0-0</b></span></div>
@@ -71,6 +71,8 @@ function mount(c,p,players,onBack,onValidate,options={}){
   $("#ia-home-label",c).textContent=(visitorIsTigres?state.rival:"TIGRES MARIANAO").toUpperCase();
   $("#ia-inning",c).textContent=state.inning;
   $("#ia-half",c).textContent=state.mitad.toUpperCase();
+  $("#ia-half",c).textContent=state.mitad==="alta"?"▲":"▼";
+  [["ball",state.conteo.b||0],["strike",state.conteo.s||0],["outs",state.outs||0]].forEach(([key,value])=>c.querySelectorAll('[data-counter="'+key+'"] i').forEach((dot,index)=>dot.classList.toggle("active",index<value)));
   $("#ia-outs",c).textContent=state.outs;
   $("#ia-team",c).value=state.team||state.firstBattingTeam;
   $("#ia-count",c).textContent=(state.conteo.b||0)+"-"+(state.conteo.s||0);
@@ -84,7 +86,7 @@ function mount(c,p,players,onBack,onValidate,options={}){
   const onDeckIndex=Math.max(0,state.activePlayers.findIndex(x=>x.id===$("#ia-batter",c)?.value));$("#ia-on-deck",c).textContent=state.activePlayers[(onDeckIndex+1)%Math.max(1,state.activePlayers.length)]?.name||"—";
   $(".ia-diamond",c)?.setAttribute("data-batter",$("#ia-batter",c)?.selectedOptions[0]?.textContent||"BATEADOR");
   const bi=Math.max(0,state.activePlayers.findIndex(x=>x.id===$("#ia-batter",c)?.value));$("#ia-on-deck",c).textContent=state.activePlayers[(bi+1)%Math.max(1,state.activePlayers.length)]?.name||"—";
-  ["first","second","third"].forEach(k=>$("#ia-"+k,c).textContent=({first:"1B",second:"2B",third:"3B"}[k])+" · "+(state.bases[k]||"Vacía"));
+  ["first","second","third"].forEach(k=>{const b=$("#ia-"+k,c);b.classList.toggle("occupied",!!state.bases[k]);b.textContent=state.bases[k]?"●":({first:"1",second:"2",third:"3"}[k]);});
   $("#ia-history-list",c).innerHTML=state.jugadas.slice().reverse().map(j=>"<li><b>"+esc(j.bateador||"Bateador")+"</b> · "+esc(j.resultado)+" · "+j.carreras+" CA · "+j.outs+" outs</li>").join("")||"<li>Sin jugadas registradas.</li>";
   c.querySelectorAll("[data-ca],[data-ci],[data-cl],[data-cs]").forEach(input=>input.onchange=()=>{const id=input.dataset.ca||input.dataset.ci||input.dataset.cl||input.dataset.cs;const j=state.jugadas.find(x=>x.id===id);if(!j||j.validado)return;const key=input.dataset.ca?"ca":input.dataset.ci?"ci":input.dataset.cl?"cl":"cs";j[key]=Math.max(0,Number(input.value)||0);if((key==="ca"||key==="ci")&&j.eventoCanonico)j.eventoCanonico[key]=j[key];save();});
   if(role==="analizador")c.querySelectorAll("[data-validate]").forEach(b=>b.onclick=()=>{const j=state.jugadas.find(x=>x.id===b.dataset.validate);if(!j||j.validado)return;try{if(!onValidate||onValidate(j,state.substitutions||[])===false)throw Error("El Analizador no confirmó la jugada.");j.validado=true;j.validadoEn=new Date().toISOString();save();render();$("#ia-feedback",c).textContent="Jugada validada.";}catch(e){$("#ia-feedback",c).textContent="No se pudo validar: "+e.message;}});
