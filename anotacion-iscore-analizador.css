@@ -157,3 +157,9 @@
 .ia-score .ia-pitcher-card select:focus,.ia-score .ia-batter-card select:focus{outline:1px solid #6f9ce0;border-radius:4px}
 .ia-score .ia-pitcher-card span:before{content:"◉ ";color:#7c91ae}
 .ia-score .ia-batter-card span:before{content:"NEXT ";color:#e9bd39}
+
+/* Emblemas de identidad en las dos esquinas superiores del diamante. */
+.ia-score .ia-diamond-brand{position:absolute;top:-24px;width:43px;height:43px;object-fit:contain;z-index:5;transform:rotate(-45deg);filter:drop-shadow(0 2px 4px #000b);pointer-events:none;background:#101214;border:1px solid #d99b45;border-radius:9px;padding:3px}
+.ia-score .ia-diamond-brand-left{left:-24px}
+.ia-score .ia-diamond-brand-right{right:-24px}
+@media(max-width:390px){.ia-score .ia-diamond-brand{width:39px;height:39px;top:-21px}.ia-score .ia-diamond-brand-left{left:-21px}.ia-score .ia-diamond-brand-right{right:-21px}}
