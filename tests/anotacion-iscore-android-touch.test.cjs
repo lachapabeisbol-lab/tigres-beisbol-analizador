@@ -40,7 +40,7 @@ const server=http.createServer((req,res)=>{
         visitanteNombre:"Tigres de Marianao BC",
         alineaciones:{
           visitante:players.map(x=>({jugadorId:x.id,nombre:x.nombre})),
-          local:[{jugadorId:"r1",nombre:"Rival Uno"}]
+          local:["P","C","1B","2B","3B","SS","LF","CF","RF"].map((pos,i)=>({jugadorId:"r"+(i+1),nombre:"Rival "+pos,posicion:pos,orden:i+1}))
         },
         varianteAlineacionCanonica:"9_con_L_al_turno"
       };
@@ -60,16 +60,31 @@ const server=http.createServer((req,res)=>{
     const hit=page.locator('[data-tab="HIT"]');
     await hit.tap();
     assert.equal(await hit.getAttribute("aria-pressed"),"true","HIT debe quedar seleccionada por toque");
-    await page.locator('[data-action="single"]').tap();
-    assert.equal(await page.locator("#ia-first").getAttribute("class").then(x=>x.includes("occupied")),true,"SINGLE debe ocupar primera base");
-    assert.match(await page.locator("#ia-history-list").textContent(),/Luis Tigre.*single/i,"SINGLE debe aparecer en el historial");
-    assert.equal(await page.locator("#ia-count").innerText(),"0-0","Registrar una jugada debe reiniciar el conteo");
+    await page.locator('[data-action="double"]').tap();
+    assert.equal(await page.locator("#ia-second").getAttribute("class").then(x=>x.includes("occupied")),true,"DOUBLE debe colocar al primer bateador en segunda");
+    assert.equal(await page.locator("#ia-batter").inputValue(),"t2","El segundo bateador debe pasar automáticamente al turno");
+    assert.equal((await page.locator("#ia-on-deck").innerText()).trim(),"Misael Tigre","El tercer bateador debe aparecer automáticamente on deck");
+    assert.equal(await page.locator("#ia-runner-panel").isVisible(),true,"Las opciones de avance deben mostrarse cuando hay corredores");
 
-    await page.locator("#ia-batter").selectOption("t2");
-    await page.locator('[data-action="hr"]').tap();
-    assert.equal(await page.locator("#ia-away").innerText(),"2","HR con corredor en primera debe actualizar el marcador visitante a dos carreras");
-    assert.equal(await page.locator("#ia-first").getAttribute("class").then(x=>x.includes("occupied")),false,"HR debe vaciar las bases");
-    assert.match(await page.locator("#ia-history-list").textContent(),/Carlos Tigre.*hr/i,"HR debe agregarse al historial");
+    await page.locator('[data-action="triple"]').tap();
+    assert.equal(await page.locator("#ia-away").innerText(),"1","El corredor que estaba en segunda debe anotar con el triple");
+    assert.equal(await page.locator("#ia-third").getAttribute("class").then(x=>x.includes("occupied")),true,"El bateador del triple debe quedar en tercera");
+    assert.equal(await page.locator("#ia-batter").inputValue(),"t3","El tercer bateador debe pasar al turno automáticamente");
+    const stored=await page.evaluate(()=>JSON.parse(localStorage.getItem("tigres_iscore_analizador_prueba_v1_android-touch-e2e_android-touch-e2e-001")));
+    assert.equal(stored.jugadas[1].ci,1,"El triple debe acreditar una carrera impulsada al bateador");
+    assert.deepEqual(stored.jugadas[1].corredoresQueAnotan,["Luis Tigre"],"La carrera debe atribuirse al corredor que estaba en segunda");
+
+    await page.locator("#ia-first").tap();
+    await page.locator('[data-tab="PITCH"]').tap();
+    await page.locator('[data-action="out"]').tap();
+    await page.locator("#ia-out-kind").selectOption("dp");
+    await page.locator("#ia-out-sequence").fill("6-4-3");
+    await page.locator("#ia-out-confirm").tap();
+    const afterOut=await page.evaluate(()=>JSON.parse(localStorage.getItem("tigres_iscore_analizador_prueba_v1_android-touch-e2e_android-touch-e2e-001")));
+    assert.equal(afterOut.jugadas[2].resultado,"dp","La secuencia 6-4-3 debe registrarse como doble play");
+    assert.deepEqual(afterOut.jugadas[2].intervencionesDefensivas.map(x=>x.rol),["assist","assist","putout"],"6-4-3 debe registrar dos asistencias y un out realizado");
+    assert.deepEqual(afterOut.jugadas[2].intervencionesDefensivas.map(x=>x.defensorId),["r6","r4","r3"],"Cada intervención debe vincularse con la alineación defensiva previa");
+    assert.equal(afterOut.outs,2,"El doble play debe sumar dos outs");
 
     const extra=page.locator('[data-tab="EXTRA"]');
     await extra.tap();
@@ -94,7 +109,7 @@ const server=http.createServer((req,res)=>{
 
     fs.mkdirSync("artifacts",{recursive:true});
     await page.screenshot({path:"artifacts/iscore-android-390x844.png",fullPage:true});
-    console.log("OK ANDROID TOUCH E2E: PITCH → HIT → SINGLE → HR → EXTRA/UNDO; marcador, diamante, conteo e historial verificados.");
+    console.log("OK ANDROID TOUCH E2E: PITCH → DOUBLE → TRIPLE → ROTACIÓN → ON DECK → RUNNER PANEL → OUT 6-4-3 → EXTRA/UNDO.");
     console.log("LAYOUT:",JSON.stringify(layout));
     await context.close();
   }finally{
