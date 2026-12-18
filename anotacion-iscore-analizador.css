@@ -163,3 +163,5 @@
 .ia-score .ia-diamond-brand-left{left:-24px}
 .ia-score .ia-diamond-brand-right{right:-24px}
 @media(max-width:390px){.ia-score .ia-diamond-brand{width:39px;height:39px;top:-21px}.ia-score .ia-diamond-brand-left{left:-21px}.ia-score .ia-diamond-brand-right{right:-21px}}
+
+.ia-score .ia-runner-panel{margin:8px 0 12px;padding:10px;border:1px solid #8b642f;border-radius:10px;background:#1b241f}.ia-score .ia-runner-panel[hidden]{display:none}.ia-score .ia-runner-panel h3{margin:0 0 5px;color:#ffd06d;font-size:14px}.ia-score .ia-runner-panel p,.ia-score .ia-out-entry p{margin:4px 0 8px;color:#c8d2c5;font-size:11px}.ia-score .ia-out-entry{display:grid;grid-template-columns:1fr;gap:9px;padding:12px;border:1px solid #b97831;border-radius:10px;background:#171d28}.ia-score .ia-out-entry button{min-height:48px;border:1px solid #b97831;border-radius:8px;background:#2b3d56;color:#fff;font-weight:900}
