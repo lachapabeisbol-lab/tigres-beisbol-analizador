@@ -88,3 +88,13 @@ assert.equal(imported.state.jugadas[0].eventoCanonico.partidoId,"partido-test-00
 assert.equal(imported.state.jugadas[0].bateador,"Bateador Real","importación conserva bateador");
 assert.deepEqual(imported.state.jugadas[0].puntoBatazo,{x:142,y:88},"importación conserva punto del batazo");
 assert.deepEqual(imported.state.jugadas[0].rutas,canonicalPlay.record.rutas,"importación conserva recorridos");
+
+
+const errorRun=E.resolve({...base(),bases:{first:null,second:"Corredor en segunda",third:null}},{kind:"error",batter:"Bateador",team:"Tigres",runnerDestinations:{second:"home"}});
+assert.equal(errorRun.record.carreras,1,"el corredor que llega a home por error debe anotar");
+assert.deepEqual(errorRun.record.corredoresQueAnotan,["Corredor en segunda"],"la carrera por error debe quedar atribuida al corredor");
+assert.equal(errorRun.record.ci,0,"una carrera anotada por error no debe acreditarse como impulsada");
+const tripleRun=E.resolve({...base(),bases:{first:null,second:"Corredor en segunda",third:null}},{kind:"triple",batter:"Bateador",team:"Tigres"});
+assert.equal(tripleRun.record.carreras,1,"el corredor de segunda debe anotar con el triple");
+assert.equal(tripleRun.record.ci,1,"el triple debe acreditar la carrera impulsada al bateador");
+assert.deepEqual(tripleRun.record.corredoresQueAnotan,["Corredor en segunda"],"el corredor anotado debe identificarse en el registro");
