@@ -32,7 +32,7 @@ function mount(c,p,players,onBack,onValidate,options={}){
  <section class="ia-scoreboard">
   <div class="ia-team-score"><small id="ia-away-label">RIVAL</small><strong id="ia-away">0</strong></div>
   <div class="ia-center-score"><div class="ia-inning-line"><span id="ia-half">▲</span><b id="ia-inning">1</b><span>▼</span></div><div class="ia-count-line"><span><i></i><i></i><i></i><small>BALLS</small></span><span><i></i><i></i><small>STRIKES</small></span><span><i></i><i></i><small>OUTS</small></span></div><b class="ia-count-value" id="ia-count">0-0</b><b class="ia-outs-value" id="ia-outs">0 OUT</b></div>
-  <div class="ia-team-score"><small>TIGRES MARIANAO</small><strong id="ia-home">0</strong></div>
+  <div class="ia-team-score"><small id="ia-home-label">LOCAL</small><strong id="ia-home">0</strong></div>
  </section>
  <div class="ia-game-meta"><span>ENTRADA <b id="ia-inning">1</b></span><span id="ia-half">ALTA</span><span>OUTS <b id="ia-outs">0</b></span><span>B-S <b id="ia-count">0-0</b></span></div>
  <div class="ia-diamond" aria-label="Corredores en bases"><button data-base="third" id="ia-third">3B · Vacía</button><button data-base="second" id="ia-second">2B · Vacía</button><button data-base="first" id="ia-first">1B · Vacía</button><div class="ia-homeplate">HOME</div></div>
@@ -64,9 +64,11 @@ function mount(c,p,players,onBack,onValidate,options={}){
   $("#ia-sub-list",c).innerHTML=state.substitutions.map(x=>"<li>"+esc(x.saleName)+" → "+esc(x.enterName)+" · "+esc(x.position)+"</li>").join("");
   $("#ia-review-list",c).innerHTML=state.jugadas.map(j=>'<li>'+esc(j.bateador||"Bateador")+' · '+esc(j.resultado)+' · CA <input type="number" min="0" data-ca="'+esc(j.id)+'" value="'+Number(j.ca||0)+'" '+(j.validado?"disabled":"")+' > CI <input type="number" min="0" data-ci="'+esc(j.id)+'" value="'+Number(j.ci||0)+'" '+(j.validado?"disabled":"")+' > CL <input type="number" min="0" data-cl="'+esc(j.id)+'" value="'+Number(j.cl||0)+'" '+(j.validado?"disabled":"")+' > CS <input type="number" min="0" data-cs="'+esc(j.id)+'" value="'+Number(j.cs||0)+'" '+(j.validado?"disabled":"")+' > · '+(j.validado?"VALIDADA":'<button data-validate="'+esc(j.id)+'">Validar y pasar a estadísticas</button>')+'</li>').join("")||"<li>Sin jugadas pendientes.</li>";
   $("#ia-runner-controls",c).innerHTML=["third","second","first"].filter(k=>state.bases[k]).map(k=>'<label>Corredor en '+({third:"3B",second:"2B",first:"1B"}[k])+' · '+esc(state.bases[k])+'<select data-runner="'+k+'"><option value="auto">Automático</option><option value="hold">Se queda</option><option value="1B">A 1B</option><option value="2B">A 2B</option><option value="3B">A 3B</option><option value="home">Anota</option><option value="out">Out</option></select></label>').join("");
-  $("#ia-home",c).textContent=state.marcador.Tigres||0;
-  $("#ia-away",c).textContent=state.marcador.Rival||0;
-  $("#ia-away-label",c).textContent=state.rival.toUpperCase();
+  const visitorIsTigres=visitanteEsTigres;
+  $("#ia-away",c).textContent=visitorIsTigres?(state.marcador.Tigres||0):(state.marcador.Rival||0);
+  $("#ia-home",c).textContent=visitorIsTigres?(state.marcador.Rival||0):(state.marcador.Tigres||0);
+  $("#ia-away-label",c).textContent=(visitorIsTigres?"TIGRES":state.rival).toUpperCase();
+  $("#ia-home-label",c).textContent=(visitorIsTigres?state.rival:"TIGRES MARIANAO").toUpperCase();
   $("#ia-inning",c).textContent=state.inning;
   $("#ia-half",c).textContent=state.mitad.toUpperCase();
   $("#ia-outs",c).textContent=state.outs;
