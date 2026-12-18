@@ -165,7 +165,7 @@ jobs:
           profile: pixel_2
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
           disable-animations: true
-          emulator-boot-timeout: 600
+          emulator-boot-timeout: 1200
           script: |
             # El action ejecuta este script con /bin/sh; usar sintaxis POSIX.
             set -eu
