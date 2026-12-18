@@ -153,6 +153,28 @@ jobs:
           "$BUILD_TOOLS/aapt" dump badging "$NARRATOR" | grep -F "package: name='com.tigresbeisbol.narrador.prueba213' versionCode='4' versionName='1.0.3'"
           sha256sum "$ANALYZER" "$NARRATOR" | tee dist/SHA256SUMS.txt
 
+      - name: Habilitar permisos de aceleración KVM
+        run: |
+          set -euo pipefail
+          echo "CPU virtualización disponible:"
+          grep -m1 -Eo 'vmx|svm' /proc/cpuinfo || true
+          if [ -e /dev/kvm ]; then
+            echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+            sudo udevadm control --reload-rules
+            sudo udevadm trigger --name-match=kvm
+            sudo chmod 0666 /dev/kvm
+          fi
+          if [ -r /dev/kvm ] && [ -w /dev/kvm ]; then
+            echo "KVM_DISPONIBLE=true" >> "$GITHUB_ENV"
+            echo "KVM disponible y accesible: el emulador podrá usar aceleración por hardware."
+            echo "### Android Emulator: KVM disponible" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "KVM_DISPONIBLE=false" >> "$GITHUB_ENV"
+            echo "ANDROID_I_WANT_MY_TCG=yes" >> "$GITHUB_ENV"
+            echo "::warning::El runner no ofrece /dev/kvm accesible; Android tendrá que intentar el modo TCG por software."
+            echo "### Android Emulator: KVM no disponible; se habilita fallback TCG" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: Instalar y abrir ambas aplicaciones en emulador Android
         if: inputs.build_apks == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build-apks]'))
         uses: reactivecircus/android-emulator-runner@v2
@@ -166,6 +188,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
           disable-animations: true
           emulator-boot-timeout: 1200
+          disable-linux-hw-accel: auto
           script: |
             # El action ejecuta este script con /bin/sh; usar sintaxis POSIX.
             set -eu
