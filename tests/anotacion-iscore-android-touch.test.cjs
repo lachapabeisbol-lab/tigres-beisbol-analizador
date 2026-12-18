@@ -94,7 +94,8 @@ const server=http.createServer((req,res)=>{
     assert.equal(await page.locator("#ia-first").getAttribute("class").then(x=>x.includes("occupied")),true,"UNDO debe restaurar al corredor en primera");
     const history=await page.locator("#ia-history-list").textContent();
     assert.match(history,/Luis Tigre.*double/i,"UNDO debe conservar el doble anterior");
-    assert.match(history,/Carlos Tigre.*triple/i,"UNDO debe conservar el triple anterior");\n    assert.doesNotMatch(history,/Misael Tigre.*dp/i,"UNDO debe retirar el doble play del historial");
+    assert.match(history,/Carlos Tigre.*triple/i,"UNDO debe conservar el triple anterior");
+    assert.doesNotMatch(history,/Misael Tigre.*dp/i,"UNDO debe retirar el doble play del historial");
 
     const layout=await page.evaluate(()=>({
       viewport:window.innerWidth,
