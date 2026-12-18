@@ -1,0 +1,42 @@
+#!/bin/sh
+# Ejecutado como un único proceso para conservar set, trap y funciones.
+set -eu
+mkdir -p dist
+
+capture_android_diagnostics() {
+  result=$?
+  trap - EXIT
+  set +e
+  adb logcat -b all -d -v threadtime > dist/android-emulator-logcat.txt 2>&1
+  adb shell dumpsys activity activities > dist/android-activity-dump.txt 2>&1
+  adb shell dumpsys package com.tigresbeisbol.narrador.prueba213 > dist/narrador-package-dump.txt 2>&1
+  adb shell pidof com.tigresbeisbol.analizador.prueba213 > dist/analizador-pid.txt 2>&1
+  adb shell pidof com.tigresbeisbol.narrador.prueba213 > dist/narrador-pid.txt 2>&1
+  printf '%s\n' "$result" > dist/android-test-exit-code.txt
+  exit "$result"
+}
+trap capture_android_diagnostics EXIT
+
+echo "Instalando Analizador..."
+adb install dist/Tigres-Analizador-debug.apk
+echo "Instalando Narrador..."
+adb install dist/Tigres-Narrador-debug.apk
+
+adb shell pm list packages | grep -F com.tigresbeisbol.analizador.prueba213
+adb shell pm list packages | grep -F com.tigresbeisbol.narrador.prueba213
+
+echo "Abriendo Analizador..."
+adb shell monkey -p com.tigresbeisbol.analizador.prueba213 -c android.intent.category.LAUNCHER 1 | tee /tmp/analizador-launch.txt
+grep -F "Events injected: 1" /tmp/analizador-launch.txt
+sleep 5
+adb shell pidof com.tigresbeisbol.analizador.prueba213
+
+# Aislar los registros de Narrador para detectar un posible cierre propio.
+adb logcat -c
+echo "Abriendo Narrador..."
+adb shell monkey -p com.tigresbeisbol.narrador.prueba213 -c android.intent.category.LAUNCHER 1 | tee /tmp/narrador-launch.txt
+grep -F "Events injected: 1" /tmp/narrador-launch.txt
+sleep 5
+adb shell pidof com.tigresbeisbol.narrador.prueba213
+
+echo "Ambas aplicaciones instaladas, abiertas y con proceso activo."
