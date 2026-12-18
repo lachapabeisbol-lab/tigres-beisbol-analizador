@@ -34,6 +34,19 @@ jobs:
           node tests/motor-anotacion-juego-prueba.test.cjs
           node tests/narrador-iscore-integration.test.cjs
           node tests/panel-anotacion-juego-prueba.test.cjs
+      - name: Preparar navegador para prueba táctil Android
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Ejecutar recorrido táctil iScore en viewport Android
+        run: node tests/anotacion-iscore-android-touch.test.cjs
+      - name: Guardar captura de la prueba Android
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: iScore-Android-Touch-Test
+          path: artifacts/iscore-android-390x844.png
+          if-no-files-found: ignore
       - name: Probar recorrido e integraciones
         run: |
           node tests/anotacion-iscore-roundtrip.test.cjs
