@@ -161,18 +161,20 @@ jobs:
           arch: x86_64
           disable-animations: true
           script: |
+            set -e
             adb install dist/Tigres-Analizador-debug.apk
             adb install dist/Tigres-Narrador-debug.apk
             adb shell pm list packages | grep -F com.tigresbeisbol.analizador.prueba213
             adb shell pm list packages | grep -F com.tigresbeisbol.narrador.prueba213
-            adb shell am start -W -n com.tigresbeisbol.analizador.prueba213/com.tigresbeisbol.mobile.MainActivity | tee /tmp/analizador-start.txt
-            grep -F "Status: ok" /tmp/analizador-start.txt
+            adb shell monkey -p com.tigresbeisbol.analizador.prueba213 -c android.intent.category.LAUNCHER 1 | tee /tmp/analizador-launch.txt
+            grep -F "Events injected: 1" /tmp/analizador-launch.txt
             sleep 5
             adb shell pidof com.tigresbeisbol.analizador.prueba213
-            adb shell am start -W -n com.tigresbeisbol.narrador.prueba213/com.tigresbeisbol.mobile.MainActivity | tee /tmp/narrador-start.txt
-            grep -F "Status: ok" /tmp/narrador-start.txt
+            adb shell monkey -p com.tigresbeisbol.narrador.prueba213 -c android.intent.category.LAUNCHER 1 | tee /tmp/narrador-launch.txt
+            grep -F "Events injected: 1" /tmp/narrador-launch.txt
             sleep 5
             adb shell pidof com.tigresbeisbol.narrador.prueba213
+            adb logcat -d -t 250 > /tmp/tigres-emulator-logcat.txt
 
       - name: Empaquetar los dos instaladores en ZIP
         if: inputs.build_apks == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build-apks]'))
