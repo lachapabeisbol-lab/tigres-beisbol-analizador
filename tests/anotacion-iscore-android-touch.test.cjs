@@ -69,7 +69,7 @@ const server=http.createServer((req,res)=>{
     await page.locator('[data-action="hr"]').tap();
     assert.equal(await page.locator("#ia-away").innerText(),"2","HR con corredor en primera debe actualizar el marcador visitante a dos carreras");
     assert.equal(await page.locator("#ia-first").getAttribute("class").then(x=>x.includes("occupied")),false,"HR debe vaciar las bases");
-    assert.match(await page.locator("#ia-history-list").innerText(),/Carlos Tigre.*hr/i,"HR debe agregarse al historial");
+    assert.match(await page.locator("#ia-history-list").textContent(),/Carlos Tigre.*hr/i,"HR debe agregarse al historial");
 
     const extra=page.locator('[data-tab="EXTRA"]');
     await extra.tap();
