@@ -83,7 +83,7 @@ const server=http.createServer((req,res)=>{
     const afterOut=await page.evaluate(()=>JSON.parse(localStorage.getItem("tigres_iscore_analizador_prueba_v1_android-touch-e2e_android-touch-e2e-001")));
     assert.equal(afterOut.jugadas[2].resultado,"dp","La secuencia 6-4-3 debe registrarse como doble play");
     assert.deepEqual(afterOut.jugadas[2].intervencionesDefensivas.map(x=>x.rol),["assist","assist","putout"],"6-4-3 debe registrar dos asistencias y un out realizado");
-    assert.deepEqual(afterOut.jugadas[2].intervencionesDefensivas.map(x=>x.defensorId),["r6","r4","r3"],"Cada intervención debe vincularse con la alineación defensiva previa");
+    assert.deepEqual(afterOut.jugadas[2].intervencionesDefensivas.map(x=>x.jugadorId),["r6","r4","r3"],"Cada intervención debe vincularse con la alineación defensiva previa");
     assert.equal(afterOut.outs,2,"El doble play debe sumar dos outs");
 
     const extra=page.locator('[data-tab="EXTRA"]');
