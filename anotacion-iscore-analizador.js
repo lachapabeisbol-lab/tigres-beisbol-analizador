@@ -34,7 +34,7 @@ function mount(c,p,players,onBack,onValidate,options={}){
   <div class="ia-center-score"><div class="ia-inning-line"><span id="ia-half">▲</span><b id="ia-inning">1</b><span>▼</span></div><div class="ia-count-line"><span data-counter="ball"><i></i><i></i><i></i><small>BALLS</small></span><span data-counter="strike"><i></i><i></i><small>STRIKES</small></span><span data-counter="outs"><i></i><i></i><small>OUTS</small></span></div><b class="ia-count-value" id="ia-count">0-0</b><b class="ia-outs-value" id="ia-outs">0 OUT</b></div>
   <div class="ia-team-score"><small id="ia-home-label">LOCAL</small><strong id="ia-home">0</strong></div>
  </section>
- <div class="ia-game-meta"><span>ENTRADA <b id="ia-inning">1</b></span><span id="ia-half">ALTA</span><span>OUTS <b id="ia-outs">0</b></span><span>B-S <b id="ia-count">0-0</b></span></div>
+ <div class="ia-game-meta"><span>ENTRADA <b id="ia-meta-inning">1</b></span><span id="ia-meta-half">ALTA</span><span>OUTS <b id="ia-meta-outs">0</b></span><span>B-S <b id="ia-meta-count">0-0</b></span></div>
  <div class="ia-diamond" aria-label="Corredores en bases"><button data-base="third" id="ia-third">3B · Vacía</button><button data-base="second" id="ia-second">2B · Vacía</button><button data-base="first" id="ia-first">1B · Vacía</button><div class="ia-homeplate">HOME</div></div>
  <div class="ia-on-deck"><small>◉ ON DECK</small><b id="ia-on-deck">Siguiente bateador</b></div>
  <section class="ia-player-strip">
@@ -79,12 +79,16 @@ function mount(c,p,players,onBack,onValidate,options={}){
   $("#ia-away-label",c).textContent=(visitorIsTigres?"TIGRES":state.rival).toUpperCase();
   $("#ia-home-label",c).textContent=(visitorIsTigres?state.rival:"TIGRES MARIANAO").toUpperCase();
   $("#ia-inning",c).textContent=state.inning;
+  $("#ia-meta-inning",c).textContent=state.inning;
+  $("#ia-meta-half",c).textContent=state.mitad.toUpperCase();
   $("#ia-half",c).textContent=state.mitad.toUpperCase();
   $("#ia-half",c).textContent=state.mitad==="alta"?"▲":"▼";
   [["ball",state.conteo.b||0],["strike",state.conteo.s||0],["outs",state.outs||0]].forEach(([key,value])=>c.querySelectorAll('[data-counter="'+key+'"] i').forEach((dot,index)=>dot.classList.toggle("active",index<value)));
   $("#ia-outs",c).textContent=state.outs;
+  $("#ia-meta-outs",c).textContent=state.outs;
   $("#ia-team",c).value=state.team||state.firstBattingTeam;
   $("#ia-count",c).textContent=(state.conteo.b||0)+"-"+(state.conteo.s||0);
+  $("#ia-meta-count",c).textContent=(state.conteo.b||0)+"-"+(state.conteo.s||0);
   $("#ia-outs",c).textContent=state.outs+" OUT";
   const activeBatter=$("#ia-batter",c).selectedOptions[0]?.textContent||state.activePlayers[0]?.name||"Bateador";
   const activeIndex=Math.max(0,state.activePlayers.findIndex(x=>x.id===$("#ia-batter",c).value));
