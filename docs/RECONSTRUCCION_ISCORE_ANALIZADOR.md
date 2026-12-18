@@ -50,3 +50,7 @@ Vídeo: `Screen_Recording_20261216_174302.mp4` (aportado por el usuario). En el 
 - Caché offline actualizada e inclusión de los archivos en el empaquetado Android del Analizador.
 - Validaciones automáticas de sintaxis, motor, transferencia y flujo Narrador→Analizador completadas con éxito en la rama.
 - Pendiente: compilación APK de esta revisión, prueba visual y funcional en Android físico, y verificación de casos reales de alineación/sustitución antes de integrar a estable.
+
+## Rama limpia de verificación
+
+Esta rama se reconstruyó directamente sobre `main` y conserva el estado final de los 57 archivos de la reconstrucción iScore, evitando arrastrar el historial extenso de la rama anterior. La rama original y el PR #3 se mantienen separados como referencia. La verificación automatizada debe ejecutarse antes de preparar cualquier integración.
