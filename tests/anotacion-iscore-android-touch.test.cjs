@@ -62,7 +62,7 @@ const server=http.createServer((req,res)=>{
     assert.equal(await hit.getAttribute("aria-pressed"),"true","HIT debe quedar seleccionada por toque");
     await page.locator('[data-action="single"]').tap();
     assert.equal(await page.locator("#ia-first").getAttribute("class").then(x=>x.includes("occupied")),true,"SINGLE debe ocupar primera base");
-    assert.match(await page.locator("#ia-history-list").innerText(),/Luis Tigre.*single/i,"SINGLE debe aparecer en el historial");
+    assert.match(await page.locator("#ia-history-list").textContent(),/Luis Tigre.*single/i,"SINGLE debe aparecer en el historial");
     assert.equal(await page.locator("#ia-count").innerText(),"0-0","Registrar una jugada debe reiniciar el conteo");
 
     await page.locator("#ia-batter").selectOption("t2");
@@ -77,7 +77,7 @@ const server=http.createServer((req,res)=>{
     await page.locator('[data-action="undo"]').tap();
     assert.equal(await page.locator("#ia-away").innerText(),"0","UNDO debe restaurar el marcador anterior");
     assert.equal(await page.locator("#ia-first").getAttribute("class").then(x=>x.includes("occupied")),true,"UNDO debe restaurar al corredor en primera");
-    const history=await page.locator("#ia-history-list").innerText();
+    const history=await page.locator("#ia-history-list").textContent();
     assert.match(history,/Luis Tigre.*single/i,"UNDO debe conservar la jugada anterior");
     assert.doesNotMatch(history,/Carlos Tigre.*hr/i,"UNDO debe retirar la última jugada del historial");
 
