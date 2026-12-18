@@ -146,3 +146,8 @@
 .ia-score .ia-bottom-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0}
 .ia-score .ia-bottom-actions button,.ia-score .ia-sub-panel button{min-height:42px;border:1px solid #40536f;border-radius:8px;background:#23334b;color:#fff;font-weight:800}
 @media(max-width:390px){.ia-score .ia-team-score strong{font-size:46px}.ia-score .ia-diamond{width:235px;height:235px}.ia-score .ia-actions button{min-height:58px}}
+
+
+.ia-score .ia-count-line i.active{background:#e8c53d;box-shadow:0 0 5px #e8c53d}
+.ia-score .ia-diamond button{display:grid;place-items:center}
+.ia-score .ia-diamond button.occupied{font-size:17px}
