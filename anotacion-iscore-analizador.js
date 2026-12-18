@@ -4,6 +4,7 @@ const KEY="tigres_iscore_analizador_prueba_v1";
 let lastState=null;
 const $=(s,r)=>r.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const assetBase=(()=>{try{return new URL("assets/",document.currentScript?.src||location.href).href}catch{return "assets/"}})();
 const fresh=(p)=>({id:p.id,partidoId:p.id,rival:p.rival||p.visitanteNombre||"Rival",fecha:p.fecha||"",mitad:"alta",firstBattingTeam:/tigres/i.test(p.visitanteNombre||p.rival||"")?"Tigres":"Rival",team:/tigres/i.test(p.visitanteNombre||p.rival||"")?"Tigres":"Rival",variant:p.varianteAlineacionCanonica||"9_con_L_al_turno",inning:1,outs:0,conteo:{b:0,s:0},bases:{first:null,second:null,third:null},marcador:{Tigres:Number(p.carrerasTigres)||0,Rival:Number(p.carrerasRival)||0},lineScore:{Tigres:{},Rival:{}},jugadas:[],undo:[],batter:"",pitcher:"",puntoBatazo:null,contactType:"linea",hardness:"",fieldingActions:[]});
 function mount(c,p,players,onBack,onValidate,options={}){
  const role=options.role||"analizador";
@@ -35,7 +36,7 @@ function mount(c,p,players,onBack,onValidate,options={}){
   <div class="ia-team-score"><small id="ia-home-label">LOCAL</small><strong id="ia-home">0</strong></div>
  </section>
  <div class="ia-game-meta"><span>ENTRADA <b id="ia-meta-inning">1</b></span><span id="ia-meta-half">ALTA</span><span>OUTS <b id="ia-meta-outs">0</b></span><span>B-S <b id="ia-meta-count">0-0</b></span></div>
- <div class="ia-diamond" aria-label="Corredores en bases"><button data-base="third" id="ia-third">3B · Vacía</button><button data-base="second" id="ia-second">2B · Vacía</button><button data-base="first" id="ia-first">1B · Vacía</button><div class="ia-homeplate">HOME</div></div>
+ <div class="ia-diamond" aria-label="Corredores en bases"><img class="ia-diamond-brand ia-diamond-brand-left" src="${assetBase}tigres-icono-512(2).webp" alt="Identidad del Analizador" loading="eager"><img class="ia-diamond-brand ia-diamond-brand-right" src="${assetBase}tigres-neon-icon.webp" alt="Tigre de neón" loading="eager"><button data-base="third" id="ia-third">3B · Vacía</button><button data-base="second" id="ia-second">2B · Vacía</button><button data-base="first" id="ia-first">1B · Vacía</button><div class="ia-homeplate">HOME</div></div>
  <div class="ia-on-deck"><small>◉ ON DECK</small><b id="ia-on-deck">Siguiente bateador</b></div>
  <section class="ia-player-strip">
   <div class="ia-player-card ia-pitcher-card"><small><b>P</b> PITCHING</small><select id="ia-pitcher"><option value="">Seleccionar lanzador</option>${tigresNames.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join("")}</select><span id="ia-pitch-count">0 Pitches</span></div>
