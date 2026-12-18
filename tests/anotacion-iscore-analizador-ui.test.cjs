@@ -1,0 +1,51 @@
+const fs=require("fs"),assert=require("assert");
+const app=fs.readFileSync("app.js","utf8"),html=fs.readFileSync("index.html","utf8"),screen=fs.readFileSync("anotacion-iscore-analizador.js","utf8"),css=fs.readFileSync("anotacion-iscore-analizador.css","utf8");
+assert.match(app,/function mostrarAnotacion\(c,partidoId\)[\s\S]*TigresAnotacionIScoreAnalizador\.mount/,"La pantalla nueva debe estar conectada al módulo Anotación.");
+assert.match(html,/anotacion-iscore-analizador\.css/,"Falta cargar los estilos iScore.");
+assert.match(html,/anotacion-iscore-analizador\.js/,"Falta cargar el módulo iScore.");
+for(const id of ["ia-home","ia-away","ia-inning","ia-outs","ia-count","ia-first","ia-second","ia-third","ia-actions","ia-field","ia-undo","ia-export"])assert(screen.includes(id),"Falta control iScore: "+id);
+assert.match(screen,/TigresAnotacionJuegoPrueba\.resolve/,"Las jugadas deben pasar por el motor compartido.");
+assert.match(screen,/TigresAnotacionJuegoPrueba\.undo/,"Deshacer debe restaurar el estado con el motor.");
+assert.match(screen,/COPIA DE PRUEBA/,"Debe advertir que no son estadísticas oficiales.");
+assert.match(screen,/localStorage\.setItem\(storeKey/,"La copia de prueba debe usar un espacio separado.");
+assert(css.length>500,"Faltan estilos responsivos de la pantalla.");
+assert.match(screen,/ia-sub-add/,"Falta el control de sustituciones.");
+assert.match(screen,/state.substitutions.push/,"Las sustituciones deben quedar en la secuencia.");
+assert.match(screen,/ia-steal-base/,"Falta elegir el corredor para robo o cogido robando.");
+assert.match(screen,/ia-fielder-position/,"Falta registrar la posición defensiva.");
+assert.match(screen,/j.validado/,"Cada jugada debe conservar el estado de validación DT.");
+assert.match(screen,/ya está validada y no puede borrarse/,"No debe permitirse deshacer una jugada oficial.");
+assert.match(app,/confirmarJugadaIScore\(partido, registro, sustituciones/,"La aprobación debe conectar con el Analizador.");
+console.log("OK: pantalla iScore del Analizador conectada y aislada de estadísticas oficiales.");
+
+assert.match(screen,/data-tab="PITCH"[\s\S]*data-tab="HIT"[\s\S]*data-tab="EXTRA"/,"Las tres pestañas deben estar disponibles en la misma pantalla.");
+assert.match(screen,/batterSelect\.value=previousBatter/,"El bateador seleccionado debe conservarse al refrescar la pantalla.");
+assert.match(screen,/ia-batter.*onchange/,"Cambiar el bateador debe actualizar el estado.");
+assert.match(screen,/x\.setAttribute\("aria-pressed"/,"Las pestañas deben exponer cuál está activa.");
+assert.match(screen,/state\.paused/,"La pausa debe impedir registrar lanzamientos y jugadas.");
+assert.match(screen,/state\.jugadas\.slice\(\)\.reverse\(\)/,"El historial debe mostrar las jugadas en orden cronológico inverso.");
+assert.match(screen,/TigresAnotacionJuegoPrueba\.resolve\(state,play\)/,"Cada acción debe pasar por el motor común.");
+
+
+assert.match(screen,/mitad:"alta"/,"El partido debe comenzar con el visitante bateando en la parte alta.");
+assert.match(screen,/team:\/tigres\/i\.test\(p\.visitanteNombre/,"El equipo que batea primero debe ser el visitante.");
+
+assert.match(screen,/lineupFor=team/,"La pantalla debe resolver la alineación del equipo que batea.");
+assert.match(screen,/p\.alineaciones\?\./,"La pantalla debe recibir ambas alineaciones del Game Manager.");
+assert.match(screen,/options\.role/,"La pantalla compartida debe admitir roles de Narrador y Analizador.");
+assert.match(screen,/data-admin-only/,"Los controles del DT deben poder ocultarse en Narrador.");
+
+assert.match(screen,/firstBattingTeam/,"El motor debe conservar qué equipo batea primero.");
+assert.match(screen,/tigresNames\.map/,"El lanzador de Tigres debe salir de la nómina de Tigres.");
+assert.match(screen,/GUARDAR COPIA LOCAL/,"El Narrador no debe presentar la copia local como exportación final.");
+
+assert.match(screen,/options\.storageNamespace/,"Cada app debe tener su espacio local independiente.");
+assert.match(screen,/role!==\"analizador\"/,"Narrador y Torneos+ no deben mostrar validación administrativa.");
+assert.match(screen,/firstBattingTeam/,"El equipo visitante debe iniciar al bate y alternar correctamente.");
+
+const ids=[...screen.matchAll(/\bid=["']([^"']+)["']/g)].map(x=>x[1]);
+assert.equal(new Set(ids).size,ids.length,"La pantalla no debe repetir identificadores HTML.");
+assert.match(screen,/ia-meta-inning/,"La línea de metadatos debe tener identificadores propios.");
+assert.match(screen,/ia-meta-count/,"El conteo resumido debe tener identificador propio.");
+assert.match(screen,/ia-meta-outs/,"Los outs resumidos deben tener identificador propio.");
+assert.match(screen,/ia-meta-half/,"La mitad de entrada resumida debe tener identificador propio.");

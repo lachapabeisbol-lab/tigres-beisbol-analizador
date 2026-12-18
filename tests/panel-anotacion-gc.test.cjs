@@ -1,0 +1,14 @@
+const fs=require("fs"),assert=require("assert");
+const html=fs.readFileSync("narrador/index.html","utf8");
+const css=fs.readFileSync("narrador/styles.css","utf8");
+const app=fs.readFileSync("app.js","utf8");
+assert(html.includes('id="panelAnotacionNuevoNarrador"'),"El Narrador debe montar el panel iScore nuevo");
+assert(html.includes('<details class="panel legacy-anotacion" id="panelRapido">'),"El panel rápido anterior debe quedar plegado como respaldo");
+assert(html.indexOf('id="panelAnotacionNuevoNarrador"') < html.indexOf('id="panelRapido"'),"El panel iScore debe aparecer antes que el panel anterior");
+assert(html.includes('id="partidoPortatilNarrador"'),"Debe conservar la ficha de alineación y cambios");
+assert(html.includes('id="gcEntrada"')&&html.includes('id="gcMitad"')&&html.includes('id="gcOuts"'),"Debe capturar entrada, mitad y outs");
+assert(html.includes('id="editorTerrenoNarrador"'),"Debe conservar el mapa de batazos");
+assert(!html.includes("<h2>2. Panel de anotación</h2>")&&!html.includes("<h2>3. Relato escrito e interpretación automática</h2>"),"No debe quedar el panel antiguo");
+assert(css.includes(".gc-scoreboard")&&css.includes(".gc-actions"),"Debe conservarse el estilo del panel anterior de respaldo");
+assert(app.includes('panelAnotacionNuevoAnalizador')&&app.includes('partidoPortatilAnalizador'),"El Analizador debe mostrar el panel iScore y conservar el editor de alineación");
+console.log("OK: panel GC de prueba en las dos APK, lineup, situación y mapas conservados.");
