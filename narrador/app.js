@@ -154,20 +154,23 @@ function interpretar(relato){
  return p;
 }
 function pintarPartido(){
- const pantallaComun=$("panelComunNarrador");
+ const pantallaComun=$("panelComunNarrador"),datos=$("datosPartido"),panelNarracion=$("panelNarracion");
  if(!paquete){
-  $("datosPartido").innerHTML="<p>Aún no hay un partido seleccionado.</p>";
-  $("panelNarracion").hidden=true;
+  if(datos)datos.textContent="Aún no hay un partido seleccionado.";
+  if(panelNarracion)panelNarracion.hidden=true;
   if(pantallaComun)pantallaComun.hidden=true;
   return;
  }
+ if(!paquete.partido||typeof paquete.partido!=="object")throw new Error("El paquete no contiene una ficha de partido válida.");
+ paquete.jugadores=Array.isArray(paquete.jugadores)?paquete.jugadores:[];
  if(pantallaComun)pantallaComun.hidden=false;
- $("datosPartido").innerHTML="<p><b>Tigres vs. "+esc(paquete.partido.rival)+"</b><br>"+esc(paquete.partido.fecha)+" · "+esc(paquete.partido.id)+"</p><p>Jugadores disponibles: "+(paquete.jugadores||[]).length+"</p>";
- $("panelNarracion").hidden=false;
+ if(datos)datos.innerHTML="<p><b>Tigres vs. "+esc(paquete.partido.rival||"Rival")+"</b><br>"+esc(paquete.partido.fecha||"Fecha no indicada")+" · "+esc(paquete.partido.id||"")+"</p><p>Jugadores disponibles: "+paquete.jugadores.length+"</p>";
+ if(panelNarracion)panelNarracion.hidden=false;
  const panel=$("panelAnotacionNuevoNarrador");
- if(panel&&window.TigresAnotacionIScoreAnalizador?.mount){
-  window.TigresAnotacionIScoreAnalizador.mount(panel,paquete.partido,paquete.jugadores||[],()=>{},()=>true,{role:"narrador"});
- }
+ if(!panel)throw new Error("No se encontró el contenedor de anotación del Narrador (panelAnotacionNuevoNarrador).");
+ if(!window.TigresAnotacionIScoreAnalizador?.mount)throw new Error("No se cargó el módulo de anotación compartido.");
+ try{window.TigresAnotacionIScoreAnalizador.mount(panel,paquete.partido,paquete.jugadores,()=>{},()=>true,{role:"narrador"});}
+ catch(error){if(datos)datos.textContent="La ficha se importó, pero no se pudo montar la pantalla de anotación: "+error.message;throw error;}
 }
 function actualizarJugadores(){const dl=$("listaJugadores");if(dl)dl.innerHTML=(paquete?.jugadores||[]).map(j=>'<option value="'+esc(j.nombre)+'"></option>').join("");}
 function accionesDelPartido(){return jugadas.filter(j=>j.partidoId===paquete?.partido?.id);}
@@ -180,18 +183,19 @@ function pintarMapas(){
 }
 $("jugadorRegistro").addEventListener("input",pintarMapas);
 function pintarInterpretacion(){
- const relato=$("relato").value.trim(),p=interpretar(relato),r=p.resumenBateador;
- if(!relato){$("propuestaAutomatica").textContent="Escribe o dicta una jugada para generar su interpretación automáticamente.";return;}
+ const campoRelato=$("relato"),salida=$("propuestaAutomatica");if(!campoRelato||!salida)return;
+ const relato=campoRelato.value.trim(),p=interpretar(relato),r=p.resumenBateador;
+ if(!relato){salida.textContent="Escribe o dicta una jugada para generar su interpretación automáticamente.";return;}
  if(r){
   const filas=[["Veces al bate",r.vecesAlBate],["Hits declarados",r.hitsDeclarados],["Hits identificados en el detalle",r.hitsDetalle],["Sencillos",r.sencillos],["Dobles",r.dobles],["Triples",r.triples],["Jonrones",r.jonrones],["Outs detallados",r.outs],["Fly / elevados",r.flies],["Bases por bolas (BB)",r.bb],["Pelotazos",r.pelotazos],["Comparecencias al bate",r.comparecencias],["Asistencias",r.asistencias],["Errores",r.errores],["Carreras impulsadas en este relato",p.carrerasImpulsadas],["Carreras anotadas en este relato",p.carrerasAnotadas],["Impulsor identificado (CI)",p.impulsorNombre||"No indicado"],["Anotador identificado (CA)",p.anotadores.join(", ")||"No indicado"]];
-  $("propuestaAutomatica").innerHTML='<b>Resumen ofensivo · '+esc(r.jugadorNombre)+'</b><ul>'+filas.map(x=>'<li>'+esc(x[0])+': <b>'+esc(x[1])+'</b></li>').join("")+'</ul><small>'+esc(r.coincide?"El resumen y el detalle coinciden.":r.avisos.join(" "))+'</small><p><small>BB y pelotazos suman comparecencias, pero no veces al bate. Asistencias y errores son registros defensivos separados.</small></p>';
+  salida.innerHTML='<b>Resumen ofensivo · '+esc(r.jugadorNombre)+'</b><ul>'+filas.map(x=>'<li>'+esc(x[0])+': <b>'+esc(x[1])+'</b></li>').join("")+'</ul><small>'+esc(r.coincide?"El resumen y el detalle coinciden.":r.avisos.join(" "))+'</small><p><small>BB y pelotazos suman comparecencias, pero no veces al bate. Asistencias y errores son registros defensivos separados.</small></p>';
   return;
  }
- $("propuestaAutomatica").innerHTML='<b>Interpretación automática:</b><ul><li>Jugador: '+esc(p.jugadorNombre||"No identificado")+'</li><li>Acción: '+esc(p.tipo||"No identificada")+'</li><li>Batazo: '+esc(p.tipoBatazo||"No indicado")+'</li><li>Dureza: '+esc(p.dureza||"No indicada")+'</li><li>Dirección: '+esc(p.direccion||"No indicada")+'</li><li>Código de batazo: '+esc(p.codigoBatazo||"No indicado")+'</li><li>Código Excel: '+esc(p.codigoEventoExcel||"No indicado")+'</li><li>Resultado: '+esc(p.resultado||"No identificado")+'</li></ul><small>'+esc(p.observaciones)+'</small>';
+ salida.innerHTML='<b>Interpretación automática:</b><ul><li>Jugador: '+esc(p.jugadorNombre||"No identificado")+'</li><li>Acción: '+esc(p.tipo||"No identificada")+'</li><li>Batazo: '+esc(p.tipoBatazo||"No indicado")+'</li><li>Dureza: '+esc(p.dureza||"No indicada")+'</li><li>Dirección: '+esc(p.direccion||"No indicada")+'</li><li>Código de batazo: '+esc(p.codigoBatazo||"No indicado")+'</li><li>Código Excel: '+esc(p.codigoEventoExcel||"No indicado")+'</li><li>Resultado: '+esc(p.resultado||"No identificado")+'</li></ul><small>'+esc(p.observaciones)+'</small>';
  $("propuestaAutomatica").innerHTML+='<p><b>Carreras impulsadas:</b> '+esc(p.carrerasImpulsadas)+' · <b>Carreras anotadas:</b> '+esc(p.carrerasAnotadas)+' · <b>Anotó:</b> '+esc(p.anotadores.join(", ")||(p.anotaJugador?p.jugadorNombre:"No identificado"))+'</p>';
 }
 $("importarPartido").onclick=()=>$("archivoPartido").click();
-$("archivoPartido").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(x.formato!=="tigres-partido-narrador-v1"||!x.partido?.id)throw Error("Formato no reconocido");paquete=x;pintarPartido();actualizarJugadores();pintarInterpretacion();pintarMapas();}catch(err){alert("No se pudo abrir el paquete de partido: "+err.message);}e.target.value="";};
+$("archivoPartido").onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{const x=JSON.parse(await f.text());if(x.formato!=="tigres-partido-narrador-v1"||!x.partido||typeof x.partido!=="object"||!x.partido.id)throw Error("Formato no reconocido: falta la ficha tigres-partido-narrador-v1 o su identificador.");paquete={...x,partido:{...x.partido,id:String(x.partido.id),rival:x.partido.rival||x.partido.visitanteNombre||"Rival",fecha:x.partido.fecha||""},jugadores:Array.isArray(x.jugadores)?x.jugadores:[]};pintarPartido();actualizarJugadores();pintarInterpretacion();pintarMapas();}catch(err){const datos=$("datosPartido");if(datos)datos.textContent="No se pudo abrir el paquete: "+err.message;alert("No se pudo abrir el paquete de partido: "+err.message);}finally{e.target.value="";}};
 $("nuevoPartido").onclick=()=>{const rival=prompt("Nombre del rival:");if(!rival)return;const fecha=prompt("Fecha del partido (AAAA-MM-DD):",new Date().toISOString().slice(0,10));if(!fecha)return;paquete={formato:"tigres-partido-narrador-v1",partido:{id:"manual-"+Date.now(),rival,fecha},jugadores:[]};pintarPartido();actualizarJugadores();pintarMapas();};
 $("relato").addEventListener("input",pintarInterpretacion);
 $("guardarJugada").onclick=()=>{if(!paquete)return;const relato=$("relato").value.trim();if(!relato){alert("Escribe la narración antes de guardar.");return;}const propuesta=interpretar(relato);const area=$("areaRegistro").value;const categoriaExcel=area==="defensiva"?"defensa":area==="pitcheo"?"pitcheo":"ofensiva";propuesta.codigoEventoExcel=window.TigresAnotacion?.codigoEvento(categoriaExcel,propuesta.tipo)?.codigo||"";const jugadorNombre=$("jugadorRegistro").value.trim()||propuesta.jugadorNombre||"";const zona=(relato.match(/\b(?:CF|LF|RF|SS|2B|3B|1B|P|C)\b/i)||[])[0]||propuesta.direccion||"";if(!jugadorNombre){alert("Indica el jugador antes de guardar la acción.");return;}const j={id:"nar-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),partidoId:paquete.partido.id,area,jugadorNombre,zona,narrador:$("narrador").value.trim(),relatoOriginal:relato,propuesta,estado:"pendiente",creado:new Date().toISOString()};jugadas.push(j);guardar();$("relato").value="";pintarInterpretacion();pintarJugadas();pintarMapas();};
