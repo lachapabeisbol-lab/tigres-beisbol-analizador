@@ -156,10 +156,13 @@ jobs:
         if: inputs.build_apks == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build-apks]'))
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
+          api-level: 34
           target: google_apis
           arch: x86_64
+          profile: pixel_2
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
           disable-animations: true
+          emulator-boot-timeout: 600
           script: |
             set -e
             adb install dist/Tigres-Analizador-debug.apk
