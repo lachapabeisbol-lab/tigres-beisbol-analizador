@@ -146,8 +146,10 @@ jobs:
           BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n1)"
           "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$ANALYZER"
           "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$NARRATOR"
-          "$BUILD_TOOLS/aapt" dump badging "$ANALYZER" | grep -F "package: name='com.tigresbeisbol.analizador.prueba213'"
-          "$BUILD_TOOLS/aapt" dump badging "$NARRATOR" | grep -F "package: name='com.tigresbeisbol.narrador.prueba213'"
+          "$BUILD_TOOLS/zipalign" -c -v 4 "$ANALYZER"
+          "$BUILD_TOOLS/zipalign" -c -v 4 "$NARRATOR"
+          "$BUILD_TOOLS/aapt" dump badging "$ANALYZER" | grep -F "package: name='com.tigresbeisbol.analizador.prueba213' versionCode='4' versionName='1.0.3'"
+          "$BUILD_TOOLS/aapt" dump badging "$NARRATOR" | grep -F "package: name='com.tigresbeisbol.narrador.prueba213' versionCode='4' versionName='1.0.3'"
           sha256sum "$ANALYZER" "$NARRATOR" | tee dist/SHA256SUMS.txt
 
       - name: Instalar y abrir ambas aplicaciones en emulador Android
@@ -163,12 +165,14 @@ jobs:
             adb install dist/Tigres-Narrador-debug.apk
             adb shell pm list packages | grep -F com.tigresbeisbol.analizador.prueba213
             adb shell pm list packages | grep -F com.tigresbeisbol.narrador.prueba213
-            adb shell am start -n com.tigresbeisbol.analizador.prueba213/com.tigresbeisbol.mobile.MainActivity
+            adb shell am start -W -n com.tigresbeisbol.analizador.prueba213/com.tigresbeisbol.mobile.MainActivity | tee /tmp/analizador-start.txt
+            grep -F "Status: ok" /tmp/analizador-start.txt
             sleep 5
-            adb shell dumpsys activity activities | grep -F com.tigresbeisbol.analizador.prueba213
-            adb shell am start -n com.tigresbeisbol.narrador.prueba213/com.tigresbeisbol.mobile.MainActivity
+            adb shell pidof com.tigresbeisbol.analizador.prueba213
+            adb shell am start -W -n com.tigresbeisbol.narrador.prueba213/com.tigresbeisbol.mobile.MainActivity | tee /tmp/narrador-start.txt
+            grep -F "Status: ok" /tmp/narrador-start.txt
             sleep 5
-            adb shell dumpsys activity activities | grep -F com.tigresbeisbol.narrador.prueba213
+            adb shell pidof com.tigresbeisbol.narrador.prueba213
 
       - name: Empaquetar los dos instaladores en ZIP
         if: inputs.build_apks == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build-apks]'))
@@ -176,6 +180,8 @@ jobs:
           cd dist
           rm -f Tigres-Instaladores-Prueba.zip
           zip Tigres-Instaladores-Prueba.zip Tigres-Analizador-debug.apk Tigres-Narrador-debug.apk
+          unzip -t Tigres-Instaladores-Prueba.zip
+          sha256sum Tigres-Instaladores-Prueba.zip | tee SHA256SUMS-ZIP.txt
 
       - name: Guardar instaladores como artefacto de revisión
         if: inputs.build_apks == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build-apks]'))
