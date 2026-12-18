@@ -1,6 +1,6 @@
 name: Build APKs Tigres
 # Paneles completos de anotación · prueba 465
-# [build-apks] Compilación de prueba tras validar el flujo visitante y anotación iScore.
+# [build-apks] Lanzamiento explícito de compilación completa y validación Android en push.
 # Panel nuevo iScore: validación de ambas interfaces actualizada.
 # APK de prueba incluye pantalla iScore, revisión DT y controles de sustitución.
 # Validación de instalación en emulador API 34.
