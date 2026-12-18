@@ -151,3 +151,9 @@
 .ia-score .ia-count-line i.active{background:#e8c53d;box-shadow:0 0 5px #e8c53d}
 .ia-score .ia-diamond button{display:grid;place-items:center}
 .ia-score .ia-diamond button.occupied{font-size:17px}
+
+
+.ia-score .ia-pitcher-card select,.ia-score .ia-batter-card select{appearance:none;-webkit-appearance:none}
+.ia-score .ia-pitcher-card select:focus,.ia-score .ia-batter-card select:focus{outline:1px solid #6f9ce0;border-radius:4px}
+.ia-score .ia-pitcher-card span:before{content:"◉ ";color:#7c91ae}
+.ia-score .ia-batter-card span:before{content:"NEXT ";color:#e9bd39}
