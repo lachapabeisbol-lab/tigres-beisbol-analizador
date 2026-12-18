@@ -14,7 +14,7 @@ on:
         type: boolean
         default: false
   push:
-    branches: [funcion-nueva-anotacion-prueba, reconstruccion-iscore-analizador]
+    branches: [funcion-nueva-anotacion-prueba, reconstruccion-iscore-analizador, reconstruccion-iscore-limpia]
   pull_request:
     branches: [main]
 
