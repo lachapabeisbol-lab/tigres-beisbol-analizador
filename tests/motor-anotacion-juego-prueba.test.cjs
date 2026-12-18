@@ -5,12 +5,15 @@ const E=globalThis.TigresAnotacionJuegoPrueba;
 const base=()=>({id:"partido-test-001",partidoId:"partido-test-001",inning:1,mitad:"alta",outs:0,conteo:{b:0,s:0},bases:{first:"A",second:"B",third:"C"},marcador:{Tigres:0,Rival:0},jugadas:[],undo:[],turno:1,orden:9});
 let s=base(),r=E.resolve(s,{kind:"walk",batter:"D",team:"Tigres"});
 assert.equal(r.state.marcador.Tigres,1,"bases llenas + boleto debe impulsar una carrera");
-assert.equal(r.state.lineScore.Tigres["1"].baja,1,"la carrera debe quedar anotada en la entrada correspondiente");
+assert.equal(r.state.lineScore.Tigres["1"].alta,1,"la carrera debe quedar anotada en la mitad alta indicada por el estado");
 assert.deepEqual(r.state.bases,{first:"D",second:"A",third:"B"});
+
+s={...base(),mitad:"baja",bases:{first:null,second:null,third:"Corredor"} };r=E.resolve(s,{kind:"single",batter:"E",team:"Tigres"});
+assert.equal(r.state.lineScore.Tigres["1"].baja,1,"la carrera debe quedar anotada en la mitad baja cuando el estado así lo indica");
 assert.equal(s.marcador.Tigres,0,"el motor no debe mutar el estado anterior");
 s=base();r=E.resolve(s,{kind:"double",batter:"D",team:"Tigres"});
 assert.equal(r.record.carreras,2,"doble debe traer a home corredores de tercera y segunda");
-assert.equal(r.state.lineScore.Tigres["1"].baja,2,"el marcador por entrada debe acumular carreras");
+assert.equal(r.state.lineScore.Tigres["1"].alta,2,"el marcador por entrada debe acumular carreras en la mitad alta indicada por el estado");
 assert.deepEqual(r.state.bases,{first:null,second:"D",third:"A"});
 s={...base(),bases:{first:"A",second:"B",third:"C"}};r=E.resolve(s,{kind:"hr",batter:"D",team:"Tigres"});
 assert.equal(r.record.carreras,4,"jonrón con bases llenas anota cuatro");
