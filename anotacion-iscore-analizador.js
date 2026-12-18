@@ -66,7 +66,7 @@ function mount(c,p,players,onBack,onValidate,options={}){
   $("#ia-team",c).value=state.team||state.firstBattingTeam;
   $("#ia-count",c).textContent=(state.conteo.b||0)+"-"+(state.conteo.s||0);
   const onDeckIndex=Math.max(0,state.activePlayers.findIndex(x=>x.id===$("#ia-batter",c)?.value));$("#ia-on-deck",c).textContent=state.activePlayers[(onDeckIndex+1)%Math.max(1,state.activePlayers.length)]?.name||"—";
-  $("#ia-batter",c)?.closest(".ia-batter-row")?.previousElementSibling?.setAttribute("data-batter",$("#ia-batter",c)?.selectedOptions[0]?.textContent||"BATEADOR");
+  $(".ia-diamond",c)?.setAttribute("data-batter",$("#ia-batter",c)?.selectedOptions[0]?.textContent||"BATEADOR");
   const bi=Math.max(0,state.activePlayers.findIndex(x=>x.id===$("#ia-batter",c)?.value));$("#ia-on-deck",c).textContent=state.activePlayers[(bi+1)%Math.max(1,state.activePlayers.length)]?.name||"—";
   ["first","second","third"].forEach(k=>$("#ia-"+k,c).textContent=({first:"1B",second:"2B",third:"3B"}[k])+" · "+(state.bases[k]||"Vacía"));
   $("#ia-history-list",c).innerHTML=state.jugadas.slice().reverse().map(j=>"<li><b>"+esc(j.bateador||"Bateador")+"</b> · "+esc(j.resultado)+" · "+j.carreras+" CA · "+j.outs+" outs</li>").join("")||"<li>Sin jugadas registradas.</li>";
