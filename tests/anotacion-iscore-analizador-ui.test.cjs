@@ -42,3 +42,10 @@ assert.match(screen,/GUARDAR COPIA LOCAL/,"El Narrador no debe presentar la copi
 assert.match(screen,/options\.storageNamespace/,"Cada app debe tener su espacio local independiente.");
 assert.match(screen,/role!==\"analizador\"/,"Narrador y Torneos+ no deben mostrar validación administrativa.");
 assert.match(screen,/firstBattingTeam/,"El equipo visitante debe iniciar al bate y alternar correctamente.");
+
+const ids=[...screen.matchAll(/\\bid=["']([^"']+)["']/g)].map(x=>x[1]);
+assert.equal(new Set(ids).size,ids.length,"La pantalla no debe repetir identificadores HTML.");
+assert.match(screen,/ia-meta-inning/,"La línea de metadatos debe tener identificadores propios.");
+assert.match(screen,/ia-meta-count/,"El conteo resumido debe tener identificador propio.");
+assert.match(screen,/ia-meta-outs/,"Los outs resumidos deben tener identificador propio.");
+assert.match(screen,/ia-meta-half/,"La mitad de entrada resumida debe tener identificador propio.");
