@@ -167,7 +167,8 @@ jobs:
           disable-animations: true
           emulator-boot-timeout: 600
           script: |
-            set -Eeuo pipefail
+            # El action ejecuta este script con /bin/sh; usar sintaxis POSIX.
+            set -eu
             mkdir -p dist
             capture_android_diagnostics() {
               result=$?
