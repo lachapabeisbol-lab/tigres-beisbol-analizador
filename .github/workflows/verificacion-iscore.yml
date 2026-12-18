@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - reconstruccion-iscore-analizador
+      - reconstruccion-iscore-limpia
   pull_request:
     branches:
       - main
