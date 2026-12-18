@@ -90,11 +90,11 @@ const server=http.createServer((req,res)=>{
     await extra.tap();
     assert.equal(await extra.getAttribute("aria-pressed"),"true","EXTRA debe quedar seleccionada por toque");
     await page.locator('[data-action="undo"]').tap();
-    assert.equal(await page.locator("#ia-away").innerText(),"0","UNDO debe restaurar el marcador anterior");
+    assert.equal(await page.locator("#ia-away").innerText(),"1","UNDO del doble play debe conservar la carrera anotada en la jugada anterior");
     assert.equal(await page.locator("#ia-first").getAttribute("class").then(x=>x.includes("occupied")),true,"UNDO debe restaurar al corredor en primera");
     const history=await page.locator("#ia-history-list").textContent();
-    assert.match(history,/Luis Tigre.*single/i,"UNDO debe conservar la jugada anterior");
-    assert.doesNotMatch(history,/Carlos Tigre.*hr/i,"UNDO debe retirar la última jugada del historial");
+    assert.match(history,/Luis Tigre.*double/i,"UNDO debe conservar el doble anterior");
+    assert.match(history,/Carlos Tigre.*triple/i,"UNDO debe conservar el triple anterior");\n    assert.doesNotMatch(history,/Misael Tigre.*dp/i,"UNDO debe retirar el doble play del historial");
 
     const layout=await page.evaluate(()=>({
       viewport:window.innerWidth,
