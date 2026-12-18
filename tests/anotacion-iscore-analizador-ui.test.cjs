@@ -18,6 +18,15 @@ assert.match(screen,/ya está validada y no puede borrarse/,"No debe permitirse 
 assert.match(app,/confirmarJugadaIScore\(partido, registro, sustituciones/,"La aprobación debe conectar con el Analizador.");
 console.log("OK: pantalla iScore del Analizador conectada y aislada de estadísticas oficiales.");
 
+assert.match(screen,/data-tab="PITCH"[\\s\\S]*data-tab="HIT"[\\s\\S]*data-tab="EXTRA"/,"Las tres pestañas deben estar disponibles en la misma pantalla.");
+assert.match(screen,/batterSelect\.value=previousBatter/,"El bateador seleccionado debe conservarse al refrescar la pantalla.");
+assert.match(screen,/ia-batter.*onchange/,"Cambiar el bateador debe actualizar el estado.");
+assert.match(screen,/x\.setAttribute\("aria-pressed"/,"Las pestañas deben exponer cuál está activa.");
+assert.match(screen,/state\.paused/,"La pausa debe impedir registrar lanzamientos y jugadas.");
+assert.match(screen,/state\.jugadas\.slice\(\)\.reverse\(\)/,"El historial debe mostrar las jugadas en orden cronológico inverso.");
+assert.match(screen,/TigresAnotacionJuegoPrueba\.resolve\(state,play\)/,"Cada acción debe pasar por el motor común.");
+
+
 assert.match(screen,/mitad:"alta"/,"El partido debe comenzar con el visitante bateando en la parte alta.");
 assert.match(screen,/team:\/tigres\/i\.test\(p\.visitanteNombre/,"El equipo que batea primero debe ser el visitante.");
 
