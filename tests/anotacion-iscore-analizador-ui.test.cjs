@@ -18,7 +18,7 @@ assert.match(screen,/ya está validada y no puede borrarse/,"No debe permitirse 
 assert.match(app,/confirmarJugadaIScore\(partido, registro, sustituciones/,"La aprobación debe conectar con el Analizador.");
 console.log("OK: pantalla iScore del Analizador conectada y aislada de estadísticas oficiales.");
 
-assert.match(screen,/data-tab="PITCH"[\\s\\S]*data-tab="HIT"[\\s\\S]*data-tab="EXTRA"/,"Las tres pestañas deben estar disponibles en la misma pantalla.");
+assert.match(screen,/data-tab="PITCH"[\s\S]*data-tab="HIT"[\s\S]*data-tab="EXTRA"/,"Las tres pestañas deben estar disponibles en la misma pantalla.");
 assert.match(screen,/batterSelect\.value=previousBatter/,"El bateador seleccionado debe conservarse al refrescar la pantalla.");
 assert.match(screen,/ia-batter.*onchange/,"Cambiar el bateador debe actualizar el estado.");
 assert.match(screen,/x\.setAttribute\("aria-pressed"/,"Las pestañas deben exponer cuál está activa.");
@@ -43,7 +43,7 @@ assert.match(screen,/options\.storageNamespace/,"Cada app debe tener su espacio 
 assert.match(screen,/role!==\"analizador\"/,"Narrador y Torneos+ no deben mostrar validación administrativa.");
 assert.match(screen,/firstBattingTeam/,"El equipo visitante debe iniciar al bate y alternar correctamente.");
 
-const ids=[...screen.matchAll(/\\bid=["']([^"']+)["']/g)].map(x=>x[1]);
+const ids=[...screen.matchAll(/\bid=["']([^"']+)["']/g)].map(x=>x[1]);
 assert.equal(new Set(ids).size,ids.length,"La pantalla no debe repetir identificadores HTML.");
 assert.match(screen,/ia-meta-inning/,"La línea de metadatos debe tener identificadores propios.");
 assert.match(screen,/ia-meta-count/,"El conteo resumido debe tener identificador propio.");
