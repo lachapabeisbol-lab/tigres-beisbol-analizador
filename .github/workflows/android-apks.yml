@@ -167,7 +167,21 @@ jobs:
           disable-animations: true
           emulator-boot-timeout: 600
           script: |
-            set -e
+            set -Eeuo pipefail
+            mkdir -p dist
+            capture_android_diagnostics() {
+              result=$?
+              set +e
+              adb logcat -b all -d -v threadtime > dist/android-emulator-logcat.txt 2>&1
+              adb shell dumpsys activity activities > dist/android-activity-dump.txt 2>&1
+              adb shell dumpsys package com.tigresbeisbol.narrador.prueba213 > dist/narrador-package-dump.txt 2>&1
+              adb shell pidof com.tigresbeisbol.analizador.prueba213 > dist/analizador-pid.txt 2>&1
+              adb shell pidof com.tigresbeisbol.narrador.prueba213 > dist/narrador-pid.txt 2>&1
+              printf '%s\n' "$result" > dist/android-test-exit-code.txt
+              exit "$result"
+            }
+            trap capture_android_diagnostics EXIT
+
             adb install dist/Tigres-Analizador-debug.apk
             adb install dist/Tigres-Narrador-debug.apk
             adb shell pm list packages | grep -F com.tigresbeisbol.analizador.prueba213
@@ -176,11 +190,13 @@ jobs:
             grep -F "Events injected: 1" /tmp/analizador-launch.txt
             sleep 5
             adb shell pidof com.tigresbeisbol.analizador.prueba213
+
+            # Limpiar los registros antes de abrir Narrador para aislar cualquier cierre.
+            adb logcat -c
             adb shell monkey -p com.tigresbeisbol.narrador.prueba213 -c android.intent.category.LAUNCHER 1 | tee /tmp/narrador-launch.txt
             grep -F "Events injected: 1" /tmp/narrador-launch.txt
             sleep 5
             adb shell pidof com.tigresbeisbol.narrador.prueba213
-            adb logcat -d -t 250 > /tmp/tigres-emulator-logcat.txt
 
       - name: Empaquetar los dos instaladores en ZIP
         if: inputs.build_apks == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build-apks]'))
@@ -191,8 +207,8 @@ jobs:
           unzip -t Tigres-Instaladores-Prueba.zip
           sha256sum Tigres-Instaladores-Prueba.zip | tee SHA256SUMS-ZIP.txt
 
-      - name: Guardar instaladores como artefacto de revisión
-        if: inputs.build_apks == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build-apks]'))
+      - name: Guardar instaladores y diagnósticos como artefacto de revisión
+        if: always() && (inputs.build_apks == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build-apks]')))
         uses: actions/upload-artifact@v4
         with:
           name: Tigres-Instaladores-Prueba
