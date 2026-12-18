@@ -65,13 +65,34 @@ function mount(c,p,players,onBack,onValidate,options={}){
   $("#ia-outs",c).textContent=state.outs;
   $("#ia-team",c).value=state.team||state.firstBattingTeam;
   $("#ia-count",c).textContent=(state.conteo.b||0)+"-"+(state.conteo.s||0);
+  const onDeckIndex=Math.max(0,state.activePlayers.findIndex(x=>x.id===$("#ia-batter",c)?.value));$("#ia-on-deck",c).textContent=state.activePlayers[(onDeckIndex+1)%Math.max(1,state.activePlayers.length)]?.name||"—";
   const bi=Math.max(0,state.activePlayers.findIndex(x=>x.id===$("#ia-batter",c)?.value));$("#ia-on-deck",c).textContent=state.activePlayers[(bi+1)%Math.max(1,state.activePlayers.length)]?.name||"—";
   ["first","second","third"].forEach(k=>$("#ia-"+k,c).textContent=({first:"1B",second:"2B",third:"3B"}[k])+" · "+(state.bases[k]||"Vacía"));
   $("#ia-history-list",c).innerHTML=state.jugadas.slice().reverse().map(j=>"<li><b>"+esc(j.bateador||"Bateador")+"</b> · "+esc(j.resultado)+" · "+j.carreras+" CA · "+j.outs+" outs</li>").join("")||"<li>Sin jugadas registradas.</li>";
   c.querySelectorAll("[data-ca],[data-ci],[data-cl],[data-cs]").forEach(input=>input.onchange=()=>{const id=input.dataset.ca||input.dataset.ci||input.dataset.cl||input.dataset.cs;const j=state.jugadas.find(x=>x.id===id);if(!j||j.validado)return;const key=input.dataset.ca?"ca":input.dataset.ci?"ci":input.dataset.cl?"cl":"cs";j[key]=Math.max(0,Number(input.value)||0);if((key==="ca"||key==="ci")&&j.eventoCanonico)j.eventoCanonico[key]=j[key];save();});
   if(role==="analizador")c.querySelectorAll("[data-validate]").forEach(b=>b.onclick=()=>{const j=state.jugadas.find(x=>x.id===b.dataset.validate);if(!j||j.validado)return;try{if(!onValidate||onValidate(j,state.substitutions||[])===false)throw Error("El Analizador no confirmó la jugada.");j.validado=true;j.validadoEn=new Date().toISOString();save();render();$("#ia-feedback",c).textContent="Jugada validada.";}catch(e){$("#ia-feedback",c).textContent="No se pudo validar: "+e.message;}});
  }
- function renderActions(){const groups={PITCH:[["ball","BOLA"],["strike","STRIKE"],["foul","FOUL"],["k","PONCHE"],["intentional_walk","BB INTENCIONAL"]],HIT:[["single","SENCILLO"],["double","DOBLE"],["triple","TRIPLE"],["hr","JONRÓN"],["walk","BB"],["intentional_walk","BB INTENCIONAL"],["hbp","GOLPEADO"],["stolen_base","ROBO DE BASE"],["caught_stealing","COGIDO ROBANDO"]],EXTRA:[["out","OUT"],["sf","FLY SACRIFICIO"],["bunt","TOQUE SACRIFICIO"],["fc","BOLA OCUPADA"],["error","ERROR"],["dp","DOBLE PLAY"],["triple_play","TRIPLE PLAY"]]};$("#ia-actions",c).innerHTML=groups[tab].map(([k,label])=>'<button data-action="'+k+'" class="'+(pending===k?"selected":"")+'">'+label+'</button>').join("");c.querySelectorAll("[data-action]").forEach(b=>b.onclick=()=>{const k=b.dataset.action;if(k==="ball"||k==="strike"||k==="foul"){pitch(k);return;}pending=k;renderActions();if(tab!=="PITCH"||k==="intentional_walk")commit(k);});}
+ function renderActions(){
+ const groups={
+  PITCH:[["ball","BALL"],["strike","STRIKE"],["foul","FOUL"],["out","OUT"]],
+  HIT:[["single","SINGLE"],["double","DOUBLE"],["triple","TRIPLE"],["hr","HR"],["hbp","HBP"],["stolen_base","STEAL"],["error","ERROR"]],
+  EXTRA:[["substitute","SUBSTITUTE"],["playbyplay","PLAY-BY-PLAY"],["undo","UNDO"],["lineup","LINEUP"],["pitches","PITCHES"],["balk","BALK"],["mic","MIC"],["pause","PAUSE"],["endinning","END INNING"],["endgame","END GAME"]]
+ };
+ $("#ia-actions",c).innerHTML=groups[tab].map(([k,label])=>'<button data-action="'+k+'">'+label+'</button>').join("");
+ c.querySelectorAll("[data-action]").forEach(b=>b.onclick=()=>{
+  const k=b.dataset.action;
+  if(tab==="EXTRA"){
+   if(k==="undo")$("#ia-undo",c).click();
+   else if(k==="substitute"||k==="lineup"){$(".ia-tools",c).open=true;$("#ia-sub-panel",c)?.scrollIntoView({behavior:"smooth",block:"center"});}
+   else if(k==="playbyplay"||k==="pitches"){$(".ia-tools:last-of-type",c).open=true;$("#ia-history-list",c).scrollIntoView({behavior:"smooth",block:"center"});}
+   else if(k==="pause"){state.paused=!state.paused;save();$("#ia-feedback",c).textContent=state.paused?"Partido en pausa.":"Partido reanudado.";}
+   else $("#ia-feedback",c).textContent="Esta acción requiere completar su integración con el motor de reglas.";
+   return;
+  }
+  if(k==="ball"||k==="strike"||k==="foul"){pitch(k);return;}
+  pending=k;commit(k);
+ });
+ }
  function pitch(k){if(k==="ball")state.conteo.b++;if(k==="strike")state.conteo.s++;if(k==="foul"&&state.conteo.s<2)state.conteo.s++;if(state.conteo.b>=4){commit("walk");return;}if(state.conteo.s>=3){commit("k");return;}save();render();}
  function commit(kind){const selectedBatter=$("#ia-batter",c).selectedOptions[0];const runnerBase=$("#ia-steal-base",c)?.value||"first";const isSteal=kind==="stolen_base"||kind==="caught_stealing";const runnerName=state.bases?.[runnerBase]||"";const batter=isSteal?runnerName:(selectedBatter?.textContent||"Bateador");const destinations={};c.querySelectorAll("[data-runner]").forEach(e=>destinations[e.dataset.runner]=e.value);const fielder=$("#ia-fielder",c).value;const role=$("#ia-fielding-role",c).value;const batterOption=$("#ia-batter",c).selectedOptions[0];const runnerId=names.find(x=>x.name===runnerName)?.id||"";const play={kind,batter,batterId:isSteal?runnerId:(batterOption?.value||""),runnerBase,order:Math.max(1,state.activePlayers.findIndex(x=>x.id===batterOption?.value)+1),team:$("#ia-team",c).value,pitcher:$("#ia-pitcher",c).selectedOptions[0]?.textContent||"",pitcherId:$("#ia-pitcher",c).value,contactType:$("#ia-contact",c).value,hardness:$("#ia-hardness",c).value,puntoBatazo:state.puntoBatazo,description:kind.toUpperCase(),runnerDestinations:destinations,fieldingActions:fielder?[{defensor:$("#ia-fielder-position",c).value,defensorId:fielder,modo:"numero",rol:role}]:[]};try{const result=root.TigresAnotacionJuegoPrueba.resolve(state,play);state=result.state;state.conteo={b:0,s:0};save();pending=null;render();renderActions();$("#ia-feedback",c).textContent="Jugada registrada en la copia de prueba.";}catch(e){$("#ia-feedback",c).textContent="No se pudo registrar: "+e.message;}}
  c.querySelectorAll("[data-base]").forEach(b=>b.onclick=()=>{const base=b.dataset.base;if(state.bases[base])state.bases[base]=null;else state.bases[base]=$("#ia-batter",c).selectedOptions[0]?.textContent||"Corredor";save();render();});
