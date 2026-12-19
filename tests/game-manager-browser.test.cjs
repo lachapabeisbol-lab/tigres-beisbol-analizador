@@ -17,6 +17,7 @@ assert.equal(await page.locator("#gm-tiebreak").isChecked(),true);
 const geometry=await page.evaluate(()=>({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,formWidth:Math.round(document.querySelector("#gm-form-wrap").getBoundingClientRect().width),shellWidth:Math.round(document.querySelector(".gm-shell").getBoundingClientRect().width),brandImageLoaded:document.querySelector(".gm-brand-right img").naturalWidth>0,brandImageVisible:(()=>{const i=document.querySelector(".gm-brand-right img"),r=i.getBoundingClientRect();return i.complete&&i.naturalWidth>0&&r.width>=40&&r.height>=40&&getComputedStyle(i).display!=="none"})(),visitorWidth:Math.round(document.querySelector("#gm-visitor").getBoundingClientRect().width),localWidth:Math.round(document.querySelector("#gm-local").getBoundingClientRect().width)}));
 assert.ok(geometry.documentWidth<=geometry.viewport+1,"Game Manager no debe desbordarse horizontalmente en móvil");
 assert.ok(geometry.brandImageLoaded,"El emblema Tigres debe cargar correctamente.");
+assert.ok(geometry.brandImageVisible,"El emblema Tigres debe estar realmente visible en la captura (cargado, renderizado y con tamaño mínimo de 40×40 px).");
 assert.ok(geometry.visitorWidth<geometry.viewport*.48&&geometry.localWidth<geometry.viewport*.48,"Los selectores deben quedar contenidos en sus columnas.");
 assert.deepEqual(errors,[],"No deben aparecer errores JavaScript");
 fs.mkdirSync("artifacts",{recursive:true});await page.screenshot({path:"artifacts/game-manager-nuevo-juego-390x844.png",fullPage:true});
