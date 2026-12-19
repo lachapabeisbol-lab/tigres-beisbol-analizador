@@ -50,3 +50,16 @@
  .gm-teams{grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr);gap:5px}
  .gm-teams>label select{font-size:11px;padding:8px 18px 8px 6px}
 }
+
+/* Ajuste integral del formulario móvil: ningún descendiente puede ampliar el panel. */
+.gm-shell,.gm-shell *{box-sizing:border-box;min-width:0}
+.gm-shell{width:100%;max-width:920px;overflow-x:clip}
+.gm-form-wrap,.gm-form-wrap form,.gm-form-wrap label{width:100%;max-width:100%}
+.gm-form-wrap form{display:grid;gap:0}
+.gm-teams,.gm-fields-two{width:100%;grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr)}
+.gm-fields-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.gm-teams select,.gm-teams input,.gm-field input,.gm-field select{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+.gm-form-actions{width:100%;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}
+.gm-brand-right{flex:0 0 auto}
+.gm-brand-right img{display:block;width:52px;height:52px;max-width:18vw;object-fit:contain;flex:0 0 auto}
+@media(max-width:420px){.gm-shell{padding:8px}.gm-form-wrap{padding:10px}.gm-teams{grid-template-columns:minmax(0,1fr) 16px minmax(0,1fr);gap:4px}.gm-teams label>span{font-size:9px}.gm-teams select{font-size:11px;padding:8px 16px 8px 5px}.gm-fields-two{gap:7px}.gm-form-actions{gap:6px}.gm-form-actions button{font-size:11px!important;padding-left:5px!important;padding-right:5px!important}}
