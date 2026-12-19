@@ -1,7 +1,7 @@
-const CACHE_NAME = "tigres-bc-v79";
+const CACHE_NAME = "tigres-bc-v80";
 
 const ARCHIVOS = [
-  "./", "./index.html", "./motor-estado-partido.js", "./interaccion-terreno.js", "./partido-portatil.js", "./panel-anotacion-juego-prueba.js", "./motor-anotacion-juego-prueba.js", "./modelo-jugadas-iscore.js", "./panel-anotacion-juego-prueba.css", "./anotacion-iscore-analizador.js", "./anotacion-iscore-analizador.css", "./game-manager.js", "./game-manager.css", "./integracion-excel.js", "./motor-anotacion-compartido.js", "./mapas-partido.js", "./marcador-en-vivo.js", "./styles.css", "./app.js", "./manual-anotacion.js", "./narraciones-admin.js",
+  "./", "./index.html", "./motor-estado-partido.js", "./interaccion-terreno.js", "./partido-portatil.js", "./panel-anotacion-juego-prueba.js", "./motor-anotacion-juego-prueba.js", "./modelo-jugadas-iscore.js", "./panel-anotacion-juego-prueba.css", "./anotacion-iscore-analizador.js", "./anotacion-iscore-analizador.css", "./game-manager.js", "./game-manager-extension.js", "./game-manager.css", "./integracion-excel.js", "./motor-anotacion-compartido.js", "./mapas-partido.js", "./marcador-en-vivo.js", "./styles.css", "./app.js", "./manual-anotacion.js", "./narraciones-admin.js",
   "./narrador/", "./narrador/index.html", "./narrador/styles.css", "./narrador/app.js",
   "./narrador/manifest.json", "./narrador/service-worker.js", "./narrador/icono-narrador.svg",
   "./calendario-torneo.js", "./reglamento-interno.js", "./reglas-mlb.js", "./motor-estadisticas.js",
