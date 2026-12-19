@@ -11,12 +11,9 @@ function mount(root,ctx){
   const tigres=teams.find(t=>/tigres/i.test(t.nombre||""));
   let gameType="prueba",calendarId="",calendarOriginalDate="",activeGame=null;
   const fixtures=calendar.filter(p=>p&&p.local&&p.visitante&&/tigres/i.test(p.local+" "+p.visitante));
-  const alias={"carlos p s":"carlos por siempre","santa fe":"santa felicia","hermandad":"la hermandad","varona":"atleticos"};
-  function teamFor(name){
-    const n=norm(name);if(n.includes("tigres"))return tigres||null;
-    const wanted=alias[n]||n;
-    return teams.find(t=>{const k=norm(t.nombre);return k===wanted||alias[k]===n||k.includes(wanted)||wanted.includes(k);})||null;
-  }
+  const aliasGroups=[["carlos p s","carlos por siempre"],["santa fe","santa felicia"],["hermandad","la hermandad"],["varona","atleticos"]];
+  function canonical(name){const n=norm(name);const group=aliasGroups.find(g=>g.includes(n));return group?group[0]:n;}
+  function teamFor(name){const n=norm(name);if(n.includes("tigres"))return tigres||null;const key=canonical(n);return teams.find(t=>canonical(t.nombre)===key)||null;}
   function setOfficialTeams(){
     const fixture=fixtures.find(p=>p.id===calendarId);if(!fixture)return false;
     const side=root.querySelector("#gm-tigres-side").value;
@@ -111,6 +108,7 @@ function mount(root,ctx){
       if(!Number.isInteger(n)||n<3||n>7){e.preventDefault();e.stopImmediatePropagation();alert("Los partidos de prueba, amistosos y pretemporada deben tener entre 3 y 7 entradas.");}
     }
   },true);
+  root.addEventListener("click",e=>{const open=e.target?.closest?.("[data-lineup]");if(open)activeGame=ctx.partidos.find(p=>p.id===open.dataset.lineup)||activeGame;});
   root.addEventListener("click",e=>{
     if(e.target?.id==="gm-validate"&&activeGame?.tipoPartido==="oficial"){
       const side=root.querySelector(".gm-lineup-tabs button.active")?.dataset.side||"visitante";
