@@ -7,3 +7,30 @@
 @media(max-width:380px){.gm-lineup-head,.gm-lineup-row{grid-template-columns:24px minmax(0,1fr) 54px;gap:4px}.gm-player-cell input,.gm-player-cell select,.gm-lineup-row>select{font-size:10px!important}}
 
 /* [build-apks] instalador de prueba con flujo de alineaciones obligatorio */
+
+
+/* Game Manager · identidad y jerarquía de la pantalla previa al anotador */
+.gm-shell{max-width:920px;margin:0 auto;padding:clamp(10px,2vw,20px);background:linear-gradient(160deg,rgba(22,29,39,.96),rgba(12,15,20,.98));border:1px solid rgba(221,166,83,.24);border-radius:18px;box-shadow:0 16px 42px rgba(0,0,0,.24)}
+.gm-brandbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 4px 14px;border-bottom:1px solid rgba(226,174,95,.22)}
+.gm-brand-left{display:flex;flex-direction:column;line-height:1.02}
+.gm-brand-overline{font-size:10px;letter-spacing:3px;font-weight:800;color:#e7b65f}
+.gm-brand-left strong{font-size:clamp(18px,4vw,27px);letter-spacing:1px;color:#fff;text-shadow:0 2px 12px rgba(235,164,64,.18)}
+.gm-brand-left small{margin-top:6px;font-size:9px;letter-spacing:2px;font-weight:800;color:#d7dce5}
+.gm-brand-right{display:flex;align-items:center;gap:8px;color:#e9bd70;font-size:11px;font-weight:800;white-space:nowrap}
+.gm-brand-right img{width:clamp(42px,10vw,64px);height:clamp(42px,10vw,64px);object-fit:contain;filter:drop-shadow(0 0 8px rgba(42,193,255,.3))}
+.gm-intro{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 2px 12px}
+.gm-intro h1{margin:4px 0;color:#f4d18d;font-size:clamp(25px,5vw,34px);line-height:1.05}
+.gm-intro p{max-width:560px;margin:7px 0 0;color:#b9c1cc;font-size:12px;line-height:1.55}
+.gm-step{flex:0 0 auto;display:grid;justify-items:center;gap:3px;padding:10px 13px;border:1px solid rgba(240,120,24,.45);border-radius:12px;background:linear-gradient(145deg,rgba(240,120,24,.16),rgba(240,120,24,.04))}
+.gm-step span{font-size:23px;line-height:1;color:#ffc36a;font-weight:900}
+.gm-step b{font-size:9px;letter-spacing:1px;color:#fff}
+.gm-step small{font-size:8px;color:#c4a77b}
+.gm-head{padding:12px 13px;margin:8px 0 12px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);border-radius:12px}
+.gm-head h2{font-size:18px;color:#f4d18d}
+.gm-add{box-shadow:0 5px 16px rgba(240,120,24,.2)}
+.gm-tabs{margin-top:12px}
+.gm-form-wrap,.gm-lineup-wrap{box-shadow:0 12px 28px rgba(0,0,0,.2)}
+.gm-form-wrap{scroll-margin-top:12px}
+.gm-game{border-left-width:4px}
+@media(max-width:420px){.gm-shell{padding:10px;border-radius:13px}.gm-brandbar{padding-bottom:10px}.gm-brand-right{gap:4px;font-size:10px}.gm-intro{align-items:flex-start;padding-top:15px}.gm-intro p{font-size:11px}.gm-step{padding:8px}.gm-head{flex-direction:row;align-items:center}.gm-add{width:auto;min-width:116px;font-size:11px!important}.gm-head h2{font-size:16px}}
+@media(max-width:350px){.gm-step{display:none}.gm-brand-left small{letter-spacing:1px}}
