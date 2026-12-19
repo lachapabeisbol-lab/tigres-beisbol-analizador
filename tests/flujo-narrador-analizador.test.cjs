@@ -196,3 +196,19 @@ assert.equal(partidoIScore.eventos.filter(e=>e.tipo==="unearned_run_allowed").le
 const mvpLanzador = stats.calcularMVP(partidoIScore.eventos,[],["L1"]).tabla.find(x=>x.jugadorId==="L1");
 assert.equal(mvpLanzador.total,-5,
   "El MVP debe contar una vez los eventos del lanzador y multiplicar solo las dos carreras permitidas");
+
+// 11. El mismo evento actualiza el marcador visitante/local del Game Manager.
+partidoIScore.visitanteNombre="Varona";
+partidoIScore.localNombre="TIGRES DE MARIANAO BC";
+const registroTigres = {
+  id:"jugada-tigres-02", partidoId:partidoIScore.id, equipo:"Tigres",
+  bateador:"Jorge Prueba", resultado:"single", entrada:2,
+  carreras:1, outs:0, cl:0, cs:0, ca:1, ci:0,
+  accion:{batterId:"J1",pitcherId:"L1",pitcher:"Lanzador Prueba",fieldingActions:[]},
+  eventoCanonico:{partidoId:partidoIScore.id,secuencia:2,bateador:{nombre:"Jorge Prueba"}}
+};
+assert.equal(sandbox.__confirmarIScore(partidoIScore,registroTigres,[]),true);
+assert.equal(partidoIScore.carrerasVisitante,2,"El rival visitante debe sumar dos carreras");
+assert.equal(partidoIScore.carrerasLocal,1,"Tigres local debe sumar una carrera");
+assert.equal(partidoIScore.carrerasTigres,1,"El acumulado histórico de Tigres debe conservarse");
+assert.equal(partidoIScore.carrerasRival,2,"El acumulado histórico del rival debe conservarse");
