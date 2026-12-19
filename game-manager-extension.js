@@ -22,7 +22,7 @@ function mount(root,ctx){
     const visitorName=side==="visitante"?tigresName:opponent;
     const localName=side==="local"?tigresName:opponent;
     const visitorTeam=teamFor(visitorName),localTeam=teamFor(localName);
-    if(!visitorTeam||!localTeam)return false;
+    if(!visitorTeam||!localTeam||!players.some(p=>p.equipoId===visitorTeam.id)||!players.some(p=>p.equipoId===localTeam.id))return false;
     root.querySelector("#gm-visitor").value=visitorTeam.id;
     root.querySelector("#gm-local").value=localTeam.id;
     if(updateDate)root.querySelector("#gm-date").value=fixture.fecha||root.querySelector("#gm-date").value;
