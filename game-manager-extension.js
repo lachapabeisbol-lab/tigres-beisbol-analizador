@@ -60,9 +60,6 @@ function mount(root,ctx){
   form.insertBefore(calendarPanel,teamsPanel);
   form.insertBefore(typeLabel,calendarPanel);
   const localSelect=root.querySelector("#gm-local");
-  if(![...localSelect.options].some(o=>o.value==="__manual__")){
-    const opt=document.createElement("option");opt.value="__manual__";opt.textContent="Otro equipo";localSelect.appendChild(opt);
-  }
   const visitorSelect=root.querySelector("#gm-visitor");
   const date=root.querySelector("#gm-date"),innings=root.querySelector("#gm-innings");
   innings.removeAttribute("readonly");innings.min="3";innings.max="7";innings.value="7";
@@ -94,9 +91,10 @@ function mount(root,ctx){
   sideSelect.addEventListener("change",()=>{
     if(!setOfficialTeams())alert("No se encontró la nómina de uno de los equipos del calendario.");
   });
-  const clearSides=()=>{if(typeSelect.value!=="oficial"){visitorSelect.value="";localSelect.value="";}};
+  const clearSides=()=>{gameType=typeSelect.value;calendarId="";calendarOriginalDate="";visitorSelect.value="";localSelect.value="";calendarSelect.value="";updateType();};
   root.querySelector("#gm-close").addEventListener("click",()=>setTimeout(clearSides,0));
   root.querySelector("#gm-cancel").addEventListener("click",()=>setTimeout(clearSides,0));
+  root.querySelector("#gm-add").addEventListener("click",()=>setTimeout(()=>{gameType=typeSelect.value;updateType();},0));
   form.addEventListener("submit",e=>{
     if(typeSelect.value==="oficial"){
       if(!calendarId||!calendarSelect.value||!setOfficialTeams()){
