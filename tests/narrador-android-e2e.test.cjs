@@ -51,12 +51,12 @@ function adbBytes(...args) { return execFileSync("adb", args, { stdio:["ignore",
 const sleep = ms => new Promise(r=>setTimeout(r,ms));
 function uiDump(){ adb("shell","uiautomator","dump","/sdcard/tigres-window.xml"); return adb("shell","cat","/sdcard/tigres-window.xml"); }
 function decodeXml(s){ return s.replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&"); }
-function nodes(xml){ return [...xml.matchAll(/<node\\b([^>]*)\\/>/g)].map(m=>{const a={};for(const p of m[1].matchAll(/([\\w:-]+)="([^"]*)"/g))a[p[1]]=decodeXml(p[2]);return a;}); }
-function center(bounds){const m=bounds?.match(/\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]/);return m?[Math.round((+m[1]+ +m[3])/2),Math.round((+m[2]+ +m[4])/2)]:null;}
+function nodes(xml){ return [...xml.matchAll(/<node\b([^>]*)\/>/g)].map(m=>{const a={};for(const p of m[1].matchAll(/([\w:-]+)="([^"]*)"/g))a[p[1]]=decodeXml(p[2]);return a;}); }
+function center(bounds){const m=bounds?.match(/\[(\d+),(\d+)\]\[(\d+),(\d+)\]/);return m?[Math.round((+m[1]+ +m[3])/2),Math.round((+m[2]+ +m[4])/2)]:null;}
 function findNode(xml,re){return nodes(xml).find(n=>re.test((n.text||"")+" "+(n["content-desc"]||"")));}
 async function waitNode(re,timeout=20000){const end=Date.now()+timeout;let last="";while(Date.now()<end){try{last=uiDump();const n=findNode(last,re);if(n)return{xml:last,node:n};}catch{}await sleep(500);}throw Error("No apareció "+re+". Jerarquía: "+last.slice(0,3500));}
 async function tapNode(re,timeout=20000){const {node}=await waitNode(re,timeout);const p=center(node.bounds);if(!p)throw Error("Elemento sin bounds: "+JSON.stringify(node));adb("shell","input","tap",String(p[0]),String(p[1]));await sleep(500);}
-function escapeRe(s){return s.replace(/[.*+?^${}()|[\\]\\\\]/g,"\\\\$&");}
+function escapeRe(s){return s.split(".").join("\\.");}
 function countText(xml,re){const plain=decodeXml(xml.replace(/<[^>]+>/g," "));return [...plain.matchAll(re)].length;}
 function screenshot(path){fs.writeFileSync(path,adbBytes("exec-out","screencap","-p"));}
 async function importSamePackage(){
@@ -69,7 +69,7 @@ async function importSamePackage(){
   }
  }
  await tapNode(filenameRe,15000);
- await waitNode(/Tigres vs\\.? Varona/i,30000);
+ await waitNode(/Tigres vs\.? Varona/i,30000);
  try{await tapNode(/Opciones de jugada y sustituciones/i,5000);}catch{}
  const visible=await waitNode(/Jugador E2E/i,15000);
  assert.equal(countText(visible.xml,/SINGLE/g),1,"La secuencia debe mostrar exactamente una jugada SINGLE.");
