@@ -16,13 +16,17 @@ android {
         create("analizador") {
             dimension = "app"
             applicationId = "com.tigresbeisbol.analizador"
-            resValue("string", "app_name", "Tigres Analizador Prueba")
+            versionCode = 10
+            versionName = "vp0.0.10"
+            resValue("string", "app_name", "Tigres Analizador Prueba vp0.0.10")
             buildConfigField("String", "START_URL", "\"file:///android_asset/www/index.html\"")
         }
         create("narrador") {
             dimension = "app"
             applicationId = "com.tigresbeisbol.narrador"
-            resValue("string", "app_name", "Tigres Narrador PRUEBA")
+            versionCode = 12
+            versionName = "vp0.1.2"
+            resValue("string", "app_name", "Tigres Narrador PRUEBA vp0.1.2")
             buildConfigField("String", "START_URL", "\"file:///android_asset/www/narrador/index.html\"")
         }
     }
