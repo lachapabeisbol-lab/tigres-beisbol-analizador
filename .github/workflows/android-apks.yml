@@ -197,7 +197,7 @@ jobs:
         run: |
           cd dist
           rm -f Tigres-Instaladores-Prueba-vp0.0.10-vp0.1.2.zip
-          zip Tigres-Instaladores-Prueba-vp0.0.10-vp0.1.2.zip Tigres-Analizador-debug.apk Tigres-Narrador-debug.apk
+          zip Tigres-Instaladores-Prueba-vp0.0.10-vp0.1.2.zip Tigres-Analizador-vp0.0.10-debug.apk Tigres-Narrador-vp0.1.2-debug.apk
           unzip -t Tigres-Instaladores-Prueba-vp0.0.10-vp0.1.2.zip
           sha256sum Tigres-Instaladores-Prueba-vp0.0.10-vp0.1.2.zip | tee SHA256SUMS-ZIP.txt
 
