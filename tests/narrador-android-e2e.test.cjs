@@ -67,7 +67,7 @@ async function waitForPid() {
 async function connectWebView() {
   const appPid = await waitForPid();
   const diagnostics = [];
-  const socketPattern = /\\b(localabstract:)?(webview_devtools_remote(?:_\\d+)?)\\b/g;
+  const socketPattern = /(webview_devtools_remote(?:_[0-9]+)?)/g;
   let candidates = [];
   for (let attempt = 0; attempt < 60 && candidates.length === 0; attempt++) {
     try {
