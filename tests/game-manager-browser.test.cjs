@@ -36,8 +36,7 @@ assert.equal(creado.id,"gm-e2e-1");assert.equal(creado.visitanteNombre,"HALCONES
 async function completarAlineacion(){
 const posiciones=["P","2","3","4","5","6","7","8","BD","BA"];
 const side=await page.locator(".gm-lineup-tabs button.active").getAttribute("data-side");for(let i=0;i<10;i++){if(side==="local"){const player=page.locator('[data-player="'+i+'"]');if(await player.count())await player.selectOption("tg"+(i+1));else await page.locator('[data-name="'+i+'"]').fill("Jugador "+(i+1));}await page.locator('[data-pos="'+i+'"]').selectOption(posiciones[i]);}
-if(!(await page.locator("#gm-validation-note").innerText()).includes("validada"))await page.locator("#gm-validate").tap();
-assert.ok((await page.locator("#gm-validation-note").innerText()).includes("validada"),"La alineación debe validarse correctamente.");
+if(side==="visitante"){assert.ok((await page.locator("#gm-validation-note").innerText()).includes("validada"),"La alineación amistosa del rival debe validarse automáticamente con solo asignar las posiciones de campo.");assert.ok(await page.locator('[data-name]').evaluateAll(xs=>xs.every(x=>!!x.value.trim())),"Las posiciones deben generar identificadores suficientes para guardar la alineación rival sin nombres.");}else{if(!(await page.locator("#gm-validation-note").innerText()).includes("validada"))await page.locator("#gm-validate").tap();assert.ok((await page.locator("#gm-validation-note").innerText()).includes("validada"),"La alineación Tigres debe validarse con jugadores de su nómina.");}
 }
 await completarAlineacion();await page.screenshot({path:"artifacts/game-manager-alineacion-visitante-390x844.png",fullPage:true});await page.locator('[data-side="local"]').tap();await completarAlineacion();await page.screenshot({path:"artifacts/game-manager-alineacion-local-390x844.png",fullPage:true});
 assert.equal(await page.locator("#gm-start").isDisabled(),false,"No debe habilitar el inicio hasta validar ambos equipos.");
