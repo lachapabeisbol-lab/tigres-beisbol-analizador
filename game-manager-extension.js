@@ -14,7 +14,7 @@ function mount(root,ctx){
   const aliasGroups=[["carlos p s","carlos por siempre"],["santa fe","santa felicia"],["hermandad","la hermandad"],["varona","atleticos"]];
   function canonical(name){const n=norm(name);const group=aliasGroups.find(g=>g.includes(n));return group?group[0]:n;}
   function teamFor(name){const n=norm(name);if(n.includes("tigres"))return tigres||null;const key=canonical(n);return teams.find(t=>canonical(t.nombre)===key)||null;}
-  function setOfficialTeams(){
+  function setOfficialTeams(updateDate=true){
     const fixture=fixtures.find(p=>p.id===calendarId);if(!fixture)return false;
     const side=root.querySelector("#gm-tigres-side").value;
     const tigresName=tigres?.nombre||"TIGRES DE MARIANAO BC";
@@ -25,7 +25,7 @@ function mount(root,ctx){
     if(!visitorTeam||!localTeam)return false;
     root.querySelector("#gm-visitor").value=visitorTeam.id;
     root.querySelector("#gm-local").value=localTeam.id;
-    root.querySelector("#gm-date").value=fixture.fecha||root.querySelector("#gm-date").value;
+    if(updateDate)root.querySelector("#gm-date").value=fixture.fecha||root.querySelector("#gm-date").value;
     return true;
   }
   const wrapped={
@@ -97,7 +97,7 @@ function mount(root,ctx){
   root.querySelector("#gm-add").addEventListener("click",()=>setTimeout(()=>{gameType=typeSelect.value;updateType();},0));
   form.addEventListener("submit",e=>{
     if(typeSelect.value==="oficial"){
-      if(!calendarId||!calendarSelect.value||!setOfficialTeams()){
+      if(!calendarId||!calendarSelect.value||!setOfficialTeams(false)){
         e.preventDefault();e.stopImmediatePropagation();alert("Selecciona un encuentro oficial del calendario y comprueba que ambos equipos estén registrados.");return;
       }
       calendarOriginalDate=fixtures.find(p=>p.id===calendarId)?.fecha||"";
