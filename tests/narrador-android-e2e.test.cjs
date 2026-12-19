@@ -72,6 +72,7 @@ async function importSamePackage(){
  await tapNode(filenameRe,15000);
  await waitNode(/Tigres vs\.? Varona/i,30000);
  try{await tapNode(/Opciones de jugada y sustituciones/i,5000);}catch{}
+ await tapNode(/Ubicación del batazo, historial y herramientas del DT/i,10000);
  const visible=await waitNode(/Jugador E2E/i,15000);
  assert.equal(countText(visible.xml,/SINGLE/g),1,"La secuencia debe mostrar exactamente una jugada SINGLE.");
  assert.match(visible.xml,/Jugador E2E/);
@@ -79,10 +80,9 @@ async function importSamePackage(){
  assert.match(visible.xml,/VARONA/i);
  assert.match(visible.xml,/Corredor E2E/,"Debe restaurar el corredor y su ubicación.");
  assert.match(visible.xml,/Trayectorias: Corredor E2E: 1B → home \(3 puntos\)/,"Debe mostrar la trayectoria del corredor sin perder puntos.");
- assert.match(visible.xml,/Punto del batazo marcado/,"Debe restaurar visualmente el punto de contacto.");
- assert.match(visible.xml,/Punto de contacto guardado: 214, 86/,"Debe conservar las coordenadas del punto de contacto.");
- assert.match(visible.xml,/Línea/,"Debe restaurar el tipo de contacto.");
- assert.match(visible.xml,/Dura/,"Debe restaurar la calidad del contacto.");
+ assert.match(visible.xml,/Punto del batazo marcado: 214, 86/,"Debe restaurar visualmente las coordenadas del punto de contacto.");
+ assert.match(visible.xml,/Contacto: Línea/,"Debe restaurar el tipo de contacto.");
+ assert.match(visible.xml,/Fuerza: Dura/,"Debe restaurar la calidad del contacto.");
  return visible.xml;
 }
 (async()=>{
