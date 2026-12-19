@@ -36,7 +36,9 @@ for (const [label, html, base] of [
   }
 }
 
-assert.match(analyst, /game-manager-extension\.js/);\nassert.match(workflow, /game-manager-extension\.js/);\nassert.match(workflow, /assembleAnalizadorDebug assembleNarradorDebug/);
+assert.match(analyst, /game-manager-extension\.js/);
+assert.match(workflow, /game-manager-extension\.js/);
+assert.match(workflow, /assembleAnalizadorDebug assembleNarradorDebug/);
 assert.match(workflow, /Tigres-Analizador-vp0\.0\.10-debug\.apk/);
 assert.match(workflow, /Tigres-Narrador-vp0\.1\.2-debug\.apk/);
 assert.match(workflow, /Tigres-Instaladores-Prueba-vp0\.0\.10-vp0\.1\.2\.zip/);
@@ -44,7 +46,8 @@ assert.match(workflow, /upload-artifact@v4/);
 assert.match(workflow, /prerelease: true/);
 assert.match(workflow, /tests\/android-empaquetado-prueba\.test\.cjs/);
 
-const analystCopy = workflow.match(/cp index\.html app\.js[^\n]+/);
+const analystCopy = workflow.match(/cp index\.html app\.js[^
+]+/);
 assert.ok(analystCopy, "Debe copiar la PWA del Analizador al APK");
 for (const src of localScripts(analyst)) {
   if (src.startsWith("assets/")) assert.match(workflow, /cp -a assets android\/app\/src\/analizador\/assets\/www\//);
