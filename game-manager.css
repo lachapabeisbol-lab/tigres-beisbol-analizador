@@ -34,3 +34,19 @@
 .gm-game{border-left-width:4px}
 @media(max-width:420px){.gm-shell{padding:10px;border-radius:13px}.gm-brandbar{padding-bottom:10px}.gm-brand-right{gap:4px;font-size:10px}.gm-intro{align-items:flex-start;padding-top:15px}.gm-intro p{font-size:11px}.gm-step{padding:8px}.gm-head{flex-direction:row;align-items:center}.gm-add{width:auto;min-width:116px;font-size:11px!important}.gm-head h2{font-size:16px}}
 @media(max-width:350px){.gm-step{display:none}.gm-brand-left small{letter-spacing:1px}}
+
+
+/* Correcciones visuales verificadas en viewport móvil: logo y selectores contenidos. */
+.gm-brand-right img{display:block;width:clamp(48px,12vw,64px);height:clamp(48px,12vw,64px);flex:0 0 auto;object-fit:contain}
+.gm-teams{grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr)}
+.gm-teams>label{display:block;min-width:0;width:100%}
+.gm-teams>label select,.gm-teams>label input{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+.gm-teams>label select{padding-left:7px;padding-right:22px;font-size:12px}
+@media(max-width:420px){
+ .gm-brandbar{gap:8px}
+ .gm-brand-left{min-width:0}
+ .gm-brand-left strong{font-size:clamp(16px,4.5vw,21px)}
+ .gm-brand-right img{width:48px;height:48px}
+ .gm-teams{grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr);gap:5px}
+ .gm-teams>label select{font-size:11px;padding:8px 18px 8px 6px}
+}
