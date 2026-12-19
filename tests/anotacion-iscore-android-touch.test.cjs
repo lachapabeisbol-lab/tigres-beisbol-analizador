@@ -62,6 +62,10 @@ const server=http.createServer((req,res)=>{
     assert.equal(await hit.getAttribute("aria-pressed"),"true","HIT debe quedar seleccionada por toque");
     await page.locator('[data-action="double"]').tap();
     assert.equal(await page.locator("#ia-second").getAttribute("class").then(x=>x.includes("occupied")),true,"DOUBLE debe colocar al primer bateador en segunda");
+    const afterDouble=await page.evaluate(()=>JSON.parse(localStorage.getItem("tigres_iscore_analizador_prueba_v1_android-touch-e2e_android-touch-e2e-001")));
+    assert.equal(afterDouble.jugadas[0].accion.pitchCount,1,"La primera comparecencia debe conservar su lanzamiento.");
+    assert.equal(afterDouble.pitchCount,0,"El contador de lanzamientos debe reiniciarse para el siguiente bateador.");
+    assert.deepEqual(afterDouble.conteo,{b:0,s:0},"El conteo de bolas y strikes debe reiniciarse tras cerrar la comparecencia.");
     assert.equal(await page.locator("#ia-batter").inputValue(),"t2","El segundo bateador debe pasar automáticamente al turno");
     assert.equal((await page.locator("#ia-on-deck").innerText()).trim(),"Misael Tigre","El tercer bateador debe aparecer automáticamente on deck");
     assert.equal(await page.locator("#ia-runner-panel").isVisible(),true,"Las opciones de avance deben mostrarse cuando hay corredores");
