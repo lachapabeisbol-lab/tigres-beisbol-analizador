@@ -22,6 +22,7 @@ jobs:
         run: |
           node --check app.js
           node --check game-manager.js
+          node --check game-manager-extension.js
           node --check anotacion-iscore-analizador.js
           node --check narrador/app.js
           node --check motor-anotacion-juego-prueba.js
