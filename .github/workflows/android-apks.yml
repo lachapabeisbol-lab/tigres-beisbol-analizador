@@ -6,6 +6,7 @@ name: Build APKs Tigres
 # APK de prueba incluye pantalla iScore, revisión DT y controles de sustitución.
 # Validación de instalación en emulador API 34.
 # Narrador independiente reutiliza la misma pantalla iScore y exporta su estado.
+# [android-e2e] Ejecutar instalación, reapertura y reimportación del mismo paquete en emulador.
 
 on:
   workflow_dispatch:
