@@ -63,10 +63,17 @@ function screenshot(path){fs.writeFileSync(path,adbBytes("exec-out","screencap",
 async function importSamePackage(){
  await tapNode(/Importar partido de Administración/i);
  const filenameRe=new RegExp(escapeRe(fileName));
- try{await waitNode(filenameRe,4000);}catch{
-  try{await tapNode(/^Downloads$|^Descargas$/i,5000);}catch{
-   await tapNode(/Show roots|Mostrar raíces/i,3000);
+ // DocumentsUI cambia el rótulo de navegación entre versiones de Android.
+ // Primero detectamos si el archivo ya está visible; si no, abrimos las ubicaciones.
+ try { await waitNode(filenameRe,3000); }
+ catch {
+  const nav=await waitNode(/Show roots|Mostrar raíces|Browse|Examinar|Downloads|Descargas|Recent|Recientes/i,15000);
+  if(/Downloads|Descargas/i.test(nav.node.text||"")) {
    await tapNode(/^Downloads$|^Descargas$/i,5000);
+  } else {
+   try { await tapNode(/Show roots|Mostrar raíces/i,3000); }
+   catch { await tapNode(/Browse|Examinar/i,3000); }
+   await tapNode(/^Downloads$|^Descargas$/i,10000);
   }
  }
  await tapNode(filenameRe,15000);
