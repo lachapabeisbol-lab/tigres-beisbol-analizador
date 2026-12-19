@@ -73,6 +73,18 @@ function mount(c,p,players,onBack,onValidate,options={}){
   pitcherSelect.innerHTML='<option value="">Seleccionar lanzador</option>'+fieldingRoster.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join("");
   pitcherSelect.value=currentPitcher;
   $("#ia-pitch-count",c).textContent=Number(state.pitchCount||0)+" Pitches";
+  $("#ia-contact",c).value=state.contactType||"linea";
+  $("#ia-hardness",c).value=state.hardness||"";
+  const point=state.puntoBatazo;
+  if(point&&Number.isFinite(Number(point.x))&&Number.isFinite(Number(point.y))){
+   $("#ia-dot",c).setAttribute("cx",Math.max(0,Math.min(320,Number(point.x)/800*320)));
+   $("#ia-dot",c).setAttribute("cy",Math.max(0,Math.min(250,Number(point.y)/700*250)));
+   $("#ia-point",c).textContent="Punto del batazo marcado.";
+   $("#ia-field",c).setAttribute("aria-label","Punto de contacto guardado: "+point.x+", "+point.y);
+  }else{
+   $("#ia-point",c).textContent="Toca el terreno para señalar el contacto.";
+   $("#ia-field",c).setAttribute("aria-label","Toca el terreno para marcar donde fue el batazo");
+  }
   $("#ia-sub-in",c).innerHTML=names.filter(x=>!state.activePlayers.some(a=>a.id===x.id)).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join("");
   $("#ia-sub-list",c).innerHTML=state.substitutions.map(x=>"<li>"+esc(x.saleName)+" → "+esc(x.enterName)+" · "+esc(x.position)+"</li>").join("");
   $("#ia-review-list",c).innerHTML=state.jugadas.map(j=>'<li>'+esc(j.bateador||"Bateador")+' · '+esc(j.resultado)+' · CA <input type="number" min="0" data-ca="'+esc(j.id)+'" value="'+Number(j.ca||0)+'" '+(j.validado?"disabled":"")+' > CI <input type="number" min="0" data-ci="'+esc(j.id)+'" value="'+Number(j.ci||0)+'" '+(j.validado?"disabled":"")+' > CL <input type="number" min="0" data-cl="'+esc(j.id)+'" value="'+Number(j.cl||0)+'" '+(j.validado?"disabled":"")+' > CS <input type="number" min="0" data-cs="'+esc(j.id)+'" value="'+Number(j.cs||0)+'" '+(j.validado?"disabled":"")+' > · '+(j.validado?"VALIDADA":'<button data-validate="'+esc(j.id)+'">Validar y pasar a estadísticas</button>')+'</li>').join("")||"<li>Sin jugadas pendientes.</li>";
@@ -105,7 +117,7 @@ function mount(c,p,players,onBack,onValidate,options={}){
   $(".ia-diamond",c)?.setAttribute("data-batter",$("#ia-batter",c)?.selectedOptions[0]?.textContent||"BATEADOR");
   const bi=Math.max(0,state.activePlayers.findIndex(x=>x.id===$("#ia-batter",c)?.value));$("#ia-on-deck",c).textContent=state.activePlayers[(bi+1)%Math.max(1,state.activePlayers.length)]?.name||"—";
   ["first","second","third"].forEach(k=>{const b=$("#ia-"+k,c);b.classList.toggle("occupied",!!state.bases[k]);b.textContent=state.bases[k]?"●":({first:"1",second:"2",third:"3"}[k]);});
-  $("#ia-history-list",c).innerHTML=state.jugadas.slice().reverse().map(j=>"<li><b>"+esc(j.bateador||"Bateador")+"</b> · "+esc(j.resultado)+" · "+j.carreras+" CA · "+j.outs+" outs</li>").join("")||"<li>Sin jugadas registradas.</li>";
+  $("#ia-history-list",c).innerHTML=state.jugadas.slice().reverse().map(j=>{const rutas=(j.recorridos||[]).map(r=>(r.nombre||"Corredor")+": "+(r.desde||"origen")+" → "+(r.hasta||"destino")+" ("+(Array.isArray(r.ruta)?r.ruta.length:0)+" puntos)").join("; ");return "<li><b>"+esc(j.bateador||"Bateador")+"</b> · "+esc(j.resultado)+" · "+j.carreras+" CA · "+j.outs+" outs"+(rutas?" · Trayectorias: "+esc(rutas):"")+"</li>";}).join("")||"<li>Sin jugadas registradas.</li>";
   c.querySelectorAll("[data-ca],[data-ci],[data-cl],[data-cs]").forEach(input=>input.onchange=()=>{const id=input.dataset.ca||input.dataset.ci||input.dataset.cl||input.dataset.cs;const j=state.jugadas.find(x=>x.id===id);if(!j||j.validado)return;const key=input.dataset.ca?"ca":input.dataset.ci?"ci":input.dataset.cl?"cl":"cs";j[key]=Math.max(0,Number(input.value)||0);if((key==="ca"||key==="ci")&&j.eventoCanonico)j.eventoCanonico[key]=j[key];save();});
   if(role==="analizador")c.querySelectorAll("[data-validate]").forEach(b=>b.onclick=()=>{const j=state.jugadas.find(x=>x.id===b.dataset.validate);if(!j||j.validado)return;const previous={validado:j.validado,validadoEn:j.validadoEn};try{if(!j.eventoCanonico||j.eventoCanonico.partidoId!==p.id)throw Error("La jugada pertenece a otro partido.");j.validado=true;j.validadoEn=new Date().toISOString();if(!save()){j.validado=previous.validado;j.validadoEn=previous.validadoEn;throw Error("No se guardó la copia local; la jugada no fue validada.");}if(!onValidate||onValidate(j,state.substitutions||[])===false){j.validado=previous.validado;j.validadoEn=previous.validadoEn;save();throw Error("El Analizador no confirmó la jugada.");}render();$("#ia-feedback",c).textContent="Jugada validada.";}catch(e){$("#ia-feedback",c).textContent="No se pudo validar: "+e.message;}});
  }
