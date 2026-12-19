@@ -19,7 +19,7 @@ root.innerHTML=`
 <section class="gm-shell">
 <div class="gm-brandbar" aria-label="Identidad Tigres de Marianao BC">
   <div class="gm-brand-left"><span class="gm-brand-overline">TIGRES DE</span><strong>MARIANAO BC</strong><small>ANALIZADOR DE BÉISBOL</small></div>
-  <div class="gm-brand-right"><img src="./assets/tigres-neon-icon.webp" alt="Tigre neón TM"><span>By Ewy.D</span></div>
+  <div class="gm-brand-right"><img src="/assets/tigres-neon-icon.webp" alt="Tigre neón TM"><span>By Ewy.D</span></div>
 </div>
 <div class="gm-intro"><div><span class="gm-kicker">CENTRO DE CONTROL DEL PARTIDO</span><h1>Game Manager</h1><p>Prepara el encuentro, confirma las alineaciones y luego entra al anotador para registrar cada incidencia.</p></div><div class="gm-step"><span>01</span><b>CONFIGURAR</b><small>ANTES DE ANOTAR</small></div></div>
 <header class="gm-head"><div><span class="gm-kicker">TIGRES DE MARIANAO BC</span><h2>Partidos registrados</h2><p>Selecciona un encuentro o crea uno nuevo.</p></div><button type="button" class="gm-add" id="gm-add">＋ Nuevo juego</button></header>
