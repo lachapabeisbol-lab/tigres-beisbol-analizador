@@ -68,4 +68,11 @@ const season=stats.calcularMVPTemporada([game]);
 assert.equal(season.find(x=>x.jugadorId==="B1").total,5,"El MVP de temporada debe acumular el partido finalizado");
 assert.equal(stats.calcularMVPTemporada([{...game,estado:"en_curso"}]).length,0,
  "Un partido no finalizado no debe entrar al MVP de temporada");
+const amistoso={...game,id:"GM-FRIENDLY",tipoPartido:"amistoso",estado:"finalizado"};
+const pretemporada={...game,id:"GM-PRESEASON",tipoPartido:"pretemporada",estado:"finalizado"};
+const prueba={...game,id:"GM-TEST",esPrueba:true,estado:"finalizado"};
+const soloOficial=stats.calcularMVPTemporada([game,amistoso,pretemporada,prueba]);
+assert.equal(soloOficial.find(x=>x.jugadorId==="B1").total,5,"Amistosos, pretemporada y pruebas no deben sumarse al MVP del evento principal.");
+assert.equal(soloOficial.find(x=>x.jugadorId==="B1").partidosJugados,1,"Los juegos no oficiales no deben contar como partidos de temporada.");
+assert.match(app,/function esPartidoEventoPrincipal/,"Las estadísticas generales deben filtrar partidos no oficiales.");
 console.log("OK Game Manager → iScore → eventos/comparecencia → estadísticas → MVP; duplicados, partido cruzado y rollback verificados.");
