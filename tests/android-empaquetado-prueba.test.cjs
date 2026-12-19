@@ -37,9 +37,9 @@ for (const [label, html, base] of [
 }
 
 assert.match(workflow, /assembleAnalizadorDebug assembleNarradorDebug/);
-assert.match(workflow, /Tigres-Analizador-debug\.apk/);
-assert.match(workflow, /Tigres-Narrador-debug\.apk/);
-assert.match(workflow, /Tigres-Instaladores-Prueba\.zip/);
+assert.match(workflow, /Tigres-Analizador-vp0\.0\.10-debug\.apk/);
+assert.match(workflow, /Tigres-Narrador-vp0\.1\.2-debug\.apk/);
+assert.match(workflow, /Tigres-Instaladores-Prueba-vp0\.0\.10-vp0\.1\.2\.zip/);
 assert.match(workflow, /upload-artifact@v4/);
 assert.match(workflow, /prerelease: true/);
 assert.match(workflow, /tests\/android-empaquetado-prueba\.test\.cjs/);
