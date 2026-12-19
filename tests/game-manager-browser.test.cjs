@@ -13,6 +13,11 @@ assert.equal(await page.locator("#gm-form-wrap h3").innerText(),"Crear partido")
 assert.equal(await page.locator("#gm-innings").inputValue(),"7");
 assert.equal(await page.locator("#gm-visitor").isVisible(),true);
 assert.equal(await page.locator("#gm-local").inputValue(),"tigres-marianao");
+assert.equal(await page.locator("#gm-visitor-name").isVisible(),false,"El campo de nombre manual debe permanecer oculto mientras se elige un equipo de la lista.");
+await page.locator("#gm-visitor").selectOption("__manual__");
+assert.equal(await page.locator("#gm-visitor-name").isVisible(),true,"El campo manual debe mostrarse al elegir Otro equipo.");
+await page.locator("#gm-visitor").selectOption("");
+assert.equal(await page.locator("#gm-visitor-name").isVisible(),false,"El campo manual debe volver a ocultarse al cancelar la opción manual.");
 assert.equal(await page.locator("#gm-variant option").count(),4);
 assert.equal(await page.locator("#gm-tiebreak").isChecked(),true);
 const geometry=await page.evaluate(()=>({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,formWidth:Math.round(document.querySelector("#gm-form-wrap").getBoundingClientRect().width),shellWidth:Math.round(document.querySelector(".gm-shell").getBoundingClientRect().width),leftBrand:document.querySelector(".gm-brand-left").innerText.replace(/\\s+/g," ").trim(),rightBrand:document.querySelector(".gm-brand-right").innerText.trim(),leftBrandVisible:!!document.querySelector(".gm-brand-left").getClientRects().length,rightBrandVisible:!!document.querySelector(".gm-brand-right").getClientRects().length,visitorWidth:Math.round(document.querySelector("#gm-visitor").getBoundingClientRect().width),localWidth:Math.round(document.querySelector("#gm-local").getBoundingClientRect().width)}));
@@ -20,6 +25,8 @@ assert.ok(geometry.documentWidth<=geometry.viewport+1,"Game Manager no debe desb
 assert.ok(geometry.leftBrand.includes("TIGRES DE")&&geometry.leftBrand.includes("MARIANAO BC")&&geometry.leftBrandVisible,"Debe verse TIGRES DE MARIANAO BC en el lado izquierdo.");
 assert.ok(geometry.rightBrand.includes("By Ewy.D")&&geometry.rightBrandVisible,"Debe verse By Ewy.D en el lado derecho.");
 assert.ok(geometry.visitorWidth<geometry.viewport*.48&&geometry.localWidth<geometry.viewport*.48,"Los selectores deben quedar contenidos en sus columnas.");
+const teamLabels=await page.locator(".gm-teams>label>span").evaluateAll(es=>es.map(e=>Math.round(e.getBoundingClientRect().top)));
+assert.ok(Math.abs(teamLabels[0]-teamLabels[1])<=2,"Los títulos Visitante y Local deben quedar alineados en la misma fila.");
 fs.mkdirSync("artifacts",{recursive:true});await page.screenshot({path:"artifacts/game-manager-nuevo-juego-390x844.png",fullPage:true});
 await page.locator("#gm-visitor").selectOption("halcones");await page.locator("#gm-name").fill("Prueba móvil Game Manager");await page.locator("#gm-variant").selectOption("10-bd-ba");
 await page.locator("#gm-form").evaluate(f=>f.requestSubmit());
