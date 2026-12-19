@@ -204,7 +204,7 @@
 
   function calcularMVPTemporada(partidos = []) {
     const acumulado = new Map();
-    partidos.filter(p => p && p.estado === "finalizado").forEach(partido => {
+    partidos.filter(p => p && p.estado === "finalizado" && p.esPrueba!==true && !["prueba","amistoso","pretemporada"].includes(p.tipoPartido) && p.incluirEstadisticasEvento!==false).forEach(partido => {
       const resultado = calcularMVP(
         Array.isArray(partido.eventos) ? partido.eventos : [],
         Array.isArray(partido.ajustesDT) ? partido.ajustesDT : [],
