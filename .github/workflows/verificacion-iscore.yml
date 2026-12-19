@@ -30,6 +30,7 @@ jobs:
         run: |
           node tests/game-manager.test.cjs
           node tests/anotacion-iscore-analizador-ui.test.cjs
+          node tests/anotacion-iscore-persistencia.test.cjs
           node tests/iscore-corredores-sustituciones.test.cjs
           node tests/motor-anotacion-juego-prueba.test.cjs
           node tests/game-manager-anotacion-mvp.test.cjs
