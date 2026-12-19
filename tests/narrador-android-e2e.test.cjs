@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const { execFileSync } = require("node:child_process");
 const pkg = "com.tigresbeisbol.narrador.prueba213";
+const gameId = "android-e2e-transfer-20261219";
 const fixturePath = "dist/paquete-e2e-narrador.json";
 const fileName = "Tigres_vs_Varona_2026-12-19_E2E.json";
 fs.mkdirSync("dist", { recursive: true });
