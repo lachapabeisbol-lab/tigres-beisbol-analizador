@@ -82,3 +82,8 @@
  .gm-shell .gm-vs{align-self:end;padding-bottom:13px}
  .gm-shell .gm-form-actions button{line-height:1.25}
 }
+
+.gm-game-type{display:inline-flex;align-items:center;margin:4px 0 0;padding:4px 8px;border:1px solid #555;border-radius:20px;color:#f3c56a;font-size:9px;font-weight:900;letter-spacing:.8px}
+.gm-delete-test{margin-top:8px!important;background:#3a2525!important;border-color:#875252!important;color:#ffd0d0!important;font-size:11px!important}
+.gm-rescheduled{display:block;margin-top:7px;color:#ffd17a;font-size:10px}
+#gm-calendar-fields[hidden],#gm-manual-fields[hidden]{display:none}
