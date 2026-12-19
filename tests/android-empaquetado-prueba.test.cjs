@@ -46,8 +46,7 @@ assert.match(workflow, /upload-artifact@v4/);
 assert.match(workflow, /prerelease: true/);
 assert.match(workflow, /tests\/android-empaquetado-prueba\.test\.cjs/);
 
-const analystCopy = workflow.match(/cp index\.html app\.js[^
-]+/);
+const analystCopy = workflow.match(/cp index\\.html app\\.js[^\\r\\n]+/);
 assert.ok(analystCopy, "Debe copiar la PWA del Analizador al APK");
 for (const src of localScripts(analyst)) {
   if (src.startsWith("assets/")) assert.match(workflow, /cp -a assets android\/app\/src\/analizador\/assets\/www\//);
