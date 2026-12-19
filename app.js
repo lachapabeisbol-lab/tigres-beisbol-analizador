@@ -199,7 +199,7 @@ function mostrarPartidos(c) {
     if(p&&confirm("¿Finalizar el partido?")){p.estado="finalizado";if(guardarDatos())mostrarPartidos(c);}
   });
 }
-function mostrarDetallePartido(c,p,volverA=()=>mostrarPartidos(c)) {
+function mostrarDetallePartido(c,p,volverA=()=>mostrarModulo("game-manager")) {
   if(!p)return;
   const m=window.TigresStats.calcularMVP(p.eventos||[],p.ajustesDT||[],p.participantesTigres||[]);
   c.innerHTML="<h2>Tigres vs. "+escapar(p.rival)+"</h2><p>"+escapar(p.fecha)+" · "+p.estado+"</p>"+
@@ -306,11 +306,11 @@ function confirmarJugadaIScore(partido, registro, sustituciones=[]) {
   return true;
 }
 
-function mostrarAnotacion(c,partidoId,volverA=()=>mostrarPartidos(c)) {
+function mostrarAnotacion(c,partidoId,volverA=()=>mostrarModulo("game-manager")) {
   const p=datos.partidos.find(x=>x.id===partidoId)||datos.partidos.find(x=>x.estado!=="finalizado");
   if(!p){
-    c.innerHTML='<h2>Anotación</h2><p>Primero crea un partido para abrir la pantalla de anotación.</p><button id="irPartidos">Ir a Partidos</button>';
-    document.getElementById("irPartidos").onclick=()=>mostrarPartidos(c);
+    c.innerHTML='<h2>Partido no disponible</h2><p>Selecciona o crea el encuentro desde Game Manager para abrir iScore.</p><button id="irGameManager">Ir a Game Manager</button>';
+    document.getElementById("irGameManager").onclick=()=>mostrarModulo("game-manager");
     return;
   }
   const ids=Array.isArray(p.participantesTigres)&&p.participantesTigres.length?p.participantesTigres:jugadoresTigres().map(j=>j.id);
