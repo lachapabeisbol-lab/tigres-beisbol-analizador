@@ -57,7 +57,7 @@ function findNode(xml,re){return nodes(xml).find(n=>re.test((n.text||"")+" "+(n[
 async function waitNode(re,timeout=20000){const end=Date.now()+timeout;let last="";while(Date.now()<end){try{last=uiDump();const n=findNode(last,re);if(n)return{xml:last,node:n};}catch{}await sleep(500);}throw Error("No apareció "+re+". Jerarquía: "+last.slice(0,3500));}
 async function tapNode(re,timeout=20000){const {node}=await waitNode(re,timeout);const p=center(node.bounds);if(!p)throw Error("Elemento sin bounds: "+JSON.stringify(node));adb("shell","input","tap",String(p[0]),String(p[1]));await sleep(500);}
 function escapeRe(s){return s.split(".").join("\\.");}
-function countText(xml,re){const plain=decodeXml(xml.replace(/<[^>]+>/g," "));return [...plain.matchAll(re)].length;}
+function countText(xml,re){return nodes(xml).filter(n=>re.test(n.text||"")).length;}
 function screenshot(path){fs.writeFileSync(path,adbBytes("exec-out","screencap","-p"));}
 async function importSamePackage(){
  await tapNode(/Importar partido de Administración/i);
