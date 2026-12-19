@@ -1,0 +1,69 @@
+const fs = require("node:fs");
+const vm = require("node:vm");
+const assert = require("node:assert/strict");
+
+const source = fs.readFileSync("anotacion-iscore-analizador.js", "utf8");
+const values = new Map();
+const storage = {
+  get length() { return values.size; },
+  key(index) { return [...values.keys()][index] ?? null; },
+  getItem(key) { return values.has(key) ? values.get(key) : null; },
+  setItem(key, value) {
+    if (storage.failWrites) throw new Error("quota");
+    values.set(String(key), String(value));
+  },
+  removeItem(key) { values.delete(key); },
+  failWrites: false
+};
+function loadModule() {
+  const window = {};
+  vm.runInNewContext(source, { window, localStorage: storage, JSON, Date, Math });
+  return window.TigresAnotacionIScoreAnalizador;
+}
+const api = loadModule();
+const gameId = "game-recovery-001";
+const state = {
+  id: gameId, partidoId: gameId, rival: "Varona", fecha: "2026-12-19",
+  marcador: { Tigres: 3, Rival: 2 }, bases: { first: "Jugador 1", second: null, third: "Jugador 3" },
+  jugadas: [{
+    id: "play-1", bateador: "Jugador 1", resultado: "single",
+    puntoBatazo: { x: 670, y: 220 }, contacto: { tipo: "linea", calidad: "fuerte" },
+    corredoresAntes: { first: null, second: "Jugador 3" },
+    destinosCorredores: { second: "home", first: "third" },
+    recorridos: [{ corredorId: "J3", desde: "2B", hasta: "home", ruta: [{ x: 2, y: 2 }, { x: 8, y: 9 }] }],
+    eventoCanonico: { partidoId: gameId, bateador: { id: "J1", nombre: "Jugador 1" } }
+  }],
+  undo: [], substitutions: [], inning: 5, mitad: "baja", outs: 1,
+  conteo: { b: 2, s: 1 }, activePlayers: [{ id: "J1", name: "Jugador 1" }]
+};
+const key = "tigres_iscore_analizador_prueba_v1_analizador_" + gameId;
+assert.equal(api.testHooks.persistState(storage, key, state), true);
+const exported = api.exportAll();
+assert.deepEqual(JSON.parse(JSON.stringify(exported[key])), state,
+  "El respaldo debe contener cada campo de la anotación completa");
+
+// Simula cierre de la app: se crea otra instancia y se recupera desde el mismo almacenamiento.
+const afterRestart = loadModule();
+assert.deepEqual(JSON.parse(JSON.stringify(afterRestart.exportForGame(gameId))), state,
+  "Cerrar y reabrir debe recuperar marcador, corredores, trayectorias y punto de contacto");
+
+// Simula restauración en un almacenamiento limpio a partir del respaldo exportado.
+values.clear();
+const restored = loadModule();
+assert.equal(restored.validateAll(exported), true);
+assert.equal(restored.importAll(exported), true);
+assert.deepEqual(JSON.parse(JSON.stringify(restored.exportForGame(gameId))), state,
+  "Importar respaldo debe reconstruir exactamente la anotación original");
+
+// La importación rechaza estados cruzados y claves ajenas sin tocar los datos.
+assert.equal(restored.importForGame("otro-partido", state), false);
+assert.equal(restored.validateAll({ "tigres_beisbol_datos_v3": state }), false);
+
+// Un fallo de almacenamiento no puede dejar una restauración parcial.
+const beforeFailure = restored.exportAll();
+storage.failWrites = true;
+assert.equal(restored.importAll({ ...exported, [key + "_otro"]: state }), false);
+storage.failWrites = false;
+assert.deepEqual(JSON.parse(JSON.stringify(restored.exportAll())), beforeFailure);
+
+console.log("OK recuperación iScore: persistencia tras reinicio, exportación/restauración completa, identidad del partido y rollback ante fallo de almacenamiento.");
