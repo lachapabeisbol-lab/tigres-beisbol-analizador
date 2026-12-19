@@ -77,6 +77,12 @@ async function importSamePackage(){
  assert.match(visible.xml,/Jugador E2E/);
  assert.match(visible.xml,/TIGRES/i);
  assert.match(visible.xml,/VARONA/i);
+ assert.match(visible.xml,/Corredor E2E/,"Debe restaurar el corredor y su ubicación.");
+ assert.match(visible.xml,/Trayectorias: Corredor E2E: 1B → home \(3 puntos\)/,"Debe mostrar la trayectoria del corredor sin perder puntos.");
+ assert.match(visible.xml,/Punto del batazo marcado/,"Debe restaurar visualmente el punto de contacto.");
+ assert.match(visible.xml,/Punto de contacto guardado: 214, 86/,"Debe conservar las coordenadas del punto de contacto.");
+ assert.match(visible.xml,/Línea/,"Debe restaurar el tipo de contacto.");
+ assert.match(visible.xml,/Dura/,"Debe restaurar la calidad del contacto.");
  return visible.xml;
 }
 (async()=>{
