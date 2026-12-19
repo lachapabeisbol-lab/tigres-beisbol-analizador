@@ -5,7 +5,8 @@ const css=fs.readFileSync("game-manager.css","utf8");
 const html=fs.readFileSync("index.html","utf8");
 const sw=fs.readFileSync("service-worker.js","utf8");
 const workflow=fs.readFileSync(".github/workflows/android-apks.yml","utf8");
-const app=fs.readFileSync("app.js","utf8");\nconst extension=fs.readFileSync("game-manager-extension.js","utf8");
+const app=fs.readFileSync("app.js","utf8");
+const extension=fs.readFileSync("game-manager-extension.js","utf8");
 for(const token of ["Game Manager","VISITANTE · BATEA PRIMERO","LOCAL · FILDEA PRIMERO","programado","configuracionAlineacion","alineaciones","desempate","entradas:7"])assert.ok(js.includes(token),token);
 for(const id of ["9-pitcher","9-bd","10-ba","10-bd-ba"])assert.ok(js.includes(id),id);
 for(const token of ["function openLineups","function renderLineups","function validateSide","visitanteValidada","localValidada","Comenzar partido y abrir anotación","No repitas al mismo jugador","posAuto","varianteAlineacionCanonica","9_con_L_al_turno","9_sin_L_con_BD","10_con_L_y_BA","10_con_BA_y_BD","No repitas posiciones defensivas","Modificar alineación","if(inp.hidden)return","captureRows(skipIndex=-1)","captureRows(i);const r=rows[i]","if(i===skipIndex)return","if(!saveLineups())return;"])assert.ok(js.includes(token),token);
@@ -15,7 +16,10 @@ assert.ok(html.includes("game-manager.css")&&html.includes("game-manager.js")&&h
 assert.ok(sw.includes("./game-manager.js")&&sw.includes("./game-manager-extension.js")&&sw.includes("./game-manager.css"));
 assert.ok(workflow.includes("game-manager.js")&&workflow.includes("game-manager.css"));
 assert.ok(app.includes('nombre === "game-manager"')&&app.includes("TigresGameManager?.mount"));
-for(const token of ["value=\"prueba\"","value=\"amistoso\"","value=\"pretemporada\"","value=\"oficial\"","calendarioPartidoId","fechaCalendarioOriginal","incluirEstadisticasEvento","gm-delete-test","ctx.eliminarPartido","Tigres juega como","entre 3 y 7 entradas"])assert.ok(extension.includes(token),"Falta gestión de tipos/calendario: "+token);\nassert.match(app,/calendario: window\\.TigresCalendarioTorneo/,"Game Manager debe recibir el calendario oficial.");\nassert.match(app,/function esPartidoEventoPrincipal/,"Los partidos amistosos y de prueba deben quedar fuera de las estadísticas del evento.");\nconsole.log("Game Manager: estructura, reglas y empaquetado verificados.");
+for(const token of ["value=\"prueba\"","value=\"amistoso\"","value=\"pretemporada\"","value=\"oficial\"","calendarioPartidoId","fechaCalendarioOriginal","incluirEstadisticasEvento","gm-delete-test","ctx.eliminarPartido","Tigres juega como","entre 3 y 7 entradas"])assert.ok(extension.includes(token),"Falta gestión de tipos/calendario: "+token);
+assert.match(app,/calendario: window\.TigresCalendarioTorneo/,"Game Manager debe recibir el calendario oficial.");
+assert.match(app,/function esPartidoEventoPrincipal/,"Los partidos amistosos y de prueba deben quedar fuera de las estadísticas del evento.");
+console.log("Game Manager: estructura, reglas y empaquetado verificados.");
 assert.match(fs.readFileSync("app.js","utf8"),/alineaciones:partido\.alineaciones\|\|\{\}/,"El paquete del Narrador debe llevar ambas alineaciones validadas.");
 
 assert.ok(js.includes("data-finalize"),"Game Manager debe ofrecer cierre del partido en su propia lista");
