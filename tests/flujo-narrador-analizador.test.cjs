@@ -178,7 +178,8 @@ assert.notEqual(confirmarEnd, -1, "Debe encontrarse el final del puente iScore")
 vm.runInContext(app.slice(confirmarStart, confirmarEnd) + "\nthis.__confirmarIScore=confirmarJugadaIScore;", sandbox);
 const partidoIScore = {
   id:"GM-ISCORE-RUNS", estado:"en curso", eventos:[],
-  carrerasTigres:0, carrerasRival:0, participantesTigres:["L1"]
+  visitanteNombre:"Varona", localNombre:"TIGRES DE MARIANAO BC",
+  carrerasVisitante:0, carrerasLocal:0, carrerasTigres:0, carrerasRival:0, participantesTigres:["L1"]
 };
 datos.partidos.push(partidoIScore);
 const registroRival = {
