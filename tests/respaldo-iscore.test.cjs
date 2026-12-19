@@ -87,7 +87,7 @@ const rollbackSnapshot = { [key]: state, [narradorKey]: state };
 storage.failOnWrite = 1; // primera escritura correcta; segunda falla una sola vez
 assert.equal(restored.importAll(rollbackSnapshot), false,
   "La restauración debe informar del fallo de almacenamiento");
-assert.deepEqual(JSON.parse(JSON.stringify(restored.exportAll())), beforeFailure,
+assert.equal(JSON.stringify(restored.exportAll()), JSON.stringify(beforeFailure),
   "El rollback debe devolver todas las claves al estado previo, sin escrituras parciales");
 
 console.log("OK recuperación iScore: persistencia tras reinicio, exportación/restauración completa, identidad del partido y rollback ante fallo de almacenamiento.");
