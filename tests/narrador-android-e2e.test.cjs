@@ -93,11 +93,19 @@ async function importSamePackage(){
  try { await waitNode(filenameRe,3000); }
  catch {
   const nav=await waitNode(/Show roots|Mostrar raíces|Browse|Examinar|Downloads|Descargas|Recent|Recientes/i,15000);
-  if(/Downloads|Descargas/i.test(nav.node.text||"")) {
-   await tapNode(/^Downloads$|^Descargas$/i,5000);
+  // DocumentsUI puede exponer "Downloads" como content-desc y dejar text vacío.
+  // Comprobar ambos atributos evita intentar abrir un menú Browse inexistente.
+  const navLabel=(nav.node.text||"")+" "+(nav.node["content-desc"]||"");
+  if(/Downloads|Descargas/i.test(navLabel)) {
+   const exact=/^Downloads$|^Descargas$/i;
+   if(exact.test(nav.node.text||"") || exact.test(nav.node["content-desc"]||"")) {
+    await tapNode(/Downloads|Descargas/i,5000);
+   } else {
+    await tapNode(/^Downloads$|^Descargas$/i,5000);
+   }
   } else {
-   try { await tapNode(/Show roots|Mostrar raíces/i,3000); }
-   catch { await tapNode(/Browse|Examinar/i,3000); }
+   try { await tapNode(/Show roots|Mostrar raíces/i,5000); }
+   catch { await tapNode(/Browse|Examinar/i,5000); }
    await tapNode(/^Downloads$|^Descargas$/i,10000);
   }
  }
