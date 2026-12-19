@@ -7,6 +7,7 @@ name: Build APKs Tigres
 # Validación de instalación en emulador API 34.
 # Narrador independiente reutiliza la misma pantalla iScore y exporta su estado.
 # [android-e2e] Ejecutar instalación, reapertura y reimportación del mismo paquete en emulador.
+# Reintento E2E en rama de reconstrucción: activar el recorrido Android completo.
 
 on:
   workflow_dispatch:
