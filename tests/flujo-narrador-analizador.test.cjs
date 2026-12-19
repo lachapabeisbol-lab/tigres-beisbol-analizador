@@ -168,3 +168,31 @@ for (const [code,excel,x,y] of [["RD-6","RD",330,340],["FD-8","FF",400,100]]) {
 
 assert.ok(saves>=3,"Cada aprobación debe persistir el partido");
 console.log("OK E2E: narración -> paquete -> importación pendiente -> validación DT -> eventos -> bateo/fildeo/pitcheo -> mapa -> deduplicación.");
+
+
+// 10. Game Manager -> iScore: carreras limpias/sucias del lanzador se contabilizan una sola vez.
+const confirmarStart = app.indexOf("function confirmarJugadaIScore(");
+assert.notEqual(confirmarStart, -1, "Debe existir el puente de validación iScore -> partido");
+const confirmarEnd = app.indexOf("\nfunction mostrarAnotacion(", confirmarStart);
+assert.notEqual(confirmarEnd, -1, "Debe encontrarse el final del puente iScore");
+vm.runInContext(app.slice(confirmarStart, confirmarEnd) + "\nthis.__confirmarIScore=confirmarJugadaIScore;", sandbox);
+const partidoIScore = {
+  id:"GM-ISCORE-RUNS", estado:"en curso", eventos:[],
+  carrerasTigres:0, carrerasRival:0, participantesTigres:["L1"]
+};
+datos.partidos.push(partidoIScore);
+const registroRival = {
+  id:"jugada-rival-01", partidoId:partidoIScore.id, equipo:"Rival",
+  bateador:"Bateador Rival", resultado:"single", entrada:2,
+  carreras:2, outs:0, cl:1, cs:1, ca:0, ci:0,
+  accion:{pitcherId:"L1",pitcher:"Lanzador Prueba",fieldingActions:[]},
+  eventoCanonico:{partidoId:partidoIScore.id,secuencia:1,bateador:{nombre:"Bateador Rival"}}
+};
+assert.equal(sandbox.__confirmarIScore(partidoIScore,registroRival,[]),true);
+assert.equal(partidoIScore.eventos.filter(e=>e.tipo==="earned_run_allowed").length,1,
+  "Una jugada debe producir un solo evento de carrera limpia permitida");
+assert.equal(partidoIScore.eventos.filter(e=>e.tipo==="unearned_run_allowed").length,1,
+  "Una jugada debe producir un solo evento de carrera sucia permitida");
+const mvpLanzador = stats.calcularMVP(partidoIScore.eventos,[],["L1"]).tabla.find(x=>x.jugadorId==="L1");
+assert.equal(mvpLanzador.total,-5,
+  "El MVP debe contar una vez los eventos del lanzador y multiplicar solo las dos carreras permitidas");
