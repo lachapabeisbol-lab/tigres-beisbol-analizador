@@ -35,6 +35,8 @@ public class MainActivity extends Activity {
         getWindow().setNavigationBarColor(android.graphics.Color.BLACK);
         webView = new WebView(this);
         setContentView(webView);
+        // Solo los APK debug de prueba exponen DevTools para la auditoría E2E del WebView.
+        WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG);
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
