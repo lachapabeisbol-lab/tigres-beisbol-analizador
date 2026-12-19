@@ -199,7 +199,7 @@ function mostrarPartidos(c) {
     if(p&&confirm("¿Finalizar el partido?")){p.estado="finalizado";if(guardarDatos())mostrarPartidos(c);}
   });
 }
-function mostrarDetallePartido(c,p) {
+function mostrarDetallePartido(c,p,volverA=()=>mostrarPartidos(c)) {
   if(!p)return;
   const m=window.TigresStats.calcularMVP(p.eventos||[],p.ajustesDT||[],p.participantesTigres||[]);
   c.innerHTML="<h2>Tigres vs. "+escapar(p.rival)+"</h2><p>"+escapar(p.fecha)+" · "+p.estado+"</p>"+
@@ -212,8 +212,8 @@ function mostrarDetallePartido(c,p) {
     '<button id="detalleAnotar" class="boton-anotacion-rapida">⚾ ABRIR ANOTACIÓN RÁPIDA</button> <button id="volverPartidos">Volver</button>';
   document.getElementById("formMarcador").onsubmit=ev=>{ev.preventDefault();p.carrerasTigres=Number(document.getElementById("ct").value)||0;p.carrerasRival=Number(document.getElementById("cr").value)||0;if(guardarDatos())mostrarDetallePartido(c,p);};
   document.getElementById("formAjuste").onsubmit=ev=>{ev.preventDefault();p.ajustesDT=p.ajustesDT||[];p.ajustesDT.push({id:nuevoId(),jugadorId:document.getElementById("ajJugador").value,puntos:Number(document.getElementById("ajPuntos").value),motivo:document.getElementById("ajMotivo").value.trim()});if(guardarDatos())mostrarDetallePartido(c,p);};
-  document.getElementById("detalleAnotar").onclick=()=>mostrarAnotacion(c,p.id);
-  document.getElementById("volverPartidos").onclick=()=>mostrarPartidos(c);
+  document.getElementById("detalleAnotar").onclick=()=>mostrarAnotacion(c,p.id,volverA);
+  document.getElementById("volverPartidos").textContent="Volver";document.getElementById("volverPartidos").onclick=()=>volverA();
   if(window.TigresMapas)window.TigresMapas.renderizar(document.getElementById("mapasPartido"),(p.eventos||[]).filter(ev=>ev.area!=="defensiva"&&(["single","double","triple","home_run","fielding_error","out","productive_out","strikeout"].includes(ev.tipo)||ev.batazos?.length)),(p.eventos||[]).filter(ev=>ev.area==="defensa"||ev.area==="defensiva"||["putout","assist","fielding_error","double_play","triple_play"].includes(ev.tipo)),datos.jugadores);
 }
 const TIPOS_EVENTO=[
@@ -306,7 +306,7 @@ function confirmarJugadaIScore(partido, registro, sustituciones=[]) {
   return true;
 }
 
-function mostrarAnotacion(c,partidoId) {
+function mostrarAnotacion(c,partidoId,volverA=()=>mostrarPartidos(c)) {
   const p=datos.partidos.find(x=>x.id===partidoId)||datos.partidos.find(x=>x.estado!=="finalizado");
   if(!p){
     c.innerHTML='<h2>Anotación</h2><p>Primero crea un partido para abrir la pantalla de anotación.</p><button id="irPartidos">Ir a Partidos</button>';
@@ -316,7 +316,7 @@ function mostrarAnotacion(c,partidoId) {
   const ids=Array.isArray(p.participantesTigres)&&p.participantesTigres.length?p.participantesTigres:jugadoresTigres().map(j=>j.id);
   const roster=ids.map(id=>datos.jugadores.find(j=>j.id===id)).filter(Boolean);
   c.innerHTML='<div id="pantallaIScoreAnalizador"></div>';
-  const volver=()=>mostrarDetallePartido(c,p);
+  const volver=()=>mostrarDetallePartido(c,p,volverA);
   if(window.TigresAnotacionIScoreAnalizador?.mount){
     window.TigresAnotacionIScoreAnalizador.mount(document.getElementById("pantallaIScoreAnalizador"),p,roster,volver,(registro,cambios)=>confirmarJugadaIScore(p,registro,cambios));
   }else{
@@ -324,6 +324,8 @@ function mostrarAnotacion(c,partidoId) {
     document.getElementById("volverIScore").onclick=volver;
   }
 }
+
+function esPartidoEventoPrincipal(partido) { return !!partido && partido.esPrueba!==true && !["prueba","amistoso","pretemporada"].includes(partido.tipoPartido) && partido.incluirEstadisticasEvento!==false; }
 
 function calcularEstadisticasTigres() {
   const mapa=new Map();
@@ -333,6 +335,7 @@ function calcularEstadisticasTigres() {
     return mapa.get(id);
   };
   datos.partidos.forEach(partido=>{
+    if(!esPartidoEventoPrincipal(partido))return;
     (partido.participantesTigres||[]).forEach(id=>{const f=get(id);if(f)f.PJ++;});
     const eventos=Array.isArray(partido.eventos)?partido.eventos:[];
     const tiposPitcheo=["pitch_strikeout","pitch_hit","pitch_double","pitch_triple","pitch_home_run","pitch_walk","intentional_walk_allowed","earned_run_allowed","unearned_run_allowed","rival_run_scored","pitching_out","scoreless_inning","pitch_win","pitch_loss"];
@@ -418,7 +421,7 @@ function calcularEstadisticasTigres() {
 }
 function batazosDeJugador(jugadorId, partidoId) {
   const salida=[];
-  (datos.partidos||[]).filter(p=>!partidoId||p.id===partidoId).forEach(p=>{
+  (datos.partidos||[]).filter(p=>partidoId?p.id===partidoId:esPartidoEventoPrincipal(p)).forEach(p=>{
     (p.eventos||[]).filter(ev=>ev.jugadorId===jugadorId).forEach(ev=>{
       const lista=Array.isArray(ev.batazos)&&ev.batazos.length?ev.batazos:
         (ev.codigoBatazo&&window.TigresAnotacion?window.TigresAnotacion.extraerCodigosBatazo(ev.codigoBatazo):[]);
@@ -624,7 +627,9 @@ function mostrarModulo(nombre) {
       guardarPartido: partido => guardarDatos(),
       comenzarPartido: partido => guardarDatos(),
       finalizarPartido: partido => guardarDatos(),
-      abrirAnotacion: partido => mostrarAnotacion(contenido, partido.id)
+      calendario: window.TigresCalendarioTorneo?.getPartidos?.() || datos.calendarioTorneo,
+      eliminarPartido: partido => { const i=datos.partidos.findIndex(x=>x.id===partido.id&&x.esPrueba===true); if(i<0)return false; const borrado=datos.partidos.splice(i,1)[0]; if(!guardarDatos()){datos.partidos.splice(i,0,borrado);return false;} return true; },
+      abrirAnotacion: partido => mostrarAnotacion(contenido, partido.id, ()=>mostrarModulo("game-manager"))
     });
   } else if (nombre === "partidos") {
     mostrarPartidos(contenido);
