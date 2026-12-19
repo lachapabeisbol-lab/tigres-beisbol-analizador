@@ -17,3 +17,7 @@ assert.ok(workflow.includes("game-manager.js")&&workflow.includes("game-manager.
 assert.ok(app.includes('nombre === "game-manager"')&&app.includes("TigresGameManager?.mount"));
 console.log("Game Manager: estructura, reglas y empaquetado verificados.");
 assert.match(fs.readFileSync("app.js","utf8"),/alineaciones:partido\.alineaciones\|\|\{\}/,"El paquete del Narrador debe llevar ambas alineaciones validadas.");
+
+assert.ok(js.includes("data-finalize"),"Game Manager debe ofrecer cierre del partido en su propia lista");
+assert.ok(js.includes("ctx.finalizarPartido?.(actual)"),"El cierre debe persistirse mediante el Analizador");
+assert.ok(app.includes("finalizarPartido: partido =>"),"El Analizador debe guardar el estado final desde Game Manager");
