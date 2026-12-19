@@ -79,7 +79,9 @@ function mount(c,p,players,onBack,onValidate,options={}){
   if(point&&Number.isFinite(Number(point.x))&&Number.isFinite(Number(point.y))){
    $("#ia-dot",c).setAttribute("cx",Math.max(0,Math.min(320,Number(point.x)/800*320)));
    $("#ia-dot",c).setAttribute("cy",Math.max(0,Math.min(250,Number(point.y)/700*250)));
-   $("#ia-point",c).textContent="Punto del batazo marcado.";
+   const contactLabels={linea:"Línea",rodado:"Rodado",elevado:"Elevado",toque:"Toque"};
+   const hardnessLabels={suave:"Suave",dura:"Dura"};
+   $("#ia-point",c).textContent="Punto del batazo marcado: "+point.x+", "+point.y+" · Contacto: "+(contactLabels[state.contactType]||"Sin indicar")+" · Fuerza: "+(hardnessLabels[state.hardness]||"Sin indicar")+".";
    $("#ia-field",c).setAttribute("aria-label","Punto de contacto guardado: "+point.x+", "+point.y);
   }else{
    $("#ia-point",c).textContent="Toca el terreno para señalar el contacto.";
