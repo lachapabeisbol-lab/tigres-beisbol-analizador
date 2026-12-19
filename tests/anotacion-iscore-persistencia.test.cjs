@@ -23,5 +23,5 @@ assert.equal(hooks.persistState(brokenStorage,"k",game),false,"Cuota agotada deb
 assert.match(source,/if\(!save\(\)\)\{state=previous;lastState=state;return;\}/,"Registrar jugada debe restaurar el estado anterior si falla la persistencia.");
 assert.match(source,/if\(!save\(\)\)\{j\.validado=previous\.validado;j\.validadoEn=previous\.validadoEn;throw Error\("No se guardó la copia local/,"La validación individual debe detenerse antes de pasar la jugada a estadísticas si falla el guardado local.");
 assert.match(source,/if\(!save\(\)\)\{j\.validado=anterior\.validado;j\.validadoEn=anterior\.validadoEn;/,"La validación por lote debe detenerse y revertir el estado local si falla el guardado.");
-assert.match(source,/state\.partidoId===p\.id\?saved:fresh\(p\)/,"La pantalla debe rechazar una copia cuyo partidoId no coincida.");
+assert.match(source,/function loadStoredState\(p,raw\)[\s\S]*saved\.partidoId===p\.id\?saved:fresh\(p\)/,"La pantalla debe rechazar una copia cuyo partidoId no coincida.");
 console.log("OK: iScore: aislamiento por partido, cuota de almacenamiento, rollback y bloqueo de validación sin persistencia.");
