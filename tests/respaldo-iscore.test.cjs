@@ -57,6 +57,13 @@ assert.deepEqual(JSON.parse(JSON.stringify(restored.exportForGame(gameId))), sta
 
 // La importación rechaza estados cruzados y claves ajenas sin tocar los datos.
 assert.equal(restored.importForGame("otro-partido", state), false);
+assert.equal(restored.importForGame(gameId, state, "narrador"), true,
+  "Narrador debe restaurar el estado bajo su propio namespace y conservar el ID");
+const narradorKey = "tigres_iscore_analizador_prueba_v1_narrador_" + gameId;
+assert.deepEqual(JSON.parse(values.get(narradorKey)), state,
+  "El estado importado por Narrador debe conservar todas las jugadas y trayectorias");
+assert.equal(restored.importForGame(gameId, { ...state, partidoId: "otro-partido" }, "narrador"), false,
+  "Narrador debe rechazar anotaciones con un ID distinto");
 assert.equal(restored.validateAll({ "tigres_beisbol_datos_v3": state }), false);
 
 // Un fallo de almacenamiento no puede dejar una restauración parcial.
