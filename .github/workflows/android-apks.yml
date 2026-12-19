@@ -27,7 +27,7 @@ permissions:
 # Evita emuladores duplicados para el mismo branch cuando push y PR disparan el workflow.
 concurrency:
   group: android-apks-${{ github.head_ref || github.ref_name }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
