@@ -15,6 +15,8 @@ for(const token of ["function openLineups","function renderLineups","function va
 assert.ok(js.includes("ctx.abrirAnotacion?.(actual)"),"La anotación solo se abre después de validar las dos alineaciones");
 assert.ok(css.includes(".gm-shell")&&css.includes(".gm-game-type")&&css.includes(".gm-delete-test")&&css.includes(".gm-rescheduled"));
 assert.ok(html.includes("game-manager.css")&&html.includes("game-manager.js")&&html.includes("game-manager-extension.js"));
+assert.match(html,/data-module="partidos" hidden/,"Partidos (anterior) debe quedar oculto sin eliminar su código.");
+assert.match(html,/data-module="anotacion" hidden/,"Anotación antigua debe quedar oculta sin eliminar sus módulos.");
 assert.ok(sw.includes("./game-manager.js")&&sw.includes("./game-manager-extension.js")&&sw.includes("./game-manager.css"));
 assert.ok(workflow.includes("game-manager.js")&&workflow.includes("game-manager-extension.js")&&workflow.includes("game-manager.css"));
 assert.ok(app.includes('nombre === "game-manager"')&&app.includes("TigresGameManager?.mount"));
