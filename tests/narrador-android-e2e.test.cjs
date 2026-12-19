@@ -76,7 +76,12 @@ function uiDump(){
 function decodeXml(s){ return s.replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&"); }
 function nodes(xml){ return [...xml.matchAll(/<node\b([^>]*)\/>/g)].map(m=>{const a={};for(const p of m[1].matchAll(/([\w:-]+)="([^"]*)"/g))a[p[1]]=decodeXml(p[2]);return a;}); }
 function center(bounds){const m=bounds?.match(/\[(\d+),(\d+)\]\[(\d+),(\d+)\]/);return m?[Math.round((+m[1]+ +m[3])/2),Math.round((+m[2]+ +m[4])/2)]:null;}
-function findNode(xml,re){return nodes(xml).find(n=>re.test((n.text||"")+" "+(n["content-desc"]||"")));}
+function findNode(xml,re){
+ // DocumentsUI expone Downloads como TextView clickable=false. El texto
+ // combinado con content-desc rompe regex ancladas (^Downloads$); comparar
+ // cada atributo por separado permite tocar el centro de los bounds reales.
+ return nodes(xml).find(n=>re.test((n.text||"").trim())||re.test((n["content-desc"]||"").trim()));
+}
 async function waitNode(re,timeout=20000){const end=Date.now()+timeout;let last="";while(Date.now()<end){try{last=uiDump();const n=findNode(last,re);if(n)return{xml:last,node:n};}catch{}await sleep(500);}throw Error("No apareció "+re+". Jerarquía: "+last.slice(0,3500));}
 async function tapNode(re,timeout=20000){
  const end=Date.now()+timeout;let lastNode=null;
