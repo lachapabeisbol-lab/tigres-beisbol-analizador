@@ -19,6 +19,7 @@ import android.webkit.JavascriptInterface;
 import android.provider.MediaStore;
 import android.content.ContentValues;
 import android.util.Base64;
+import android.util.Log;
 import java.io.OutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -61,12 +62,25 @@ public class MainActivity extends Activity {
     webView.addJavascriptInterface(new DescargasTigres(), "TigresAndroid");
         webView.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                Log.i("TigresFileChooser", "onShowFileChooser invoked; acceptTypes=" + java.util.Arrays.toString(params.getAcceptTypes()));
                 if (fileCallback != null) fileCallback.onReceiveValue(null);
                 fileCallback = callback;
-                Intent intent = params.createIntent();
+                // ACTION_OPEN_DOCUMENT es más consistente en Android 13/14/15 que el
+                // intent genérico devuelto por WebChromeClient para inputs file ocultos.
+                Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
-                try { startActivityForResult(intent, FILE_CHOOSER_REQUEST); }
-                catch (ActivityNotFoundException e) { fileCallback = null; Toast.makeText(MainActivity.this, "No se encontró un selector de archivos", Toast.LENGTH_LONG).show(); return false; }
+                intent.setType("*/*");
+                intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"application/json", "text/plain"});
+                intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                try {
+                    startActivityForResult(intent, FILE_CHOOSER_REQUEST);
+                    Log.i("TigresFileChooser", "Document picker launched");
+                } catch (ActivityNotFoundException e) {
+                    fileCallback = null;
+                    Log.e("TigresFileChooser", "No document picker activity", e);
+                    Toast.makeText(MainActivity.this, "No se encontró un selector de archivos", Toast.LENGTH_LONG).show();
+                    return false;
+                }
                 return true;
             }
         });
@@ -121,6 +135,7 @@ public class MainActivity extends Activity {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == FILE_CHOOSER_REQUEST && fileCallback != null) {
             Uri[] results = WebChromeClient.FileChooserParams.parseResult(resultCode, data);
+            Log.i("TigresFileChooser", "Picker result=" + resultCode + ", selected=" + (results == null ? 0 : results.length));
             fileCallback.onReceiveValue(results);
             fileCallback = null;
         }
