@@ -36,7 +36,7 @@ for (const [label, html, base] of [
   }
 }
 
-assert.match(workflow, /assembleAnalizadorDebug assembleNarradorDebug/);
+assert.match(analyst, /game-manager-extension\.js/);\nassert.match(workflow, /game-manager-extension\.js/);\nassert.match(workflow, /assembleAnalizadorDebug assembleNarradorDebug/);
 assert.match(workflow, /Tigres-Analizador-vp0\.0\.10-debug\.apk/);
 assert.match(workflow, /Tigres-Narrador-vp0\.1\.2-debug\.apk/);
 assert.match(workflow, /Tigres-Instaladores-Prueba-vp0\.0\.10-vp0\.1\.2\.zip/);
