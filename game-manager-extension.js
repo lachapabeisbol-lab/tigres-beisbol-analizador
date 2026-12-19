@@ -107,9 +107,9 @@ function mount(root,ctx){
     }
   },true);
   let lastLineupGameId=null;
-  const lineupObserver=new MutationObserver(()=>{if(!activeGame||lastLineupGameId===activeGame.id)return;const wrap=root.querySelector("#gm-lineup-wrap");const button=wrap?.querySelector("[data-side=\\"visitante\\"]");if(wrap&&!wrap.hidden&&button){lastLineupGameId=activeGame.id;button.click();}});
+  const lineupObserver=new MutationObserver(()=>{if(!activeGame||lastLineupGameId===activeGame.id)return;const wrap=root.querySelector("#gm-lineup-wrap");const button=wrap?.querySelector("[data-side=\"visitante\"]");if(wrap&&!wrap.hidden&&button){lastLineupGameId=activeGame.id;button.click();}});
   lineupObserver.observe(root,{childList:true,subtree:true});
-  root.addEventListener("click",e=>{const open=e.target?.closest?.("[data-lineup]");if(open){activeGame=ctx.partidos.find(p=>p.id===open.dataset.lineup)||activeGame;setTimeout(()=>root.querySelector("#gm-lineup-wrap [data-side=\\"visitante\\"]")?.click(),0);}});
+  root.addEventListener("click",e=>{const open=e.target?.closest?.("[data-lineup]");if(open){activeGame=ctx.partidos.find(p=>p.id===open.dataset.lineup)||activeGame;setTimeout(()=>root.querySelector("#gm-lineup-wrap [data-side=\"visitante\"]")?.click(),0);}});
   root.addEventListener("click",e=>{
     if(e.target?.id==="gm-validate"&&activeGame?.tipoPartido==="oficial"){
       const side=root.querySelector(".gm-lineup-tabs button.active")?.dataset.side||"visitante";
