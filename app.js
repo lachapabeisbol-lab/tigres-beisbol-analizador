@@ -243,8 +243,10 @@ function interpretarTextoPartido(relato, roster) {
 function confirmarJugadaIScore(partido, registro, sustituciones=[]) {
   if (!partido || !registro || !registro.id) return false;
   partido.eventos = Array.isArray(partido.eventos) ? partido.eventos : [];
+  if (registro.partidoId !== partido.id || !registro.eventoCanonico ||
+      registro.eventoCanonico.partidoId !== partido.id ||
+      (!registro.eventoCanonico.bateador?.nombre && !registro.eventoCanonico.bateador?.id)) return false;
   if (partido.eventos.some(e => e.iscoreJugadaId === registro.id)) return true;
-  if (!registro.eventoCanonico || registro.eventoCanonico.partidoId !== partido.id) return false;
   const accion=registro.accion||{},tipo=registro.resultado,inning=Math.max(1,Number(registro.entrada)||1);
   const jugadorPorNombre=nombre=>datos.jugadores.find(j=>j.nombre===nombre);
   const batterId=accion.batterId||jugadorPorNombre(registro.bateador)?.id||"";
@@ -258,6 +260,11 @@ function confirmarJugadaIScore(partido, registro, sustituciones=[]) {
   const bateadorTipo=({single:"single",double:"double",triple:"triple",hr:"home_run",walk:"walk",intentional_walk:"intentional_walk",hbp:"hit_by_pitch",k:"strikeout",out:"out",sf:"sacrifice_fly",bunt:"sacrifice_bunt",fc:"fielders_choice",dp:"double_play",triple_play:"triple_play",error:"fielding_error",stolen_base:"stolen_base",caught_stealing:"caught_stealing"})[tipo];
   if(registro.equipo==="Tigres"){
     if(bateadorTipo)agregar(bateadorTipo,batterId,{area:"ofensiva",cantidad:1});
+    if(batterId&&!["stolen_base","caught_stealing"].includes(tipo)){
+      agregar("plate_appearance",batterId,{area:"ofensiva",cantidad:1,multiplicar:false,
+        bolas:Number(accion.balls)||0,strikes:Number(accion.strikes)||0,
+        lanzamientos:Number(accion.pitchCount)||0});
+    }
     if(["single","double","triple","hr"].includes(tipo)&&Number(registro.ci||0)>0)agregar("rbi",batterId,{cantidad:Number(registro.ci)});
     (registro.corredoresQueAnotan||[]).filter(nombre=>nombre!==registro.bateador).forEach(nombre=>{const corredor=jugadorPorNombre(nombre);if(corredor)agregar("run_scored",corredor.id,{area:"ofensiva"});});
     if(Number(registro.ca||0)>0)agregar("run_scored",batterId,{area:"ofensiva",cantidad:Number(registro.ca)});
@@ -275,7 +282,7 @@ function confirmarJugadaIScore(partido, registro, sustituciones=[]) {
   const seq=Number(registro.eventoCanonico.secuencia)||0;
   const cambiosAplicables=(sustituciones||[]).filter(c=>Number(c.despuesDeJugada)===seq-1&&!((partido.sustitucionesIScore||[]).some(x=>x.id===c.id)));
   if(!nuevos.length&&!cambiosAplicables.length)return false;
-  const oldLength=partido.eventos.length,oldT=Number(partido.carrerasTigres||0),oldR=Number(partido.carrerasRival||0),oldVisitor=Number(partido.carrerasVisitante||0),oldLocal=Number(partido.carrerasLocal||0);
+  const oldLength=partido.eventos.length,oldT=Number(partido.carrerasTigres||0),oldR=Number(partido.carrerasRival||0),oldVisitor=Number(partido.carrerasVisitante||0),oldLocal=Number(partido.carrerasLocal||0),oldLast=partido.ultimaJugadaIScore;
   const oldSubs=JSON.parse(JSON.stringify(partido.sustitucionesIScore||[]));
   const oldParticipants=(partido.participantesTigres||[]).slice();
   partido.eventos.push(...nuevos);
@@ -294,7 +301,7 @@ function confirmarJugadaIScore(partido, registro, sustituciones=[]) {
   partido.ultimaJugadaIScore=registro.id;
   if(!guardarDatos()){
     partido.eventos.splice(oldLength);partido.carrerasTigres=oldT;partido.carrerasRival=oldR;partido.carrerasVisitante=oldVisitor;partido.carrerasLocal=oldLocal;
-    partido.sustitucionesIScore=oldSubs;partido.participantesTigres=oldParticipants;return false;
+    partido.sustitucionesIScore=oldSubs;partido.participantesTigres=oldParticipants;partido.ultimaJugadaIScore=oldLast;return false;
   }
   return true;
 }

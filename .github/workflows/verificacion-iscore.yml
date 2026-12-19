@@ -32,6 +32,7 @@ jobs:
           node tests/anotacion-iscore-analizador-ui.test.cjs
           node tests/iscore-corredores-sustituciones.test.cjs
           node tests/motor-anotacion-juego-prueba.test.cjs
+          node tests/game-manager-anotacion-mvp.test.cjs
           node tests/narrador-iscore-integration.test.cjs
           node tests/panel-anotacion-juego-prueba.test.cjs
       - name: Preparar navegador para prueba táctil Android
