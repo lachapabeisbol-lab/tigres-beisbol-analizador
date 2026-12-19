@@ -189,7 +189,9 @@ jobs:
           ANDROID_I_WANT_MY_TCG: "yes"
         with:
           api-level: 34
-          target: google_apis
+          # Imagen AOSP sin proveedor Google Play: evita que el proceso persistente
+          # de Google Fonts mate el WebView de Narrador durante la prueba offline.
+          target: default
           arch: x86_64
           profile: pixel_2
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
