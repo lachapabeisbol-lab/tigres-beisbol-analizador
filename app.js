@@ -616,6 +616,7 @@ function mostrarModulo(nombre) {
       },
       guardarPartido: partido => guardarDatos(),
       comenzarPartido: partido => guardarDatos(),
+      finalizarPartido: partido => guardarDatos(),
       abrirAnotacion: partido => mostrarAnotacion(contenido, partido.id)
     });
   } else if (nombre === "partidos") {
