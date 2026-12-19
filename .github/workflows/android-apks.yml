@@ -70,20 +70,20 @@ jobs:
           node tests/android-empaquetado-prueba.test.cjs
 
       - name: Configurar Java 17
-        if: inputs.build_apks == true || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[build-apks]') || contains(github.event.head_commit.message, '[android-e2e]')))
+        if: inputs.build_apks == true || (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'reconstruccion-iscore-limpia') || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[build-apks]') || contains(github.event.head_commit.message, '[android-e2e]')))
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
 
       - name: Instalar Gradle
-        if: inputs.build_apks == true || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[build-apks]') || contains(github.event.head_commit.message, '[android-e2e]')))
+        if: inputs.build_apks == true || (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'reconstruccion-iscore-limpia') || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[build-apks]') || contains(github.event.head_commit.message, '[android-e2e]')))
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
 
       - name: Preparar iconos oficiales de cada aplicación
-        if: inputs.build_apks == true || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[build-apks]') || contains(github.event.head_commit.message, '[android-e2e]')))
+        if: inputs.build_apks == true || (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'reconstruccion-iscore-limpia') || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[build-apks]') || contains(github.event.head_commit.message, '[android-e2e]')))
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq webp
@@ -125,19 +125,19 @@ jobs:
           cp -a assets narrador android/app/src/narrador/assets/www/
 
       - name: Compilar instaladores independientes
-        if: inputs.build_apks == true || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[build-apks]') || contains(github.event.head_commit.message, '[android-e2e]')))
+        if: inputs.build_apks == true || (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'reconstruccion-iscore-limpia') || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[build-apks]') || contains(github.event.head_commit.message, '[android-e2e]')))
         working-directory: android
         run: gradle --no-daemon assembleAnalizadorDebug assembleNarradorDebug
 
       - name: Preparar nombres de APK
-        if: inputs.build_apks == true || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[build-apks]') || contains(github.event.head_commit.message, '[android-e2e]')))
+        if: inputs.build_apks == true || (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'reconstruccion-iscore-limpia') || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[build-apks]') || contains(github.event.head_commit.message, '[android-e2e]')))
         run: |
           mkdir -p dist
           cp android/app/build/outputs/apk/analizador/debug/app-analizador-debug.apk dist/Tigres-Analizador-vp0.0.10-debug.apk
           cp android/app/build/outputs/apk/narrador/debug/app-narrador-debug.apk dist/Tigres-Narrador-vp0.1.2-debug.apk
 
       - name: Verificar firma, integridad e identificadores de los APK
-        if: inputs.build_apks == true || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[build-apks]') || contains(github.event.head_commit.message, '[android-e2e]')))
+        if: inputs.build_apks == true || (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'reconstruccion-iscore-limpia') || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[build-apks]') || contains(github.event.head_commit.message, '[android-e2e]')))
         run: |
           set -euo pipefail
           ANALYZER="dist/Tigres-Analizador-vp0.0.10-debug.apk"
@@ -156,7 +156,7 @@ jobs:
           sha256sum "$ANALYZER" "$NARRATOR" | tee dist/SHA256SUMS.txt
 
       - name: Instalar cliente CDP para inspeccionar el WebView Android
-        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[android-e2e]')
+        if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[android-e2e]')) || (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'reconstruccion-iscore-limpia')
         run: npm install --no-save chrome-remote-interface
 
       - name: Habilitar permisos de aceleración KVM
@@ -182,7 +182,7 @@ jobs:
           fi
 
       - name: Instalar y abrir ambas aplicaciones en emulador Android
-        if: inputs.build_apks == true || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[build-apks]') || contains(github.event.head_commit.message, '[android-e2e]')))
+        if: inputs.build_apks == true || (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'reconstruccion-iscore-limpia') || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[build-apks]') || contains(github.event.head_commit.message, '[android-e2e]')))
         uses: reactivecircus/android-emulator-runner@v2
         env:
           ANDROID_I_WANT_MY_TCG: "yes"
@@ -198,7 +198,7 @@ jobs:
           script: sh android/scripts/verify-emulator-apks.sh
 
       - name: Guardar evidencia visual del recorrido E2E Android
-        if: always() && github.event_name == 'push' && contains(github.event.head_commit.message, '[android-e2e]')
+        if: always() && (github.event_name == 'push' && contains(github.event.head_commit.message, '[android-e2e]')) || (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'reconstruccion-iscore-limpia')
         uses: actions/upload-artifact@v4
         with:
           name: Narrador-Android-E2E-Evidencia
