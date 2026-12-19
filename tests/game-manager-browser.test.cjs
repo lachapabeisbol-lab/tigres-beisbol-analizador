@@ -1,0 +1,22 @@
+const assert=require("node:assert/strict");
+const fs=require("node:fs"),http=require("node:http"),path=require("node:path");
+const {chromium}=require("playwright");
+const root=process.cwd(),mime={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".webp":"image/webp",".png":"image/png"};
+const server=http.createServer((req,res)=>{const pathname=decodeURIComponent(new URL(req.url,"http://127.0.0.1").pathname);const file=path.resolve(root,"."+pathname);if(!file.startsWith(root+path.sep)){res.writeHead(403).end();return;}fs.readFile(file,(err,data)=>{if(err){res.writeHead(404).end("Not found: "+pathname);return;}res.writeHead(200,{"content-type":mime[path.extname(file)]||"application/octet-stream","cache-control":"no-store"});res.end(data);});});
+(async()=>{await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));const address=server.address();const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});try{
+const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});const page=await context.newPage();const errors=[];page.on("pageerror",e=>errors.push(e.message));
+await page.goto("http://127.0.0.1:"+address.port+"/tests/fixtures/game-manager-nuevo-juego.html");
+await page.evaluate(()=>{const equipos=[{id:"tigres-marianao",nombre:"TIGRES DE MARIANAO BC"},{id:"halcones",nombre:"HALCONES"}];window.TigresGameManager.mount(document.querySelector("#app"),{equipos,jugadores:[],partidos:[],nuevoId:()=>"gm-e2e",crearPartido:()=>true,guardarPartido:()=>true,comenzarPartido:()=>true,abrirAnotacion:()=>{}});});
+await page.locator("#gm-add").tap();await page.locator("#gm-form-wrap").waitFor({state:"visible"});
+assert.equal(await page.locator("#gm-form-wrap h3").innerText(),"Crear partido");
+assert.equal(await page.locator("#gm-innings").inputValue(),"7");
+assert.equal(await page.locator("#gm-visitor").isVisible(),true);
+assert.equal(await page.locator("#gm-local").inputValue(),"tigres-marianao");
+assert.equal(await page.locator("#gm-variant option").count(),4);
+assert.equal(await page.locator("#gm-tiebreak").isChecked(),true);
+const geometry=await page.evaluate(()=>({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,form:Math.round(document.querySelector("#gm-form-wrap").getBoundingClientRect().height),brandImage:document.querySelector(".gm-brand-right img").complete}));
+assert.ok(geometry.documentWidth<=geometry.viewport+1,"Game Manager no debe desbordarse horizontalmente en móvil");
+assert.deepEqual(errors,[],"No deben aparecer errores JavaScript");
+fs.mkdirSync("artifacts",{recursive:true});await page.screenshot({path:"artifacts/game-manager-nuevo-juego-390x844.png",fullPage:true});
+console.log("OK GAME MANAGER BROWSER: abrir Nuevo juego, 7 entradas, equipos, 4 variantes y desempate.");console.log("LAYOUT:",JSON.stringify(geometry));await context.close();
+}finally{await browser.close();await new Promise(resolve=>server.close(resolve));}})().catch(e=>{console.error(e);process.exitCode=1;});
