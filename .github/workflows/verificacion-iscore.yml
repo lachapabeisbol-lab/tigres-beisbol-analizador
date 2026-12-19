@@ -66,6 +66,8 @@ jobs:
           name: iScore-Android-Touch-Test
           path: artifacts/iscore-android-390x844.png
           if-no-files-found: ignore
+      - name: Probar recuperación completa y reapertura en Narrador
+        run: node tests/respaldo-iscore.test.cjs
       - name: Probar recorrido e integraciones
         run: |
           node tests/anotacion-iscore-roundtrip.test.cjs
