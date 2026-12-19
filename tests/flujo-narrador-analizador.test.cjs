@@ -49,7 +49,7 @@ function loadAppFunction(start, end, exportName, globalName) {
   const source = app.slice(a, b).trim();
   vm.runInContext(source+"\nthis."+globalName+"="+exportName+";", sandbox);
 }
-loadAppFunction("function calcularEstadisticasTigres() {", "\nfunction batazosDeJugador", "calcularEstadisticasTigres", "__calcular");
+loadAppFunction("function esPartidoEventoPrincipal(partido) {", "\nfunction batazosDeJugador", "calcularEstadisticasTigres", "__calcular");
 loadAppFunction("function batazosDeJugador(jugadorId, partidoId) {", "\nfunction svgMapaJugador", "batazosDeJugador", "__batazos");
 loadAppFunction("function svgMapaJugador(jugadorId, partidoId) {", "\nfunction svgInformeJugador", "svgMapaJugador", "__mapa");
 
