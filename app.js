@@ -910,7 +910,7 @@ function mostrarRespaldo(c) {
   document.getElementById("exportarDatos").onclick = () => {
     const contenidoRespaldo = errorCargaDatos
       ? (localStorage.getItem(DB_KEY) || "")
-      : JSON.stringify(datos, null, 2);
+      : JSON.stringify({ ...datos, anotacionesIScore: window.TigresAnotacionIScoreAnalizador?.exportAll?.() || {} }, null, 2);
     const ahora = new Date();
 const dos = numero => String(numero).padStart(2, "0");
 
@@ -928,7 +928,7 @@ const nombre=(errorCargaDatos ? "Tigres_BC_Respaldo_Original_" : "Tigres_BC_Resp
   document.getElementById("exportarPartidoNarrador").onclick = () => {
     const partido=datos.partidos.find(p=>p.id===document.getElementById("partidoParaNarrador").value);
     if(!partido){alert("Selecciona un partido registrado.");return;}
-    const paquete={formato:"tigres-partido-narrador-v1",partido:{id:partido.id,rival:partido.rival,fecha:partido.fecha,entradas:partido.entradas,estado:partido.estado,visitanteNombre:partido.visitanteNombre||partido.rival,localNombre:partido.localNombre||"Tigres de Marianao BC",visitanteId:partido.visitanteId||null,localId:partido.localId||null,tipoPartido:partido.tipoPartido||(partido.esPrueba?"prueba":"oficial"),esPrueba:partido.esPrueba===true,incluirEstadisticasEvento:esPartidoEventoPrincipal(partido),calendarioPartidoId:partido.calendarioPartidoId||null,fechaCalendarioOriginal:partido.fechaCalendarioOriginal||null,alineaciones:partido.alineaciones||{},varianteAlineacionCanonica:partido.varianteAlineacionCanonica||"9_con_L_al_turno"},jugadores:(partido.participantesTigres||[]).map(id=>datos.jugadores.find(j=>j.id===id)).filter(Boolean).map(j=>({id:j.id,nombre:j.nombre,numero:j.numero||"",posicion:j.posicion||""}))};
+    const paquete={formato:"tigres-partido-narrador-v1",partido:{id:partido.id,rival:partido.rival,fecha:partido.fecha,entradas:partido.entradas,estado:partido.estado,visitanteNombre:partido.visitanteNombre||partido.rival,localNombre:partido.localNombre||"Tigres de Marianao BC",visitanteId:partido.visitanteId||null,localId:partido.localId||null,tipoPartido:partido.tipoPartido||(partido.esPrueba?"prueba":"oficial"),esPrueba:partido.esPrueba===true,incluirEstadisticasEvento:esPartidoEventoPrincipal(partido),calendarioPartidoId:partido.calendarioPartidoId||null,fechaCalendarioOriginal:partido.fechaCalendarioOriginal||null,alineaciones:partido.alineaciones||{},varianteAlineacionCanonica:partido.varianteAlineacionCanonica||"9_con_L_al_turno"},anotacionIScore:window.TigresAnotacionIScoreAnalizador?.exportForGame?.(partido.id)||null,jugadores:(partido.participantesTigres||[]).map(id=>datos.jugadores.find(j=>j.id===id)).filter(Boolean).map(j=>({id:j.id,nombre:j.nombre,numero:j.numero||"",posicion:j.posicion||""}))};
     descargarArchivoTigres("Tigres_Partido_"+partido.id+"_Narrador.json",JSON.stringify(paquete,null,2));
   };
   document.getElementById("importarDatos").onclick = () => {
@@ -951,10 +951,23 @@ const nombre=(errorCargaDatos ? "Tigres_BC_Respaldo_Original_" : "Tigres_BC_Resp
         }
 
         if (!Array.isArray(nuevos.calendarioTorneo)) nuevos.calendarioTorneo = [];
+        if (nuevos.anotacionesIScore != null && !window.TigresAnotacionIScoreAnalizador?.validateAll?.(nuevos.anotacionesIScore)) throw new Error("Anotaciones iScore inválidas");
 
         if (confirm("¿Reemplazar los datos actuales?")) {
+          const anotacionesAnteriores = window.TigresAnotacionIScoreAnalizador?.exportAll?.() || {};
+          const importadas = nuevos.anotacionesIScore || {};
+          const datosAnteriores = datos;
           datos = { ...BASE, ...nuevos };
+          delete datos.anotacionesIScore;
+          if (Object.keys(importadas).length && !window.TigresAnotacionIScoreAnalizador.importAll(importadas)) {
+            datos = datosAnteriores;
+            throw new Error("No se pudieron restaurar las anotaciones iScore; los datos principales no se guardaron.");
+          }
           if (guardarDatos()) mostrarModulo("equipos");
+          else {
+            datos = datosAnteriores;
+            window.TigresAnotacionIScoreAnalizador?.importAll?.(anotacionesAnteriores);
+          }
         }
       } catch (error) {
         alert("El archivo no es un respaldo válido.");
