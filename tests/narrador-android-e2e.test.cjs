@@ -65,22 +65,58 @@ async function waitForPid() {
   throw new Error("Narrador no inició en el emulador.");
 }
 async function connectWebView() {
-  const pid = await waitForPid();
-  try { adb("forward", "--remove", "tcp:9222"); } catch {}
-  adb("forward", "tcp:9222", "localabstract:webview_devtools_remote_" + pid);
-  let target;
-  for (let i = 0; i < 45; i++) {
+  const appPid = await waitForPid();
+  const diagnostics = [];
+  const socketPattern = /\\b(localabstract:)?(webview_devtools_remote(?:_\\d+)?)\\b/g;
+  let candidates = [];
+  for (let attempt = 0; attempt < 60 && candidates.length === 0; attempt++) {
     try {
-      const targets = await CDP.List({ port: 9222 });
-      target = targets.find(t => t.type === "page");
-      if (target) break;
-    } catch {}
-    await sleep(1000);
+      const unix = adb("shell", "cat", "/proc/net/unix");
+      candidates = [...new Set([...unix.matchAll(socketPattern)].map(match => match[2]))];
+    } catch (error) {
+      diagnostics.push("No se pudo leer /proc/net/unix: " + error.message);
+    }
+    if (candidates.length === 0) await sleep(1000);
   }
-  if (!target) throw new Error("No se encontró el target de depuración del WebView.");
-  const client = await CDP({ target, port: 9222 });
-  await Promise.all([client.Page.enable(), client.Runtime.enable()]);
-  return client;
+  // Algunas imágenes Android publican el socket por PID aunque /proc/net/unix
+  // no lo enumere en la primera lectura. Se prueba como candidato secundario.
+  candidates = [...new Set([...candidates, "webview_devtools_remote_" + appPid])];
+  for (const socket of candidates) {
+    try { adb("forward", "--remove", "tcp:9222"); } catch {}
+    try {
+      adb("forward", "tcp:9222", "localabstract:" + socket);
+      for (let attempt = 0; attempt < 12; attempt++) {
+        try {
+          const targets = await CDP.List({ host: "127.0.0.1", port: 9222 });
+          const pages = targets.filter(target => target.type === "page");
+          for (const target of pages) {
+            let client;
+            try {
+              client = await CDP({ target, host: "127.0.0.1", port: 9222, local: true });
+              await client.Page.enable();
+              await client.Runtime.enable();
+              console.log("WebView CDP conectado mediante " + socket + " (PID app " + appPid + ").");
+              return client;
+            } catch (error) {
+              diagnostics.push(socket + " / " + (target.url || target.id) + ": " + error.message);
+              if (client) try { await client.close(); } catch {}
+            }
+          }
+          if (pages.length === 0) diagnostics.push(socket + ": no hay targets tipo page.");
+        } catch (error) {
+          diagnostics.push(socket + ": " + error.message);
+        }
+        await sleep(1000);
+      }
+    } catch (error) {
+      diagnostics.push(socket + ": fallo al crear adb forward: " + error.message);
+    }
+  }
+  try {
+    const unix = adb("shell", "cat", "/proc/net/unix");
+    fs.writeFileSync("dist/narrador-webview-sockets.txt", unix);
+  } catch {}
+  throw new Error("No se pudo establecer CDP con el WebView. Diagnóstico: " + diagnostics.slice(-20).join(" | "));
 }
 async function evaluate(client, expression) {
   const out = await client.Runtime.evaluate({ expression, returnByValue: true, awaitPromise: true });
