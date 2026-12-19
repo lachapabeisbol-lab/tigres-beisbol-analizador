@@ -13,7 +13,7 @@ for(const token of ["Game Manager","VISITANTE · BATEA PRIMERO","LOCAL · FILDEA
 for(const id of ["9-pitcher","9-bd","10-ba","10-bd-ba"])assert.ok(js.includes(id),id);
 for(const token of ["function openLineups","function renderLineups","function validateSide","visitanteValidada","localValidada","Comenzar partido y abrir anotación","No repitas al mismo jugador","posAuto","varianteAlineacionCanonica","9_con_L_al_turno","9_sin_L_con_BD","10_con_L_y_BA","10_con_BA_y_BD","No repitas posiciones defensivas","Modificar alineación","if(inp.hidden)return","captureRows(skipIndex=-1)","captureRows(i);const r=rows[i]","if(i===skipIndex)return","if(!saveLineups())return;"])assert.ok(js.includes(token),token);
 assert.ok(js.includes("ctx.abrirAnotacion?.(actual)"),"La anotación solo se abre después de validar las dos alineaciones");
-assert.ok(css.includes(".gm-shell"));
+assert.ok(css.includes(".gm-shell")&&css.includes(".gm-game-type")&&css.includes(".gm-delete-test")&&css.includes(".gm-rescheduled"));
 assert.ok(html.includes("game-manager.css")&&html.includes("game-manager.js")&&html.includes("game-manager-extension.js"));
 assert.ok(sw.includes("./game-manager.js")&&sw.includes("./game-manager-extension.js")&&sw.includes("./game-manager.css"));
 assert.ok(workflow.includes("game-manager.js")&&workflow.includes("game-manager-extension.js")&&workflow.includes("game-manager.css"));
