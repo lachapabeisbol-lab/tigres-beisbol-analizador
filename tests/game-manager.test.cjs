@@ -14,7 +14,7 @@ assert.ok(js.includes("ctx.abrirAnotacion?.(actual)"),"La anotación solo se abr
 assert.ok(css.includes(".gm-shell"));
 assert.ok(html.includes("game-manager.css")&&html.includes("game-manager.js")&&html.includes("game-manager-extension.js"));
 assert.ok(sw.includes("./game-manager.js")&&sw.includes("./game-manager-extension.js")&&sw.includes("./game-manager.css"));
-assert.ok(workflow.includes("game-manager.js")&&workflow.includes("game-manager.css"));
+assert.ok(workflow.includes("game-manager.js")&&workflow.includes("game-manager-extension.js")&&workflow.includes("game-manager.css"));
 assert.ok(app.includes('nombre === "game-manager"')&&app.includes("TigresGameManager?.mount"));
 for(const token of ["value=\"prueba\"","value=\"amistoso\"","value=\"pretemporada\"","value=\"oficial\"","calendarioPartidoId","fechaCalendarioOriginal","incluirEstadisticasEvento","gm-delete-test","ctx.eliminarPartido","Tigres juega como","entre 3 y 7 entradas"])assert.ok(extension.includes(token),"Falta gestión de tipos/calendario: "+token);
 assert.match(app,/calendario: window\.TigresCalendarioTorneo/,"Game Manager debe recibir el calendario oficial.");
