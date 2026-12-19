@@ -165,3 +165,19 @@
 @media(max-width:390px){.ia-score .ia-diamond-brand{width:39px;height:39px;top:-21px}.ia-score .ia-diamond-brand-left{left:-21px}.ia-score .ia-diamond-brand-right{right:-21px}}
 
 .ia-score .ia-runner-panel{margin:8px 0 12px;padding:10px;border:1px solid #8b642f;border-radius:10px;background:#1b241f}.ia-score .ia-runner-panel[hidden]{display:none}.ia-score .ia-runner-panel h3{margin:0 0 5px;color:#ffd06d;font-size:14px}.ia-score .ia-runner-panel p,.ia-score .ia-out-entry p{margin:4px 0 8px;color:#c8d2c5;font-size:11px}.ia-score .ia-out-entry{display:grid;grid-template-columns:1fr;gap:9px;padding:12px;border:1px solid #b97831;border-radius:10px;background:#171d28}.ia-score .ia-out-entry button{min-height:48px;border:1px solid #b97831;border-radius:8px;background:#2b3d56;color:#fff;font-weight:900}
+
+/* IDENTIDAD VISUAL APROBADA: cabecera Tigres y emblema central del diamante. */
+.ia-score .ia-brandbar{order:0;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:78px;margin:0 -2px 8px;padding:5px 3px 9px;border-bottom:1px solid rgba(65,139,255,.5);background:radial-gradient(ellipse at 50% 0%,rgba(16,73,151,.28),transparent 72%)}
+.ia-score .ia-brand-wordmark{display:flex;flex-direction:column;min-width:0;line-height:.95;text-shadow:0 2px 3px #000}
+.ia-score .ia-brand-wordmark strong{font-family:Impact,'Arial Black',sans-serif;font-size:clamp(23px,6vw,31px);font-style:italic;letter-spacing:1px;color:#f7bd24;-webkit-text-stroke:1px #07152b;text-shadow:2px 2px 0 #09224b,0 0 10px #e9a91b}
+.ia-score .ia-brand-wordmark span{margin-top:5px;color:#f5f7ff;font-family:Georgia,serif;font-size:clamp(11px,3vw,15px);font-style:italic;font-weight:800;white-space:nowrap}
+.ia-score .ia-brand-signature{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:76px}
+.ia-score .ia-brand-mascot{position:relative;width:52px;height:44px;display:grid;place-items:center}
+.ia-score .ia-brand-mascot img{width:44px;height:44px;object-fit:contain;filter:drop-shadow(0 0 6px #087cff)}
+.ia-score .ia-brand-mascot b{position:absolute;right:-5px;bottom:-2px;padding:1px 3px;color:#ffca32;background:#09224b;border:1px solid #168cff;border-radius:5px;font-family:Impact,'Arial Black',sans-serif;font-size:17px;font-style:italic;text-shadow:0 0 5px #147bff}
+.ia-score .ia-brand-signature>strong{color:#f5f7ff;font-family:Georgia,serif;font-size:12px;font-style:italic;text-shadow:0 1px 4px #168cff;white-space:nowrap}
+.ia-score .ia-diamond{isolation:isolate}
+.ia-score .ia-diamond-center-logo{position:absolute;z-index:1;left:18%;top:18%;width:64%;height:64%;object-fit:contain;transform:rotate(-45deg);filter:drop-shadow(0 2px 5px #071323);opacity:.96;pointer-events:none}
+.ia-score .ia-diamond button{z-index:3}
+.ia-score .ia-homeplate{z-index:3}
+@media(max-width:360px){.ia-score .ia-brandbar{min-height:68px}.ia-score .ia-brand-wordmark strong{font-size:22px}.ia-score .ia-brand-wordmark span{font-size:10px}.ia-score .ia-brand-mascot{width:44px;height:38px}.ia-score .ia-brand-mascot img{width:38px;height:38px}.ia-score .ia-brand-mascot b{font-size:14px}.ia-score .ia-brand-signature>strong{font-size:11px}}
