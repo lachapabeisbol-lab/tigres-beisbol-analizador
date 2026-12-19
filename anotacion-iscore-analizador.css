@@ -1,0 +1,183 @@
+.ia-score{font:14px Arial,sans-serif;background:#101214;color:#f7f2e9;border:1px solid #b97831;border-radius:16px;padding:12px;max-width:850px;margin:0 auto}.ia-head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.ia-head small{color:#ffc45c;font-weight:900;letter-spacing:1px}.ia-head h2{margin:5px 0;color:#fff}.ia-head p{margin:4px 0;color:#c8c1b7}.ia-test{font-size:10px;font-weight:900;color:#1b140a;background:#ffc45c;border-radius:20px;padding:7px}.ia-scoreboard{display:flex;justify-content:space-around;align-items:center;text-align:center;background:#050607;border:1px solid #45413b;border-radius:12px;padding:12px;margin:12px 0}.ia-scoreboard div{display:grid;gap:4px}.ia-scoreboard small{color:#ffc45c;font-weight:900}.ia-scoreboard strong{font-size:42px}.ia-versus{color:#9d978e;font-weight:900}.ia-game-meta{display:flex;justify-content:space-around;flex-wrap:wrap;gap:8px;background:#29251f;padding:10px;border-radius:9px}.ia-game-meta span{color:#f4c77b}.ia-diamond{position:relative;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(2,62px);gap:8px;max-width:330px;margin:14px auto;padding:10px;background:#173d26;border-radius:14px}.ia-diamond button{background:#322a1e;color:#fff;border:1px solid #e2ad54;border-radius:8px;font-weight:800}.ia-diamond button:first-child{grid-column:1}.ia-diamond button:nth-child(2){grid-column:2}.ia-diamond button:nth-child(3){grid-column:1}.ia-homeplate{grid-column:2;grid-row:2;align-self:center;text-align:center;color:#fff;font-weight:900}.ia-batter-row,.ia-field-tools{display:flex;gap:9px;flex-wrap:wrap}.ia-score label{display:grid;gap:5px;flex:1;min-width:130px;color:#f4ce8b;font-weight:700}.ia-score input,.ia-score select{width:100%;min-height:42px;background:#090a0b;color:#fff;border:1px solid #8b642f;border-radius:8px;padding:8px}.ia-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:14px 0}.ia-tabs button,.ia-actions button,.ia-bottom-actions button{min-height:48px;border:1px solid #b97831;border-radius:9px;background:#2b251d;color:#fff;font-weight:900}.ia-tabs button.active,.ia-actions button.selected{background:#a95b16;border-color:#ffd06d}.ia-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ia-actions button{min-height:58px;font-size:15px}.ia-field-card,.ia-history{margin-top:14px;padding:11px;border:1px solid #51412d;border-radius:12px;background:#191b1d}.ia-field-card h3,.ia-history h3{color:#ffc45c;margin:4px 0 10px}.ia-field-card svg{width:100%;max-width:440px;display:block;margin:10px auto;touch-action:manipulation}.ia-bottom-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:14px 0}.ia-bottom-actions button{padding:8px}.ia-warning{color:#e9c58b;font-size:12px}.ia-score li{margin:8px 0}@media(max-width:430px){.ia-score{padding:9px}.ia-scoreboard strong{font-size:34px}.ia-bottom-actions{grid-template-columns:1fr}.ia-head{display:block}.ia-test{display:inline-block;margin-top:6px}}.ia-runner-controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;padding:10px;background:#24211d;border-radius:9px}.ia-runner-controls label{flex:1 1 145px}.ia-field-tools{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.ia-field-tools label{flex:1 1 140px}.ia-sub-panel{margin:12px 0;padding:11px;border:1px solid #51412d;border-radius:12px;background:#191b1d}.ia-sub-panel h3{color:#ffc45c;margin:4px 0 10px}.ia-sub-panel button{min-height:44px;margin:8px 0;padding:8px 14px;border:1px solid #b97831;border-radius:8px;background:#2b251d;color:#fff;font-weight:900}.ia-review-list button{min-height:36px}.ia-sub-panel{margin-top:12px;padding:11px;background:#191b1d;border:1px solid #51412d;border-radius:12px}.ia-sub-panel h3{color:#ffc45c;margin:4px 0 10px}.ia-review-list input,.ia-history input{width:56px;min-height:34px;padding:4px}.ia-bottom-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.ia-bottom-actions button{min-height:48px}@media(max-width:430px){.ia-bottom-actions{grid-template-columns:1fr}}
+
+/* RECONSTRUCCION VISUAL iSCORE: una sola pantalla, tres pestañas */
+.ia-score{--bg:#080f20;--panel:#101a2e;--muted:#8290a7;box-sizing:border-box;width:100%;max-width:480px;min-height:100vh;margin:0 auto;padding:8px 10px 18px;background:var(--bg);color:#f4f7ff;border:0;border-radius:0;font:600 13px/1.25 Arial,sans-serif;display:flex;flex-direction:column;gap:0;overflow:hidden}
+.ia-score *{box-sizing:border-box}
+.ia-head{display:none}
+.ia-scoreboard{display:grid;grid-template-columns:1fr 1.1fr 1fr;align-items:center;gap:5px;margin:-8px -10px 7px;padding:14px 10px 10px;background:#0d1629;border:0;border-radius:0;text-align:center;min-height:112px}
+.ia-scoreboard>div{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.ia-scoreboard small{font-size:10px;letter-spacing:1.4px;color:#a8b3c8;font-weight:900}
+.ia-scoreboard strong{font-size:54px;line-height:1;font-weight:500;color:#fff}
+.ia-versus{font-size:10px;color:#d6b94e}
+.ia-game-meta{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin:0 -10px 8px;padding:7px;background:#0d1629;color:#aebbd0;font-size:10px;letter-spacing:1px;border:0;border-radius:0}
+.ia-diamond{width:min(68vw,260px);height:min(68vw,260px);max-width:260px;max-height:260px;position:relative;display:block;margin:18px auto 20px;padding:0;background:linear-gradient(135deg,#11883d,#087431);border:4px solid #24583c;border-radius:9px;transform:rotate(45deg) scale(.78);box-shadow:0 0 0 2px #142a36,inset 0 0 0 2px #2aa452}
+.ia-diamond:before{content:"";position:absolute;inset:16%;border:2px solid rgba(255,255,255,.9)}
+.ia-diamond button{position:absolute;width:34px;height:34px;padding:0;border:2px solid #e8edf2;background:#fff;color:#6e7782;border-radius:2px;transform:rotate(-45deg);font-size:13px;font-weight:900;z-index:2;box-shadow:0 1px 4px #0005}
+.ia-diamond button.occupied{background:#f4cf42;color:#182033;border-color:#fff}
+.ia-diamond button:first-child{top:7%;left:7%}
+.ia-diamond button:nth-child(2){top:7%;right:7%}
+.ia-diamond button:nth-child(3){bottom:7%;right:7%}
+.ia-homeplate{position:absolute;bottom:5%;left:calc(50% - 17px);width:34px;height:34px;display:grid;place-items:center;color:#fff;font-size:23px;transform:rotate(-45deg)}
+.ia-batter-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px}
+.ia-batter-row label{min-width:0;padding:8px 9px;background:#101a2d;border:1px solid #1b2940;border-radius:9px;color:#b8c5d9;font-size:10px}
+.ia-batter-row label:nth-child(3),.ia-batter-row label:nth-child(4){display:flex;flex-direction:column;justify-content:center;gap:5px}
+.ia-batter-row select,.ia-score input,.ia-score select{width:100%;min-width:0;min-height:38px;background:#091326;color:#fff;border:1px solid #344660;border-radius:7px;padding:7px}
+.ia-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:10px -10px 0;background:#17243a;border:0;border-radius:0}
+.ia-tabs button{height:45px;min-height:45px;border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;color:#8996ab;font-size:13px;letter-spacing:1.2px;font-weight:900}
+.ia-tabs button.active{background:#1b2b43;color:#e9f0ff;border-bottom-color:#6f9ce0}
+.ia-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:10px 0 2px}
+.ia-actions button{min-height:66px;border:0;border-radius:11px;background:#34465f;color:#fff;font-size:16px;font-weight:900;letter-spacing:.6px;box-shadow:0 2px 4px #0005}
+.ia-actions button[data-action="ball"]{background:#168c4a;min-height:94px;font-size:20px}
+.ia-actions button[data-action="strike"]{background:#c8202d;min-height:94px;font-size:20px}
+.ia-actions button[data-action="foul"]{background:#a96b09}
+.ia-actions button[data-action="single"],.ia-actions button[data-action="double"]{background:#06499b}
+.ia-actions button[data-action="triple"]{background:#5140dc}
+.ia-actions button[data-action="hr"]{background:#8a20d2}
+.ia-actions button[data-action="hbp"],.ia-actions button[data-action="stolen_base"],.ia-actions button[data-action="error"]{min-height:49px;font-size:12px}
+.ia-actions button[data-action="out"]{background:#34465f}
+.ia-field-card,.ia-history,.ia-sub-panel{margin:10px 0;padding:10px;border:1px solid #293a53;border-radius:9px;background:#0c172a}
+.ia-field-card h3,.ia-history h3,.ia-sub-panel h3{color:#d7e1f1;margin:4px 0 10px;font-size:13px}
+.ia-field-tools,.ia-runner-controls{display:flex;gap:8px;flex-wrap:wrap;margin:9px 0;padding:9px;background:#0b1425;border-radius:8px}
+.ia-score label{display:grid;gap:5px;flex:1;min-width:130px;color:#b8c5d9;font-size:11px;font-weight:700}
+.ia-field-card svg{width:100%;max-width:360px;display:block;margin:8px auto;touch-action:manipulation}
+.ia-bottom-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0}
+.ia-bottom-actions button,.ia-sub-panel button{min-height:42px;border:1px solid #40536f;border-radius:8px;background:#23334b;color:#fff;font-weight:800}
+.ia-warning{color:#e3bd65;font-size:11px}
+.ia-history li{margin:7px 0;font-size:11px}
+#ia-feedback{font-size:11px;color:#f3d277}
+@media(max-width:390px){.ia-scoreboard strong{font-size:46px}.ia-diamond{width:235px;height:235px}.ia-actions button{min-height:59px}}
+
+
+/* Ajuste de jerarquía y orden de los bloques para móvil */
+.ia-score{display:flex;flex-direction:column}
+.ia-scoreboard{order:1}
+.ia-game-meta{order:2;justify-content:space-around}
+.ia-batter-row{order:3}
+.ia-diamond{order:4}
+.ia-on-deck{order:5;display:flex;flex-direction:column;gap:3px;min-height:40px;margin:-8px 0 7px;padding:4px 7px;color:#c6d0df;background:transparent}
+.ia-on-deck small{font-size:10px;letter-spacing:1px;color:#8d9bb0}
+.ia-on-deck b{font-size:12px;color:#fff}
+.ia-tabs{order:6}
+.ia-actions{order:7}
+.ia-score>details.ia-tools{order:8}
+.ia-scoreboard>div:first-child{order:3}
+.ia-scoreboard>.ia-versus{order:2}
+.ia-scoreboard>div:last-child{order:1}
+.ia-batter-row{grid-template-columns:1fr 1fr;gap:8px}
+.ia-batter-row label:nth-child(1),.ia-batter-row label:nth-child(2){display:none}
+.ia-batter-row label:nth-child(3){grid-column:2;grid-row:1}
+.ia-batter-row label:nth-child(4){grid-column:1;grid-row:1}
+.ia-batter-row label{min-width:0;min-height:65px;padding:8px 9px;background:#101a2d;border:1px solid #1b2940;border-radius:9px;color:#b8c5d9;font-size:10px}
+.ia-batter-row label:nth-child(3):before{content:"AT BAT  🟨";display:block;color:#e9bd39;font-size:10px;letter-spacing:1px;font-weight:900}
+.ia-batter-row label:nth-child(4):before{content:"P  PITCHING";display:block;color:#c0cadc;font-size:10px;letter-spacing:1px;font-weight:900}
+.ia-batter-row select{background:transparent;border:0;color:#fff;font-size:12px;font-weight:800;padding:2px 0}
+.ia-diamond{margin:20px auto 22px}
+.ia-tabs{margin-top:0}
+.ia-score>details.ia-tools{margin-top:12px}
+.ia-score>details.ia-tools summary{padding:8px;color:#9eacc2;font-size:11px;cursor:pointer}
+@media(max-width:430px){.ia-score{padding:8px 9px 16px}.ia-scoreboard{margin:-8px -9px 7px}.ia-tabs{margin-left:-9px;margin-right:-9px}.ia-diamond{margin-top:16px;margin-bottom:18px}}
+
+.ia-batter-row label:nth-child(1),.ia-batter-row label:nth-child(2){display:flex;min-height:42px;align-items:center;padding:5px 8px;background:#0b1425;border-color:#1c2c45;font-size:9px}
+.ia-batter-row label:nth-child(1){grid-column:1;grid-row:2}
+.ia-batter-row label:nth-child(2){grid-column:2;grid-row:2}
+.ia-batter-row label:nth-child(3){grid-column:2;grid-row:1}
+.ia-batter-row label:nth-child(4){grid-column:1;grid-row:1}
+.ia-diamond:after{content:attr(data-batter);position:absolute;top:47%;left:50%;transform:translate(-50%,-50%) rotate(-45deg);z-index:3;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:7px 12px;border-radius:20px;background:#0c1b35;color:#fff;font-size:10px;font-weight:900;box-shadow:0 2px 7px #0008}
+.ia-on-deck{background:transparent}
+
+
+/* Composición principal fiel a la referencia móvil iScore */
+.ia-score{width:100%;max-width:480px;min-height:100vh;margin:0 auto;padding:8px 10px 16px;background:#080f20;color:#f4f7ff;border:0;border-radius:0;display:flex;flex-direction:column;gap:0;overflow:hidden;font:600 13px/1.25 Arial,sans-serif}
+.ia-score *{box-sizing:border-box}
+.ia-score .ia-head{display:none}
+.ia-score .ia-scoreboard{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:center;gap:4px;margin:-8px -10px 7px;padding:14px 8px 10px;min-height:112px;background:#0d1629;border:0;border-radius:0;text-align:center}
+.ia-score .ia-team-score{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0}
+.ia-score .ia-team-score small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px;letter-spacing:1.4px;color:#a8b3c8;font-weight:900}
+.ia-score .ia-team-score strong{font-size:54px;line-height:1;font-weight:500;color:#fff}
+.ia-score .ia-center-score{display:flex;flex-direction:column;align-items:center;gap:6px}
+.ia-score .ia-inning-line{display:flex;align-items:center;gap:12px;font-size:13px;color:#e9c13c}
+.ia-score .ia-inning-line b{font-size:19px;color:#fff}
+.ia-score .ia-count-line{display:flex;justify-content:center;gap:7px;width:100%}
+.ia-score .ia-count-line span{display:grid;grid-template-columns:repeat(3,6px);gap:3px;justify-items:center}
+.ia-score .ia-count-line i{width:6px;height:6px;border-radius:50%;background:#29354a}
+.ia-score .ia-count-line small{grid-column:1/-1;color:#8995aa;font-size:7px;letter-spacing:.5px}
+.ia-score .ia-count-value,.ia-score .ia-outs-value{font-size:9px;color:#aebbd0;letter-spacing:1px}
+.ia-score .ia-outs-value{display:none}
+.ia-score .ia-game-meta{display:none}
+.ia-score .ia-player-strip{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 3px}
+.ia-score .ia-player-card{display:flex;flex-direction:column;gap:4px;min-width:0;min-height:68px;padding:8px 9px;background:#101a2d;border:1px solid #1b2940;border-radius:9px}
+.ia-score .ia-player-card small{font-size:10px;letter-spacing:.7px;color:#c0cadc;font-weight:900}
+.ia-score .ia-player-card small b{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:4px;background:#174b85;color:#fff;margin-right:5px}
+.ia-score .ia-batter-card small{text-align:right;color:#e9bd39}
+.ia-score .ia-player-card select{width:100%;min-width:0;min-height:24px;padding:0;border:0;border-radius:0;background:transparent;color:#fff;font-size:12px;font-weight:800}
+.ia-score .ia-player-card select option{background:#101a2d;color:#fff}
+.ia-score .ia-player-card span{font-size:9px;color:#8290a7}
+.ia-score .ia-diamond{position:relative;display:block;width:min(66vw,258px);height:min(66vw,258px);max-width:258px;max-height:258px;margin:30px auto 18px;padding:0;background:linear-gradient(135deg,#11883d,#087431);border:4px solid #24583c;border-radius:9px;transform:rotate(45deg) scale(.78);box-shadow:0 0 0 2px #142a36,inset 0 0 0 2px #2aa452}
+.ia-score .ia-diamond:before{content:"";position:absolute;inset:16%;border:2px solid rgba(255,255,255,.9)}
+.ia-score .ia-diamond:after{content:attr(data-batter);position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-45deg);z-index:3;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:7px 12px;border-radius:20px;background:#0c1b35;color:#fff;font-size:10px;font-weight:900;box-shadow:0 2px 7px #0008}
+.ia-score .ia-diamond button{position:absolute;width:34px;height:34px;padding:0;border:2px solid #e8edf2;background:#fff;color:#6e7782;border-radius:2px;transform:rotate(-45deg);font-size:12px;font-weight:900;z-index:2;box-shadow:0 1px 4px #0005}
+.ia-score .ia-diamond button.occupied{background:#f4cf42;color:#182033;border-color:#fff}
+.ia-score #ia-second{top:7%;left:calc(50% - 17px)}
+.ia-score #ia-third{top:calc(50% - 17px);left:7%}
+.ia-score #ia-first{top:calc(50% - 17px);right:7%}
+.ia-score .ia-homeplate{position:absolute;bottom:5%;left:calc(50% - 17px);width:34px;height:34px;display:grid;place-items:center;color:#fff;font-size:20px;transform:rotate(-45deg)}
+.ia-score .ia-on-deck{display:flex;flex-direction:column;gap:3px;min-height:43px;margin:-8px 0 7px;padding:3px 7px;background:transparent}
+.ia-score .ia-on-deck small{font-size:9px;letter-spacing:1px;color:#8d9bb0}
+.ia-score .ia-on-deck b{font-size:12px;color:#fff}
+.ia-score .ia-game-options{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.ia-score .ia-tools{margin:9px 0;padding:7px;background:#101a2d;border:1px solid #26364f;border-radius:9px}
+.ia-score .ia-tools summary{padding:7px;color:#9eacc2;font-size:11px;cursor:pointer}
+.ia-score .ia-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:0 -10px;background:#17243a;border:0;border-radius:0}
+.ia-score .ia-tabs button{height:45px;min-height:45px;border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;color:#8996ab;font-size:13px;letter-spacing:1.2px;font-weight:900}
+.ia-score .ia-tabs button.active{background:#1b2b43;color:#e9f0ff;border-bottom-color:#6f9ce0}
+.ia-score .ia-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:10px 0 2px}
+.ia-score .ia-actions button{min-height:65px;border:0;border-radius:11px;background:#34465f;color:#fff;font-size:15px;font-weight:900;letter-spacing:.6px;box-shadow:0 2px 4px #0005}
+.ia-score .ia-actions button[data-action="ball"]{background:#168c4a;min-height:94px;font-size:20px}
+.ia-score .ia-actions button[data-action="strike"]{background:#c8202d;min-height:94px;font-size:20px}
+.ia-score .ia-actions button[data-action="foul"]{background:#a96b09}
+.ia-score .ia-actions button[data-action="single"],.ia-score .ia-actions button[data-action="double"]{background:#06499b}
+.ia-score .ia-actions button[data-action="triple"]{background:#5140dc}
+.ia-score .ia-actions button[data-action="hr"]{background:#8a20d2}
+.ia-score .ia-actions button[data-action="hbp"],.ia-score .ia-actions button[data-action="stolen_base"],.ia-score .ia-actions button[data-action="error"]{min-height:49px;font-size:12px}
+.ia-score .ia-actions button[data-action="out"]{background:#34465f}
+.ia-score .ia-actions button:active{filter:brightness(1.2);transform:scale(.985)}
+.ia-score .ia-field-card,.ia-score .ia-history,.ia-score .ia-sub-panel{margin:10px 0;padding:10px;border:1px solid #293a53;border-radius:9px;background:#0c172a}
+.ia-score .ia-field-card h3,.ia-score .ia-history h3,.ia-score .ia-sub-panel h3{color:#d7e1f1;margin:4px 0 10px;font-size:13px}
+.ia-score .ia-bottom-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0}
+.ia-score .ia-bottom-actions button,.ia-score .ia-sub-panel button{min-height:42px;border:1px solid #40536f;border-radius:8px;background:#23334b;color:#fff;font-weight:800}
+@media(max-width:390px){.ia-score .ia-team-score strong{font-size:46px}.ia-score .ia-diamond{width:235px;height:235px}.ia-score .ia-actions button{min-height:58px}}
+
+
+.ia-score .ia-count-line i.active{background:#e8c53d;box-shadow:0 0 5px #e8c53d}
+.ia-score .ia-diamond button{display:grid;place-items:center}
+.ia-score .ia-diamond button.occupied{font-size:17px}
+
+
+.ia-score .ia-pitcher-card select,.ia-score .ia-batter-card select{appearance:none;-webkit-appearance:none}
+.ia-score .ia-pitcher-card select:focus,.ia-score .ia-batter-card select:focus{outline:1px solid #6f9ce0;border-radius:4px}
+.ia-score .ia-pitcher-card span:before{content:"◉ ";color:#7c91ae}
+.ia-score .ia-batter-card span:before{content:"NEXT ";color:#e9bd39}
+
+/* Emblemas de identidad en las dos esquinas superiores del diamante. */
+.ia-score .ia-diamond-brand{position:absolute;top:-24px;width:43px;height:43px;object-fit:contain;z-index:5;transform:rotate(-45deg);filter:drop-shadow(0 2px 4px #000b);pointer-events:none;background:#101214;border:1px solid #d99b45;border-radius:9px;padding:3px}
+.ia-score .ia-diamond-brand-left{left:-24px}
+.ia-score .ia-diamond-brand-right{right:-24px}
+@media(max-width:390px){.ia-score .ia-diamond-brand{width:39px;height:39px;top:-21px}.ia-score .ia-diamond-brand-left{left:-21px}.ia-score .ia-diamond-brand-right{right:-21px}}
+
+.ia-score .ia-runner-panel{margin:8px 0 12px;padding:10px;border:1px solid #8b642f;border-radius:10px;background:#1b241f}.ia-score .ia-runner-panel[hidden]{display:none}.ia-score .ia-runner-panel h3{margin:0 0 5px;color:#ffd06d;font-size:14px}.ia-score .ia-runner-panel p,.ia-score .ia-out-entry p{margin:4px 0 8px;color:#c8d2c5;font-size:11px}.ia-score .ia-out-entry{display:grid;grid-template-columns:1fr;gap:9px;padding:12px;border:1px solid #b97831;border-radius:10px;background:#171d28}.ia-score .ia-out-entry button{min-height:48px;border:1px solid #b97831;border-radius:8px;background:#2b3d56;color:#fff;font-weight:900}
+
+/* IDENTIDAD VISUAL APROBADA: cabecera Tigres y emblema central del diamante. */
+.ia-score .ia-brandbar{order:0;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:78px;margin:0 -2px 8px;padding:5px 3px 9px;border-bottom:1px solid rgba(65,139,255,.5);background:radial-gradient(ellipse at 50% 0%,rgba(16,73,151,.28),transparent 72%)}
+.ia-score .ia-brand-wordmark{display:flex;flex-direction:column;min-width:0;line-height:.95;text-shadow:0 2px 3px #000}
+.ia-score .ia-brand-wordmark strong{font-family:Impact,'Arial Black',sans-serif;font-size:clamp(23px,6vw,31px);font-style:italic;letter-spacing:1px;color:#f7bd24;-webkit-text-stroke:1px #07152b;text-shadow:2px 2px 0 #09224b,0 0 10px #e9a91b}
+.ia-score .ia-brand-wordmark span{margin-top:5px;color:#f5f7ff;font-family:Georgia,serif;font-size:clamp(11px,3vw,15px);font-style:italic;font-weight:800;white-space:nowrap}
+.ia-score .ia-brand-signature{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:76px}
+.ia-score .ia-brand-mascot{position:relative;width:52px;height:44px;display:grid;place-items:center}
+.ia-score .ia-brand-mascot img{width:44px;height:44px;object-fit:contain;filter:drop-shadow(0 0 6px #087cff)}
+.ia-score .ia-brand-mascot b{position:absolute;right:-5px;bottom:-2px;padding:1px 3px;color:#ffca32;background:#09224b;border:1px solid #168cff;border-radius:5px;font-family:Impact,'Arial Black',sans-serif;font-size:17px;font-style:italic;text-shadow:0 0 5px #147bff}
+.ia-score .ia-brand-signature>strong{color:#f5f7ff;font-family:Georgia,serif;font-size:12px;font-style:italic;text-shadow:0 1px 4px #168cff;white-space:nowrap}
+.ia-score .ia-diamond{isolation:isolate}
+.ia-score .ia-diamond-center-logo{position:absolute;z-index:1;left:18%;top:18%;width:64%;height:64%;object-fit:contain;transform:rotate(-45deg);filter:drop-shadow(0 2px 5px #071323);opacity:.96;pointer-events:none}
+.ia-score .ia-diamond button{z-index:3}
+.ia-score .ia-homeplate{z-index:3}
+@media(max-width:360px){.ia-score .ia-brandbar{min-height:68px}.ia-score .ia-brand-wordmark strong{font-size:22px}.ia-score .ia-brand-wordmark span{font-size:10px}.ia-score .ia-brand-mascot{width:44px;height:38px}.ia-score .ia-brand-mascot img{width:38px;height:38px}.ia-score .ia-brand-mascot b{font-size:14px}.ia-score .ia-brand-signature>strong{font-size:11px}}
