@@ -275,18 +275,25 @@ function confirmarJugadaIScore(partido, registro, sustituciones=[]) {
   const seq=Number(registro.eventoCanonico.secuencia)||0;
   const cambiosAplicables=(sustituciones||[]).filter(c=>Number(c.despuesDeJugada)===seq-1&&!((partido.sustitucionesIScore||[]).some(x=>x.id===c.id)));
   if(!nuevos.length&&!cambiosAplicables.length)return false;
-  const oldLength=partido.eventos.length,oldT=Number(partido.carrerasTigres||0),oldR=Number(partido.carrerasRival||0);
+  const oldLength=partido.eventos.length,oldT=Number(partido.carrerasTigres||0),oldR=Number(partido.carrerasRival||0),oldVisitor=Number(partido.carrerasVisitante||0),oldLocal=Number(partido.carrerasLocal||0);
   const oldSubs=JSON.parse(JSON.stringify(partido.sustitucionesIScore||[]));
   const oldParticipants=(partido.participantesTigres||[]).slice();
   partido.eventos.push(...nuevos);
   partido.sustitucionesIScore=Array.isArray(partido.sustitucionesIScore)?partido.sustitucionesIScore:[];
   partido.participantesTigres=Array.isArray(partido.participantesTigres)?partido.participantesTigres:[];
   cambiosAplicables.forEach(c=>{partido.sustitucionesIScore.push({...c,partidoId:partido.id});if(c.enterId&&!partido.participantesTigres.includes(c.enterId))partido.participantesTigres.push(c.enterId);});
-  if(registro.equipo==="Tigres")partido.carrerasTigres=oldT+Number(registro.carreras||0);
-  else partido.carrerasRival=oldR+Number(registro.carreras||0);
+  const carreras=Number(registro.carreras||0);
+  if(registro.equipo==="Tigres")partido.carrerasTigres=oldT+carreras;
+  else partido.carrerasRival=oldR+carreras;
+  if(partido.visitanteNombre||partido.localNombre){
+    const visitanteEsTigres=/tigres/i.test(partido.visitanteNombre||"");
+    const visitanteAnota=(registro.equipo==="Tigres")===visitanteEsTigres;
+    if(visitanteAnota)partido.carrerasVisitante=oldVisitor+carreras;
+    else partido.carrerasLocal=oldLocal+carreras;
+  }
   partido.ultimaJugadaIScore=registro.id;
   if(!guardarDatos()){
-    partido.eventos.splice(oldLength);partido.carrerasTigres=oldT;partido.carrerasRival=oldR;
+    partido.eventos.splice(oldLength);partido.carrerasTigres=oldT;partido.carrerasRival=oldR;partido.carrerasVisitante=oldVisitor;partido.carrerasLocal=oldLocal;
     partido.sustitucionesIScore=oldSubs;partido.participantesTigres=oldParticipants;return false;
   }
   return true;
