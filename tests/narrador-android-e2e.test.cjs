@@ -50,7 +50,29 @@ fs.writeFileSync(fixturePath, JSON.stringify(packageData, null, 2));
 function adb(...args) { return execFileSync("adb", args, { encoding:"utf8", stdio:["ignore","pipe","pipe"] }).trim(); }
 function adbBytes(...args) { return execFileSync("adb", args, { stdio:["ignore","pipe","pipe"] }); }
 const sleep = ms => new Promise(r=>setTimeout(r,ms));
-function uiDump(){ adb("shell","uiautomator","dump","/sdcard/tigres-window.xml"); return adb("shell","cat","/sdcard/tigres-window.xml"); }
+function uiDump(){
+ const dumpPath="/sdcard/tigres-window.xml";
+ let lastError=null;
+ // En algunos emuladores AOSP, uiautomator termina con código 137 DESPUÉS
+ // de escribir correctamente el XML. No descartamos ese volcado válido.
+ for(let attempt=1;attempt<=3;attempt++){
+  try{
+   adb("shell","uiautomator","dump","--compressed",dumpPath);
+  }catch(e){
+   const output=Buffer.isBuffer(e.stdout)?e.stdout.toString():String(e.stdout||"");
+   const completed=/UI hier(?:c|a)hary dumped to:/i.test(output);
+   if(e.status!==137||!completed) lastError=e;
+   else console.warn("UIAutomator devolvió 137 después de escribir el XML; se comprobará el archivo (intento "+attempt+").");
+  }
+  try{
+   const xml=adb("shell","cat",dumpPath);
+   if(xml.includes("<hierarchy")) return xml;
+   lastError=new Error("El volcado UIAutomator no contiene <hierarchy>.");
+  }catch(e){lastError=e;}
+  if(attempt<3) adb("shell","sleep","1");
+ }
+ throw new Error("No se pudo recuperar el XML de UIAutomator tras 3 intentos: "+(lastError?.message||"sin detalle"));
+}
 function decodeXml(s){ return s.replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&"); }
 function nodes(xml){ return [...xml.matchAll(/<node\b([^>]*)\/>/g)].map(m=>{const a={};for(const p of m[1].matchAll(/([\w:-]+)="([^"]*)"/g))a[p[1]]=decodeXml(p[2]);return a;}); }
 function center(bounds){const m=bounds?.match(/\[(\d+),(\d+)\]\[(\d+),(\d+)\]/);return m?[Math.round((+m[1]+ +m[3])/2),Math.round((+m[2]+ +m[4])/2)]:null;}
