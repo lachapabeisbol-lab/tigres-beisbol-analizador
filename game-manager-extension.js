@@ -126,9 +126,8 @@ function mount(root,ctx){
     if(!e.target?.matches?.("[data-pos]")||!activeGame||!["amistoso","pretemporada"].includes(activeGame.tipoPartido))return;
     const side=root.querySelector(".gm-lineup-tabs button.active")?.dataset.side||"visitante";
     const teamName=side==="visitante"?activeGame.visitanteNombre:activeGame.localNombre;
-    const team=teamFor(teamName),isTigres=/tigres/i.test(teamName||"");
-    const hasRoster=!!team&&players.some(p=>p.equipoId===team.id);
-    if(isTigres||hasRoster)return;
+    const isTigres=/tigres/i.test(teamName||"");
+    if(isTigres)return;
     const total=activeGame.configuracionAlineacion?.total||9;
     const rows=[...root.querySelectorAll("[data-pos]")];
     if(rows.length!==total||rows.some(x=>!x.value)||new Set(rows.map(x=>x.value)).size!==total)return;
