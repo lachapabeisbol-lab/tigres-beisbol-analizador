@@ -24,6 +24,11 @@ on:
 permissions:
   contents: write
 
+# Evita emuladores duplicados para el mismo branch cuando push y PR disparan el workflow.
+concurrency:
+  group: android-apks-${{ github.event.pull_request.head.ref || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-24.04
