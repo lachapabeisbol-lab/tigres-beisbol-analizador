@@ -77,6 +77,13 @@ const reopenedState = reopenedNarrador.testHooks.loadStoredState(
 );
 assert.equal(JSON.stringify(reopenedState), JSON.stringify(state),
   "Al reabrir Narrador, mount debe recuperar la anotación iScore del mismo partido");
+assert.equal(reopenedState.marcador.Tigres, 3, "El marcador debe conservarse al reabrir Narrador");
+assert.equal(reopenedState.jugadas.length, 1, "La jugada debe aparecer una sola vez tras reimportar");
+assert.equal(reopenedState.jugadas[0].bateador, "Jugador 1", "Debe conservarse el bateador real");
+assert.equal(JSON.stringify(reopenedState.jugadas[0].puntoBatazo), JSON.stringify({ x: 670, y: 220 }),
+  "Debe conservarse el punto de contacto");
+assert.equal(JSON.stringify(reopenedState.jugadas[0].recorridos), JSON.stringify(state.jugadas[0].recorridos),
+  "Deben conservarse las trayectorias de los corredores");
 assert.equal(restored.importForGame(gameId, { ...state, partidoId: "otro-partido" }, "narrador"), false,
   "Narrador debe rechazar anotaciones con un ID distinto");
 assert.equal(restored.validateAll({ "tigres_beisbol_datos_v3": state }), false);
