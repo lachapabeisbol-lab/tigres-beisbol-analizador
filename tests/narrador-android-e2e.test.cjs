@@ -56,7 +56,32 @@ function nodes(xml){ return [...xml.matchAll(/<node\b([^>]*)\/>/g)].map(m=>{cons
 function center(bounds){const m=bounds?.match(/\[(\d+),(\d+)\]\[(\d+),(\d+)\]/);return m?[Math.round((+m[1]+ +m[3])/2),Math.round((+m[2]+ +m[4])/2)]:null;}
 function findNode(xml,re){return nodes(xml).find(n=>re.test((n.text||"")+" "+(n["content-desc"]||"")));}
 async function waitNode(re,timeout=20000){const end=Date.now()+timeout;let last="";while(Date.now()<end){try{last=uiDump();const n=findNode(last,re);if(n)return{xml:last,node:n};}catch{}await sleep(500);}throw Error("No apareció "+re+". Jerarquía: "+last.slice(0,3500));}
-async function tapNode(re,timeout=20000){const {node}=await waitNode(re,timeout);const p=center(node.bounds);if(!p)throw Error("Elemento sin bounds: "+JSON.stringify(node));adb("shell","input","tap",String(p[0]),String(p[1]));await sleep(500);}
+async function tapNode(re,timeout=20000){
+ const end=Date.now()+timeout;let lastNode=null;
+ while(Date.now()<end){
+  const xml=uiDump();const node=findNode(xml,re);lastNode=node;
+  if(!node){await sleep(400);continue;}
+  const p=center(node.bounds);const b=node.bounds?.match(/\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]/);
+  if(!p||!b)throw Error("Elemento sin bounds: "+JSON.stringify(node));
+  const top=Number(b[2]),bottom=Number(b[4]);
+  // El encabezado gráfico del Narrador desplaza el botón Importar fuera del
+  // área visible. UIAutomator aún puede devolver sus bounds; tocar ahí no
+  // activa el control. Desplazamos el WebView hasta que el botón quede visible.
+  if(bottom>1800||p[1]>1780){
+   console.log("Desplazando pantalla para hacer visible "+re+"; bounds="+node.bounds);
+   adb("shell","input","swipe","540","1680","540","650","450");
+   await sleep(600);continue;
+  }
+  if(top<75||p[1]<95){
+   adb("shell","input","swipe","540","500","540","1450","450");
+   await sleep(600);continue;
+  }
+  console.log("Tocando "+re+" en "+p.join(",")+"; bounds="+node.bounds);
+  adb("shell","input","tap",String(p[0]),String(p[1]));
+  await sleep(800);return;
+ }
+ throw Error("No se pudo tocar "+re+"; último nodo: "+JSON.stringify(lastNode));
+}
 function escapeRe(s){return s.split(".").join("\\.");}
 function countText(xml,re){return nodes(xml).filter(n=>re.test(n.text||"")).length;}
 function screenshot(path){fs.writeFileSync(path,adbBytes("exec-out","screencap","-p"));}
