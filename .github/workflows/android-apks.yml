@@ -132,8 +132,8 @@ jobs:
         if: inputs.build_apks == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build-apks]'))
         run: |
           mkdir -p dist
-          cp android/app/build/outputs/apk/analizador/debug/app-analizador-debug.apk dist/Tigres-Analizador-debug.apk
-          cp android/app/build/outputs/apk/narrador/debug/app-narrador-debug.apk dist/Tigres-Narrador-debug.apk
+          cp android/app/build/outputs/apk/analizador/debug/app-analizador-debug.apk dist/Tigres-Analizador-vp0.0.10-debug.apk
+          cp android/app/build/outputs/apk/narrador/debug/app-narrador-debug.apk dist/Tigres-Narrador-vp0.1.2-debug.apk
 
       - name: Verificar firma, integridad e identificadores de los APK
         if: inputs.build_apks == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build-apks]'))
@@ -150,8 +150,8 @@ jobs:
           "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$NARRATOR"
           "$BUILD_TOOLS/zipalign" -c -v 4 "$ANALYZER"
           "$BUILD_TOOLS/zipalign" -c -v 4 "$NARRATOR"
-          "$BUILD_TOOLS/aapt" dump badging "$ANALYZER" | grep -F "package: name='com.tigresbeisbol.analizador.prueba213' versionCode='4' versionName='1.0.3'"
-          "$BUILD_TOOLS/aapt" dump badging "$NARRATOR" | grep -F "package: name='com.tigresbeisbol.narrador.prueba213' versionCode='4' versionName='1.0.3'"
+          "$BUILD_TOOLS/aapt" dump badging "$ANALYZER" | grep -F "package: name='com.tigresbeisbol.analizador.prueba213' versionCode='10' versionName='vp0.0.10'"
+          "$BUILD_TOOLS/aapt" dump badging "$NARRATOR" | grep -F "package: name='com.tigresbeisbol.narrador.prueba213' versionCode='12' versionName='vp0.1.2'"
           sha256sum "$ANALYZER" "$NARRATOR" | tee dist/SHA256SUMS.txt
 
       - name: Habilitar permisos de aceleración KVM
@@ -196,7 +196,7 @@ jobs:
         if: inputs.build_apks == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build-apks]'))
         run: |
           cd dist
-          rm -f Tigres-Instaladores-Prueba.zip
+          rm -f Tigres-Instaladores-Prueba-vp0.0.10-vp0.1.2.zip
           zip Tigres-Instaladores-Prueba.zip Tigres-Analizador-debug.apk Tigres-Narrador-debug.apk
           unzip -t Tigres-Instaladores-Prueba.zip
           sha256sum Tigres-Instaladores-Prueba.zip | tee SHA256SUMS-ZIP.txt
@@ -205,7 +205,7 @@ jobs:
         if: always() && (inputs.build_apks == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build-apks]')))
         uses: actions/upload-artifact@v4
         with:
-          name: Tigres-Instaladores-Prueba
+          name: Tigres-Instaladores-Prueba-vp0.0.10-vp0.1.2
           path: dist/*
           retention-days: 14
 
