@@ -2,7 +2,7 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const { execFileSync } = require("node:child_process");
-const { chromium } = require("playwright");
+const CDP = require("chrome-remote-interface");
 
 const pkg = "com.tigresbeisbol.narrador.prueba213";
 const gameId = "android-e2e-transfer-20261219";
@@ -47,6 +47,7 @@ const packageData = {
   jugadas: [],
   anotacionIScore: state
 };
+const packageJson = JSON.stringify(packageData);
 fs.writeFileSync(fixturePath, JSON.stringify(packageData, null, 2));
 
 function adb(...args) {
@@ -67,80 +68,78 @@ async function connectWebView() {
   const pid = await waitForPid();
   try { adb("forward", "--remove", "tcp:9222"); } catch {}
   adb("forward", "tcp:9222", "localabstract:webview_devtools_remote_" + pid);
+  let target;
   for (let i = 0; i < 45; i++) {
     try {
-      const targets = await (await fetch("http://127.0.0.1:9222/json")).json();
-      if (targets.some(t => t.type === "page")) break;
+      const targets = await CDP.List({ port: 9222 });
+      target = targets.find(t => t.type === "page");
+      if (target) break;
     } catch {}
     await sleep(1000);
   }
-  const browser = await chromium.connectOverCDP("http://127.0.0.1:9222");
-  const contexts = browser.contexts();
-  const pages = contexts.flatMap(c => c.pages());
-  const page = pages.find(p => /narrador/i.test(p.url())) || pages[0];
-  if (!page) throw new Error("No se encontró la pantalla WebView de Narrador.");
-  await page.waitForLoadState("domcontentloaded").catch(() => {});
-  return { browser, page };
+  if (!target) throw new Error("No se encontró el target de depuración del WebView.");
+  const client = await CDP({ target, port: 9222 });
+  await Promise.all([client.Page.enable(), client.Runtime.enable()]);
+  return client;
 }
-async function importSamePackage(page) {
-  await page.locator("#importarPartido").click();
-  await page.locator("#archivoPartido").setInputFiles({
-    name: "Tigres_vs_Varona_2026-12-19_E2E.json",
-    mimeType: "application/json",
-    buffer: Buffer.from(JSON.stringify(packageData))
-  });
-  await page.locator("#panelComunNarrador").waitFor({ state: "visible", timeout: 20000 });
-  await page.locator("#ia-history-list li").first().waitFor({ state: "attached", timeout: 20000 });
-  const history = page.locator("#ia-history-list li");
-  assert.equal(await history.count(), 1, "La secuencia debe mostrar exactamente una jugada.");
-  assert.match(await history.first().innerText(), /Jugador E2E/);
-  assert.match(await history.first().innerText(), /SINGLE/);
-  assert.equal(await page.locator("#ia-away").innerText(), "4", "Marcador visitante Tigres.");
-  assert.equal(await page.locator("#ia-home").innerText(), "2", "Marcador local Varona.");
-  const details = page.locator("details.ia-tools").last();
-  await details.evaluate(el => { el.open = true; });
-  await page.waitForTimeout(500);
-  const saved = await page.evaluate(key => {
-    const raw = localStorage.getItem(key);
-    const api = window.TigresAnotacionIScoreAnalizador?.read?.();
-    return { stored: raw ? JSON.parse(raw) : null, mounted: api };
-  }, storageKey);
-  assert.ok(saved.stored, "El estado debe quedar guardado en el namespace Narrador.");
-  assert.equal(saved.stored.partidoId, gameId);
-  assert.equal(saved.stored.marcador.Tigres, 4);
-  assert.equal(saved.stored.marcador.Rival, 2);
-  assert.equal(saved.stored.jugadas.length, 1);
-  assert.equal(saved.stored.jugadas[0].bateador, "Jugador E2E");
-  assert.deepEqual(saved.stored.jugadas[0].puntoBatazo, { x: 214, y: 86 });
-  assert.deepEqual(saved.stored.jugadas[0].contacto, { tipo: "linea", calidad: "dura" });
-  assert.equal(saved.stored.jugadas[0].recorridos.length, 1);
-  assert.equal(saved.stored.jugadas[0].recorridos[0].hasta, "home");
-  assert.equal(new Set(saved.stored.jugadas.map(j => j.id)).size, 1, "No debe haber IDs duplicados.");
-  assert.equal(saved.mounted.jugadas.length, 1, "El panel montado no debe duplicar jugadas.");
-  return saved.stored;
+async function evaluate(client, expression) {
+  const out = await client.Runtime.evaluate({ expression, returnByValue: true, awaitPromise: true });
+  if (out.exceptionDetails) throw new Error(out.exceptionDetails.text || "Error JavaScript en WebView");
+  return out.result.value;
+}
+async function screenshot(client, path) {
+  const shot = await client.Page.captureScreenshot({ format: "png", captureBeyondViewport: true });
+  fs.writeFileSync(path, Buffer.from(shot.data, "base64"));
+}
+async function importSamePackage(client) {
+  const expression = "(async()=>{const input=document.querySelector('#archivoPartido');if(!input)throw new Error('No existe #archivoPartido');const file=new File([" +
+    JSON.stringify(packageJson) +
+    "],'Tigres_vs_Varona_2026-12-19_E2E.json',{type:'application/json'});Object.defineProperty(input,'files',{configurable:true,value:[file]});input.dispatchEvent(new Event('change',{bubbles:true}));for(let i=0;i<80;i++){if(!document.querySelector('#panelComunNarrador')?.hidden&&document.querySelector('#ia-history-list li'))break;await new Promise(r=>setTimeout(r,250));}const history=[...document.querySelectorAll('#ia-history-list li')].map(x=>x.innerText);const api=window.TigresAnotacionIScoreAnalizador?.read?.();const raw=localStorage.getItem(" +
+    JSON.stringify(storageKey) +
+    ");const details=[...document.querySelectorAll('details.ia-tools')];if(details.length)details[details.length-1].open=true;return{visible:!document.querySelector('#panelComunNarrador')?.hidden,title:document.querySelector('#datosPartido')?.innerText||'',history,away:document.querySelector('#ia-away')?.innerText||'',home:document.querySelector('#ia-home')?.innerText||'',stored:raw?JSON.parse(raw):null,mounted:api||null};})()";
+  const result = await evaluate(client, expression);
+  assert.equal(result.visible, true, "La pantalla común de anotación debe abrirse.");
+  assert.match(result.title, /Tigres vs\. Varona/);
+  assert.equal(result.history.length, 1, "La secuencia debe mostrar exactamente una jugada.");
+  assert.match(result.history[0], /Jugador E2E/);
+  assert.match(result.history[0], /SINGLE/);
+  assert.equal(result.away, "4", "Marcador visitante Tigres.");
+  assert.equal(result.home, "2", "Marcador local Varona.");
+  assert.ok(result.stored, "El estado debe quedar guardado en el namespace Narrador.");
+  assert.equal(result.stored.partidoId, gameId);
+  assert.equal(result.stored.marcador.Tigres, 4);
+  assert.equal(result.stored.marcador.Rival, 2);
+  assert.equal(result.stored.jugadas.length, 1);
+  assert.equal(result.stored.jugadas[0].bateador, "Jugador E2E");
+  assert.deepEqual(result.stored.jugadas[0].puntoBatazo, { x: 214, y: 86 });
+  assert.deepEqual(result.stored.jugadas[0].contacto, { tipo: "linea", calidad: "dura" });
+  assert.equal(result.stored.jugadas[0].recorridos.length, 1);
+  assert.equal(result.stored.jugadas[0].recorridos[0].hasta, "home");
+  assert.equal(new Set(result.stored.jugadas.map(j => j.id)).size, 1, "No debe haber IDs duplicados.");
+  assert.equal(result.mounted.jugadas.length, 1, "El panel montado no debe duplicar jugadas.");
+  await new Promise(r => setTimeout(r, 700));
+  return result.stored;
 }
 
 (async () => {
-  let session = await connectWebView();
-  await importSamePackage(session.page);
-  await session.page.screenshot({ path: "dist/narrador-android-e2e-antes-cierre.png", fullPage: true });
-  await session.browser.close();
+  let client = await connectWebView();
+  await importSamePackage(client);
+  await screenshot(client, "dist/narrador-android-e2e-antes-cierre.png");
+  await client.close();
 
-  // Cierre real del proceso Android; el almacenamiento WebView debe sobrevivir.
   adb("shell", "am", "force-stop", pkg);
   await sleep(1500);
   adb("shell", "monkey", "-p", pkg, "-c", "android.intent.category.LAUNCHER", "1");
   await sleep(3000);
 
-  session = await connectWebView();
-  // Tras reiniciar, la ficha no vive en memoria: se reimporta el mismo archivo JSON.
-  const recovered = await importSamePackage(session.page);
-  await session.page.screenshot({ path: "dist/narrador-android-e2e-despues-reapertura.png", fullPage: true });
+  client = await connectWebView();
+  const recovered = await importSamePackage(client);
+  await screenshot(client, "dist/narrador-android-e2e-despues-reapertura.png");
   assert.equal(recovered.jugadas.length, 1);
   assert.equal(recovered.jugadas[0].id, "play-e2e-001");
   assert.equal(recovered.jugadas[0].bateador, "Jugador E2E");
   console.log("OK Android E2E: importar, cerrar proceso, reabrir, reimportar el mismo paquete; marcador, jugada, bateador, contacto y recorrido intactos, sin duplicaciones.");
-  await session.browser.close();
+  await client.close();
 })().catch(error => {
   console.error(error);
   process.exitCode = 1;
