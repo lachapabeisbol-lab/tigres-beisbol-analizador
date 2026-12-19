@@ -155,10 +155,6 @@ jobs:
           "$BUILD_TOOLS/aapt" dump badging "$NARRATOR" | grep -F "package: name='com.tigresbeisbol.narrador.prueba213' versionCode='12' versionName='vp0.1.2'"
           sha256sum "$ANALYZER" "$NARRATOR" | tee dist/SHA256SUMS.txt
 
-      - name: Instalar cliente CDP para inspeccionar el WebView Android
-        if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[android-e2e]')) || (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'reconstruccion-iscore-limpia')
-        run: npm install --no-save chrome-remote-interface
-
       - name: Habilitar permisos de aceleración KVM
         run: |
           set -euo pipefail
