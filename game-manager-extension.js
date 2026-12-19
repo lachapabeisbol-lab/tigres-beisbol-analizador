@@ -94,7 +94,7 @@ function mount(root,ctx){
   const clearSides=()=>{gameType=typeSelect.value;calendarId="";calendarOriginalDate="";visitorSelect.value="";localSelect.value="";calendarSelect.value="";updateType();};
   root.querySelector("#gm-close").addEventListener("click",()=>setTimeout(clearSides,0));
   root.querySelector("#gm-cancel").addEventListener("click",()=>setTimeout(clearSides,0));
-  root.querySelector("#gm-add").addEventListener("click",()=>setTimeout(()=>{gameType=typeSelect.value;calendarId="";calendarOriginalDate="";calendarSelect.value="";visitorSelect.value="";localSelect.value="";updateType();},0));
+  root.querySelector("#gm-add").addEventListener("click",()=>{gameType=typeSelect.value;calendarId="";calendarOriginalDate="";calendarSelect.value="";visitorSelect.value="";localSelect.value="";updateType();});
   form.addEventListener("submit",e=>{
     if(typeSelect.value==="oficial"){
       if(!calendarId||!calendarSelect.value||!setOfficialTeams(false)){
