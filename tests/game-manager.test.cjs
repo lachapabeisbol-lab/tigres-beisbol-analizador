@@ -25,6 +25,9 @@ assert.match(calendar,/TigresCalendarioTorneo/,"El calendario debe exponer los e
 assert.match(app,/mostrarAnotacion\(contenido, partido\.id, \(\)=>mostrarModulo\("game-manager"\)\)/,"iScore debe regresar al Game Manager.");
 assert.match(app,/function mostrarDetallePartido\(c,p,volverA=/,"El detalle debe conservar el destino de regreso.");
 assert.match(app,/mostrarDetallePartido\(c,p,volverA\)/,"Guardar el detalle no debe perder el regreso al Game Manager.");
+assert.match(app,/function mostrarDetallePartido\(c,p,volverA=\(\)=>mostrarModulo\("game-manager"\)\)/,"El retorno predeterminado del detalle no debe usar Partidos (anterior).");
+assert.match(app,/function mostrarAnotacion\(c,partidoId,volverA=\(\)=>mostrarModulo\("game-manager"\)\)/,"iScore debe volver a Game Manager aunque no reciba un callback.");
+assert.match(app,/irGameManager/,"Si falta el partido, iScore debe ofrecer Game Manager y no Partidos (anterior).");
 assert.match(stats,/p\.esPrueba!==true/,"MVP de temporada debe excluir partidos de prueba.");
 assert.match(stats,/amistoso.*pretemporada/,"MVP de temporada debe excluir amistosos y pretemporada.");
 assert.match(app,/tipoPartido:partido\.tipoPartido/,"La exportación al Narrador debe conservar el tipo de partido.");
