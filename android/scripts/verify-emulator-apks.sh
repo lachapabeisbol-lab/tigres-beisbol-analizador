@@ -18,9 +18,9 @@ capture_android_diagnostics() {
 trap capture_android_diagnostics EXIT
 
 echo "Instalando Analizador..."
-adb install dist/Tigres-Analizador-debug.apk
+adb install dist/Tigres-Analizador-vp0.0.10-debug.apk
 echo "Instalando Narrador..."
-adb install dist/Tigres-Narrador-debug.apk
+adb install dist/Tigres-Narrador-vp0.1.2-debug.apk
 
 adb shell pm list packages | grep -F com.tigresbeisbol.analizador.prueba213
 adb shell pm list packages | grep -F com.tigresbeisbol.narrador.prueba213
