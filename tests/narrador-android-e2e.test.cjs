@@ -61,7 +61,7 @@ async function tapNode(re,timeout=20000){
  while(Date.now()<end){
   const xml=uiDump();const node=findNode(xml,re);lastNode=node;
   if(!node){await sleep(400);continue;}
-  const p=center(node.bounds);const b=node.bounds?.match(/\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]/);
+  const p=center(node.bounds);const b=node.bounds?.match(/\[(\d+),(\d+)\]\[(\d+),(\d+)\]/);
   if(!p||!b)throw Error("Elemento sin bounds: "+JSON.stringify(node));
   const top=Number(b[2]),bottom=Number(b[4]);
   // El encabezado gráfico del Narrador desplaza el botón Importar fuera del
