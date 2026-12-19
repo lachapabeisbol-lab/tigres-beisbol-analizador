@@ -68,14 +68,14 @@ assert.equal(restored.importForGame("otro-partido", state), false);
 assert.equal(restored.importForGame(gameId, state, "narrador"), true,
   "Narrador debe restaurar el estado bajo su propio namespace y conservar el ID");
 const narradorKey = "tigres_iscore_analizador_prueba_v1_narrador_" + gameId;
-assert.deepEqual(JSON.parse(values.get(narradorKey)), state,
+assert.equal(JSON.stringify(JSON.parse(values.get(narradorKey))), JSON.stringify(state),
   "El estado importado por Narrador debe conservar todas las jugadas y trayectorias");
 // Simula cerrar y volver a abrir Narrador: mount() usa este mismo cargador y namespace.
 const reopenedNarrador = loadModule();
 const reopenedState = reopenedNarrador.testHooks.loadStoredState(
   { id: gameId }, values.get(narradorKey)
 );
-assert.deepEqual(JSON.parse(JSON.stringify(reopenedState)), state,
+assert.equal(JSON.stringify(reopenedState), JSON.stringify(state),
   "Al reabrir Narrador, mount debe recuperar la anotación iScore del mismo partido");
 assert.equal(restored.importForGame(gameId, { ...state, partidoId: "otro-partido" }, "narrador"), false,
   "Narrador debe rechazar anotaciones con un ID distinto");
