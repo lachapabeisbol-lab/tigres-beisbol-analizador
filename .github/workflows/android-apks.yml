@@ -139,8 +139,8 @@ jobs:
         if: inputs.build_apks == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build-apks]'))
         run: |
           set -euo pipefail
-          ANALYZER="dist/Tigres-Analizador-debug.apk"
-          NARRATOR="dist/Tigres-Narrador-debug.apk"
+          ANALYZER="dist/Tigres-Analizador-vp0.0.10-debug.apk"
+          NARRATOR="dist/Tigres-Narrador-vp0.1.2-debug.apk"
           test -s "$ANALYZER"
           test -s "$NARRATOR"
           unzip -t "$ANALYZER"
@@ -197,9 +197,9 @@ jobs:
         run: |
           cd dist
           rm -f Tigres-Instaladores-Prueba-vp0.0.10-vp0.1.2.zip
-          zip Tigres-Instaladores-Prueba.zip Tigres-Analizador-debug.apk Tigres-Narrador-debug.apk
-          unzip -t Tigres-Instaladores-Prueba.zip
-          sha256sum Tigres-Instaladores-Prueba.zip | tee SHA256SUMS-ZIP.txt
+          zip Tigres-Instaladores-Prueba-vp0.0.10-vp0.1.2.zip Tigres-Analizador-debug.apk Tigres-Narrador-debug.apk
+          unzip -t Tigres-Instaladores-Prueba-vp0.0.10-vp0.1.2.zip
+          sha256sum Tigres-Instaladores-Prueba-vp0.0.10-vp0.1.2.zip | tee SHA256SUMS-ZIP.txt
 
       - name: Guardar instaladores y diagnósticos como artefacto de revisión
         if: always() && (inputs.build_apks == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build-apks]')))
@@ -217,6 +217,6 @@ jobs:
           name: Instaladores Tigres - prueba ${{ github.run_number }}
           prerelease: true
           files: |
-            dist/Tigres-Analizador-debug.apk
-            dist/Tigres-Narrador-debug.apk
-            dist/Tigres-Instaladores-Prueba.zip
+            dist/Tigres-Analizador-vp0.0.10-debug.apk
+            dist/Tigres-Narrador-vp0.1.2-debug.apk
+            dist/Tigres-Instaladores-Prueba-vp0.0.10-vp0.1.2.zip
