@@ -144,8 +144,13 @@ function mount(root,ctx){
     list.querySelectorAll("[data-lineup]").forEach(open=>{
       const p=ctx.partidos.find(x=>x.id===open.dataset.lineup);
       const card=open.closest(".gm-game");
-      if(!p||p.esPrueba!==true||!card||card.querySelector("[data-delete-test]"))return;
-      const button=document.createElement("button");button.type="button";button.className="gm-delete-test";button.dataset.deleteTest=p.id;button.textContent="Borrar partido de prueba";card.appendChild(button);
+      if(!p||!card)return;
+      if(p.tipoPartido==="oficial"&&p.fechaCalendarioOriginal&&p.fecha!==p.fechaCalendarioOriginal&&!card.querySelector(".gm-rescheduled")){
+        const note=document.createElement("small");note.className="gm-rescheduled";note.textContent="Reprogramado desde "+p.fechaCalendarioOriginal;card.appendChild(note);
+      }
+      if(p.esPrueba===true&&!card.querySelector("[data-delete-test]")){
+        const button=document.createElement("button");button.type="button";button.className="gm-delete-test";button.dataset.deleteTest=p.id;button.textContent="Borrar partido de prueba";card.appendChild(button);
+      }
     });
   }
   const observer=new MutationObserver(addDeleteButtons);
