@@ -7,7 +7,7 @@ for(const id of ["ia-home","ia-away","ia-inning","ia-outs","ia-count","ia-first"
 assert.match(screen,/TigresAnotacionJuegoPrueba\.resolve/,"Las jugadas deben pasar por el motor compartido.");
 assert.match(screen,/TigresAnotacionJuegoPrueba\.undo/,"Deshacer debe restaurar el estado con el motor.");
 assert.match(screen,/COPIA DE PRUEBA/,"Debe advertir que no son estadísticas oficiales.");
-assert.match(screen,/localStorage\.setItem\(storeKey/,"La copia de prueba debe usar un espacio separado.");
+assert.match(screen,/persistState\(localStorage,storeKey,state\)/,"La copia de prueba debe usar persistencia aislada y comprobable.");
 assert(css.length>500,"Faltan estilos responsivos de la pantalla.");
 assert.match(screen,/ia-sub-add/,"Falta el control de sustituciones.");
 assert.match(screen,/state.substitutions.push/,"Las sustituciones deben quedar en la secuencia.");
