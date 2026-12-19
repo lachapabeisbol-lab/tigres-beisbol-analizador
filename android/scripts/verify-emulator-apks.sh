@@ -40,4 +40,8 @@ grep -F "Events injected: 1" /tmp/narrador-launch.txt
 sleep 5
 adb shell pidof com.tigresbeisbol.narrador.prueba213
 
-echo "Ambas aplicaciones instaladas, abiertas y con proceso activo."
+# Recorrido real de transferencia: importar, cerrar proceso, reabrir y reimportar el mismo JSON.
+echo "Ejecutando prueba E2E de persistencia y reapertura en Narrador..."
+node tests/narrador-android-e2e.test.cjs
+
+echo "Ambas aplicaciones instaladas y el recorrido de Narrador verificado en emulador."
