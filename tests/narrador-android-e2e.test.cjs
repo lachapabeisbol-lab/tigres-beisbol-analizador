@@ -92,22 +92,30 @@ async function importSamePackage(){
  // Primero detectamos si el archivo ya está visible; si no, abrimos las ubicaciones.
  try { await waitNode(filenameRe,3000); }
  catch {
-  const nav=await waitNode(/Show roots|Mostrar raíces|Browse|Examinar|Downloads|Descargas|Recent|Recientes/i,15000);
-  // DocumentsUI puede exponer "Downloads" como content-desc y dejar text vacío.
-  // Comprobar ambos atributos evita intentar abrir un menú Browse inexistente.
-  const navLabel=(nav.node.text||"")+" "+(nav.node["content-desc"]||"");
-  if(/Downloads|Descargas/i.test(navLabel)) {
-   const exact=/^Downloads$|^Descargas$/i;
-   if(exact.test(nav.node.text||"") || exact.test(nav.node["content-desc"]||"")) {
-    await tapNode(/Downloads|Descargas/i,5000);
+  // En AOSP DocumentsUI, la pantalla Recent puede mostrar el botón de menú
+  // como icono sin etiqueta accesible. Abrimos el cajón por su zona táctil y
+  // buscamos la carpeta Downloads/Descargas; conservamos dumps para diagnóstico.
+  let current=uiDump();
+  let hasDownloads=!!findNode(current,/Downloads|Descargas/i);
+  if(!hasDownloads) {
+   const navNode=findNode(current,/Show roots|Mostrar raíces|Browse|Examinar/i);
+   if(navNode) {
+    const p=center(navNode.bounds);
+    if(p) adb("shell","input","tap",String(p[0]),String(p[1]));
    } else {
-    await tapNode(/^Downloads$|^Descargas$/i,5000);
+    adb("shell","input","tap","54","105");
    }
-  } else {
-   try { await tapNode(/Show roots|Mostrar raíces/i,5000); }
-   catch { await tapNode(/Browse|Examinar/i,5000); }
-   await tapNode(/^Downloads$|^Descargas$/i,10000);
+   await sleep(700);
+   current=uiDump();
+   fs.writeFileSync("dist/narrador-android-picker-roots.xml",current);
   }
+  let folder=findNode(current,/^Downloads$|^Descargas$/i);
+  if(!folder) {
+   const dump=await waitNode(/Downloads|Descargas/i,10000);
+   current=dump.xml; folder=dump.node;
+  }
+  if(folder) await tapNode(/^Downloads$|^Descargas$/i,10000);
+  else throw Error("DocumentsUI no mostró Downloads/Descargas. Jerarquía: "+current.slice(0,5000));
  }
  await tapNode(filenameRe,15000);
  await waitNode(/Tigres vs\.? Varona/i,30000);
