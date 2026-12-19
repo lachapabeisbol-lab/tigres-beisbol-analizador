@@ -10,10 +10,18 @@ const storage = {
   getItem(key) { return values.has(key) ? values.get(key) : null; },
   setItem(key, value) {
     if (storage.failWrites) throw new Error("quota");
+    if (storage.failOnWrite !== null) {
+      if (storage.failOnWrite === 0) {
+        storage.failOnWrite = null; // fallo único: permite que el rollback posterior escriba
+        throw new Error("quota");
+      }
+      storage.failOnWrite--;
+    }
     values.set(String(key), String(value));
   },
   removeItem(key) { values.delete(key); },
-  failWrites: false
+  failWrites: false,
+  failOnWrite: null
 };
 function loadModule() {
   const window = {};
@@ -73,11 +81,13 @@ assert.equal(restored.importForGame(gameId, { ...state, partidoId: "otro-partido
   "Narrador debe rechazar anotaciones con un ID distinto");
 assert.equal(restored.validateAll({ "tigres_beisbol_datos_v3": state }), false);
 
-// Un fallo de almacenamiento no puede dejar una restauración parcial.
-const beforeFailure = restored.exportAll();
-storage.failWrites = true;
-assert.equal(restored.importAll({ ...exported, [key + "_otro"]: state }), false);
-storage.failWrites = false;
-assert.deepEqual(JSON.parse(JSON.stringify(restored.exportAll())), beforeFailure);
+// Un fallo en la segunda escritura debe revertir la primera y conservar ambos namespaces.
+const beforeFailure = JSON.parse(JSON.stringify(restored.exportAll()));
+const rollbackSnapshot = { [key]: state, [narradorKey]: state };
+storage.failOnWrite = 1; // primera escritura correcta; segunda falla una sola vez
+assert.equal(restored.importAll(rollbackSnapshot), false,
+  "La restauración debe informar del fallo de almacenamiento");
+assert.deepEqual(JSON.parse(JSON.stringify(restored.exportAll())), beforeFailure,
+  "El rollback debe devolver todas las claves al estado previo, sin escrituras parciales");
 
 console.log("OK recuperación iScore: persistencia tras reinicio, exportación/restauración completa, identidad del partido y rollback ante fallo de almacenamiento.");
