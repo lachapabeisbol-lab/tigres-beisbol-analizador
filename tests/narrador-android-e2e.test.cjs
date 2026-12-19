@@ -66,7 +66,7 @@ function uiDump(){
   }
   try{
    const xml=adb("shell","cat",dumpPath);
-   if(xml.includes("<hierarchy")) return xml;
+   if(xml.includes("<hierarchy")) { fs.writeFileSync("dist/narrador-android-picker-latest.xml",xml); return xml; }
    lastError=new Error("El volcado UIAutomator no contiene <hierarchy>.");
   }catch(e){lastError=e;}
   if(attempt<3) adb("shell","sleep","1");
@@ -130,14 +130,24 @@ async function importSamePackage(){
    await sleep(700);
    current=uiDump();
    fs.writeFileSync("dist/narrador-android-picker-roots.xml",current);
+   console.log("Jerarquía DocumentsUI después de abrir ubicaciones:");
+   console.log(JSON.stringify(nodes(current).map(n=>({text:n.text,desc:n["content-desc"],resourceId:n["resource-id"],class:n.class,bounds:n.bounds,clickable:n.clickable})),null,2));
   }
   let folder=findNode(current,/^Downloads$|^Descargas$/i);
   if(!folder) {
-   const dump=await waitNode(/Downloads|Descargas/i,10000);
-   current=dump.xml; folder=dump.node;
+   try {
+    const dump=await waitNode(/Downloads|Descargas/i,10000);
+    current=dump.xml; folder=dump.node;
+   } catch (e) {
+    current=uiDump();
+    fs.writeFileSync("dist/narrador-android-picker-fallo.xml",current);
+    const visible=nodes(current).map(n=>({text:n.text,desc:n["content-desc"],resourceId:n["resource-id"],class:n.class,bounds:n.bounds,clickable:n.clickable}));
+    console.error("No se encontró la ubicación de descargas. Nodos visibles:",JSON.stringify(visible,null,2));
+    throw Error("DocumentsUI no mostró Downloads/Descargas; XML real guardado en dist/narrador-android-picker-fallo.xml. "+e.message);
+   }
   }
   if(folder) await tapNode(/^Downloads$|^Descargas$/i,10000);
-  else throw Error("DocumentsUI no mostró Downloads/Descargas. Jerarquía: "+current.slice(0,5000));
+  else throw Error("DocumentsUI no mostró Downloads/Descargas. XML: "+current.slice(0,8000));
  }
  await tapNode(filenameRe,15000);
  await waitNode(/Tigres vs\.? Varona/i,30000);
