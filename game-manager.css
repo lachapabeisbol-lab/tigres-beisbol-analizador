@@ -63,3 +63,22 @@
 .gm-brand-right{flex:0 0 auto}
 .gm-brand-right img{display:block;width:52px;height:52px;max-width:18vw;object-fit:contain;flex:0 0 auto}
 @media(max-width:420px){.gm-shell{padding:8px}.gm-form-wrap{padding:10px}.gm-teams{grid-template-columns:minmax(0,1fr) 16px minmax(0,1fr);gap:4px}.gm-teams label>span{font-size:9px}.gm-teams select{font-size:11px;padding:8px 16px 8px 5px}.gm-fields-two{gap:7px}.gm-form-actions{gap:6px}.gm-form-actions button{font-size:11px!important;padding-left:5px!important;padding-right:5px!important}}
+
+/* Pulido móvil: respetar el atributo hidden y unificar controles nativos. */
+.gm-shell [hidden]{display:none!important}
+.gm-shell button{font:inherit;border:1px solid #666;border-radius:8px;background:#292929;color:#fff;padding:9px 12px;min-height:40px;box-shadow:none}
+.gm-shell button:focus-visible,.gm-shell input:focus-visible,.gm-shell select:focus-visible{outline:2px solid #ffd17a;outline-offset:2px}
+.gm-shell .gm-add,.gm-shell .gm-primary{background:#f07818!important;color:#17100a!important;border:1px solid #ffd17a!important;font-weight:900}
+.gm-shell .gm-secondary,.gm-shell .gm-close{background:#292929!important;color:#fff!important;border:1px solid #777!important}
+.gm-shell .gm-tabs button{background:#252525!important;color:#f3f3f3!important;border:1px solid #555!important}
+.gm-shell .gm-tabs button.active{background:#f07818!important;color:#17100a!important;border-color:#ffd17a!important}
+.gm-shell .gm-lineup-tabs button{background:#292929!important;color:#fff!important}
+.gm-shell .gm-lineup-tabs button.active{background:#f07818!important;color:#17100a!important}
+.gm-shell input:not([type="checkbox"]),.gm-shell select{background:#101820;color:#fff;border:1px solid #68717d;border-radius:7px}
+.gm-shell select{ text-overflow:ellipsis }
+@media(max-width:420px){
+ .gm-shell .gm-teams>label>span{min-height:32px;display:flex;align-items:flex-end}
+ .gm-shell .gm-teams>label select{font-size:10px;padding-left:5px;padding-right:14px}
+ .gm-shell .gm-vs{align-self:end;padding-bottom:13px}
+ .gm-shell .gm-form-actions button{line-height:1.25}
+}
