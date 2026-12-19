@@ -31,13 +31,14 @@ function mount(c,p,players,onBack,onValidate,options={}){
  state.substitutions=Array.isArray(state.substitutions)?state.substitutions:[];
  c.innerHTML=`<section class="ia-score" aria-label="Anotación iScore de prueba">
  <header class="ia-head"><div><small>TIGRES DE MARIANAO BC</small><h2>Anotación de partido</h2><p>${esc(p.fecha)} · ${esc(p.rival)}</p></div><span class="ia-test">COPIA DE PRUEBA</span></header>
+ <div class="ia-brandbar" aria-label="Identidad Tigres de Marianao BC"><div class="ia-brand-wordmark"><strong>TIGRES</strong><span>de Marianao BC</span></div><div class="ia-brand-signature"><div class="ia-brand-mascot"><img src="${assetBase}tigres-neon-icon.webp" alt="Tigre neón"><b>TM</b></div><strong>By Ewy.D</strong></div></div>
  <section class="ia-scoreboard">
   <div class="ia-team-score"><small id="ia-away-label">RIVAL</small><strong id="ia-away">0</strong></div>
   <div class="ia-center-score"><div class="ia-inning-line"><span id="ia-half">▲</span><b id="ia-inning">1</b><span>▼</span></div><div class="ia-count-line"><span data-counter="ball"><i></i><i></i><i></i><small>BALLS</small></span><span data-counter="strike"><i></i><i></i><small>STRIKES</small></span><span data-counter="outs"><i></i><i></i><small>OUTS</small></span></div><b class="ia-count-value" id="ia-count">0-0</b><b class="ia-outs-value" id="ia-outs">0 OUT</b></div>
   <div class="ia-team-score"><small id="ia-home-label">LOCAL</small><strong id="ia-home">0</strong></div>
  </section>
  <div class="ia-game-meta"><span>ENTRADA <b id="ia-meta-inning">1</b></span><span id="ia-meta-half">ALTA</span><span>OUTS <b id="ia-meta-outs">0</b></span><span>B-S <b id="ia-meta-count">0-0</b></span></div>
- <div class="ia-diamond" aria-label="Corredores en bases"><img class="ia-diamond-brand ia-diamond-brand-left" src="${assetBase}tigres-icono-512(2).webp" alt="Identidad del Analizador" loading="eager"><img class="ia-diamond-brand ia-diamond-brand-right" src="${assetBase}tigres-neon-icon.webp" alt="Tigre de neón" loading="eager"><button data-base="third" id="ia-third">3B · Vacía</button><button data-base="second" id="ia-second">2B · Vacía</button><button data-base="first" id="ia-first">1B · Vacía</button><div class="ia-homeplate">HOME</div></div>
+ <div class="ia-diamond" aria-label="Corredores en bases"><img class="ia-diamond-center-logo" src="${assetBase}tigres-icono-512(2).webp" alt="Logotipo grande del Analizador Tigres" loading="eager"><button data-base="third" id="ia-third">3B · Vacía</button><button data-base="second" id="ia-second">2B · Vacía</button><button data-base="first" id="ia-first">1B · Vacía</button><div class="ia-homeplate">HOME</div></div>
  <div class="ia-on-deck"><small>◉ ON DECK</small><b id="ia-on-deck">Siguiente bateador</b></div>
  <section class="ia-player-strip">
   <div class="ia-player-card ia-pitcher-card"><small><b>P</b> PITCHING</small><select id="ia-pitcher"><option value="">Seleccionar lanzador</option>${tigresNames.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join("")}</select><span id="ia-pitch-count">0 Pitches</span></div>
