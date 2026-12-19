@@ -37,6 +37,8 @@ const sandbox = {
   escapar:s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))
 };
 vm.createContext(sandbox);
+// El cálculo aislado comparte la misma regla de inclusión del Analizador: solo partidos oficiales.
+sandbox.esPartidoEventoPrincipal = partido => !!partido && partido.esPrueba!==true && !["prueba","amistoso","pretemporada"].includes(partido.tipoPartido) && partido.incluirEstadisticasEvento!==false;
 vm.runInContext("window.TigresNarraciones = {"+apiMatch[1]+"\n};", sandbox);
 const api = sandbox.window.TigresNarraciones;
 assert.ok(api, "La API de Analizador debe estar disponible");
