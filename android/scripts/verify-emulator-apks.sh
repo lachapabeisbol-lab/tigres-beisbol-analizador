@@ -1,5 +1,6 @@
 #!/bin/sh
 # Ejecutado como un único proceso para conservar set, trap y funciones.
+# Verifica los APK versionados vp0.0.10 y vp0.1.2.
 set -eu
 mkdir -p dist
 
