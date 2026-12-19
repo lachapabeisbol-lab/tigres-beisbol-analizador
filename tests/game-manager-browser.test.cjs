@@ -39,7 +39,7 @@ for(let i=0;i<10;i++){await page.locator('[data-name="'+i+'"]').fill("Jugador "+
 await page.locator("#gm-validate").tap();
 assert.ok((await page.locator("#gm-validation-note").innerText()).includes("validada"),"La alineación debe validarse correctamente.");
 }
-await completarAlineacion();await page.locator('[data-side="local"]').tap();await completarAlineacion();
+await completarAlineacion();await page.screenshot({path:"artifacts/game-manager-alineacion-visitante-390x844.png",fullPage:true});await page.locator('[data-side="local"]').tap();await completarAlineacion();await page.screenshot({path:"artifacts/game-manager-alineacion-local-390x844.png",fullPage:true});
 assert.equal(await page.locator("#gm-start").isDisabled(),false,"No debe habilitar el inicio hasta validar ambos equipos.");
 await page.locator("#gm-start").tap();
 iniciado=await page.evaluate(()=>window.__iniciado);abierto=await page.evaluate(()=>window.__abierto);
