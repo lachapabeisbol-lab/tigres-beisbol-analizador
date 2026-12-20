@@ -90,7 +90,7 @@ async function tapExactFileText(re,timeout=15000){
  while(Date.now()<end){
   const xml=uiDump();const node=findTextNode(xml,re);lastNode=node;
   if(!node){await sleep(400);continue;}
-  const p=center(node.bounds);const b=node.bounds?.match(/\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]/);
+  const p=center(node.bounds);const b=node.bounds?.match(/\[(\d+),(\d+)\]\[(\d+),(\d+)\]/);
   if(!p||!b)throw Error("Texto de archivo sin bounds: "+JSON.stringify(node));
   const top=Number(b[2]),bottom=Number(b[4]);
   if(bottom>1800||p[1]>1780){adb("shell","input","swipe","540","1680","540","650","450");await sleep(500);continue;}
