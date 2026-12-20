@@ -77,10 +77,28 @@ function decodeXml(s){ return s.replace(/&quot;/g,'"').replace(/&apos;/g,"'").re
 function nodes(xml){ return [...xml.matchAll(/<node\b([^>]*)\/>/g)].map(m=>{const a={};for(const p of m[1].matchAll(/([\w:-]+)="([^"]*)"/g))a[p[1]]=decodeXml(p[2]);return a;}); }
 function center(bounds){const m=bounds?.match(/\[(\d+),(\d+)\]\[(\d+),(\d+)\]/);return m?[Math.round((+m[1]+ +m[3])/2),Math.round((+m[2]+ +m[4])/2)]:null;}
 function findNode(xml,re){
- // DocumentsUI expone Downloads como TextView clickable=false. El texto
- // combinado con content-desc rompe regex ancladas (^Downloads$); comparar
- // cada atributo por separado permite tocar el centro de los bounds reales.
+ // Para controles genéricos se admite texto o content-desc.
  return nodes(xml).find(n=>re.test((n.text||"").trim())||re.test((n["content-desc"]||"").trim()));
+}
+function findTextNode(xml,re){
+ // DocumentsUI también incluye el nombre en el content-desc del icono preview.
+ // Para seleccionar el archivo, exigir android:id/title y coincidencia en text.
+ return nodes(xml).find(n=>n["resource-id"]==="android:id/title" && re.test((n.text||"").trim()));
+}
+async function tapExactFileText(re,timeout=15000){
+ const end=Date.now()+timeout;let lastNode=null;
+ while(Date.now()<end){
+  const xml=uiDump();const node=findTextNode(xml,re);lastNode=node;
+  if(!node){await sleep(400);continue;}
+  const p=center(node.bounds);const b=node.bounds?.match(/\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]/);
+  if(!p||!b)throw Error("Texto de archivo sin bounds: "+JSON.stringify(node));
+  const top=Number(b[2]),bottom=Number(b[4]);
+  if(bottom>1800||p[1]>1780){adb("shell","input","swipe","540","1680","540","650","450");await sleep(500);continue;}
+  if(top<75||p[1]<95){adb("shell","input","swipe","540","500","540","1450","450");await sleep(500);continue;}
+  console.log("Tocando texto exacto del archivo "+node.text+" en "+p.join(",")+"; bounds="+node.bounds);
+  adb("shell","input","tap",String(p[0]),String(p[1]));await sleep(1000);return;
+ }
+ throw Error("No se pudo tocar el texto exacto del archivo "+re+"; último nodo: "+JSON.stringify(lastNode));
 }
 async function waitNode(re,timeout=20000){const end=Date.now()+timeout;let last="";while(Date.now()<end){try{last=uiDump();const n=findNode(last,re);if(n)return{xml:last,node:n};}catch{}await sleep(500);}throw Error("No apareció "+re+". Jerarquía: "+last.slice(0,3500));}
 async function tapNode(re,timeout=20000){
@@ -154,7 +172,7 @@ async function importSamePackage(){
   if(folder) await tapNode(/^Downloads$|^Descargas$/i,10000);
   else throw Error("DocumentsUI no mostró Downloads/Descargas. XML: "+current.slice(0,8000));
  }
- await tapNode(filenameRe,15000);
+ await tapExactFileText(filenameRe,15000);
  await waitNode(/Tigres vs\.? Varona/i,30000);
  try{await tapNode(/Opciones de jugada y sustituciones/i,5000);}catch{}
  await tapNode(/Ubicación del batazo, historial y herramientas del DT/i,10000);
