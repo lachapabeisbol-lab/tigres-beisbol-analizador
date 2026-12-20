@@ -2,7 +2,7 @@
 "use strict";
 const KEY="tigres_iscore_analizador_prueba_v1";
 let lastState=null;
-const $=(s,r)=>r.querySelector(s);
+const $=(s,r)=>{const el=r?.querySelector(s);if(!el)throw new Error("Falta el elemento requerido del panel iScore: "+s);return el;};
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const assetBase=(()=>{try{return new URL("assets/",document.currentScript?.src||location.href).href}catch{return "assets/"}})();
 const fresh=(p)=>({id:p.id,partidoId:p.id,rival:p.rival||p.visitanteNombre||"Rival",fecha:p.fecha||"",mitad:"alta",firstBattingTeam:/tigres/i.test(p.visitanteNombre||p.rival||"")?"Tigres":"Rival",team:/tigres/i.test(p.visitanteNombre||p.rival||"")?"Tigres":"Rival",variant:p.varianteAlineacionCanonica||"9_con_L_al_turno",inning:1,outs:0,conteo:{b:0,s:0},bases:{first:null,second:null,third:null},marcador:{Tigres:Number(p.carrerasTigres)||0,Rival:Number(p.carrerasRival)||0},lineScore:{Tigres:{},Rival:{}},jugadas:[],undo:[],batter:"",pitcher:"",puntoBatazo:null,contactType:"linea",hardness:"",fieldingActions:[]});
