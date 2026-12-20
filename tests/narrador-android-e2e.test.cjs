@@ -92,6 +92,7 @@ async function tapExactFileText(re,timeout=15000){
   if(!node){await sleep(400);continue;}
   const p=center(node.bounds);const b=node.bounds?.match(/\[(\d+),(\d+)\]\[(\d+),(\d+)\]/);
   if(!p||!b)throw Error("Texto de archivo sin bounds: "+JSON.stringify(node));
+  if(Number(b[1])===0&&Number(b[2])===0&&Number(b[3])===0&&Number(b[4])===0){console.log('Elemento fuera del viewport; desplazando hacia su zona: '+re);adb('shell','input','swipe','540','1660','540','520','500');await sleep(600);continue;}
   const top=Number(b[2]),bottom=Number(b[4]);
   if(bottom>1800||p[1]>1780){adb("shell","input","swipe","540","1680","540","650","450");await sleep(500);continue;}
   if(top<75||p[1]<95){adb("shell","input","swipe","540","500","540","1450","450");await sleep(500);continue;}
