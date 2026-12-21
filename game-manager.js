@@ -31,7 +31,7 @@ root.innerHTML=`
 <div class="gm-teams">
 <label><span>VISITANTE · BATEA PRIMERO</span><select id="gm-visitor" required><option value="">Seleccionar visitante</option>${opciones}<option value="__manual__">Otro equipo (escribir nombre)</option></select><input id="gm-visitor-name" placeholder="Nombre del visitante" hidden></label>
 <div class="gm-vs">VS</div>
-<label><span>LOCAL · FILDEA PRIMERO</span><select id="gm-local" required><option value="">Seleccionar local</option>${opciones}</select></label>
+<label><span>LOCAL · FILDEA PRIMERO</span><select id="gm-local" required><option value="">Seleccionar local</option>${opciones}<option value="__manual__">Otro equipo (escribir nombre)</option></select><input id="gm-local-name" placeholder="Nombre del equipo local" hidden></label>
 </div>
 <label class="gm-field">Nombre del juego <input id="gm-name" placeholder="Ej. Jornada 1 · Tigres vs. rival"></label>
 <div class="gm-fields-two"><label class="gm-field">Fecha <input id="gm-date" type="date" required></label><label class="gm-field">Entradas <input id="gm-innings" type="number" min="7" max="7" value="7" readonly></label></div>
@@ -41,11 +41,12 @@ root.innerHTML=`
 </form></section>
 <section id="gm-lineup-wrap" class="gm-lineup-wrap" hidden></section>
 </section>`;
-const $=s=>root.querySelector(s),formWrap=$("#gm-form-wrap"),form=$("#gm-form"),visitor=$("#gm-visitor"),visitorName=$("#gm-visitor-name"),local=$("#gm-local"),date=$("#gm-date");
+const $=s=>root.querySelector(s),formWrap=$("#gm-form-wrap"),form=$("#gm-form"),visitor=$("#gm-visitor"),visitorName=$("#gm-visitor-name"),local=$("#gm-local"),localName=$("#gm-local-name"),date=$("#gm-date");
 date.value=new Date().toISOString().slice(0,10);if(tigres)local.value=tigres.id;
-visitor.addEventListener("change",()=>{visitorName.hidden=visitor.value!=="__manual__";visitorName.required=visitor.value==="__manual__";});
+visitor.addEventListener("change",()=>{visitorName.hidden=visitor.value!=="__manual__";visitorName.required=visitor.value==="__manual__";if(visitor.value==="__manual__"&&local.value==="__manual__")local.value="";if(tigres&&visitor.value===tigres.id&&local.value===tigres.id)local.value="";});
+local.addEventListener("change",()=>{localName.hidden=local.value!=="__manual__";localName.required=local.value==="__manual__";if(local.value==="__manual__"&&visitor.value==="__manual__")visitor.value="";if(tigres&&local.value===tigres.id&&visitor.value===tigres.id)visitor.value="";});
 $("#gm-add").onclick=()=>{formWrap.hidden=false;formWrap.scrollIntoView({behavior:"smooth",block:"start"});};
-const close=()=>{formWrap.hidden=true;form.reset();date.value=new Date().toISOString().slice(0,10);if(tigres)local.value=tigres.id;visitorName.hidden=true;};
+const close=()=>{formWrap.hidden=true;form.reset();date.value=new Date().toISOString().slice(0,10);if(tigres)local.value=tigres.id;visitorName.hidden=true;visitorName.required=false;localName.hidden=true;localName.required=false;};
 $("#gm-close").onclick=close;$("#gm-cancel").onclick=close;
 function render(filterArg=filter){
 filter=filterArg;const list=$("#gm-list");
@@ -62,10 +63,12 @@ root.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>{root.querySelec
 form.onsubmit=ev=>{
 ev.preventDefault();const vId=visitor.value,lId=local.value;
 if(!vId||!lId||vId===lId){alert("Selecciona dos equipos diferentes.");return;}
-const vt=equipos.find(e=>e.id===vId),lt=equipos.find(e=>e.id===lId),vName=vId==="__manual__"?visitorName.value.trim():(vt?.nombre||"");
-if(!vName){alert("Escribe el nombre del equipo visitante.");return;}
+const vt=equipos.find(e=>e.id===vId),lt=equipos.find(e=>e.id===lId),vName=vId==="__manual__"?visitorName.value.trim():(vt?.nombre||""),lName=lId==="__manual__"?localName.value.trim():(lt?.nombre||"");
+if(!vName||!lName){alert("Escribe o selecciona los nombres de ambos equipos.");return;}
+if(vName.toLocaleLowerCase()===lName.toLocaleLowerCase()){alert("El equipo visitante y el local deben ser diferentes.");return;}
 const variant=VARIANTES.find(x=>x.id===$("#gm-variant").value);
-const p={id:ctx.nuevoId(),nombre:$("#gm-name").value.trim(),rival:vName,visitanteId:vId==="__manual__"?null:vId,localId:lId,visitanteNombre:vName,localNombre:lt?.nombre||"Local",fecha:date.value,entradas:7,estado:"programado",desempate:$("#gm-tiebreak").checked,varianteAlineacion:variant.id,varianteAlineacionCanonica:variant.canonical,configuracionAlineacion:{total:variant.total,bd:!!variant.bd,ba:!!variant.ba},alineaciones:{visitante:[],local:[]},alineacionesValidadas:false,participantesTigres:[],carrerasTigres:0,carrerasRival:0,carrerasVisitante:0,carrerasLocal:0,eventos:[],ajustesDT:[]};
+const rivalName=/tigres/i.test(vName)?lName:vName;
+const p={id:ctx.nuevoId(),nombre:$("#gm-name").value.trim(),rival:rivalName,visitanteId:vId==="__manual__"?null:vId,localId:lId==="__manual__"?null:lId,visitanteNombre:vName,localNombre:lName,fecha:date.value,entradas:7,estado:"programado",desempate:$("#gm-tiebreak").checked,varianteAlineacion:variant.id,varianteAlineacionCanonica:variant.canonical,configuracionAlineacion:{total:variant.total,bd:!!variant.bd,ba:!!variant.ba},alineaciones:{visitante:[],local:[]},alineacionesValidadas:false,participantesTigres:[],carrerasTigres:0,carrerasRival:0,carrerasVisitante:0,carrerasLocal:0,eventos:[],ajustesDT:[]};
 if(ctx.crearPartido(p)===false)return;close();openLineups(p);render();
 };
 function equipoInfo(side,p){
