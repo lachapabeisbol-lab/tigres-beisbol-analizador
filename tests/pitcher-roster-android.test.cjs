@@ -14,9 +14,22 @@ async function tap(re){const end=Date.now()+12000;while(Date.now()<end){const xm
  let xml=await waitFor(/Seleccionar lanzador de la nómina/);
  fs.writeFileSync(out+"/pitcher-android-antes-seleccion.png",bytes("exec-out","screencap","-p"));
  await tap(/Seleccionar lanzador de la nómina/);
- xml=await waitFor(/PITCHER FUERA DE ALINEACIÓN/,10000);
+ let reserve=null;
+ const end=Date.now()+15000;
+ while(Date.now()<end){
+   xml=dump();
+   reserve=nodes(xml).find(x=>(x.text||"").includes("PITCHER FUERA DE ALINEACIÓN"));
+   if(reserve)break;
+   const list=nodes(xml).find(x=>x.class==="android.widget.ListView"&&x.scrollable==="true");
+   const b=center(list?.bounds);
+   if(b){adb("shell","input","swipe",String(b[0]),String(b[1]+Math.round((+list.bounds.match(/\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]/)[4]-+list.bounds.match(/\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]/)[2])*0.35),String(b[0]),String(b[1]-250),"450");}
+   await wait(450);
+ }
+ if(!reserve)throw Error("El lanzador de reserva no apareció tras desplazar el selector: "+xml.slice(-2500));
  assert.match(xml,/Titular Tigres 1/,"El selector debe incluir la alineación defensiva de Tigres.");
- await tap(/^PITCHER FUERA DE ALINEACIÓN$/);
+ const pos=center(reserve.bounds);
+ if(!pos)throw Error("La opción de reserva no tiene límites táctiles.");
+ adb("shell","input","tap",String(pos[0]),String(pos[1])); await wait(900);
  xml=await waitFor(/SELECCIONADO: PITCHER FUERA DE ALINEACIÓN/);
  assert.match(xml,/SELECCIONADO: PITCHER FUERA DE ALINEACIÓN/);
  fs.writeFileSync(out+"/pitcher-android-seleccionado.png",bytes("exec-out","screencap","-p"));
