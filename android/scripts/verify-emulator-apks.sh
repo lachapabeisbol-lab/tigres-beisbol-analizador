@@ -8,12 +8,14 @@ capture_android_diagnostics() {
   result=$?
   trap - EXIT
   set +e
-  adb logcat -b all -d -v threadtime > dist/android-emulator-logcat.txt 2>&1
-  adb shell dumpsys activity activities > dist/android-activity-dump.txt 2>&1
-  adb shell dumpsys package com.tigresbeisbol.narrador.prueba213 > dist/narrador-package-dump.txt 2>&1
-  adb shell pidof com.tigresbeisbol.analizador.prueba213 > dist/analizador-pid.txt 2>&1
-  adb shell pidof com.tigresbeisbol.narrador.prueba213 > dist/narrador-pid.txt 2>&1
-  printf '%s\n' "$result" > dist/android-test-exit-code.txt
+  echo "INICIO $(date -u +%Y-%m-%dT%H:%M:%SZ): diagnósticos finales" >&2
+  timeout --foreground 15s adb logcat -b all -d -v threadtime > dist/android-emulator-logcat.txt 2>&1 || echo "WARN logcat no respondió en 15s" >&2
+  timeout --foreground 15s adb shell dumpsys activity activities > dist/android-activity-dump.txt 2>&1 || echo "WARN dumpsys activity no respondió en 15s" >&2
+  timeout --foreground 15s adb shell dumpsys package com.tigresbeisbol.narrador.prueba213 > dist/narrador-package-dump.txt 2>&1 || echo "WARN dumpsys package no respondió en 15s" >&2
+  timeout --foreground 10s adb shell pidof com.tigresbeisbol.analizador.prueba213 > dist/analizador-pid.txt 2>&1 || true
+  timeout --foreground 10s adb shell pidof com.tigresbeisbol.narrador.prueba213 > dist/narrador-pid.txt 2>&1 || true
+  printf '%s\\n' "$result" > dist/android-test-exit-code.txt
+  echo "FIN $(date -u +%Y-%m-%dT%H:%M:%SZ): diagnósticos finales" >&2
   exit "$result"
 }
 trap capture_android_diagnostics EXIT
@@ -29,40 +31,41 @@ stage() {
     code=$?
     echo "::error::Falló o agotó el tiempo ($code): $label"
     echo "DIAGNÓSTICO al fallar: $label"
-    adb devices -l || true
-    adb shell getprop sys.boot_completed || true
-    adb shell dumpsys activity activities | tail -n 100 || true
+    timeout --foreground 10s adb devices -l || true
+    timeout --foreground 10s adb shell getprop sys.boot_completed || true
+    timeout --foreground 15s sh -c 'adb shell dumpsys activity activities | tail -n 100' || true
     echo "::endgroup::"
     return "$code"
   fi
 }
 
-echo "Esperando dispositivo Android listo..."
-timeout --foreground 120s adb wait-for-device
+stage "ADB: esperar dispositivo" 90 adb wait-for-device
+echo "INICIO $(date -u +%Y-%m-%dT%H:%M:%SZ): comprobar arranque Android"
 booted=0
 for attempt in $(seq 1 60); do
-  if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\\r')" = "1" ]; then booted=1; break; fi
+  if [ "$(timeout --foreground 10s adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\\r')" = "1" ]; then booted=1; break; fi
   sleep 2
 done
-[ "$booted" = "1" ] || { echo "::error::El emulador no completó el arranque en 120 segundos."; exit 1; }
+[ "$booted" = "1" ] || { echo "::error::BOOT_TIMEOUT: Android no completó el arranque dentro de 120s de comprobación."; exit 124; }
+echo "OK $(date -u +%Y-%m-%dT%H:%M:%SZ): comprobar arranque Android"
 
 stage "Instalar APK Analizador" 120 adb install -r dist/Tigres-Analizador-vp0.0.10-debug.apk
 stage "Instalar APK Narrador" 120 adb install -r dist/Tigres-Narrador-vp0.1.2-debug.apk
 
-adb shell pm list packages | grep -F com.tigresbeisbol.analizador.prueba213
-adb shell pm list packages | grep -F com.tigresbeisbol.narrador.prueba213
+stage "Comprobar paquete Analizador instalado" 20 sh -c 'adb shell pm list packages | grep -F com.tigresbeisbol.analizador.prueba213'
+stage "Comprobar paquete Narrador instalado" 20 sh -c 'adb shell pm list packages | grep -F com.tigresbeisbol.narrador.prueba213'
 
 stage "Abrir Analizador" 45 sh -c 'adb shell monkey -p com.tigresbeisbol.analizador.prueba213 -c android.intent.category.LAUNCHER 1 | tee /tmp/analizador-launch.txt && grep -F "Events injected: 1" /tmp/analizador-launch.txt && sleep 5 && adb shell pidof com.tigresbeisbol.analizador.prueba213'
 
 # Aislar los registros de Narrador para detectar un posible cierre propio.
-adb logcat -c
+stage "Limpiar logcat antes de prueba de lanzador" 15 adb logcat -c
 echo "Abriendo pantalla de prueba aislada para lanzador fuera de alineación..."
-adb shell am force-stop com.tigresbeisbol.analizador.prueba213
-adb shell am start -n com.tigresbeisbol.analizador.prueba213/com.tigresbeisbol.mobile.MainActivity --ez android_pitcher_test true
+stage "Cerrar Analizador antes de prueba aislada" 20 adb shell am force-stop com.tigresbeisbol.analizador.prueba213
+stage "Abrir pantalla aislada de prueba del Analizador" 20 adb shell am start -n com.tigresbeisbol.analizador.prueba213/com.tigresbeisbol.mobile.MainActivity --ez android_pitcher_test true
 sleep 3
 stage "Prueba Android: lanzador fuera de alineación y 12 outs" 300 node tests/pitcher-roster-android.test.cjs
-adb shell am force-stop com.tigresbeisbol.analizador.prueba213
-adb shell monkey -p com.tigresbeisbol.analizador.prueba213 -c android.intent.category.LAUNCHER 1
+stage "Cerrar pantalla aislada del Analizador" 20 adb shell am force-stop com.tigresbeisbol.analizador.prueba213
+stage "Volver a abrir Analizador" 30 sh -c 'adb shell monkey -p com.tigresbeisbol.analizador.prueba213 -c android.intent.category.LAUNCHER 1'
 sleep 3
 
 stage "Abrir Narrador" 45 sh -c 'adb shell monkey -p com.tigresbeisbol.narrador.prueba213 -c android.intent.category.LAUNCHER 1 | tee /tmp/narrador-launch.txt && grep -F "Events injected: 1" /tmp/narrador-launch.txt && sleep 5 && adb shell pidof com.tigresbeisbol.narrador.prueba213'
