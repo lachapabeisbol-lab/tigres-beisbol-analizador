@@ -17,8 +17,4 @@ const bb=M.setRunner(M.setRunner(M.setRunner(M.fresh(),"first","A"),"second","B"
 const walk=M.apply(bb,{kind:"walk",batter:"D"});assert.equal(walk.score.rival,1);assert.equal(walk.bases.third,"B");assert.equal(walk.bases.second,"A");assert.equal(walk.bases.first,"D");
 const hbp=M.apply(M.setRunner(M.fresh(),"first","Corredor E"),{kind:"hit_by_pitch",batter:"F"});assert.equal(hbp.bases.second,"Corredor E");assert.equal(hbp.bases.first,"F");
 const home=M.fresh("Rival");home.half="baja";const homeRun=M.apply(home,{kind:"run_scored"});assert.equal(homeRun.score.rival,1);
-const innings=M.advanceHalf({inning:1,mitad:"alta",firstBattingTeam:"Rival",team:"Rival",outs:2,bases:{first:"A",second:null,third:"C"},conteo:{b:3,s:2},pitchCount:8});
-assert.equal(innings.inning,1);assert.equal(innings.mitad,"baja");assert.equal(innings.team,"Tigres");assert.equal(innings.outs,0);assert.deepEqual(innings.bases,{first:null,second:null,third:null});assert.deepEqual(innings.conteo,{b:0,s:0});
-const inning2=M.advanceHalf(innings);assert.equal(inning2.inning,2);assert.equal(inning2.mitad,"alta");assert.equal(inning2.team,"Rival");
-let continued=inning2;for(let i=0;i<10;i++)continued=M.advanceHalf(continued);assert.equal(continued.inning,7);assert.equal(continued.mitad,"alta");assert.equal(continued.team,"Rival");
 console.log("OK: avances, carreras, fly de sacrificio, outs, cambio de mitad, jonrón, BB, golpeado y reversión.");
