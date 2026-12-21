@@ -109,6 +109,14 @@ async function tapNode(re,timeout=20000){
   if(!node){await sleep(400);continue;}
   const p=center(node.bounds);const b=node.bounds?.match(/\[(\d+),(\d+)\]\[(\d+),(\d+)\]/);
   if(!p||!b)throw Error("Elemento sin bounds: "+JSON.stringify(node));
+  // En WebView, UIAutomator conserva el nodo accesible pero devuelve [0,0][0,0]
+  // cuando el summary está fuera del viewport. Hay que desplazar el WebView
+  // varias veces hasta que el summary tenga coordenadas reales; nunca tocar 0,0.
+  if(b.slice(1).every(v=>Number(v)===0)){
+   console.log("Control detectado fuera del viewport; desplazando WebView para hacerlo visible: "+re);
+   adb("shell","input","swipe","540","1660","540","520","500");
+   await sleep(700);continue;
+  }
   const top=Number(b[2]),bottom=Number(b[4]);
   // El encabezado gráfico del Narrador desplaza el botón Importar fuera del
   // área visible. UIAutomator aún puede devolver sus bounds; tocar ahí no
@@ -176,7 +184,7 @@ async function importSamePackage(){
  await tapExactFileText(filenameRe,15000);
  await waitNode(/Tigres vs\.? Varona/i,30000);
  try{await tapNode(/Opciones de jugada y sustituciones/i,5000);}catch{}
- await tapNode(/Ubicación del batazo, historial y herramientas del DT/i,10000);
+ await tapNode(/Ubicación del batazo, historial y herramientas del DT/i,30000);
  const visible=await waitNode(/Jugador E2E/i,15000);
  assert.equal(countText(visible.xml,/SINGLE/g),1,"La secuencia debe mostrar exactamente una jugada SINGLE.");
  assert.match(visible.xml,/Jugador E2E/);
