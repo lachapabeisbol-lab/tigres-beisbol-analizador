@@ -10,6 +10,7 @@ function bounds(b){const m=(b||"").match(/\[(\d+),(\d+)\]\[(\d+),(\d+)\]/);retur
 function center(b){const m=bounds(b);return m?[Math.round((m[0]+m[2])/2),Math.round((m[1]+m[3])/2)]:null;}
 async function waitFor(re,ms=15000){const end=Date.now()+ms;let xml="";while(Date.now()<end){xml=dump();if(re.test(xml))return xml;await wait(400);}throw Error("No apareció "+re+"; XML="+xml.slice(0,4000));}
 async function tap(re){const end=Date.now()+12000;while(Date.now()<end){const xml=dump(),n=nodes(xml).find(x=>re.test(x.text||"")||re.test(x["content-desc"]||""));if(n){const p=center(n.bounds);if(p){adb("shell","input","tap",String(p[0]),String(p[1]));await wait(700);return;}}await wait(300);}throw Error("No se encontró control tocable "+re);}
+async function revealText(re,ms=12000){const end=Date.now()+ms;while(Date.now()<end){const xml=dump();if(re.test(xml))return xml;const web=nodes(xml).find(x=>x.class==="android.webkit.WebView"&&x.scrollable==="true");const box=bounds(web?.bounds);if(box){const x=Math.round((box[0]+box[2])/2),y1=Math.round(box[1]+(box[3]-box[1])*0.82),y2=Math.round(box[1]+(box[3]-box[1])*0.28);adb("shell","input","swipe",String(x),String(y1),String(x),String(y2),"500");}await wait(500);}const xml=dump();fs.writeFileSync(out+"/pitcher-android-out-controls.xml",xml);fs.writeFileSync(out+"/pitcher-android-out-controls.png",bytes("exec-out","screencap","-p"));throw Error("El control no quedó visible tras desplazar la pantalla Android: "+xml.slice(-3500));}
 (async()=>{
  fs.mkdirSync(out,{recursive:true});
  let xml=await waitFor(/Seleccionar lanzador de la nómina/);
@@ -45,11 +46,11 @@ async function tap(re){const end=Date.now()+12000;while(Date.now()<end){const xm
  await tap(/^PITCH$/);
  async function recordOut(){
    await tap(/^OUT$/);
-   xml=await waitFor(/Secuencia defensiva/);
+   xml=await revealText(/Secuencia defensiva/);
    const visible=nodes(xml);
    const label=visible.find(x=>(x.text||"").trim()==="Secuencia defensiva");
-   const input=visible.find(x=>x.class==="android.widget.EditText"&&bounds(x.bounds));
-   if(!label||!input)throw Error("No apareció el campo editable asociado a la etiqueta visible «Secuencia defensiva»: "+xml.slice(-3000));
+   const input=visible.find(x=>(x.class==="android.widget.EditText"||x.class==="android.widget.AutoCompleteTextView")&&bounds(x.bounds));
+   if(!label||!input){fs.writeFileSync(out+"/pitcher-android-out-controls.xml",xml);fs.writeFileSync(out+"/pitcher-android-out-controls.png",bytes("exec-out","screencap","-p"));throw Error("No apareció el campo editable asociado a «Secuencia defensiva» después de desplazar la pantalla: "+xml.slice(-3500));}
    const field=center(input.bounds);
    adb("shell","input","tap",String(field[0]),String(field[1]));
    adb("shell","input","text","F7");
