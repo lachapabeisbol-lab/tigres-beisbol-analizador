@@ -43,8 +43,8 @@ root.innerHTML=`
 </section>`;
 const $=s=>root.querySelector(s),formWrap=$("#gm-form-wrap"),form=$("#gm-form"),visitor=$("#gm-visitor"),visitorName=$("#gm-visitor-name"),local=$("#gm-local"),localName=$("#gm-local-name"),date=$("#gm-date");
 date.value=new Date().toISOString().slice(0,10);if(tigres)local.value=tigres.id;
-visitor.addEventListener("change",()=>{visitorName.hidden=visitor.value!=="__manual__";visitorName.required=visitor.value==="__manual__";if(visitor.value==="__manual__"&&local.value==="__manual__")local.value="";if(tigres&&visitor.value===tigres.id&&local.value===tigres.id)local.value="";});
-local.addEventListener("change",()=>{localName.hidden=local.value!=="__manual__";localName.required=local.value==="__manual__";if(local.value==="__manual__"&&visitor.value==="__manual__")visitor.value="";if(tigres&&local.value===tigres.id&&visitor.value===tigres.id)visitor.value="";});
+visitor.addEventListener("change",()=>{visitorName.hidden=visitor.value!=="__manual__";visitorName.required=visitor.value==="__manual__";if(visitor.value==="__manual__"&&local.value==="__manual__"){local.value="";localName.hidden=true;localName.required=false;}if(tigres&&visitor.value===tigres.id&&local.value===tigres.id)local.value="";});
+local.addEventListener("change",()=>{localName.hidden=local.value!=="__manual__";localName.required=local.value==="__manual__";if(local.value==="__manual__"&&visitor.value==="__manual__"){visitor.value="";visitorName.hidden=true;visitorName.required=false;}if(tigres&&local.value===tigres.id&&visitor.value===tigres.id)visitor.value="";});
 $("#gm-add").onclick=()=>{formWrap.hidden=false;formWrap.scrollIntoView({behavior:"smooth",block:"start"});};
 const close=()=>{formWrap.hidden=true;form.reset();date.value=new Date().toISOString().slice(0,10);if(tigres)local.value=tigres.id;visitorName.hidden=true;visitorName.required=false;localName.hidden=true;localName.required=false;};
 $("#gm-close").onclick=close;$("#gm-cancel").onclick=close;
