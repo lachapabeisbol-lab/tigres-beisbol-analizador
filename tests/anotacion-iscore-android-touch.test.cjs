@@ -108,7 +108,7 @@ const server=http.createServer((req,res)=>{
     assert.match(await page.locator("#ia-feedback").textContent(),/PARTIDO FINALIZADO.*Marcador y jugadas guardados/i);
     const finalizedAnalizador=await page.evaluate(()=>JSON.parse(localStorage.getItem("tigres_iscore_analizador_prueba_v1_android-touch-e2e_android-touch-e2e-001")));
     assert.equal(finalizedAnalizador.gameEnded,true,"El Analizador debe guardar gameEnded en su almacenamiento aislado.");
-    assert.equal(finalizedAnalizador.jugadas.length,3,"Finalizar no debe borrar el historial de jugadas.");
+    assert.equal(finalizedAnalizador.jugadas.length,2,"Finalizar no debe borrar las dos jugadas que quedaron tras DESHACER.");
     assert.equal(finalizedAnalizador.marcador.Tigres,1,"Finalizar no debe alterar el marcador.");
 
     // La misma pantalla se monta en rol Narrador y debe finalizar de forma idéntica.
