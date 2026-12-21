@@ -115,13 +115,13 @@ const server=http.createServer((req,res)=>{
     await page.evaluate(()=>{
       const players=[{id:"n1",nombre:"Narrador Uno"},{id:"n2",nombre:"Narrador Dos"}];
       const game={id:"android-touch-narrador-final",rival:"Halcones",fecha:"2026-12-18",visitanteNombre:"Tigres",alineaciones:{visitante:players.map(x=>({jugadorId:x.id,nombre:x.nombre})),local:[]}};
-      window.TigresAnotacionIScoreAnalizador.mount(document.querySelector("#app"),game,players,()=>{},()=>true,{role:"narrador",storageNamespace:"android-touch-narrador-final"});
+      window.TigresAnotacionIScoreAnalizador.mount(document.querySelector("#app"),game,players,()=>{},()=>true,{role:"narrador",storageNamespace:"narrador"});
     });
     await page.locator("#ia-finalize-game").tap();
     assert.equal(await page.locator("#ia-finalize-game").innerText(),"PARTIDO FINALIZADO");
     assert.equal(await page.locator("#ia-finalize-game").isDisabled(),true);
     assert.match(await page.locator("#ia-feedback").textContent(),/PARTIDO FINALIZADO.*Marcador y jugadas guardados/i);
-    const finalizedNarrador=await page.evaluate(()=>JSON.parse(localStorage.getItem("tigres_iscore_analizador_prueba_v1_narrador_android-touch-narrador-final_android-touch-narrador-final")));
+    const finalizedNarrador=await page.evaluate(()=>JSON.parse(localStorage.getItem("tigres_iscore_analizador_prueba_v1_narrador_android-touch-narrador-final")));
     assert.equal(finalizedNarrador.gameEnded,true,"El Narrador debe guardar el cierre en su propio namespace.");
 
     const layout=await page.evaluate(()=>({
