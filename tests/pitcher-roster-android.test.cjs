@@ -130,7 +130,7 @@ async function revealText(re,ms=12000){const end=Date.now()+ms;while(Date.now()<
    await tapDom("#ia-out-confirm");
    await wait(500);
    ui=await readScoreboard();
-   if(ui.sequence||ui.screen!=="actions")throw Error("El formulario OUT no regresó a los controles de anotación tras confirmar: "+JSON.stringify(ui));
+   if(ui.sequence||ui.screen!=="actions"){const feedback=await evaluate(`document.querySelector("#ia-feedback")?.textContent?.trim()||""`);throw Error("El formulario OUT no regresó a los controles de anotación tras confirmar: "+JSON.stringify({ui,feedback}));}
    console.log("[OUT "+index+"/12] confirmado: "+JSON.stringify(ui));
    return ui;
  }
