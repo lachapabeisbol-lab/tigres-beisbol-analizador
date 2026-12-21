@@ -40,15 +40,18 @@ stage() {
 }
 
 stage "ADB: esperar dispositivo" 90 adb wait-for-device
-echo "INICIO $(date -u +%Y-%m-%dT%H:%M:%SZ): comprobar arranque Android"
-booted=0
-for attempt in $(seq 1 60); do
-  if [ "$(timeout --foreground 10s adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\\r')" = "1" ]; then booted=1; break; fi
+echo "INICIO $(date -u +%Y-%m-%dT%H:%M:%SZ): comprobar arranque Android (máximo 150s)"
+if timeout --foreground 150s sh -c 'for attempt in $(seq 1 60); do
+  if [ "$(timeout --foreground 5s adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\\r")" = "1" ]; then exit 0; fi
   sleep 2
 done
-[ "$booted" = "1" ] || { echo "::error::BOOT_TIMEOUT: Android no completó el arranque dentro de 120s de comprobación."; exit 124; }
-echo "OK $(date -u +%Y-%m-%dT%H:%M:%SZ): comprobar arranque Android"
-
+exit 1'; then
+  echo "OK $(date -u +%Y-%m-%dT%H:%M:%SZ): comprobar arranque Android"
+else
+  code=$?
+  echo "::error::BOOT_TIMEOUT: comprobación de arranque agotó 150s (código $code)."
+  exit 124
+fi
 stage "Instalar APK Analizador" 120 adb install -r dist/Tigres-Analizador-vp0.0.10-debug.apk
 stage "Instalar APK Narrador" 120 adb install -r dist/Tigres-Narrador-vp0.1.2-debug.apk
 
