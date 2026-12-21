@@ -235,7 +235,7 @@ jobs:
           retention-days: 14
 
       - name: Publicar instaladores
-        if: inputs.build_apks == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build-apks]'))
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[build-apks]')
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apks-prueba-${{ github.run_number }}
