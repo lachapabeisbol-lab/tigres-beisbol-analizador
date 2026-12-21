@@ -1,8 +1,36 @@
 "use strict";
-const assert=require("node:assert/strict"),fs=require("node:fs"),{execFileSync}=require("node:child_process");
+const assert=require("node:assert/strict"),fs=require("node:fs"),{execFileSync}=require("node:child_process"),WebSocket=require("ws");
 const out="dist";
 const adb=(...a)=>execFileSync("adb",a,{encoding:"utf8",stdio:["ignore","pipe","pipe"]}).trim();
 const bytes=(...a)=>execFileSync("adb",a,{stdio:["ignore","pipe","pipe"]});
+let cdp=null,cdpId=0;
+const cdpPending=new Map();
+async function connectWebViewCDP(){
+ const unix=adb("shell","cat","/proc/net/unix");
+ const pids=[...unix.matchAll(/webview_devtools_remote_(\\d+)/g)].map(m=>m[1]);
+ if(!pids.length)throw Error("No apareció el socket DevTools del WebView de la APK debug.");
+ const pid=pids[pids.length-1];
+ adb("forward","tcp:9222","localabstract:webview_devtools_remote_"+pid);
+ let target=null;
+ for(let i=0;i<30&&!target;i++){try{const list=await fetch("http://127.0.0.1:9222/json/list").then(r=>r.json());target=list.find(x=>x.type==="page"&&x.webSocketDebuggerUrl);}catch(_){}if(!target)await wait(300);}
+ if(!target)throw Error("DevTools no publicó una página WebView para la prueba Android.");
+ cdp=new WebSocket(target.webSocketDebuggerUrl);
+ await new Promise((resolve,reject)=>{cdp.once("open",resolve);cdp.once("error",reject);});
+ cdp.on("message",raw=>{let msg;try{msg=JSON.parse(raw.toString())}catch{return;}if(msg.id&&cdpPending.has(msg.id)){const p=cdpPending.get(msg.id);cdpPending.delete(msg.id);msg.error?p.reject(Error(msg.error.message)):p.resolve(msg.result);}});
+}
+function cdpCall(method,params={}){return new Promise((resolve,reject)=>{const id=++cdpId;cdpPending.set(id,{resolve,reject});cdp.send(JSON.stringify({id,method,params}));});}
+async function evaluate(expression){const response=await cdpCall("Runtime.evaluate",{expression,returnByValue:true,awaitPromise:true});if(response.exceptionDetails)throw Error(response.exceptionDetails.text||"Error al evaluar DOM del WebView.");return response.result?.value;}
+async function tapDom(selector){
+ const rect=await evaluate(`(()=>{const el=document.querySelector(${JSON.stringify(selector)});if(!el)return null;el.scrollIntoView({block:"center",inline:"center"});const r=el.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,dpr:window.devicePixelRatio,width:window.innerWidth,height:window.innerHeight}})()`);
+ if(!rect)throw Error("No existe el control WebView: "+selector);
+ await wait(250);
+ const x=Math.round(rect.x*rect.dpr),y=Math.round(rect.y*rect.dpr);
+ const size=adb("shell","wm","size").match(/(\\d+)x(\\d+)/);
+ if(!size||x<0||y<0||x>=Number(size[1])||y>=Number(size[2]))throw Error("Coordenadas WebView fuera de pantalla para "+selector+": "+JSON.stringify({x,y,rect,size:size?.[0]}));
+ adb("shell","input","tap",String(x),String(y));await wait(650);return {x,y,rect};
+}
+async function readScoreboard(){return evaluate(`(()=>({inning:document.querySelector("#ia-inning")?.textContent?.trim(),half:document.querySelector("#ia-half")?.textContent?.trim(),outs:document.querySelector("#ia-outs")?.textContent?.trim(),actions:!!document.querySelector('button[data-action="out"]'),sequence:!!document.querySelector("#ia-out-sequence")}))()`);}
+
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function dump(){adb("shell","uiautomator","dump","--compressed","/sdcard/pitcher-test.xml");return adb("shell","cat","/sdcard/pitcher-test.xml");}
 function nodes(xml){return [...xml.matchAll(/<node[^>]*>/g)].map(m=>{const a={};for(const p of m[0].matchAll(/([a-zA-Z0-9_:-]+)="([^"]*)"/g))a[p[1]]=p[2].replace(/&amp;/g,"&").replace(/&quot;/g,'"');return a;});}
@@ -44,40 +72,36 @@ async function revealText(re,ms=12000){const end=Date.now()+ms;while(Date.now()<
  // Reproducir outs reales mediante los controles visibles de la pantalla.
  // UIAutomator no expone siempre los resource-id internos del WebView: se usa
  // la etiqueta visible y el EditText real que aparece junto a ella.
- await tap(/^PITCH$/);
+ await connectWebViewCDP();
+ await tapDom('button[data-tab="PITCH"]');
  async function recordOut(){
-   xml=await tapButtonExact("OUT");
-   if(!/Secuencia defensiva/.test(xml)){await wait(500);xml=dump();}
-   if(!/Secuencia defensiva/.test(xml)){fs.writeFileSync(out+"/pitcher-android-out-controls.xml",xml);fs.writeFileSync(out+"/pitcher-android-out-controls.png",bytes("exec-out","screencap","-p"));throw Error("El botón Android OUT fue tocado, pero no abrió el formulario «Secuencia defensiva». Jerarquía: "+xml.slice(-3500));}
-   const visible=nodes(xml);
-   const label=visible.find(x=>(x.text||"").trim()==="Secuencia defensiva");
-   const input=visible.find(x=>(x.class==="android.widget.EditText"||x.class==="android.widget.AutoCompleteTextView")&&bounds(x.bounds));
-   if(!label||!input){fs.writeFileSync(out+"/pitcher-android-out-controls.xml",xml);fs.writeFileSync(out+"/pitcher-android-out-controls.png",bytes("exec-out","screencap","-p"));throw Error("No apareció el campo editable asociado a «Secuencia defensiva» después de desplazar la pantalla: "+xml.slice(-3500));}
-   const field=center(input.bounds);
-   adb("shell","input","tap",String(field[0]),String(field[1]));
+   await tapDom('button[data-action="out"]');
+   let ui=await readScoreboard();
+   if(!ui.sequence)throw Error("El toque Android real no abrió «Secuencia defensiva»: "+JSON.stringify(ui));
+   await tapDom("#ia-out-sequence");
    adb("shell","input","text","F7");
-   await tap(/^CONFIRMAR OUT$/);
-   await wait(650);
+   await tapDom("#ia-out-confirm");
+   await wait(500);
+   ui=await readScoreboard();
+   if(ui.sequence)throw Error("El formulario OUT no se cerró tras confirmar: "+JSON.stringify(ui));
+   return ui;
  }
- // 12 outs completos: primera y segunda entradas; debe quedar activa la alta
- // de la tercera entrada, sin bloqueo del panel de anotación.
  for(let i=0;i<12;i++){
    await recordOut();
    if(i===5){
-     xml=dump();
-     if(!xml.includes("2")||!xml.includes("ALTA"))throw Error("Tras seis outs no se pudo continuar en la alta de la segunda entrada: "+xml.slice(-3000));
+     const ui=await readScoreboard();
+     if(ui.inning!=="2"||ui.half!=="▲")throw Error("Tras seis outs no se pudo continuar en la alta de la segunda entrada: "+JSON.stringify(ui));
      fs.writeFileSync(out+"/inning-android-segunda-entrada.png",bytes("exec-out","screencap","-p"));
    }
    if(i===8){
-     xml=dump();
-     if(!xml.includes("BAJA"))throw Error("No se pudo continuar en la baja de la segunda entrada: "+xml.slice(-3000));
+     const ui=await readScoreboard();
+     if(ui.inning!=="2"||ui.half!=="▼")throw Error("No se pudo continuar en la baja de la segunda entrada: "+JSON.stringify(ui));
      fs.writeFileSync(out+"/inning-android-segunda-baja.png",bytes("exec-out","screencap","-p"));
    }
  }
- xml=dump();
- if(!xml.includes("3")||!xml.includes("ALTA"))throw Error("La anotación no avanzó a la alta de la tercera entrada tras completar la segunda: "+xml.slice(-3000));
- // Comprobar que OUT sigue presente y que la pantalla continúa operativa.
- if(!nodes(xml).some(x=>(x.text||"").trim()==="OUT"))throw Error("La tercera entrada aparece pero el control OUT no está disponible.");
+ const finalUi=await readScoreboard();
+ if(finalUi.inning!=="3"||finalUi.half!=="▲"||!finalUi.actions)throw Error("La anotación no avanzó a la alta de la tercera entrada o perdió el control OUT: "+JSON.stringify(finalUi));
  fs.writeFileSync(out+"/inning-android-tercera-entrada.png",bytes("exec-out","screencap","-p"));
+ cdp?.close();
  console.log("OK Android UIAutomator: lanzador fuera de alineación seleccionado y doce outs registrados hasta la alta de la tercera entrada.");
 })().catch(e=>{console.error(e);process.exitCode=1;});
