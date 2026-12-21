@@ -101,6 +101,29 @@ const server=http.createServer((req,res)=>{
     assert.match(history,/Carlos Tigre.*triple/i,"UNDO debe conservar el triple anterior");
     assert.doesNotMatch(history,/Misael Tigre.*dp/i,"UNDO debe retirar el doble play del historial");
 
+    // Finalización visible del Analizador: debe persistir el cierre y bloquear acciones.
+    await page.locator("#ia-finalize-game").tap();
+    assert.equal(await page.locator("#ia-finalize-game").innerText(),"PARTIDO FINALIZADO");
+    assert.equal(await page.locator("#ia-finalize-game").isDisabled(),true);
+    assert.match(await page.locator("#ia-feedback").innerText(),/PARTIDO FINALIZADO.*Marcador y jugadas guardados/i);
+    const finalizedAnalizador=await page.evaluate(()=>JSON.parse(localStorage.getItem("tigres_iscore_analizador_prueba_v1_android-touch-e2e_android-touch-e2e-001")));
+    assert.equal(finalizedAnalizador.gameEnded,true,"El Analizador debe guardar gameEnded en su almacenamiento aislado.");
+    assert.equal(finalizedAnalizador.jugadas.length,3,"Finalizar no debe borrar el historial de jugadas.");
+    assert.equal(finalizedAnalizador.marcador.Tigres,1,"Finalizar no debe alterar el marcador.");
+
+    // La misma pantalla se monta en rol Narrador y debe finalizar de forma idéntica.
+    await page.evaluate(()=>{
+      const players=[{id:"n1",nombre:"Narrador Uno"},{id:"n2",nombre:"Narrador Dos"}];
+      const game={id:"android-touch-narrador-final",rival:"Halcones",fecha:"2026-12-18",visitanteNombre:"Tigres",alineaciones:{visitante:players.map(x=>({jugadorId:x.id,nombre:x.nombre})),local:[]}};
+      window.TigresAnotacionIScoreAnalizador.mount(document.querySelector("#app"),game,players,()=>{},()=>true,{role:"narrador",storageNamespace:"android-touch-narrador-final"});
+    });
+    await page.locator("#ia-finalize-game").tap();
+    assert.equal(await page.locator("#ia-finalize-game").innerText(),"PARTIDO FINALIZADO");
+    assert.equal(await page.locator("#ia-finalize-game").isDisabled(),true);
+    assert.match(await page.locator("#ia-feedback").innerText(),/PARTIDO FINALIZADO.*Marcador y jugadas guardados/i);
+    const finalizedNarrador=await page.evaluate(()=>JSON.parse(localStorage.getItem("tigres_iscore_analizador_prueba_v1_narrador_android-touch-narrador-final_android-touch-narrador-final")));
+    assert.equal(finalizedNarrador.gameEnded,true,"El Narrador debe guardar el cierre en su propio namespace.");
+
     const layout=await page.evaluate(()=>({
       viewport:window.innerWidth,
       documentWidth:document.documentElement.scrollWidth,
@@ -114,7 +137,7 @@ const server=http.createServer((req,res)=>{
 
     fs.mkdirSync("artifacts",{recursive:true});
     await page.screenshot({path:"artifacts/iscore-android-390x844.png",fullPage:true});
-    console.log("OK ANDROID TOUCH E2E: PITCH → DOUBLE → TRIPLE → ROTACIÓN → ON DECK → RUNNER PANEL → OUT 6-4-3 → EXTRA/UNDO.");
+    console.log("OK ANDROID TOUCH E2E: PITCH → DOUBLE → TRIPLE → ROTACIÓN → ON DECK → RUNNER PANEL → OUT 6-4-3 → EXTRA/UNDO → FINALIZAR ANALIZADOR Y NARRADOR.");
     console.log("LAYOUT:",JSON.stringify(layout));
     await context.close();
   }finally{
