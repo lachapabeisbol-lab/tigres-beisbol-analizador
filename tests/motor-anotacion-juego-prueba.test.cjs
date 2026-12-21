@@ -52,6 +52,11 @@ const firstHalf=E.advanceHalf({...base(),inning:1,mitad:"alta",firstBattingTeam:
 assert.equal(firstHalf.inning,1);assert.equal(firstHalf.mitad,"baja");assert.equal(firstHalf.team,"Tigres");assert.equal(firstHalf.outs,0);assert.deepEqual(firstHalf.bases,{first:null,second:null,third:null});assert.deepEqual(firstHalf.conteo,{b:0,s:0});
 const secondInning=E.advanceHalf(firstHalf);assert.equal(secondInning.inning,2);assert.equal(secondInning.mitad,"alta");assert.equal(secondInning.team,"Rival");
 let continued=secondInning;for(let i=0;i<10;i++)continued=E.advanceHalf(continued);assert.equal(continued.inning,7);assert.equal(continued.mitad,"alta");assert.equal(continued.team,"Rival");
+const ended=E.endGame({...base(),inning:14,marcador:{Tigres:5,Rival:4}});
+assert.equal(ended.gameEnded,true,"END GAME debe finalizar también después de innings extra");
+assert.ok(ended.endedAt,"END GAME debe guardar fecha de finalización");
+assert.throws(()=>E.resolve(ended,{kind:"hr",batter:"Bateador",team:"Tigres"}),/finalizado/,"no deben aceptarse jugadas después de END GAME");
+assert.throws(()=>E.advanceHalf(ended),/finalizado/,"no debe avanzarse la entrada tras finalizar el partido");
 console.log("Motor de anotación: boleto forzado, doble, jonrón, doble play, triple play, deshacer y colisiones OK, intervenciones múltiples, error y nombres y validación de entradas incorrectas OK.");
 
 const start={...base(),bases:{first:"A",second:null,third:null},turno:1,orden:9};
