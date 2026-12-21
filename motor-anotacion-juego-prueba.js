@@ -25,6 +25,7 @@ function suggest(kind,bases){
  return m[kind]||{third:"hold",second:"hold",first:"hold"};
 }
 function resolve(state,play){
+ if(state.gameEnded)throw Error("El partido ya está finalizado.");
  const s=clone(state),before=clone(state),kind=play.kind||"other",runs=[],outs=[],routes=[],next={first:null,second:null,third:null};
  if(Number(s.outs)>=3)throw Error("La entrada ya tiene tres outs.");
  const decisions=play.runnerDestinations||{},defaults=suggest(kind,s.bases);
@@ -77,7 +78,8 @@ function resolve(state,play){
  if(s.outs>=3){s.outs=0;s.bases={first:null,second:null,third:null};s.mitad=s.mitad==="alta"?"baja":"alta";if(s.mitad==="alta")s.inning=(Number(s.inning)||1)+1;s.team=s.mitad==="alta"?(s.firstBattingTeam||"Rival"):(s.firstBattingTeam==="Tigres"?"Rival":"Tigres");}
  return {state:s,record};
 }
-function advanceHalf(state){const s=clone(state);const first=s.firstBattingTeam==="Tigres"?"Tigres":"Rival";s.mitad=s.mitad==="alta"?"baja":"alta";if(s.mitad==="alta")s.inning=(Number(s.inning)||1)+1;s.team=s.mitad==="alta"?first:(first==="Tigres"?"Rival":"Tigres");s.outs=0;s.bases={first:null,second:null,third:null};s.conteo={b:0,s:0};s.pitchCount=0;s.inningTransitions=Array.isArray(s.inningTransitions)?s.inningTransitions:[];s.inningTransitions.push({inning:s.inning,mitad:s.mitad,reason:"manual",at:new Date().toISOString()});return s;}
+function endGame(state){const s=clone(state);if(s.gameEnded)return s;s.gameEnded=true;s.endedAt=new Date().toISOString();return s;}
+function advanceHalf(state){if(state.gameEnded)throw Error("El partido ya está finalizado.");const s=clone(state);const first=s.firstBattingTeam==="Tigres"?"Tigres":"Rival";s.mitad=s.mitad==="alta"?"baja":"alta";if(s.mitad==="alta")s.inning=(Number(s.inning)||1)+1;s.team=s.mitad==="alta"?first:(first==="Tigres"?"Rival":"Tigres");s.outs=0;s.bases={first:null,second:null,third:null};s.conteo={b:0,s:0};s.pitchCount=0;s.inningTransitions=Array.isArray(s.inningTransitions)?s.inningTransitions:[];s.inningTransitions.push({inning:s.inning,mitad:s.mitad,reason:"manual",at:new Date().toISOString()});return s;}
 function undo(state){const s=clone(state);const last=(s.undo||[]).pop();if(!last)return s;const restored=clone(last.snapshot);restored.jugadas=(s.jugadas||[]).slice(0,Number(last.snapshot.jugadasLength)||0);delete restored.jugadasLength;restored.undo=s.undo;return restored;}
 function replay(initial,actions,changes){
  if(!initial||!Array.isArray(actions))throw Error("Faltan estado inicial o lista de acciones.");
@@ -123,5 +125,5 @@ function readTransfer(pack,filename,receivedAt){
   return {state,original:clone(pack.archivoNarradorOriginal||data.archivoNarradorOriginal||pack),transferencia:{formato:pack.formato||"legado",recibidoEn:receivedAt||new Date().toISOString(),archivo:filename||""}};
 }
 function setRunner(state,base,name){if(!BASES.includes(base))throw Error("Base inválida");const s=clone(state);s.bases[base]=name||null;return s;}
-root.TigresAnotacionJuegoPrueba={resolve,suggest,undo,setRunner,replay,readTransfer,advanceHalf};
+root.TigresAnotacionJuegoPrueba={resolve,suggest,undo,setRunner,replay,readTransfer,advanceHalf,endGame};
 })(typeof window!=="undefined"?window:globalThis);
