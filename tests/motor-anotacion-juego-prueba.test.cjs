@@ -103,3 +103,17 @@ const tripleRun=E.resolve({...base(),bases:{first:null,second:"Corredor en segun
 assert.equal(tripleRun.record.carreras,1,"el corredor de segunda debe anotar con el triple");
 assert.equal(tripleRun.record.ci,1,"el triple debe acreditar la carrera impulsada al bateador");
 assert.deepEqual(tripleRun.record.corredoresQueAnotan,["Corredor en segunda"],"el corredor anotado debe identificarse en el registro");
+
+const storageStart={...base(),bases:{first:null,second:null,third:null},firstBattingTeam:"Tigres",team:"Tigres"};
+let storageState=storageStart;
+for(let i=0;i<12;i++){
+  storageState=E.resolve(storageState,{kind:"out",batter:"Bateador "+(i+1),team:"Tigres",fieldingActions:[{defensor:"7",modo:"numero",rol:"putout"}],description:"OUT · F7"}).state;
+  assert.ok(storageState.undo.every(entry=>entry.snapshot&&!Object.prototype.hasOwnProperty.call(entry.snapshot,"undo")),
+    "cada snapshot debe omitir la pila undo para evitar duplicación recursiva");
+}
+const storageBytes=Buffer.byteLength(JSON.stringify(storageState),"utf8");
+assert.ok(storageBytes<100000,"doce OUT deben mantenerse muy por debajo de la cuota habitual de localStorage; bytes="+storageBytes);
+const undone=E.undo(storageState);
+assert.equal(undone.jugadas.length,11,"deshacer debe retirar solo el último OUT");
+assert.equal(undone.undo.length,11,"deshacer debe conservar los snapshots anteriores");
+console.log("Almacenamiento iScore: 12 OUT sin snapshots recursivos, "+storageBytes+" bytes JSON y deshacer intacto OK.");
