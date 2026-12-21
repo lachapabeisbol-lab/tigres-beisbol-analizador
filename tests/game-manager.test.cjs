@@ -13,6 +13,9 @@ for(const token of ["Game Manager","VISITANTE · BATEA PRIMERO","LOCAL · FILDEA
 for(const id of ["9-pitcher","9-bd","10-ba","10-bd-ba"])assert.ok(js.includes(id),id);
 for(const token of ["function openLineups","function renderLineups","function validateSide","visitanteValidada","localValidada","Comenzar partido y abrir anotación","No repitas al mismo jugador","posAuto","varianteAlineacionCanonica","9_con_L_al_turno","9_sin_L_con_BD","10_con_L_y_BA","10_con_BA_y_BD","No repitas posiciones defensivas","Modificar alineación","if(inp.hidden)return","captureRows(skipIndex=-1)","captureRows(i);const r=rows[i]","if(i===skipIndex)return","if(!saveLineups())return;"])assert.ok(js.includes(token),token);
 assert.ok(js.includes("ctx.abrirAnotacion?.(actual)"),"La anotación solo se abre después de validar las dos alineaciones");
+assert.match(js,/id="gm-local-name"/,"Debe permitir escribir el nombre del equipo local cuando no esté en la nómina.");
+assert.match(js,/value="__manual__">Otro equipo \(escribir nombre\)<\/option><\/select><input id="gm-local-name"/,"El selector local debe ofrecer entrada manual de nombre.");
+assert.match(js,/const rivalName=\/tigres\/i\.test\(vName\)\?lName:vName/,"El rival debe quedar identificado como el equipo contrario aunque Tigres sea visitante.");
 assert.ok(css.includes(".gm-shell")&&css.includes(".gm-game-type")&&css.includes(".gm-delete-test")&&css.includes(".gm-rescheduled"));
 assert.ok(html.includes("game-manager.css")&&html.includes("game-manager.js")&&html.includes("game-manager-extension.js"));
 assert.match(html,/data-module="partidos" hidden/,"Partidos (anterior) debe quedar oculto sin eliminar su código.");
