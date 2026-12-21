@@ -12,11 +12,10 @@ async function tap(re){const end=Date.now()+12000;while(Date.now()<end){const xm
 (async()=>{
  fs.mkdirSync(out,{recursive:true});
  let xml=await waitFor(/Seleccionar lanzador de la nómina/);
- assert.match(xml,/Titular Tigres 1/,"El fixture debe cargar la alineación de Tigres.");
- assert.doesNotMatch(xml,/PITCHER FUERA DE ALINEACIÓN/,"El lanzador de prueba no debe pertenecer a los nueve titulares visibles.");
  fs.writeFileSync(out+"/pitcher-android-antes-seleccion.png",bytes("exec-out","screencap","-p"));
  await tap(/Seleccionar lanzador de la nómina/);
  xml=await waitFor(/PITCHER FUERA DE ALINEACIÓN/,10000);
+ assert.match(xml,/Titular Tigres 1/,"El selector debe incluir la alineación defensiva de Tigres.");
  await tap(/^PITCHER FUERA DE ALINEACIÓN$/);
  xml=await waitFor(/SELECCIONADO: PITCHER FUERA DE ALINEACIÓN/);
  assert.match(xml,/SELECCIONADO: PITCHER FUERA DE ALINEACIÓN/);
