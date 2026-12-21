@@ -29,7 +29,7 @@ async function tapDom(selector){
  if(!size||x<0||y<0||x>=Number(size[1])||y>=Number(size[2]))throw Error("Coordenadas WebView fuera de pantalla para "+selector+": "+JSON.stringify({x,y,rect,size:size?.[0]}));
  adb("shell","input","tap",String(x),String(y));await wait(650);return {x,y,rect};
 }
-async function readScoreboard(){return evaluate(`(()=>({inning:document.querySelector("#ia-inning")?.textContent?.trim(),half:document.querySelector("#ia-half")?.textContent?.trim(),outs:document.querySelector("#ia-outs")?.textContent?.trim(),actions:!!document.querySelector('button[data-action="out"]'),sequence:!!document.querySelector("#ia-out-sequence")}))()`);}
+async function readScoreboard(){return evaluate(`(()=>({inning:document.querySelector("#ia-inning")?.textContent?.trim(),half:document.querySelector("#ia-half")?.textContent?.trim(),outs:document.querySelector("#ia-outs")?.textContent?.trim(),actions:!!document.querySelector('button[data-action="out"]'),screen:document.querySelector("#ia-actions")?.dataset.screen,sequence:!!document.querySelector("#ia-out-sequence")}))()`);}
 
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function dump(){adb("shell","uiautomator","dump","--compressed","/sdcard/pitcher-test.xml");return adb("shell","cat","/sdcard/pitcher-test.xml");}
@@ -77,13 +77,13 @@ async function revealText(re,ms=12000){const end=Date.now()+ms;while(Date.now()<
  async function recordOut(){
    await tapDom('button[data-action="out"]');
    let ui=await readScoreboard();
-   if(!ui.sequence)throw Error("El toque Android real no abrió «Secuencia defensiva»: "+JSON.stringify(ui));
+   if(!ui.sequence||ui.screen!=="out-entry")throw Error("El toque Android real no abrió la transición «Secuencia defensiva»: "+JSON.stringify(ui));
    await tapDom("#ia-out-sequence");
    adb("shell","input","text","F7");
    await tapDom("#ia-out-confirm");
    await wait(500);
    ui=await readScoreboard();
-   if(ui.sequence)throw Error("El formulario OUT no se cerró tras confirmar: "+JSON.stringify(ui));
+   if(ui.sequence||ui.screen!=="actions")throw Error("El formulario OUT no regresó a los controles de anotación tras confirmar: "+JSON.stringify(ui));
    return ui;
  }
  for(let i=0;i<12;i++){
