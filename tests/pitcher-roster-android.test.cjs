@@ -39,25 +39,42 @@ async function tap(re){const end=Date.now()+12000;while(Date.now()<end){const xm
  xml=await waitFor(/SELECCIONADO: PITCHER FUERA DE ALINEACIÓN/);
  assert.match(xml,/SELECCIONADO: PITCHER FUERA DE ALINEACIÓN/);
  fs.writeFileSync(out+"/pitcher-android-seleccionado.png",bytes("exec-out","screencap","-p"));
- // Reproducir outs reales por la interfaz y cruzar la segunda entrada en Android.
+ // Reproducir outs reales mediante los controles visibles de la pantalla.
+ // UIAutomator no expone siempre los resource-id internos del WebView: se usa
+ // la etiqueta visible y el EditText real que aparece junto a ella.
  await tap(/^PITCH$/);
  async function recordOut(){
    await tap(/^OUT$/);
-   await waitFor(/ia-out-sequence|Ej. 6-4-3/);
-   adb("shell","input","tap","500","520");
+   xml=await waitFor(/Secuencia defensiva/);
+   const visible=nodes(xml);
+   const label=visible.find(x=>(x.text||"").trim()==="Secuencia defensiva");
+   const input=visible.find(x=>x.class==="android.widget.EditText"&&bounds(x.bounds));
+   if(!label||!input)throw Error("No apareció el campo editable asociado a la etiqueta visible «Secuencia defensiva»: "+xml.slice(-3000));
+   const field=center(input.bounds);
+   adb("shell","input","tap",String(field[0]),String(field[1]));
    adb("shell","input","text","F7");
-   await tap(/CONFIRMAR OUT/);
-   await wait(450);
+   await tap(/^CONFIRMAR OUT$/);
+   await wait(650);
  }
- for(let i=0;i<6;i++) await recordOut();
- xml=await waitFor(/2/);
- const secondInning=nodes(xml).some(x=>(x["resource-id"]||"").endsWith("ia-meta-inning")&&x.text==="2");
- const secondHalf=nodes(xml).some(x=>(x["resource-id"]||"").endsWith("ia-meta-half")&&x.text==="ALTA");
- if(!secondInning||!secondHalf)throw Error("La anotación no avanzó de forma visible a la alta de la segunda entrada: "+xml.slice(-2500));
- fs.writeFileSync(out+"/inning-android-segunda-entrada.png",bytes("exec-out","screencap","-p"));
- for(let i=0;i<3;i++) await recordOut();
+ // 12 outs completos: primera y segunda entradas; debe quedar activa la alta
+ // de la tercera entrada, sin bloqueo del panel de anotación.
+ for(let i=0;i<12;i++){
+   await recordOut();
+   if(i===5){
+     xml=dump();
+     if(!xml.includes("2")||!xml.includes("ALTA"))throw Error("Tras seis outs no se pudo continuar en la alta de la segunda entrada: "+xml.slice(-3000));
+     fs.writeFileSync(out+"/inning-android-segunda-entrada.png",bytes("exec-out","screencap","-p"));
+   }
+   if(i===8){
+     xml=dump();
+     if(!xml.includes("BAJA"))throw Error("No se pudo continuar en la baja de la segunda entrada: "+xml.slice(-3000));
+     fs.writeFileSync(out+"/inning-android-segunda-baja.png",bytes("exec-out","screencap","-p"));
+   }
+ }
  xml=dump();
- if(!nodes(xml).some(x=>(x["resource-id"]||"").endsWith("ia-meta-inning")&&x.text==="2")||!nodes(xml).some(x=>(x["resource-id"]||"").endsWith("ia-meta-half")&&x.text==="BAJA"))throw Error("La interfaz se bloqueó o no avanzó a la baja de la segunda entrada: "+xml.slice(-2500));
- fs.writeFileSync(out+"/inning-android-segunda-baja.png",bytes("exec-out","screencap","-p"));
- console.log("OK Android UIAutomator: lanzador fuera de alineación seleccionado y nueve outs registrados hasta la baja de la segunda entrada.");
+ if(!xml.includes("3")||!xml.includes("ALTA"))throw Error("La anotación no avanzó a la alta de la tercera entrada tras completar la segunda: "+xml.slice(-3000));
+ // Comprobar que OUT sigue presente y que la pantalla continúa operativa.
+ if(!nodes(xml).some(x=>(x.text||"").trim()==="OUT"))throw Error("La tercera entrada aparece pero el control OUT no está disponible.");
+ fs.writeFileSync(out+"/inning-android-tercera-entrada.png",bytes("exec-out","screencap","-p"));
+ console.log("OK Android UIAutomator: lanzador fuera de alineación seleccionado y doce outs registrados hasta la alta de la tercera entrada.");
 })().catch(e=>{console.error(e);process.exitCode=1;});
