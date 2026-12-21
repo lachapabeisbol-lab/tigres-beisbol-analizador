@@ -128,6 +128,7 @@ function mount(c,p,players,onBack,onValidate,options={}){
   $("#ia-history-list",c).innerHTML=state.jugadas.slice().reverse().map(j=>{const rutas=(j.recorridos||[]).map(r=>(r.nombre||"Corredor")+": "+(r.desde||"origen")+" → "+(r.hasta||"destino")+" ("+(Array.isArray(r.ruta)?r.ruta.length:0)+" puntos)").join("; ");return "<li><b>"+esc(j.bateador||"Bateador")+"</b> · "+esc(j.resultado)+" · "+j.carreras+" CA · "+j.outs+" outs"+(rutas?" · Trayectorias: "+esc(rutas):"")+"</li>";}).join("")||"<li>Sin jugadas registradas.</li>";
   c.querySelectorAll("[data-ca],[data-ci],[data-cl],[data-cs]").forEach(input=>input.onchange=()=>{const id=input.dataset.ca||input.dataset.ci||input.dataset.cl||input.dataset.cs;const j=state.jugadas.find(x=>x.id===id);if(!j||j.validado)return;const key=input.dataset.ca?"ca":input.dataset.ci?"ci":input.dataset.cl?"cl":"cs";j[key]=Math.max(0,Number(input.value)||0);if((key==="ca"||key==="ci")&&j.eventoCanonico)j.eventoCanonico[key]=j[key];save();});
   if(role==="analizador")c.querySelectorAll("[data-validate]").forEach(b=>b.onclick=()=>{const j=state.jugadas.find(x=>x.id===b.dataset.validate);if(!j||j.validado)return;const previous={validado:j.validado,validadoEn:j.validadoEn};try{if(!j.eventoCanonico||j.eventoCanonico.partidoId!==p.id)throw Error("La jugada pertenece a otro partido.");j.validado=true;j.validadoEn=new Date().toISOString();if(!save()){j.validado=previous.validado;j.validadoEn=previous.validadoEn;throw Error("No se guardó la copia local; la jugada no fue validada.");}if(!onValidate||onValidate(j,state.substitutions||[])===false){j.validado=previous.validado;j.validadoEn=previous.validadoEn;save();throw Error("El Analizador no confirmó la jugada.");}render();$("#ia-feedback",c).textContent="Jugada validada.";}catch(e){$("#ia-feedback",c).textContent="No se pudo validar: "+e.message;}});
+  if(state.gameEnded){c.querySelectorAll("#ia-batter,#ia-pitcher,#ia-team,#ia-variant,#ia-steal-base,#ia-fielder,#ia-fielder-position,#ia-fielding-role,#ia-sub-add,#ia-out-confirm,#ia-undo,#ia-validate,[data-base],[data-runner]").forEach(el=>{if("disabled" in el)el.disabled=true;else el.setAttribute("aria-disabled","true");});$("#ia-field",c).setAttribute("aria-disabled","true");}
  }
  function renderActions(){
  const groups={
@@ -136,6 +137,7 @@ function mount(c,p,players,onBack,onValidate,options={}){
   EXTRA:[["substitute","SUBSTITUTE"],["playbyplay","PLAY-BY-PLAY"],["undo","UNDO"],["lineup","LINEUP"],["pitches","PITCHES"],["balk","BALK"],["mic","MIC"],["pause","PAUSE"],["endinning","END INNING"],["endgame","END GAME"]]
  };
  const actionPanel=$("#ia-actions",c);actionPanel.dataset.screen="actions";actionPanel.innerHTML=groups[tab].map(([k,label])=>'<button data-action="'+k+'" aria-label="'+label+'">'+label+'</button>').join("");
+ if(state.gameEnded)actionPanel.querySelectorAll("button").forEach(button=>button.disabled=true);
  c.querySelectorAll("[data-action]").forEach(b=>b.onclick=()=>{
   const k=b.dataset.action;
   if(tab==="EXTRA"){
