@@ -18,6 +18,10 @@ assert.match(screen,/ya está validada y no puede borrarse/,"No debe permitirse 
 assert.match(app,/confirmarJugadaIScore\(partido, registro, sustituciones/,"La aprobación debe conectar con el Analizador.");
 console.log("OK: pantalla iScore del Analizador conectada y aislada de estadísticas oficiales.");
 
+assert.match(app,/const roster=jugadoresTigres\(\)/,"iScore debe recibir la nómina completa de Tigres para poder seleccionar lanzadores que no batean.");
+assert.doesNotMatch(app,/const ids=Array\.isArray\(p\.participantesTigres\)[\s\S]{0,250}const roster=ids\.map/,"La lista de participantes no debe filtrar el roster usado por el selector de lanzadores.");
+
+
 assert.match(screen,/data-tab="PITCH"[\s\S]*data-tab="HIT"[\s\S]*data-tab="EXTRA"/,"Las tres pestañas deben estar disponibles en la misma pantalla.");
 assert.match(screen,/batterSelect\.value=previousBatter/,"El bateador seleccionado debe conservarse al refrescar la pantalla.");
 assert.match(screen,/ia-batter.*onchange/,"Cambiar el bateador debe actualizar el estado.");

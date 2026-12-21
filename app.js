@@ -313,8 +313,9 @@ function mostrarAnotacion(c,partidoId,volverA=()=>mostrarModulo("game-manager"))
     document.getElementById("irGameManager").onclick=()=>mostrarModulo("game-manager");
     return;
   }
-  const ids=Array.isArray(p.participantesTigres)&&p.participantesTigres.length?p.participantesTigres:jugadoresTigres().map(j=>j.id);
-  const roster=ids.map(id=>datos.jugadores.find(j=>j.id===id)).filter(Boolean);
+  // La alineación define quién batea; el selector de lanzador necesita toda la nómina.
+  // No alterar participantesTigres: sigue siendo la lista oficial para estadísticas.
+  const roster=jugadoresTigres();
   c.innerHTML='<div id="pantallaIScoreAnalizador"></div>';
   const volver=()=>mostrarDetallePartido(c,p,volverA);
   if(window.TigresAnotacionIScoreAnalizador?.mount){
