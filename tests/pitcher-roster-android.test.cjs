@@ -10,6 +10,7 @@ function bounds(b){const m=(b||"").match(/\[(\d+),(\d+)\]\[(\d+),(\d+)\]/);retur
 function center(b){const m=bounds(b);return m?[Math.round((m[0]+m[2])/2),Math.round((m[1]+m[3])/2)]:null;}
 async function waitFor(re,ms=15000){const end=Date.now()+ms;let xml="";while(Date.now()<end){xml=dump();if(re.test(xml))return xml;await wait(400);}throw Error("No apareció "+re+"; XML="+xml.slice(0,4000));}
 async function tap(re){const end=Date.now()+12000;while(Date.now()<end){const xml=dump(),n=nodes(xml).find(x=>re.test(x.text||"")||re.test(x["content-desc"]||""));if(n){const p=center(n.bounds);if(p){adb("shell","input","tap",String(p[0]),String(p[1]));await wait(700);return;}}await wait(300);}throw Error("No se encontró control tocable "+re);}
+async function tapButtonExact(label){const end=Date.now()+12000;while(Date.now()<end){const xml=dump(),n=nodes(xml).find(x=>x.class==="android.widget.Button"&&x.clickable==="true"&&(x.text||"").trim()===label&&x.enabled==="true");if(n){const p=center(n.bounds);if(!p)throw Error("El botón "+label+" no tiene coordenadas");adb("shell","input","tap",String(p[0]),String(p[1]));await wait(900);return dump();}await wait(300);}throw Error("No se encontró botón Android exacto "+label);}
 async function revealText(re,ms=12000){const end=Date.now()+ms;while(Date.now()<end){const xml=dump();if(re.test(xml))return xml;const web=nodes(xml).find(x=>x.class==="android.webkit.WebView"&&x.scrollable==="true");const box=bounds(web?.bounds);if(box){const x=Math.round((box[0]+box[2])/2),y1=Math.round(box[1]+(box[3]-box[1])*0.82),y2=Math.round(box[1]+(box[3]-box[1])*0.28);adb("shell","input","swipe",String(x),String(y1),String(x),String(y2),"500");}await wait(500);}const xml=dump();fs.writeFileSync(out+"/pitcher-android-out-controls.xml",xml);fs.writeFileSync(out+"/pitcher-android-out-controls.png",bytes("exec-out","screencap","-p"));throw Error("El control no quedó visible tras desplazar la pantalla Android: "+xml.slice(-3500));}
 (async()=>{
  fs.mkdirSync(out,{recursive:true});
@@ -45,8 +46,9 @@ async function revealText(re,ms=12000){const end=Date.now()+ms;while(Date.now()<
  // la etiqueta visible y el EditText real que aparece junto a ella.
  await tap(/^PITCH$/);
  async function recordOut(){
-   await tap(/^OUT$/);
-   xml=await revealText(/Secuencia defensiva/);
+   xml=await tapButtonExact("OUT");
+   if(!/Secuencia defensiva/.test(xml)){await wait(500);xml=dump();}
+   if(!/Secuencia defensiva/.test(xml)){fs.writeFileSync(out+"/pitcher-android-out-controls.xml",xml);fs.writeFileSync(out+"/pitcher-android-out-controls.png",bytes("exec-out","screencap","-p"));throw Error("El botón Android OUT fue tocado, pero no abrió el formulario «Secuencia defensiva». Jerarquía: "+xml.slice(-3500));}
    const visible=nodes(xml);
    const label=visible.find(x=>(x.text||"").trim()==="Secuencia defensiva");
    const input=visible.find(x=>(x.class==="android.widget.EditText"||x.class==="android.widget.AutoCompleteTextView")&&bounds(x.bounds));
