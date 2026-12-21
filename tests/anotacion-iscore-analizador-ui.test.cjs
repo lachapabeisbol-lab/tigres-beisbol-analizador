@@ -61,3 +61,5 @@ assert.match(screen,/ia-meta-half/,"La mitad de entrada resumida debe tener iden
 assert.match(screen,/else if\(k==="endgame"\)/,"END GAME debe guardar y finalizar el partido.");
 assert.match(screen,/batterOrderByTeam/,"El orden al bate debe conservar el siguiente bateador por equipo entre entradas.");
 assert.match(screen,/state\.batterOrderByTeam\[battingTeam\]=nextIndex/,"Al registrar el último OUT debe conservarse el bateador que estaba on deck para la próxima entrada del mismo equipo.");
+assert.match(screen,/if\(state\.gameEnded\)actionPanel\.querySelectorAll\("button"\)\.forEach\(button=>button\.disabled=true\)/,"Tras END GAME deben quedar bloqueadas las acciones de anotación.");
+assert.match(screen,/if\(state\.gameEnded\)\{c\.querySelectorAll\("#ia-batter/,"Tras END GAME deben bloquearse también los selectores y controles de estado.");
