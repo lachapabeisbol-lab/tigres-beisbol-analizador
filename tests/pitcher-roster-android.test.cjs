@@ -7,7 +7,7 @@ let cdp=null,cdpId=0;
 const cdpPending=new Map();
 async function connectWebViewCDP(){
  const unix=adb("shell","cat","/proc/net/unix");
- const pids=[...unix.matchAll(/webview_devtools_remote_(\\d+)/g)].map(m=>m[1]);
+ const pids=[...unix.matchAll(/webview_devtools_remote_(\d+)/g)].map(m=>m[1]);
  if(!pids.length)throw Error("No apareció el socket DevTools del WebView de la APK debug.");
  const pid=pids[pids.length-1];
  adb("forward","tcp:9222","localabstract:webview_devtools_remote_"+pid);
@@ -25,7 +25,7 @@ async function tapDom(selector){
  if(!rect)throw Error("No existe el control WebView: "+selector);
  await wait(250);
  const x=Math.round(rect.x*rect.dpr),y=Math.round(rect.y*rect.dpr);
- const size=adb("shell","wm","size").match(/(\\d+)x(\\d+)/);
+ const size=adb("shell","wm","size").match(/(\d+)x(\d+)/);
  if(!size||x<0||y<0||x>=Number(size[1])||y>=Number(size[2]))throw Error("Coordenadas WebView fuera de pantalla para "+selector+": "+JSON.stringify({x,y,rect,size:size?.[0]}));
  adb("shell","input","tap",String(x),String(y));await wait(650);return {x,y,rect};
 }
