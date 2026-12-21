@@ -5,8 +5,8 @@ const adb=(...a)=>execFileSync("adb",a,{encoding:"utf8",stdio:["ignore","pipe","
 const bytes=(...a)=>execFileSync("adb",a,{stdio:["ignore","pipe","pipe"]});
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function dump(){adb("shell","uiautomator","dump","--compressed","/sdcard/pitcher-test.xml");return adb("shell","cat","/sdcard/pitcher-test.xml");}
-function nodes(xml){return [...xml.matchAll(/<node\\b([^>]*)\\/>/g)].map(m=>{const a={};for(const p of m[1].matchAll(/([\\w:-]+)="([^"]*)"/g))a[p[1]]=p[2].replace(/&amp;/g,"&").replace(/&quot;/g,'"');return a;});}
-function center(b){const m=b?.match(/\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]/);return m?[Math.round((+m[1]+ +m[3])/2),Math.round((+m[2]+ +m[4])/2)]:null;}
+function nodes(xml){return [...xml.matchAll(/<node\b([^>]*)\\/>/g)].map(m=>{const a={};for(const p of m[1].matchAll(/([\w:-]+)="([^"]*)"/g))a[p[1]]=p[2].replace(/&amp;/g,"&").replace(/&quot;/g,'"');return a;});}
+function center(b){const m=b?.match(/\[(\d+),(\d+)\]\[(\d+),(\d+)\]/);return m?[Math.round((+m[1]+ +m[3])/2),Math.round((+m[2]+ +m[4])/2)]:null;}
 async function waitFor(re,ms=15000){const end=Date.now()+ms;let xml="";while(Date.now()<end){xml=dump();if(re.test(xml))return xml;await wait(400);}throw Error("No apareció "+re+"; XML="+xml.slice(0,4000));}
 async function tap(re){const end=Date.now()+12000;while(Date.now()<end){const xml=dump(),n=nodes(xml).find(x=>re.test(x.text||"")||re.test(x["content-desc"]||""));if(n){const p=center(n.bounds);if(p){adb("shell","input","tap",String(p[0]),String(p[1]));await wait(700);return;}}await wait(300);}throw Error("No se encontró control tocable "+re);}
 (async()=>{
