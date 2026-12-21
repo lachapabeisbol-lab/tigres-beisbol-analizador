@@ -209,7 +209,7 @@ jobs:
         with:
           name: Narrador-Android-E2E-Evidencia
           path: |
-            dist/narrador-android-e2e-*.png
+            dist/pitcher-android-*.png\n            dist/inning-android-*.png\n            dist/narrador-android-e2e-*.png
             dist/narrador-android-picker-*.xml
             dist/paquete-e2e-narrador.json
             dist/android-emulator-logcat.txt

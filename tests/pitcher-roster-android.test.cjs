@@ -39,5 +39,25 @@ async function tap(re){const end=Date.now()+12000;while(Date.now()<end){const xm
  xml=await waitFor(/SELECCIONADO: PITCHER FUERA DE ALINEACIÓN/);
  assert.match(xml,/SELECCIONADO: PITCHER FUERA DE ALINEACIÓN/);
  fs.writeFileSync(out+"/pitcher-android-seleccionado.png",bytes("exec-out","screencap","-p"));
- console.log("OK Android UIAutomator: el lanzador no titular aparece en el selector y queda seleccionado.");
+ // Reproducir outs reales por la interfaz y cruzar la segunda entrada en Android.
+ await tap(/^PITCH$/);
+ async function recordOut(){
+   await tap(/^OUT$/);
+   await waitFor(/ia-out-sequence|Ej. 6-4-3/);
+   adb("shell","input","tap","500","520");
+   adb("shell","input","text","F7");
+   await tap(/CONFIRMAR OUT/);
+   await wait(450);
+ }
+ for(let i=0;i<6;i++) await recordOut();
+ xml=await waitFor(/2/);
+ const secondInning=nodes(xml).some(x=>(x["resource-id"]||"").endsWith("ia-meta-inning")&&x.text==="2");
+ const secondHalf=nodes(xml).some(x=>(x["resource-id"]||"").endsWith("ia-meta-half")&&x.text==="ALTA");
+ if(!secondInning||!secondHalf)throw Error("La anotación no avanzó de forma visible a la alta de la segunda entrada: "+xml.slice(-2500));
+ fs.writeFileSync(out+"/inning-android-segunda-entrada.png",bytes("exec-out","screencap","-p"));
+ for(let i=0;i<3;i++) await recordOut();
+ xml=dump();
+ if(!nodes(xml).some(x=>(x["resource-id"]||"").endsWith("ia-meta-inning")&&x.text==="2")||!nodes(xml).some(x=>(x["resource-id"]||"").endsWith("ia-meta-half")&&x.text==="BAJA"))throw Error("La interfaz se bloqueó o no avanzó a la baja de la segunda entrada: "+xml.slice(-2500));
+ fs.writeFileSync(out+"/inning-android-segunda-baja.png",bytes("exec-out","screencap","-p"));
+ console.log("OK Android UIAutomator: lanzador fuera de alineación seleccionado y nueve outs registrados hasta la baja de la segunda entrada.");
 })().catch(e=>{console.error(e);process.exitCode=1;});
