@@ -75,6 +75,7 @@ function resolve(state,play){
  if(s.outs>=3){s.outs=0;s.bases={first:null,second:null,third:null};s.mitad=s.mitad==="alta"?"baja":"alta";if(s.mitad==="alta")s.inning=(Number(s.inning)||1)+1;s.team=s.mitad==="alta"?(s.firstBattingTeam||"Rival"):(s.firstBattingTeam==="Tigres"?"Rival":"Tigres");}
  return {state:s,record};
 }
+function advanceHalf(state){const s=clone(state);const first=s.firstBattingTeam==="Tigres"?"Tigres":"Rival";s.mitad=s.mitad==="alta"?"baja":"alta";if(s.mitad==="alta")s.inning=(Number(s.inning)||1)+1;s.team=s.mitad==="alta"?first:(first==="Tigres"?"Rival":"Tigres");s.outs=0;s.bases={first:null,second:null,third:null};s.conteo={b:0,s:0};s.pitchCount=0;s.inningTransitions=Array.isArray(s.inningTransitions)?s.inningTransitions:[];s.inningTransitions.push({inning:s.inning,mitad:s.mitad,reason:"manual",at:new Date().toISOString()});return s;}
 function undo(state){const s=clone(state);const last=(s.undo||[]).pop();if(!last)return s;const restored=clone(last.snapshot);restored.undo=s.undo;return restored;}
 function replay(initial,actions,changes){
  if(!initial||!Array.isArray(actions))throw Error("Faltan estado inicial o lista de acciones.");
