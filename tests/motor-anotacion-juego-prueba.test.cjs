@@ -47,6 +47,10 @@ assert.throws(()=>E.resolve({...base(),bases:{first:null,second:null,third:null}
 assert.throws(()=>E.resolve({...base(),bases:{first:null,second:null,third:null}},{kind:"out",batter:"D",fieldingActions:[{defensor:"",modo:"nombre",rol:"assist"}]}),/Falta identificar/,"no debe aceptar defensor vacío");
 assert.throws(()=>E.resolve({...base(),bases:{first:null,second:null,third:null}},{kind:"out",batter:"D",fieldingActions:[{defensor:"6",modo:"numero",rol:"unknown"}]}),/Selecciona asistencia/,"no debe aceptar funciones desconocidas");
 
+const firstHalf=E.advanceHalf({...base(),inning:1,mitad:"alta",firstBattingTeam:"Rival",team:"Rival",outs:2,bases:{first:"A",second:null,third:"C"},conteo:{b:3,s:2},pitchCount:8});
+assert.equal(firstHalf.inning,1);assert.equal(firstHalf.mitad,"baja");assert.equal(firstHalf.team,"Tigres");assert.equal(firstHalf.outs,0);assert.deepEqual(firstHalf.bases,{first:null,second:null,third:null});assert.deepEqual(firstHalf.conteo,{b:0,s:0});
+const secondInning=E.advanceHalf(firstHalf);assert.equal(secondInning.inning,2);assert.equal(secondInning.mitad,"alta");assert.equal(secondInning.team,"Rival");
+let continued=secondInning;for(let i=0;i<10;i++)continued=E.advanceHalf(continued);assert.equal(continued.inning,7);assert.equal(continued.mitad,"alta");assert.equal(continued.team,"Rival");
 console.log("Motor de anotación: boleto forzado, doble, jonrón, doble play, triple play, deshacer y colisiones OK, intervenciones múltiples, error y nombres y validación de entradas incorrectas OK.");
 
 const start={...base(),bases:{first:"A",second:null,third:null},turno:1,orden:9};
