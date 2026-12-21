@@ -1,11 +1,34 @@
 "use strict";
 const assert=require("node:assert/strict"),fs=require("node:fs"),{execFileSync}=require("node:child_process"),WebSocket=require("ws");
 const out="dist";
-const adb=(...a)=>execFileSync("adb",a,{encoding:"utf8",stdio:["ignore","pipe","pipe"]}).trim();
-const bytes=(...a)=>execFileSync("adb",a,{stdio:["ignore","pipe","pipe"]});
+const adb=(...a)=>{
+ const label=a.join(" "); const started=Date.now();
+ console.log("[ADB START] "+label);
+ try {
+  const result=execFileSync("adb",a,{encoding:"utf8",stdio:["ignore","pipe","pipe"],timeout:12000});
+  console.log("[ADB OK +"+(Date.now()-started)+"ms] "+label);
+  return result.trim();
+ } catch(e) {
+  console.error("[ADB FAIL +"+(Date.now()-started)+"ms] "+label+" status="+e.status+" signal="+e.signal+" message="+e.message);
+  throw e;
+ }
+};
+const bytes=(...a)=>{
+ const label=a.join(" "); const started=Date.now();
+ console.log("[ADB-BYTES START] "+label);
+ try {
+  const result=execFileSync("adb",a,{stdio:["ignore","pipe","pipe"],timeout:15000});
+  console.log("[ADB-BYTES OK +"+(Date.now()-started)+"ms] "+label);
+  return result;
+ } catch(e) {
+  console.error("[ADB-BYTES FAIL +"+(Date.now()-started)+"ms] "+label+" status="+e.status+" signal="+e.signal+" message="+e.message);
+  throw e;
+ }
+};
 let cdp=null,cdpId=0;
 const cdpPending=new Map();
 async function connectWebViewCDP(){
+ console.log("[CDP] buscando socket DevTools del WebView");
  const unix=adb("shell","cat","/proc/net/unix");
  const pids=[...unix.matchAll(/webview_devtools_remote_(\d+)/g)].map(m=>m[1]);
  if(!pids.length)throw Error("No apareció el socket DevTools del WebView de la APK debug.");
@@ -15,12 +38,33 @@ async function connectWebViewCDP(){
  for(let i=0;i<30&&!target;i++){try{const list=await fetch("http://127.0.0.1:9222/json/list").then(r=>r.json());target=list.find(x=>x.type==="page"&&x.webSocketDebuggerUrl);}catch(_){}if(!target)await wait(300);}
  if(!target)throw Error("DevTools no publicó una página WebView para la prueba Android.");
  cdp=new WebSocket(target.webSocketDebuggerUrl);
- await new Promise((resolve,reject)=>{cdp.once("open",resolve);cdp.once("error",reject);});
+ await new Promise((resolve,reject)=>{
+  const timer=setTimeout(()=>reject(Error("WebSocket DevTools no abrió en 12s.")),12000);
+  cdp.once("open",()=>{clearTimeout(timer);console.log("[CDP] WebSocket abierto");resolve();});
+  cdp.once("error",error=>{clearTimeout(timer);reject(error);});
+ });
  cdp.on("message",raw=>{let msg;try{msg=JSON.parse(raw.toString())}catch{return;}if(msg.id&&cdpPending.has(msg.id)){const p=cdpPending.get(msg.id);cdpPending.delete(msg.id);msg.error?p.reject(Error(msg.error.message)):p.resolve(msg.result);}});
 }
-function cdpCall(method,params={}){return new Promise((resolve,reject)=>{const id=++cdpId;cdpPending.set(id,{resolve,reject});cdp.send(JSON.stringify({id,method,params}));});}
+function cdpCall(method,params={}){
+ return new Promise((resolve,reject)=>{
+  const id=++cdpId, started=Date.now();
+  const timer=setTimeout(()=>{
+   cdpPending.delete(id);
+   console.error("[CDP TIMEOUT +"+(Date.now()-started)+"ms] "+method+" id="+id);
+   reject(Error("DevTools agotó 12s en "+method+" (id="+id+")."));
+  },12000);
+  cdpPending.set(id,{
+   resolve:value=>{clearTimeout(timer);console.log("[CDP OK +"+(Date.now()-started)+"ms] "+method+" id="+id);resolve(value);},
+   reject:error=>{clearTimeout(timer);reject(error);}
+  });
+  try { cdp.send(JSON.stringify({id,method,params}),error=>{
+   if(error){clearTimeout(timer);cdpPending.delete(id);reject(error);}
+  }); } catch(error) {clearTimeout(timer);cdpPending.delete(id);reject(error);}
+ });
+}
 async function evaluate(expression){const response=await cdpCall("Runtime.evaluate",{expression,returnByValue:true,awaitPromise:true});if(response.exceptionDetails)throw Error(response.exceptionDetails.text||"Error al evaluar DOM del WebView.");return response.result?.value;}
 async function tapDom(selector){
+ console.log("[DOM TAP START] "+selector);
  const rect=await evaluate(`(()=>{const el=document.querySelector(${JSON.stringify(selector)});if(!el)return null;el.scrollIntoView({block:"center",inline:"center"});const r=el.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,dpr:window.devicePixelRatio,width:window.innerWidth,height:window.innerHeight}})()`);
  if(!rect)throw Error("No existe el control WebView: "+selector);
  await wait(250);
@@ -74,20 +118,24 @@ async function revealText(re,ms=12000){const end=Date.now()+ms;while(Date.now()<
  // la etiqueta visible y el EditText real que aparece junto a ella.
  await connectWebViewCDP();
  await tapDom('button[data-tab="PITCH"]');
- async function recordOut(){
+ async function recordOut(index){
+   console.log("[OUT "+index+"/12] abrir acción OUT");
    await tapDom('button[data-action="out"]');
    let ui=await readScoreboard();
    if(!ui.sequence||ui.screen!=="out-entry")throw Error("El toque Android real no abrió la transición «Secuencia defensiva»: "+JSON.stringify(ui));
+   console.log("[OUT "+index+"/12] completar Secuencia defensiva");
    await tapDom("#ia-out-sequence");
    adb("shell","input","text","F7");
+   console.log("[OUT "+index+"/12] confirmar OUT");
    await tapDom("#ia-out-confirm");
    await wait(500);
    ui=await readScoreboard();
    if(ui.sequence||ui.screen!=="actions")throw Error("El formulario OUT no regresó a los controles de anotación tras confirmar: "+JSON.stringify(ui));
+   console.log("[OUT "+index+"/12] confirmado: "+JSON.stringify(ui));
    return ui;
  }
  for(let i=0;i<12;i++){
-   await recordOut();
+   await recordOut(i+1);
    if(i===5){
      const ui=await readScoreboard();
      if(ui.inning!=="2"||ui.half!=="▲")throw Error("Tras seis outs no se pudo continuar en la alta de la segunda entrada: "+JSON.stringify(ui));
