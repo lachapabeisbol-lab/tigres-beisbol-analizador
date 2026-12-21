@@ -69,3 +69,5 @@ assert.match(screen,/if\(state\.gameEnded\)actionPanel\.querySelectorAll\("butto
 assert.match(screen,/if\(state\.gameEnded\)\{c\.querySelectorAll\("#ia-batter/,"Tras END GAME deben bloquearse también los selectores y controles de estado.");
 
 // [android-e2e] Activar compilación y recorrido Android de la versión con bloqueo de END GAME.
+
+// [android-e2e] Ejecutar la validación Android con el botón FINALIZAR PARTIDO en ambos roles.
