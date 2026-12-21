@@ -34,6 +34,15 @@ adb shell pidof com.tigresbeisbol.analizador.prueba213
 
 # Aislar los registros de Narrador para detectar un posible cierre propio.
 adb logcat -c
+echo "Abriendo pantalla de prueba aislada para lanzador fuera de alineación..."
+adb shell am force-stop com.tigresbeisbol.analizador.prueba213
+adb shell am start -n com.tigresbeisbol.analizador.prueba213/com.tigresbeisbol.mobile.MainActivity --ez android_pitcher_test true
+sleep 3
+node tests/pitcher-roster-android.test.cjs
+adb shell am force-stop com.tigresbeisbol.analizador.prueba213
+adb shell monkey -p com.tigresbeisbol.analizador.prueba213 -c android.intent.category.LAUNCHER 1
+sleep 3
+
 echo "Abriendo Narrador..."
 adb shell monkey -p com.tigresbeisbol.narrador.prueba213 -c android.intent.category.LAUNCHER 1 | tee /tmp/narrador-launch.txt
 grep -F "Events injected: 1" /tmp/narrador-launch.txt

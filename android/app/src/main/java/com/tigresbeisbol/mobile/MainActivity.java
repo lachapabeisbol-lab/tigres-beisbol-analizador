@@ -99,7 +99,9 @@ public class MainActivity extends Activity {
                 Toast.makeText(this, "Descarga iniciada", Toast.LENGTH_SHORT).show();
             } catch (Exception e) { Toast.makeText(this, "No se pudo iniciar la descarga", Toast.LENGTH_LONG).show(); }
         });
-        if (state == null) webView.loadUrl(BuildConfig.START_URL);
+        if (getIntent().getBooleanExtra("android_pitcher_test", false)) {
+            webView.loadUrl("file:///android_asset/www/android-pitcher-test.html");
+        } else if (state == null) webView.loadUrl(BuildConfig.START_URL);
         else webView.restoreState(state);
     }
 
