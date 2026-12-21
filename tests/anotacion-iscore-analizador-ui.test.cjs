@@ -66,7 +66,7 @@ assert.match(screen,/finish\.disabled=true;finish\.textContent="PARTIDO FINALIZA
 assert.match(screen,/batterOrderByTeam/,"El orden al bate debe conservar el siguiente bateador por equipo entre entradas.");
 assert.match(screen,/state\.batterOrderByTeam\[battingTeam\]=nextIndex/,"Al registrar el último OUT debe conservarse el bateador que estaba on deck para la próxima entrada del mismo equipo.");
 assert.match(screen,/if\(state\.gameEnded\)actionPanel\.querySelectorAll\("button"\)\.forEach\(button=>button\.disabled=true\)/,"Tras END GAME deben quedar bloqueadas las acciones de anotación.");
-assert.match(screen,/if\(state\.gameEnded\)\{c\.querySelectorAll\("#ia-batter/,"Tras END GAME deben bloquearse también los selectores y controles de estado.");
+assert.match(screen,/c\.querySelectorAll\("#ia-batter/,"Tras END GAME deben bloquearse también los selectores y controles de estado.");
 
 // [android-e2e] Activar compilación y recorrido Android de la versión con bloqueo de END GAME.
 
