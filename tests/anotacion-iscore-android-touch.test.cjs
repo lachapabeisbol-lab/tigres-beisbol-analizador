@@ -105,7 +105,7 @@ const server=http.createServer((req,res)=>{
     await page.locator("#ia-finalize-game").tap();
     assert.equal(await page.locator("#ia-finalize-game").innerText(),"PARTIDO FINALIZADO");
     assert.equal(await page.locator("#ia-finalize-game").isDisabled(),true);
-    assert.match(await page.locator("#ia-feedback").innerText(),/PARTIDO FINALIZADO.*Marcador y jugadas guardados/i);
+    assert.match(await page.locator("#ia-feedback").textContent(),/PARTIDO FINALIZADO.*Marcador y jugadas guardados/i);
     const finalizedAnalizador=await page.evaluate(()=>JSON.parse(localStorage.getItem("tigres_iscore_analizador_prueba_v1_android-touch-e2e_android-touch-e2e-001")));
     assert.equal(finalizedAnalizador.gameEnded,true,"El Analizador debe guardar gameEnded en su almacenamiento aislado.");
     assert.equal(finalizedAnalizador.jugadas.length,3,"Finalizar no debe borrar el historial de jugadas.");
@@ -120,7 +120,7 @@ const server=http.createServer((req,res)=>{
     await page.locator("#ia-finalize-game").tap();
     assert.equal(await page.locator("#ia-finalize-game").innerText(),"PARTIDO FINALIZADO");
     assert.equal(await page.locator("#ia-finalize-game").isDisabled(),true);
-    assert.match(await page.locator("#ia-feedback").innerText(),/PARTIDO FINALIZADO.*Marcador y jugadas guardados/i);
+    assert.match(await page.locator("#ia-feedback").textContent(),/PARTIDO FINALIZADO.*Marcador y jugadas guardados/i);
     const finalizedNarrador=await page.evaluate(()=>JSON.parse(localStorage.getItem("tigres_iscore_analizador_prueba_v1_narrador_android-touch-narrador-final_android-touch-narrador-final")));
     assert.equal(finalizedNarrador.gameEnded,true,"El Narrador debe guardar el cierre en su propio namespace.");
 
