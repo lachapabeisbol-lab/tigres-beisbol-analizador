@@ -58,7 +58,11 @@ assert.match(screen,/ia-meta-count/,"El conteo resumido debe tener identificador
 assert.match(screen,/ia-meta-outs/,"Los outs resumidos deben tener identificador propio.");
 assert.match(screen,/ia-meta-half/,"La mitad de entrada resumida debe tener identificador propio.");
 
-assert.match(screen,/else if\(k==="endgame"\)/,"END GAME debe guardar y finalizar el partido.");
+assert.match(screen,/id="ia-finalize-game"/,"Ambos roles deben mostrar un botón visible para finalizar el partido.");
+assert.match(screen,/function finalizeGame\(\)/,"La finalización debe centralizarse en una sola función compartida.");
+assert.match(screen,/root\.TigresAnotacionJuegoPrueba\.endGame\(state\)/,"Finalizar debe invocar el motor y no solo cambiar el texto de la interfaz.");
+assert.match(screen,/else if\(k==="endgame"\)\{finalizeGame\(\);\}/,"El acceso END GAME de EXTRA debe usar el mismo flujo de finalización.");
+assert.match(screen,/finish\.disabled=true;finish\.textContent="PARTIDO FINALIZADO"/,"El botón visible debe quedar bloqueado al finalizar.");
 assert.match(screen,/batterOrderByTeam/,"El orden al bate debe conservar el siguiente bateador por equipo entre entradas.");
 assert.match(screen,/state\.batterOrderByTeam\[battingTeam\]=nextIndex/,"Al registrar el último OUT debe conservarse el bateador que estaba on deck para la próxima entrada del mismo equipo.");
 assert.match(screen,/if\(state\.gameEnded\)actionPanel\.querySelectorAll\("button"\)\.forEach\(button=>button\.disabled=true\)/,"Tras END GAME deben quedar bloqueadas las acciones de anotación.");
