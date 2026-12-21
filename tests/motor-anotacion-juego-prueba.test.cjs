@@ -1,3 +1,4 @@
+// [android-e2e] Verificar continuación de anotación y configuración de equipos en el recorrido Android.
 const assert=require("assert");
 require("../modelo-jugadas-iscore.js");
 require("../motor-anotacion-juego-prueba.js");
