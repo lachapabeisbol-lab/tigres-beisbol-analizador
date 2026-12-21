@@ -185,6 +185,10 @@ jobs:
             echo "### Android Emulator: KVM no disponible; se habilita fallback TCG" >> "$GITHUB_STEP_SUMMARY"
           fi
 
+      - name: Preparar cliente DevTools para interacción real con WebView Android
+        if: inputs.build_apks == true || (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'reconstruccion-iscore-limpia') || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[build-apks]') || contains(github.event.head_commit.message, '[android-e2e]')))
+        run: npm install --no-save --no-package-lock ws@8
+
       - name: Instalar y abrir ambas aplicaciones en emulador Android
         if: inputs.build_apks == true || (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'reconstruccion-iscore-limpia') || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[build-apks]') || contains(github.event.head_commit.message, '[android-e2e]')))
         uses: reactivecircus/android-emulator-runner@v2
