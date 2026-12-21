@@ -57,3 +57,7 @@ assert.match(screen,/ia-meta-inning/,"La línea de metadatos debe tener identifi
 assert.match(screen,/ia-meta-count/,"El conteo resumido debe tener identificador propio.");
 assert.match(screen,/ia-meta-outs/,"Los outs resumidos deben tener identificador propio.");
 assert.match(screen,/ia-meta-half/,"La mitad de entrada resumida debe tener identificador propio.");
+
+assert.match(screen,/else if\(k==="endgame"\)/,"END GAME debe guardar y finalizar el partido.");
+assert.match(screen,/batterOrderByTeam/,"El orden al bate debe conservar el siguiente bateador por equipo entre entradas.");
+assert.match(screen,/state\.batterOrderByTeam\[battingTeam\]=nextIndex/,"Al registrar el último OUT debe conservarse el bateador que estaba on deck para la próxima entrada del mismo equipo.");
