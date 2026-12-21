@@ -37,6 +37,8 @@ assert.match(screen,/data-admin-only/,"Los controles del DT deben poder ocultars
 
 assert.match(screen,/firstBattingTeam/,"El motor debe conservar qué equipo batea primero.");
 assert.match(screen,/tigresNames\.map/,"El lanzador de Tigres debe salir de la nómina de Tigres.");
+assert.match(screen,/const pitcherRoster=fieldingSide==="Tigres"&&tigresNames\.length\?tigresNames:fieldingRoster/,"El selector de lanzador debe consultar la nómina completa de Tigres, aunque el jugador no esté en la alineación.");
+assert.match(screen,/pitcherRoster\.map/,"El selector debe mostrar todos los jugadores disponibles de la nómina del equipo que defiende.");
 assert.match(screen,/GUARDAR COPIA LOCAL/,"El Narrador no debe presentar la copia local como exportación final.");
 
 assert.match(screen,/options\.storageNamespace/,"Cada app debe tener su espacio local independiente.");
