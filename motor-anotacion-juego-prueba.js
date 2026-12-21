@@ -121,5 +121,5 @@ function readTransfer(pack,filename,receivedAt){
   return {state,original:clone(pack.archivoNarradorOriginal||data.archivoNarradorOriginal||pack),transferencia:{formato:pack.formato||"legado",recibidoEn:receivedAt||new Date().toISOString(),archivo:filename||""}};
 }
 function setRunner(state,base,name){if(!BASES.includes(base))throw Error("Base inválida");const s=clone(state);s.bases[base]=name||null;return s;}
-root.TigresAnotacionJuegoPrueba={resolve,suggest,undo,setRunner,replay,readTransfer};
+root.TigresAnotacionJuegoPrueba={resolve,suggest,undo,setRunner,replay,readTransfer,advanceHalf};
 })(typeof window!=="undefined"?window:globalThis);
