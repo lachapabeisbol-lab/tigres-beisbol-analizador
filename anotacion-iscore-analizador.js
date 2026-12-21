@@ -5,7 +5,7 @@ let lastState=null;
 const $=(s,r)=>{const el=r?.querySelector(s);if(!el)throw new Error("Falta el elemento requerido del panel iScore: "+s);return el;};
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const assetBase=(()=>{try{return new URL("assets/",document.currentScript?.src||location.href).href}catch{return "assets/"}})();
-const fresh=(p)=>({id:p.id,partidoId:p.id,rival:p.rival||p.visitanteNombre||"Rival",fecha:p.fecha||"",mitad:"alta",firstBattingTeam:/tigres/i.test(p.visitanteNombre||p.rival||"")?"Tigres":"Rival",team:/tigres/i.test(p.visitanteNombre||p.rival||"")?"Tigres":"Rival",variant:p.varianteAlineacionCanonica||"9_con_L_al_turno",inning:1,outs:0,conteo:{b:0,s:0},bases:{first:null,second:null,third:null},marcador:{Tigres:Number(p.carrerasTigres)||0,Rival:Number(p.carrerasRival)||0},lineScore:{Tigres:{},Rival:{}},jugadas:[],undo:[],batter:"",pitcher:"",puntoBatazo:null,contactType:"linea",hardness:"",fieldingActions:[]});
+const fresh=(p)=>{const visitanteEsTigres=/tigres/i.test(p.visitanteNombre||p.rival||"");const rival=p.visitanteNombre||p.localNombre?(visitanteEsTigres?(p.localNombre||p.rival||"Rival"):(p.visitanteNombre||p.rival||"Rival")):(p.rival||"Rival");return {id:p.id,partidoId:p.id,rival,fecha:p.fecha||"",mitad:"alta",firstBattingTeam:visitanteEsTigres?"Tigres":"Rival",team:visitanteEsTigres?"Tigres":"Rival",variant:p.varianteAlineacionCanonica||"9_con_L_al_turno",inning:1,outs:0,conteo:{b:0,s:0},bases:{first:null,second:null,third:null},marcador:{Tigres:Number(p.carrerasTigres)||0,Rival:Number(p.carrerasRival)||0},lineScore:{Tigres:{},Rival:{}},jugadas:[],undo:[],batter:"",pitcher:"",puntoBatazo:null,contactType:"linea",hardness:"",fieldingActions:[],inningTransitions:[]};};
 function loadStoredState(p,raw){try{const saved=raw?JSON.parse(raw):null;return saved&&saved.partidoId===p.id?saved:fresh(p)}catch{return fresh(p)}}
 function persistState(storage,key,state){try{storage.setItem(key,JSON.stringify(state));return true}catch{return false}}
 function mount(c,p,players,onBack,onValidate,options={}){
@@ -139,6 +139,7 @@ function mount(c,p,players,onBack,onValidate,options={}){
    else if(k==="substitute"||k==="lineup"){$(".ia-tools",c).open=true;$("#ia-sub-panel",c)?.scrollIntoView({behavior:"smooth",block:"center"});}
    else if(k==="playbyplay"||k==="pitches"){$(".ia-tools:last-of-type",c).open=true;$("#ia-history-list",c).scrollIntoView({behavior:"smooth",block:"center"});}
    else if(k==="pause"){state.paused=!state.paused;save();$("#ia-feedback",c).textContent=state.paused?"Partido en pausa.":"Partido reanudado.";}
+   else if(k==="endinning"){const previous=state;state=root.TigresAnotacionJuegoPrueba.advanceHalf(state);if(!save()){state=previous;return;}lastState=state;render();renderActions();$("#ia-feedback",c).textContent="Continuación: "+state.inning+"ª entrada · "+state.mitad.toUpperCase()+". Puedes seguir anotando."}
    else $("#ia-feedback",c).textContent="Esta acción requiere completar su integración con el motor de reglas.";
    return;
   }
