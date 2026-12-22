@@ -319,7 +319,7 @@ function mostrarAnotacion(c,partidoId,volverA=()=>mostrarModulo("game-manager"))
   c.innerHTML='<div id="pantallaIScoreAnalizador"></div>';
   const volver=()=>mostrarDetallePartido(c,p,volverA);
   if(window.TigresAnotacionIScoreAnalizador?.mount){
-    window.TigresAnotacionIScoreAnalizador.mount(document.getElementById("pantallaIScoreAnalizador"),p,roster,volver,(registro,cambios)=>confirmarJugadaIScore(p,registro,cambios));
+    window.TigresAnotacionIScoreAnalizador.mount(document.getElementById("pantallaIScoreAnalizador"),p,roster,volver,(registro,cambios)=>confirmarJugadaIScore(p,registro,cambios),{onFinalize:partido=>{const estadoAnterior=partido.estado;partido.estado="finalizado";if(!guardarDatos()){partido.estado=estadoAnterior;return false;}return true;}});
   }else{
     c.innerHTML='<h2>Anotación no disponible</h2><p>Falta cargar el módulo iScore. Actualiza la aplicación e inténtalo de nuevo.</p><button id="volverIScore">Volver al partido</button>';
     document.getElementById("volverIScore").onclick=volver;
