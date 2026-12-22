@@ -29,7 +29,7 @@ assert.match(screen,/x\.setAttribute\("aria-pressed"/,"Las pestañas deben expon
 assert.match(screen,/state\.paused/,"La pausa debe impedir registrar lanzamientos y jugadas.");
 assert.match(screen,/state\.jugadas\.slice\(\)\.reverse\(\)/,"El historial debe mostrar las jugadas en orden cronológico inverso.");
 assert.match(screen,/TigresAnotacionJuegoPrueba\.resolve\(state,play\)/,"Cada acción debe pasar por el motor común.");
-assert.match(screen,/<div class="ia-diamond"[^>]*>[\\s\\S]*?id="ia-field" class="ia-field-map"/,"El mapa del terreno debe estar integrado en el mismo diamante.");
+assert.match(screen,/<div class="ia-diamond"[^>]*>[\\s\\S]*?<svg id="ia-field" class="ia-field-map"/,"El mapa del terreno debe estar integrado en el mismo diamante.");
 assert.match(screen,/<div class="ia-contact-tools">[\\s\\S]*?id="ia-contact"/,"Contacto debe estar dentro del diamante.");
 assert.match(screen,/<div class="ia-contact-tools">[\\s\\S]*?id="ia-hardness"/,"Fuerza debe estar dentro del diamante.");
 assert.match(screen,/$("#ia-contact",c)\.onchange/,"El tipo de contacto debe guardarse al cambiarlo.");
