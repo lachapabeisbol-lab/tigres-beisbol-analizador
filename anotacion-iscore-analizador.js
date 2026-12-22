@@ -16,7 +16,7 @@ function mount(c,p,players,onBack,onValidate,options={}){
  lastState=state;
  let tab="PITCH",pending=null;
  const save=()=>{const ok=persistState(localStorage,storeKey,state);if(!ok)$("#ia-feedback",c).textContent="No hay espacio para guardar esta copia de prueba. La acción no se confirmó; libera espacio e inténtalo de nuevo.";return ok};
- const tigresNames=(players||[]).map(x=>({id:x.id,name:x.nombre||x.name||String(x)}));
+ const tigresNames=(players||[]).map(x=>({id:String(x.id),name:x.nombre||x.name||String(x)}));
  const visitanteEsTigres=/tigres/i.test(p.visitanteNombre||p.rival||"");
  const lineupFor=team=>{const side=team==="Tigres"?(visitanteEsTigres?"visitante":"local"):(visitanteEsTigres?"local":"visitante");return (Array.isArray(p.alineaciones?.[side])?p.alineaciones[side]:[]).map((x,i)=>({id:x.jugadorId||("lineup-"+side+"-"+i),name:x.nombre||x.posicion||("Turno "+(i+1)),position:(()=>{const v=String(x.posicion||x.position||"").toUpperCase();return ({P:"1",L:"1",C:"2","1B":"3","2B":"4","3B":"5",SS:"6",LF:"7",CF:"8",RF:"9"})[v]||v})(),order:Number(x.orden||i+1)}));};
  state.variant=state.variant||p.varianteAlineacionCanonica||"9_con_L_al_turno";
@@ -202,9 +202,55 @@ function mount(c,p,players,onBack,onValidate,options={}){
  c.querySelectorAll("[data-validate]").forEach(b=>b.onclick=()=>{const j=state.jugadas.find(x=>x.id===b.dataset.validate);if(!j||j.validado)return;try{j.ca=Number(c.querySelector('[data-ca="'+j.id+'"]')?.value)||0;j.ci=Number(c.querySelector('[data-ci="'+j.id+'"]')?.value)||0;j.cl=Number(c.querySelector('[data-cl="'+j.id+'"]')?.value)||0;j.cs=Number(c.querySelector('[data-cs="'+j.id+'"]')?.value)||0;if(j.cl+j.cs>j.carreras)throw Error("CL y CS no pueden superar las carreras anotadas.");if(!onValidate||onValidate(j,state.substitutions||[])===false)throw Error("El Analizador no confirmó la jugada.");j.validado=true;j.validadoEn=new Date().toISOString();save();render();$("#ia-feedback",c).textContent="Jugada validada.";}catch(e){$("#ia-feedback",c).textContent="No se pudo validar: "+e.message;}});
  if(role==="analizador")$("#ia-sub-add",c).onclick=()=>{const sale=$("#ia-sub-out",c).value,entra=$("#ia-sub-in",c).value,pos=$("#ia-sub-pos",c).value,idx=state.activePlayers.findIndex(x=>x.id===sale),replacement=names.find(x=>x.id===entra);if(idx<0||!replacement||state.activePlayers.some(x=>x.id===entra)){$("#ia-feedback",c).textContent="Selecciona un jugador activo y otro de la banca.";return;}const outgoing=state.activePlayers[idx];state.activePlayers[idx]=replacement;state.substitutions.push({id:"sub-"+Date.now(),saleId:sale,enterId:entra,saleName:outgoing.name,enterName:replacement.name,position:pos,orden:idx+1,despuesDeJugada:state.jugadas.length});save();render();$("#ia-feedback",c).textContent="Sustitución registrada en la copia de anotación."};
  $("#ia-undo",c).onclick=()=>{if(state.jugadas?.[state.jugadas.length-1]?.validado){$("#ia-feedback",c).textContent="La última jugada ya está validada y no puede borrarse aquí. Solicita una corrección al DT.";return;}if(!state.undo?.length){$("#ia-feedback",c).textContent="No hay jugadas para deshacer.";return;}state=root.TigresAnotacionJuegoPrueba.undo(state);lastState=state;save();render();$("#ia-feedback",c).textContent="Última jugada deshecha.";};
- $("#ia-export",c).onclick=()=>{const blob=new Blob([JSON.stringify({formato:"tigres-iscore-analizador-prueba-v1",partido:state},null,2)],{type:"application/json"});const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="Tigres_vs_"+String(state.rival).replace(/[^a-z0-9_-]/gi,"_")+"_"+state.fecha+"_anotacion_prueba.json";a.click();URL.revokeObjectURL(u);};
- if(role==="analizador")$("#ia-validate",c).onclick=()=>{const pendientes=state.jugadas.filter(j=>!j.validado);if(!pendientes.length){$("#ia-feedback",c).textContent="No hay jugadas pendientes.";return;}let total=0;for(const j of pendientes){if(!j.eventoCanonico||j.eventoCanonico.partidoId!==p.id||!j.eventoCanonico.bateador?.nombre){$("#ia-feedback",c).textContent="Hay una jugada incompleta. Corrige el bateador o el partido.";return;}const anterior={validado:j.validado,validadoEn:j.validadoEn};j.validado=true;j.validadoEn=new Date().toISOString();if(!save()){j.validado=anterior.validado;j.validadoEn=anterior.validadoEn;$("#ia-feedback",c).textContent="No se guardó la copia local. La validación se detuvo en la jugada "+(total+1)+"; inténtalo de nuevo.";return;}if(!onValidate||onValidate(j,state.substitutions||[])===false){j.validado=anterior.validado;j.validadoEn=anterior.validadoEn;save();$("#ia-feedback",c).textContent="La validación se detuvo en la jugada "+(total+1)+". Revisa el partido.";return;}total++;}lastState=state;render();$("#ia-feedback",c).textContent=total+" jugadas validadas y pasadas a las estadísticas.";};
- $("#ia-batter",c).onchange=()=>{state.batterId=$("#ia-batter",c).value;state.batterOrderByTeam=state.batterOrderByTeam||{};const index=state.activePlayers.findIndex(x=>x.id===state.batterId);if(index>=0)state.batterOrderByTeam[state.team]=index;save();render();};$("#ia-pitcher",c).onchange=()=>{const next=$("#ia-pitcher",c).value;if(next!==state.pitcherId){state.pitcherId=next;state.pitcher=$("#ia-pitcher",c).selectedOptions[0]?.textContent||"";state.pitchCount=0;save();render();}};$("#ia-variant",c).onchange=()=>{state.variant=$("#ia-variant",c).value;const n=state.variant.startsWith("10_")?10:9;while(state.activePlayers.length<n){const suplente=names.find(x=>!state.activePlayers.some(a=>a.id===x.id));if(!suplente)break;state.activePlayers.push(suplente);}if(state.activePlayers.length>n)state.activePlayers=state.activePlayers.slice(0,n);save();render();};$("#ia-team",c).value=state.team||"Tigres";$("#ia-team",c).onchange=()=>{state.team=$("#ia-team",c).value;state.mitad=state.team===(visitanteEsTigres?"Tigres":"Rival")?"alta":"baja";const side=state.team==="Tigres"?(visitanteEsTigres?"visitante":"local"):(visitanteEsTigres?"local":"visitante");const roster=(p.alineaciones?.[side]||[]).map((x,i)=>({id:x.jugadorId||("lineup-"+side+"-"+i),name:x.nombre||x.posicion||("Turno "+(i+1))}));state.activePlayers=roster.length?roster.slice(0,10):tigresNames.slice(0,10);names=roster.length?roster:tigresNames;save();render();}; $("#ia-finalize-game",c).onclick=finalizeGame;
+ $("#ia-export",c).onclick=()=>{
+  const nombre="Tigres_vs_"+String(state.rival||"Rival").replace(/[^a-z0-9_-]/gi,"_")+"_"+(state.fecha||new Date().toISOString().slice(0,10))+"_anotacion_prueba.json";
+  const contenido=JSON.stringify({formato:"tigres-iscore-analizador-prueba-v1",partido:state},null,2);
+  try{
+   if(window.TigresAndroid&&typeof window.TigresAndroid.guardarArchivo==="function"){
+    const base64=btoa(unescape(encodeURIComponent(contenido)));
+    window.TigresAndroid.guardarArchivo(nombre,"application/json",base64);
+    $("#ia-feedback",c).textContent="Copia JSON enviada a Descargas del dispositivo: "+nombre;
+    return;
+   }
+   const blob=new Blob([contenido],{type:"application/json;charset=utf-8"});
+   const url=URL.createObjectURL(blob),link=document.createElement("a");
+   link.href=url;link.download=nombre;link.style.display="none";
+   document.body.appendChild(link);link.click();
+   setTimeout(()=>{link.remove();URL.revokeObjectURL(url);},1500);
+   $("#ia-feedback",c).textContent="Descarga JSON iniciada: "+nombre;
+  }catch(error){$("#ia-feedback",c).textContent="No se pudo exportar la copia JSON: "+error.message;}
+ };
+ if(role==="analizador")$("#ia-validate",c).onclick=()=>{
+  const pendientes=state.jugadas.filter(j=>!j.validado);
+  if(!pendientes.length){$("#ia-feedback",c).textContent="No hay jugadas pendientes.";return;}
+  // Leer y comprobar TODAS las correcciones antes de pasar la primera jugada a estadísticas.
+  try{
+   pendientes.forEach(j=>{
+    for(const key of ["ca","ci","cl","cs"]){
+     const input=c.querySelector('[data-'+key+'="'+j.id+'"]');
+     if(input)j[key]=Math.max(0,Number(input.value)||0);
+     if(j.eventoCanonico)j.eventoCanonico[key]=Number(j[key]||0);
+    }
+    if(Number(j.cl||0)+Number(j.cs||0)>Number(j.carreras||0))throw Error("CL y CS no pueden superar las carreras de "+(j.bateador||"una jugada")+".");
+    if(!j.eventoCanonico||j.eventoCanonico.partidoId!==p.id||(!j.eventoCanonico.bateador?.nombre&&!j.eventoCanonico.bateador?.id))throw Error("Hay una jugada incompleta o perteneciente a otro partido. Revisa "+(j.bateador||"el bateador")+".");
+   });
+  }catch(error){$("#ia-feedback",c).textContent="No se validó ninguna jugada: "+error.message;return;}
+  if(!save()){$("#ia-feedback",c).textContent="No se pudieron guardar las correcciones; no se validó ninguna jugada.";return;}
+  let total=0;
+  for(const j of pendientes){
+   const anterior={validado:j.validado,validadoEn:j.validadoEn};
+   j.validado=true;j.validadoEn=new Date().toISOString();
+   if(!save()){j.validado=anterior.validado;j.validadoEn=anterior.validadoEn;$("#ia-feedback",c).textContent="La validación se detuvo en la jugada "+(total+1)+". Se conservaron las anteriores; libera espacio e inténtalo de nuevo.";return;}
+   if(!onValidate||onValidate(j,state.substitutions||[])===false){
+    j.validado=anterior.validado;j.validadoEn=anterior.validadoEn;save();
+    $("#ia-feedback",c).textContent="La validación se detuvo en la jugada "+(total+1)+". Las "+total+" anteriores quedaron confirmadas; revisa el partido.";
+    render();return;
+   }
+   total++;
+  }
+  lastState=state;render();
+  $("#ia-feedback",c).textContent="VALIDACIÓN COMPLETA: "+total+" jugadas procesadas y pasadas a las estadísticas.";
+};$("#ia-batter",c).onchange=()=>{state.batterId=$("#ia-batter",c).value;state.batterOrderByTeam=state.batterOrderByTeam||{};const index=state.activePlayers.findIndex(x=>x.id===state.batterId);if(index>=0)state.batterOrderByTeam[state.team]=index;save();render();};$("#ia-pitcher",c).onchange=()=>{const next=$("#ia-pitcher",c).value;if(next!==state.pitcherId){state.pitcherId=next;state.pitcher=$("#ia-pitcher",c).selectedOptions[0]?.textContent||"";state.pitchCount=0;save();render();}};$("#ia-variant",c).onchange=()=>{state.variant=$("#ia-variant",c).value;const n=state.variant.startsWith("10_")?10:9;while(state.activePlayers.length<n){const suplente=names.find(x=>!state.activePlayers.some(a=>a.id===x.id));if(!suplente)break;state.activePlayers.push(suplente);}if(state.activePlayers.length>n)state.activePlayers=state.activePlayers.slice(0,n);save();render();};$("#ia-team",c).value=state.team||"Tigres";$("#ia-team",c).onchange=()=>{state.team=$("#ia-team",c).value;state.mitad=state.team===(visitanteEsTigres?"Tigres":"Rival")?"alta":"baja";const side=state.team==="Tigres"?(visitanteEsTigres?"visitante":"local"):(visitanteEsTigres?"local":"visitante");const roster=(p.alineaciones?.[side]||[]).map((x,i)=>({id:x.jugadorId||("lineup-"+side+"-"+i),name:x.nombre||x.posicion||("Turno "+(i+1))}));state.activePlayers=roster.length?roster.slice(0,10):tigresNames.slice(0,10);names=roster.length?roster:tigresNames;save();render();}; $("#ia-finalize-game",c).onclick=finalizeGame;
  $("#ia-back",c).onclick=()=>onBack?.();
  if(role!=="analizador"){c.querySelectorAll("[data-admin-only]").forEach(el=>el.remove());c.querySelector("#ia-validate")?.remove();$("#ia-export",c).textContent="GUARDAR COPIA LOCAL";$("#ia-export",c).onclick=()=>{save();$("#ia-feedback",c).textContent="Anotación guardada en este dispositivo. Usa Exportar partido para transferir el JSON al Analizador.";};}
  if(state.gameEnded && p.estado!=="finalizado")syncFinalizedRecord();

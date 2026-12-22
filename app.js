@@ -249,9 +249,11 @@ function confirmarJugadaIScore(partido, registro, sustituciones=[]) {
   if (partido.eventos.some(e => e.iscoreJugadaId === registro.id)) return true;
   const accion=registro.accion||{},tipo=registro.resultado,inning=Math.max(1,Number(registro.entrada)||1);
   const jugadorPorNombre=nombre=>datos.jugadores.find(j=>j.nombre===nombre);
-  const batterId=accion.batterId||jugadorPorNombre(registro.bateador)?.id||"";
+  // Los select HTML entregan IDs como texto; resolver contra la nómina conservando el tipo real del ID.
+  const jugadorPorId=id=>datos.jugadores.find(j=>String(j.id)===String(id));
+  const batterId=jugadorPorId(accion.batterId)?.id||jugadorPorNombre(registro.bateador)?.id||"";
   const pitcher=jugadorPorNombre(accion.pitcher||"");
-  const pitcherId=accion.pitcherId||pitcher?.id||"";
+  const pitcherId=jugadorPorId(accion.pitcherId)?.id||pitcher?.id||"";
   const nuevos=[];
   const agregar=(eventType,jugadorId,extra={})=>{
     if(!jugadorId)return;
