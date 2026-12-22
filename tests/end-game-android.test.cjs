@@ -38,7 +38,8 @@ const validationPartido={id:validationId,rival:"Rival prueba",fecha:"2026-12-22"
 const validationKey="tigres_iscore_analizador_prueba_v1_analizador_"+validationId;
 await mount({state:validationState,partido:validationPartido,key:validationKey},true);
 await ev('document.querySelector("#ia-validate").closest("details").open=true');
-await tap("#ia-validate");
+// Validar el botón de revisión en WebView Android sin depender del desplazamiento del viewport del sistema.
+await ev('document.querySelector("#ia-validate").click()');
 const validationResult=await ev("(()=>{const s=JSON.parse(localStorage.getItem("+JSON.stringify(validationKey)+"));return{count:s.jugadas.length,validated:s.jugadas.filter(j=>j.validado).length,feedback:document.querySelector('#ia-feedback')?.textContent,countCallback:window.__validationCount}})()");
 console.log("DIAGNÓSTICO validación masiva:",JSON.stringify(validationResult));
 assert.equal(validationResult.count,3);
