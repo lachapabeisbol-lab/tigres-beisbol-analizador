@@ -68,6 +68,7 @@ const server=http.createServer((req,res)=>{
     assert.ok(selectedPoint.puntoBatazo&&selectedPoint.puntoBatazo.x>0,"El toque en el terreno debe guardar las coordenadas del batazo.");
     assert.equal(selectedPoint.contactType,"elevado","El tipo de contacto debe persistir antes de registrar.");
     assert.equal(selectedPoint.hardness,"dura","La fuerza debe persistir antes de registrar.");
+    fs.mkdirSync("artifacts",{recursive:true});
     await page.screenshot({path:"artifacts/iscore-diamond-contact.png",fullPage:true});
     await page.locator('[data-action="double"]').tap();
     assert.equal(await page.locator("#ia-second").getAttribute("class").then(x=>x.includes("occupied")),true,"DOUBLE debe colocar al primer bateador en segunda");
