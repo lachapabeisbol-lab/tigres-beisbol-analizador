@@ -1,6 +1,7 @@
 #!/bin/sh
 # Ejecutado como un único proceso para conservar set, trap y funciones.
 # Verifica los APK versionados vp0.0.10 y vp0.1.2.
+# [android-e2e] Tiempo ampliado para completar cierre, exportación y reapertura en emulador.
 set -eu
 mkdir -p dist
 
