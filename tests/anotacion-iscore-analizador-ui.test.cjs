@@ -79,3 +79,9 @@ assert.match(screen,/c\.querySelectorAll\("#ia-batter/,"Tras END GAME deben bloq
 // [android-e2e] Activar compilación y recorrido Android de la versión con bloqueo de END GAME.
 
 // [android-e2e] Ejecutar la validación Android con el botón FINALIZAR PARTIDO en ambos roles.
+
+assert.match(css,/\.ia-contact-tools\{[\s\S]*?pointer-events:none/,"Los controles de ubicación no deben interceptar los toques sobre las bases.");
+assert.match(css,/\.ia-contact-tools select\{[\s\S]*?pointer-events:auto/,"Los selectores de contacto y fuerza deben seguir siendo táctiles.");
+assert.match(css,/\.ia-diamond>button\[data-base\]\{z-index:8/,"Las bases deben quedar por encima del panel de controles.");
+assert.match(screen,/\$\("#ia-dot",c\)\.setAttribute\("cx",160\)/,"El marcador visual debe volver a su posición inicial al limpiar la ubicación.");
+console.log("OK: controles táctiles del diamante no bloquean las bases y el marcador se reinicia.");
