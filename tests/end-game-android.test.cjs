@@ -18,7 +18,7 @@ await tap("#ia-export");
 const exportName="Tigres_vs_Rival_prueba_2026-12-22_anotacion_prueba.json";
 let listing="",found=false;
 for(let attempt=0;attempt<20;attempt++){
- try{listing=adb("shell","ls","-1","/sdcard/Download");found=listing.split(/\\r?\\n/).includes(exportName);}catch{}
+ try{listing=adb("shell","ls","-1","/sdcard/Download");found=listing.includes(exportName);}catch{}
  if(found)break;
  await wait(500);
 }
