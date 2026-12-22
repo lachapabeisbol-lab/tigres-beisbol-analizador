@@ -46,7 +46,7 @@ const server=http.createServer((req,res)=>{
       };
       window.TigresAnotacionIScoreAnalizador.mount(
         document.querySelector("#app"),game,players,()=>{},()=>true,
-        {role:"analizador",storageNamespace:"android-touch-e2e"}
+        {role:"analizador",storageNamespace:"android-touch-e2e",onFinalize:()=>{window.__partidoEstado="finalizado";return true;}}
       );
     });
 
@@ -110,6 +110,19 @@ const server=http.createServer((req,res)=>{
     assert.equal(finalizedAnalizador.gameEnded,true,"El Analizador debe guardar gameEnded en su almacenamiento aislado.");
     assert.equal(finalizedAnalizador.jugadas.length,2,"Finalizar no debe borrar las dos jugadas que quedaron tras DESHACER.");
     assert.equal(finalizedAnalizador.marcador.Tigres,1,"Finalizar no debe alterar el marcador.");
+    assert.equal(await page.evaluate(()=>window.__partidoEstado),"finalizado","END GAME debe actualizar también el estado general del partido.");
+
+    // Simular cierre y reapertura: el estado interno finalizado debe reconciliar el registro general.
+    await page.evaluate(()=>{
+      const players=[{id:"t1",nombre:"Luis Tigre"},{id:"t2",nombre:"Carlos Tigre"}];
+      const reopened={id:"android-touch-e2e-001",estado:"en_curso",visitanteNombre:"Tigres",alineaciones:{visitante:players.map(x=>({jugadorId:x.id,nombre:x.nombre})),local:[]}};
+      window.__reopenedGame=reopened;
+      window.TigresAnotacionIScoreAnalizador.mount(document.querySelector("#app"),reopened,players,()=>{},()=>true,{role:"analizador",storageNamespace:"android-touch-e2e",onFinalize:p=>{p.estado="finalizado";return true;}});
+    });
+    assert.equal(await page.evaluate(()=>window.__reopenedGame.estado),"finalizado","Al reabrir una copia ya cerrada debe sincronizar el registro general.");
+    const afterReopen=await page.evaluate(()=>JSON.parse(localStorage.getItem("tigres_iscore_analizador_prueba_v1_android-touch-e2e_android-touch-e2e-001")));
+    assert.equal(afterReopen.jugadas.length,2,"La reapertura no debe duplicar jugadas.");
+    assert.equal(afterReopen.marcador.Tigres,1,"La reapertura no debe alterar el marcador.");
 
     // La misma pantalla se monta en rol Narrador y debe finalizar de forma idéntica.
     await page.evaluate(()=>{
