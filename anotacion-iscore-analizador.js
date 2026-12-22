@@ -88,6 +88,8 @@ function mount(c,p,players,onBack,onValidate,options={}){
    $("#ia-point",c).textContent="Punto del batazo marcado: "+point.x+", "+point.y+" · Contacto: "+(contactLabels[state.contactType]||"Sin indicar")+" · Fuerza: "+(hardnessLabels[state.hardness]||"Sin indicar")+".";
    $("#ia-field",c).setAttribute("aria-label","Punto de contacto guardado: "+point.x+", "+point.y);
   }else{
+   $("#ia-dot",c).setAttribute("cx",160);
+   $("#ia-dot",c).setAttribute("cy",105);
    $("#ia-point",c).textContent="Toca el terreno para señalar el contacto.";
    $("#ia-field",c).setAttribute("aria-label","Toca el terreno para marcar donde fue el batazo");
   }
