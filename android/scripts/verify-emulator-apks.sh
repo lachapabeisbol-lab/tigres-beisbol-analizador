@@ -68,7 +68,7 @@ stage "Abrir pantalla aislada de prueba del Analizador" 20 adb shell am start -n
 sleep 3
 # El recorrido de lanzador/12 outs usa UIAutomator y agota la memoria del emulador
 # cuando se ejecuta junto con las pruebas WebView. Se mantiene en CI de navegador;
-# este emulador prioriza la prueba crítica de END GAME y persistencia tras force-stop.
+# este emulador prioriza END GAME y persistencia tras force-stop; pitcher roster se valida aparte.
 echo "Prueba de lanzador fuera de alineación diferida: evitar presión de UIAutomator en el E2E de persistencia."
 stage "Prueba Android: END GAME, 40 jugadas, marcador 1-0 y reapertura" 300 node tests/end-game-android.test.cjs
 stage "Cerrar pantalla aislada del Analizador" 20 adb shell am force-stop com.tigresbeisbol.analizador.prueba213
