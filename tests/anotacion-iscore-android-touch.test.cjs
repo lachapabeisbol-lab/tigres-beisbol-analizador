@@ -78,7 +78,7 @@ const server=http.createServer((req,res)=>{
     assert.equal(afterDouble.jugadas[0].accion.contactType,"elevado","La jugada debe conservar el tipo de contacto.");
     assert.equal(afterDouble.jugadas[0].accion.hardness,"dura","La jugada debe conservar la fuerza del batazo.");
     assert.equal(afterDouble.jugadas[0].eventoCanonico.contacto.tipo,"elevado","El evento canónico debe conservar el tipo de contacto.");
-    assert.equal(afterDouble.jugadas[0].eventoCanonico.contacto.calidad,"dura","El evento canónico debe conservar la fuerza.");
+    assert.equal(afterDouble.jugadas[0].eventoCanonico.contacto.calidad,"fuerte","El evento canónico normaliza la fuerza dura como fuerte.");
     assert.ok(afterDouble.jugadas[0].eventoCanonico.contacto.punto,"El evento canónico debe conservar el punto del batazo.");
     assert.equal(afterDouble.puntoBatazo,null,"El nuevo turno debe empezar sin heredar el punto anterior.");
     assert.equal(afterDouble.contactType,"linea","El nuevo turno debe restablecer el contacto.");
