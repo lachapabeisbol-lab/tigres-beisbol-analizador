@@ -161,7 +161,7 @@ function mount(c,p,players,onBack,onValidate,options={}){
   lastState=state;
   render();
   renderActions();
-  $("#ia-feedback",c).textContent="PARTIDO FINALIZADO · "+(state.marcador.Tigres||0)+"–"+(state.marcador.Rival||0)+". Estado y anotación guardados.";
+  $("#ia-feedback",c).textContent="PARTIDO FINALIZADO · "+(state.marcador.Tigres||0)+"–"+(state.marcador.Rival||0)+". Marcador y jugadas guardados; estado general sincronizado.";
   return true;
  }
  function renderActions(){
