@@ -131,16 +131,37 @@ function mount(c,p,players,onBack,onValidate,options={}){
   if(role==="analizador")c.querySelectorAll("[data-validate]").forEach(b=>b.onclick=()=>{const j=state.jugadas.find(x=>x.id===b.dataset.validate);if(!j||j.validado)return;const previous={validado:j.validado,validadoEn:j.validadoEn};try{if(!j.eventoCanonico||j.eventoCanonico.partidoId!==p.id)throw Error("La jugada pertenece a otro partido.");j.validado=true;j.validadoEn=new Date().toISOString();if(!save()){j.validado=previous.validado;j.validadoEn=previous.validadoEn;throw Error("No se guardó la copia local; la jugada no fue validada.");}if(!onValidate||onValidate(j,state.substitutions||[])===false){j.validado=previous.validado;j.validadoEn=previous.validadoEn;save();throw Error("El Analizador no confirmó la jugada.");}render();$("#ia-feedback",c).textContent="Jugada validada.";}catch(e){$("#ia-feedback",c).textContent="No se pudo validar: "+e.message;}});
   if(state.gameEnded){const finish=$("#ia-finalize-game",c);if(finish){finish.disabled=true;finish.textContent="PARTIDO FINALIZADO";}c.querySelectorAll("#ia-batter,#ia-pitcher,#ia-team,#ia-variant,#ia-steal-base,#ia-fielder,#ia-fielder-position,#ia-fielding-role,#ia-sub-add,#ia-out-confirm,#ia-undo,#ia-validate,[data-base],[data-runner]").forEach(el=>{if("disabled" in el)el.disabled=true;else el.setAttribute("aria-disabled","true");});$("#ia-field",c).setAttribute("aria-disabled","true");}
  }
+ function syncFinalizedRecord(){
+  const previousStatus=p.estado;
+  if(previousStatus==="finalizado")return true;
+  p.estado="finalizado";
+  if(typeof options.onFinalize==="function" && options.onFinalize(p)===false){
+   p.estado=previousStatus;
+   return false;
+  }
+  return true;
+ }
  function finalizeGame(){
-  if(state.gameEnded){$("#ia-feedback",c).textContent="El partido ya está finalizado.";return false;}
-  const previous=state;
+  if(state.gameEnded){
+   if(!syncFinalizedRecord()){$("#ia-feedback",c).textContent="El anotador está finalizado, pero no se pudo actualizar el registro general. No cierres esta pantalla e inténtalo de nuevo.";return false;}
+   $("#ia-feedback",c).textContent="El partido ya estaba finalizado y el registro general quedó sincronizado.";
+   return true;
+  }
+  const previous=state,previousStatus=p.estado;
   try{state=root.TigresAnotacionJuegoPrueba.endGame(state);}
   catch(error){state=previous;$("#ia-feedback",c).textContent="No se pudo finalizar el partido: "+error.message;return false;}
   if(!save()){state=previous;return false;}
+  if(!syncFinalizedRecord()){
+   state=previous;
+   p.estado=previousStatus;
+   save();
+   $("#ia-feedback",c).textContent="No se pudo guardar la finalización del partido. La anotación anterior se conservó; inténtalo de nuevo.";
+   return false;
+  }
   lastState=state;
   render();
   renderActions();
-  $("#ia-feedback",c).textContent="PARTIDO FINALIZADO · "+(state.marcador.Tigres||0)+"–"+(state.marcador.Rival||0)+". Marcador y jugadas guardados en este dispositivo.";
+  $("#ia-feedback",c).textContent="PARTIDO FINALIZADO · "+(state.marcador.Tigres||0)+"–"+(state.marcador.Rival||0)+". Estado y anotación guardados.";
   return true;
  }
  function renderActions(){
