@@ -65,7 +65,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: iScore-Android-Touch-Test
-          path: artifacts/iscore-android-390x844.png
+          path: artifacts/iscore-*.png
           if-no-files-found: ignore
       - name: Probar recuperación completa y reapertura en Narrador
         run: node tests/respaldo-iscore.test.cjs
