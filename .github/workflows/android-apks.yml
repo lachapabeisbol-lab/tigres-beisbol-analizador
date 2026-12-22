@@ -44,6 +44,7 @@ jobs:
           node --check app.js && node --check game-manager.js && node --check game-manager-extension.js && node tests/game-manager.test.cjs
           node --check anotacion-iscore-analizador.js
           node tests/anotacion-iscore-analizador-ui.test.cjs
+          node tests/iscore-correcciones-prueba.test.cjs
           node tests/panel-anotacion-montaje.test.cjs
           node tests/panel-anotacion-gc.test.cjs
           node --check narrador/app.js
