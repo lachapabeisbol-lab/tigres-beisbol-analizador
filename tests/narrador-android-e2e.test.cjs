@@ -57,7 +57,7 @@ async function connectNarradorDevTools(){
  const deadline=Date.now()+60000;let socketIds=[],targets=[];
  while(Date.now()<deadline&&!socketIds.length){
   const table=adb("shell","cat","/proc/net/unix");
-  socketIds=[...new Set([...table.matchAll(/webview_devtools_remote_(\\d+)/g)].map(m=>m[1]))];
+  socketIds=[...new Set([...table.matchAll(/webview_devtools_remote_(\d+)/g)].map(m=>m[1]))];
   if(!socketIds.length)await sleep(500);
  }
  if(!socketIds.length)throw Error("Narrador no publicó su socket WebView DevTools.");
@@ -86,7 +86,7 @@ async function webTapByText(re){
  const expression="(()=>{const re=new RegExp("+JSON.stringify(re.source)+","+JSON.stringify(re.flags)+");const es=[...document.querySelectorAll('button,a,[role=button],input[type=button],input[type=submit]')];const e=es.find(x=>re.test((x.innerText||x.value||x.getAttribute('aria-label')||'').trim()));if(!e)return null;e.scrollIntoView({block:'center',inline:'center',behavior:'instant'});const r=e.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2,d:devicePixelRatio,w:r.width,h:r.height,txt:(e.innerText||e.value||'').trim()}})()";
  const result=await devtoolsCall("Runtime.evaluate",{expression,returnByValue:true});const p=result.result?.value;
  if(!p||p.w<=0||p.h<=0)return false;
- const size=adb("shell","wm","size").match(/(\\d+)x(\\d+)/),x=Math.round(p.x*p.d),y=Math.round(p.y*p.d);
+ const size=adb("shell","wm","size").match(/(\d+)x(\d+)/),x=Math.round(p.x*p.d),y=Math.round(p.y*p.d);
  if(!size||x<0||y<0||x>=Number(size[1])||y>=Number(size[2]))throw Error("Control WebView fuera de pantalla: "+JSON.stringify(p));
  console.log("Toque Android real en botón WebView "+JSON.stringify(p));adb("shell","input","tap",String(x),String(y));await sleep(700);return true;
 }
