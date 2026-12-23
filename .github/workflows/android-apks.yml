@@ -204,7 +204,7 @@ jobs:
           target: default
           arch: x86_64
           profile: pixel_2
-          emulator-options: -no-window -gpu swiftshader -noaudio -no-boot-anim -no-snapshot -wipe-data -memory 2048 -cores 2 -camera-back none -camera-front none
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -wipe-data -memory 2048 -cores 2 -skin 720x1280 -dpi-device 320 -camera-back none -camera-front none
           disable-animations: true
           emulator-boot-timeout: 300
           disable-linux-hw-accel: auto
@@ -224,6 +224,8 @@ jobs:
             dist/narrador-android-picker-*.xml
             dist/paquete-e2e-narrador.json
             dist/android-emulator-logcat.txt
+            dist/android-emulator-live-logcat.txt
+            dist/android-emulator-host-watch.txt
             dist/android-activity-dump.txt
             dist/narrador-package-dump.txt
           if-no-files-found: ignore
