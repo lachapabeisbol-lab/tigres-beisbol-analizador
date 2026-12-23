@@ -1,0 +1,92 @@
+"use strict";
+const assert=require("node:assert/strict"),fs=require("node:fs"),{execFileSync}=require("node:child_process"),WebSocket=require("ws");
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const adb=(...a)=>execFileSync("adb",a,{encoding:"utf8",stdio:["ignore","pipe","pipe"],timeout:20000}).trim();
+const bytes=(...a)=>execFileSync("adb",a,{stdio:["ignore","pipe","pipe"],maxBuffer:16*1024*1024,timeout:20000});
+const shot=p=>fs.writeFileSync(p,bytes("exec-out","screencap","-p"));
+let ws,seq=0;const pending=new Map();
+async function connect(){
+ const sockets=adb("shell","cat","/proc/net/unix"),ids=[...sockets.matchAll(/webview_devtools_remote_(\d+)/g)].map(x=>x[1]);
+ if(!ids.length)throw Error("No se encontró el WebView Android del Game Manager.");
+ try{adb("forward","--remove","tcp:9224")}catch{}
+ adb("forward","tcp:9224","localabstract:webview_devtools_remote_"+ids[ids.length-1]);
+ let target=null;for(let i=0;i<40&&!target;i++){try{target=(await fetch("http://127.0.0.1:9224/json/list").then(r=>r.json())).find(x=>x.type==="page"&&x.webSocketDebuggerUrl)}catch{}if(!target)await wait(300)}
+ if(!target)throw Error("No se pudo conectar a DevTools del WebView.");
+ ws=new WebSocket(target.webSocketDebuggerUrl);await new Promise((a,b)=>{ws.once("open",a);ws.once("error",b)});
+ ws.on("message",raw=>{let m;try{m=JSON.parse(raw)}catch{return}if(m.id&&pending.has(m.id)){const p=pending.get(m.id);pending.delete(m.id);m.error?p.reject(Error(m.error.message)):p.resolve(m.result)}});
+}
+function call(method,params={}){return new Promise((resolve,reject)=>{const id=++seq,t=setTimeout(()=>{pending.delete(id);reject(Error("Timeout "+method))},15000);pending.set(id,{resolve:v=>{clearTimeout(t);resolve(v)},reject:e=>{clearTimeout(t);reject(e)}});ws.send(JSON.stringify({id,method,params}))})}
+async function ev(expression){const r=await call("Runtime.evaluate",{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.text);return r.result.value}
+async function waitFor(expression,description,timeout=20000){const end=Date.now()+timeout;let last;while(Date.now()<end){try{last=await ev(expression);if(last)return last}catch{}await wait(300)}throw Error("Timeout esperando "+description+"; último valor: "+JSON.stringify(last))}
+async function tap(selector){
+ const r=await ev("(()=>{const e=document.querySelector("+JSON.stringify(selector)+");if(!e)return null;e.scrollIntoView({block:'center',behavior:'instant'});const b=e.getBoundingClientRect();return{x:b.left+b.width/2,y:b.top+b.height/2,d:devicePixelRatio,w:b.width,h:b.height}})()");
+ if(!r||r.w<=0||r.h<=0)throw Error("No visible: "+selector);
+ const size=adb("shell","wm","size").match(/(\d+)x(\d+)/);const x=Math.round(r.x*r.d),y=Math.round(r.y*r.d);
+ if(!size||x<0||y<0||x>=+size[1]||y>=+size[2])throw Error("Fuera de pantalla "+selector+" "+JSON.stringify(r));
+ adb("shell","input","tap",String(x),String(y));await wait(500);
+}
+async function setValue(selector,value){
+ const ok=await ev("(()=>{const e=document.querySelector("+JSON.stringify(selector)+");if(!e)return false;const proto=e.tagName==='SELECT'?HTMLSelectElement.prototype:HTMLInputElement.prototype;Object.getOwnPropertyDescriptor(proto,'value').set.call(e,"+JSON.stringify(value)+");e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));return true})()");
+ if(!ok)throw Error("No se encontró control "+selector);
+}
+async function main(){
+ fs.mkdirSync("dist",{recursive:true});await connect();
+ await waitFor("!!document.querySelector('#gm-add')","Game Manager visible");
+ assert.match(await ev("document.title"),/Game Manager/);
+ shot("dist/game-manager-android-inicio.png");
+ await tap("#gm-add");
+ await waitFor("!document.querySelector('#gm-form-wrap').hidden","formulario Nuevo partido");
+ await setValue("#gm-type","pretemporada");
+ await setValue("#gm-visitor","halcones");
+ await setValue("#gm-local","tigres-marianao");
+ await setValue("#gm-innings","5");
+ await setValue("#gm-name","Prueba Android Game Manager");
+ await ev("document.querySelector('#gm-form').requestSubmit()");
+ await waitFor("!!document.querySelector('#gm-lineup-wrap')&&!document.querySelector('#gm-lineup-wrap').hidden","alineación del visitante");
+ const positions=["P","2","3","4","5","6","7","8","BD","BA"];
+ async function fillSide(side){
+  if(side==="local")await tap('.gm-lineup-tabs [data-side="local"]');
+  await waitFor("document.querySelector('.gm-lineup-tabs button.active')?.dataset.side==="+JSON.stringify(side),"pestaña "+side);
+  for(let i=0;i<10;i++){
+   if(side==="local")await setValue('[data-player="'+i+'"]',"tg"+(i+1));
+   await setValue('[data-pos="'+i+'"]',positions[i]);
+  }
+  const note=await ev("document.querySelector('#gm-validation-note')?.textContent||''");
+  if(!/validada/i.test(note)){await tap("#gm-validate");await waitFor("/validada/i.test(document.querySelector('#gm-validation-note')?.textContent||'')","validación "+side)}
+ }
+ await fillSide("visitante");
+ shot("dist/game-manager-android-alineacion-visitante.png");
+ await fillSide("local");
+ shot("dist/game-manager-android-alineacion-local.png");
+ await waitFor("!document.querySelector('#gm-start').disabled","botón Iniciar partido habilitado");
+ await tap("#gm-start");
+ await waitFor("!!document.querySelector('#ia-field')","pantalla de anotación iScore");
+ const game=await ev("window.__gmStarted");
+ assert.equal(game.visitanteNombre,"HALCONES");assert.match(game.localNombre,/TIGRES/i);assert.equal(game.entradas,5);
+ shot("dist/game-manager-android-anotador.png");
+ const controls=await ev("(()=>{const f=document.querySelector('#ia-field'),c=document.querySelector('#ia-contact'),h=document.querySelector('#ia-hardness');if(!f||!c||!h)return null;const a=f.getBoundingClientRect(),b=c.getBoundingClientRect(),d=h.getBoundingClientRect();return{viewport:{w:innerWidth,h:innerHeight},field:{x:a.x,y:a.y,w:a.width,h:a.height},contact:{x:b.x,y:b.y,w:b.width,h:b.height},hardness:{x:d.x,y:d.y,w:d.width,h:d.height},visible:a.width>0&&a.height>0&&b.width>0&&d.width>0}})()");
+ assert.ok(controls?.visible,"El terreno, Contacto y Fuerza deben estar visibles en Android.");
+ const tapPoint=await ev("(()=>{const e=document.querySelector('#ia-field'),b=e.getBoundingClientRect();return{x:b.left+b.width*.72,y:b.top+b.height*.48,d:devicePixelRatio}})()");
+ const screen=adb("shell","wm","size").match(/(\d+)x(\d+)/),px=Math.round(tapPoint.x*tapPoint.d),py=Math.round(tapPoint.y*tapPoint.d);
+ assert.ok(screen&&px>=0&&py>=0&&px<+screen[1]&&py<+screen[2],"El punto táctil del campo debe quedar dentro de la pantalla Android.");
+ adb("shell","input","tap",String(px),String(py));await wait(400);
+ await setValue("#ia-contact","elevado");await setValue("#ia-hardness","dura");
+ shot("dist/game-manager-android-contacto-fuerza.png");
+ const state=await ev("(()=>{const keys=Object.keys(localStorage);for(const k of keys){try{const v=JSON.parse(localStorage.getItem(k));if(v&&Array.isArray(v.jugadas))return{key:k,state:v}}catch{}}return null})()");
+ assert.ok(state,"El panel debe guardar el estado de anotación en el almacenamiento local de prueba.");
+ const field=state.state.puntoBatazo;
+ assert.ok(field&&Number(field.x)>0,"El toque Android debe registrar coordenadas del batazo.");
+ assert.equal(state.state.contactType,"elevado");assert.equal(state.state.hardness,"dura");
+ await tap('[data-action="double"]');
+ const saved=await ev("(()=>{const v=JSON.parse(localStorage.getItem("+JSON.stringify(state.key)+"));return{plays:v.jugadas,point:v.puntoBatazo,contact:v.contactType,hardness:v.hardness,batter:v.batter}})()");
+ assert.equal(saved.plays.length,1,"La jugada debe guardarse una sola vez.");
+ assert.ok(saved.plays[0].puntoBatazo&&Number(saved.plays[0].puntoBatazo.x)>0,"La jugada debe conservar el punto exacto.");
+ assert.equal(saved.plays[0].accion.contactType,"elevado","La jugada debe conservar el tipo de contacto.");
+ assert.equal(saved.plays[0].accion.hardness,"dura","La jugada debe conservar la fuerza.");
+ assert.equal(saved.point,null,"El siguiente turno debe limpiar el punto anterior.");
+ assert.equal(saved.hardness,"","La fuerza debe limpiarse al cambiar de bateador.");
+ shot("dist/game-manager-android-jugada-guardada.png");
+ fs.writeFileSync("dist/game-manager-android-result.json",JSON.stringify({ok:true,partido:{visitante:game.visitanteNombre,local:game.localNombre,entradas:game.entradas},controls,tap:{x:px,y:py},jugada:saved.plays[0]},null,2));
+ console.log("OK ANDROID GAME MANAGER: creación de partido, alineaciones, apertura iScore, controles visibles, toque real del terreno, contacto/fuerza y persistencia de jugada.");
+}
+main().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>{try{ws?.close()}catch{}});
