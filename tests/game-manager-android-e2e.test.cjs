@@ -4,16 +4,31 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const adb=(...a)=>execFileSync("adb",a,{encoding:"utf8",stdio:["ignore","pipe","pipe"],timeout:20000}).trim();
 const bytes=(...a)=>execFileSync("adb",a,{stdio:["ignore","pipe","pipe"],maxBuffer:16*1024*1024,timeout:20000});
 const shot=p=>fs.writeFileSync(p,bytes("exec-out","screencap","-p"));
-let ws,seq=0;const pending=new Map();
+let ws,seq=0;const pending=new Map(),runtimeErrors=[];
 async function connect(){
- const sockets=adb("shell","cat","/proc/net/unix"),ids=[...sockets.matchAll(/webview_devtools_remote_(\d+)/g)].map(x=>x[1]);
+ const sockets=adb("shell","cat","/proc/net/unix"),ids=[...new Set([...sockets.matchAll(/webview_devtools_remote_(\\d+)/g)].map(x=>x[1]))];
  if(!ids.length)throw Error("No se encontró el WebView Android del Game Manager.");
- try{adb("forward","--remove","tcp:9224")}catch{}
- adb("forward","tcp:9224","localabstract:webview_devtools_remote_"+ids[ids.length-1]);
- let target=null;for(let i=0;i<40&&!target;i++){try{target=(await fetch("http://127.0.0.1:9224/json/list").then(r=>r.json())).find(x=>x.type==="page"&&x.webSocketDebuggerUrl)}catch{}if(!target)await wait(300)}
- if(!target)throw Error("No se pudo conectar a DevTools del WebView.");
+ let target=null,lastTargets=[];
+ for(const id of ids){
+  try{adb("forward","--remove","tcp:9224")}catch{}
+  adb("forward","tcp:9224","localabstract:webview_devtools_remote_"+id);
+  for(let i=0;i<20&&!target;i++){
+   try{
+    lastTargets=await fetch("http://127.0.0.1:9224/json/list").then(r=>r.json());
+    target=lastTargets.find(x=>x.type==="page"&&x.webSocketDebuggerUrl&&/android-pitcher-test\\.html/i.test(x.url||""))
+      ||lastTargets.find(x=>x.type==="page"&&x.webSocketDebuggerUrl&&/Game Manager Tigres/i.test(x.title||""));
+   }catch{}
+   if(!target)await wait(250);
+  }
+  if(target)break;
+ }
+ if(!target)throw Error("No se encontró la pestaña fixture Android; targets: "+JSON.stringify(lastTargets.map(x=>({title:x.title,url:x.url,type:x.type}))));
  ws=new WebSocket(target.webSocketDebuggerUrl);await new Promise((a,b)=>{ws.once("open",a);ws.once("error",b)});
- ws.on("message",raw=>{let m;try{m=JSON.parse(raw)}catch{return}if(m.id&&pending.has(m.id)){const p=pending.get(m.id);pending.delete(m.id);m.error?p.reject(Error(m.error.message)):p.resolve(m.result)}});
+ ws.on("message",raw=>{let m;try{m=JSON.parse(raw)}catch{return}
+  if(m.method==="Runtime.exceptionThrown"){const d=m.params?.exceptionDetails;runtimeErrors.push(d?.exception?.description||d?.text||"Excepción JavaScript");}
+  if(m.id&&pending.has(m.id)){const p=pending.get(m.id);pending.delete(m.id);m.error?p.reject(Error(m.error.message)):p.resolve(m.result)}
+ });
+ await call("Runtime.enable");
 }
 function call(method,params={}){return new Promise((resolve,reject)=>{const id=++seq,t=setTimeout(()=>{pending.delete(id);reject(Error("Timeout "+method))},15000);pending.set(id,{resolve:v=>{clearTimeout(t);resolve(v)},reject:e=>{clearTimeout(t);reject(e)}});ws.send(JSON.stringify({id,method,params}))})}
 async function ev(expression){const r=await call("Runtime.evaluate",{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.text);return r.result.value}
@@ -59,7 +74,10 @@ async function main(){
  shot("dist/game-manager-android-alineacion-local.png");
  await waitFor("!document.querySelector('#gm-start').disabled","botón Iniciar partido habilitado");
  await tap("#gm-start");
- await waitFor("!!document.querySelector('#ia-field')","pantalla de anotación iScore");
+ shot("dist/game-manager-android-despues-iniciar.png");
+ await waitFor("!!document.querySelector('#ia-field')||!!window.__gmOpenError","montaje de pantalla iScore o diagnóstico de error",30000);
+ const mountError=await ev("window.__gmOpenError||window.__gmLastError||null");
+ if(mountError)throw Error("Falló el montaje de iScore: "+mountError+" · errores runtime: "+JSON.stringify(runtimeErrors));
  const game=await ev("window.__gmStarted");
  assert.ok(game,"El Game Manager debe abrir el anotador con el partido creado.");
  assert.equal(game.visitanteNombre,"HALCONES");assert.match(game.localNombre,/TIGRES/i);assert.equal(game.entradas,7);
