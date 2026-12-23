@@ -7,7 +7,7 @@
 <script>
 (function(){
  const teams=[{id:"tigres-marianao",nombre:"TIGRES DE MARIANAO BC"},{id:"halcones",nombre:"HALCONES"}];
- const players=[...Array.from({length:10},(_,i)=>({id:"tg"+(i+1),nombre:"Tigre "+(i+1),equipoId:"tigres-marianao"})),...Array.from({length:10},(_,i)=>({id:"ha"+(i+1),nombre:"Halcon "+(i+1),equipoId:"halcones"}))];
+ const players=[...Array.from({length:10},(_,i)=>({id:"tg"+(i+1),nombre:"Tigre "+(i+1),equipoId:"tigres-marianao"})),{id:"tg-reserva",nombre:"PITCHER-RESERVA",equipoId:"tigres-marianao"},...Array.from({length:10},(_,i)=>({id:"ha"+(i+1),nombre:"Halcon "+(i+1),equipoId:"halcones"}))];
  window.__partidos=[];window.__gameManagerTestPlayers=players;
  function openScoring(game){
    document.querySelector("#app").innerHTML='<div id="gm-score-test"></div>';
