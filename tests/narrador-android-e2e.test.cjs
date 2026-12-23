@@ -57,7 +57,7 @@ async function connectNarradorDevTools(){
  const deadline=Date.now()+60000;let socketIds=[],diagnostics=[];
  while(Date.now()<deadline){
   const table=adb("shell","cat","/proc/net/unix");
-  socketIds=[...new Set([...table.matchAll(/webview_devtools_remote_(\\d+)/g)].map(m=>m[1]))];
+  socketIds=[...new Set([...table.matchAll(/webview_devtools_remote_(\d+)/g)].map(m=>m[1]))];
   if(socketIds.length)break;
   await sleep(500);
  }
