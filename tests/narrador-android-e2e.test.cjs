@@ -2,6 +2,7 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const { execFileSync } = require("node:child_process");
+const WebSocket = require("ws");
 const pkg = "com.tigresbeisbol.narrador.prueba213";
 const gameId = "android-e2e-transfer-20261219";
 const fixturePath = "dist/paquete-e2e-narrador.json";
@@ -50,6 +51,46 @@ fs.writeFileSync(fixturePath, JSON.stringify(packageData, null, 2));
 function adb(...args) { return execFileSync("adb", args, { encoding:"utf8", stdio:["ignore","pipe","pipe"] }).trim(); }
 function adbBytes(...args) { return execFileSync("adb", args, { stdio:["ignore","pipe","pipe"] }); }
 const sleep = ms => new Promise(r=>setTimeout(r,ms));
+let devtoolsSocket, devtoolsSeq=0;
+const devtoolsPending=new Map();
+async function connectNarradorDevTools(){
+ const deadline=Date.now()+60000;let socketIds=[],targets=[];
+ while(Date.now()<deadline&&!socketIds.length){
+  const table=adb("shell","cat","/proc/net/unix");
+  socketIds=[...new Set([...table.matchAll(/webview_devtools_remote_(\\d+)/g)].map(m=>m[1]))];
+  if(!socketIds.length)await sleep(500);
+ }
+ if(!socketIds.length)throw Error("Narrador no publicó su socket WebView DevTools.");
+ let target=null;
+ for(const id of socketIds){
+  try{adb("forward","--remove","tcp:9225")}catch{}
+  adb("forward","tcp:9225","localabstract:webview_devtools_remote_"+id);
+  for(let i=0;i<40&&!target;i++){
+   try{targets=await fetch("http://127.0.0.1:9225/json/list").then(r=>r.json());target=targets.find(t=>t.type==="page"&&t.webSocketDebuggerUrl&&/narrador/i.test((t.url||"")+" "+(t.title||"")))||targets.find(t=>t.type==="page"&&t.webSocketDebuggerUrl)}catch{}
+   if(!target)await sleep(250);
+  }
+  if(target)break;
+ }
+ if(!target)throw Error("No apareció la página WebView del Narrador: "+JSON.stringify(targets.map(t=>({title:t.title,url:t.url}))));
+ devtoolsSocket=new WebSocket(target.webSocketDebuggerUrl);
+ await new Promise((resolve,reject)=>{devtoolsSocket.once("open",resolve);devtoolsSocket.once("error",reject)});
+ devtoolsSocket.on("message",raw=>{let m;try{m=JSON.parse(raw)}catch{return}if(m.id&&devtoolsPending.has(m.id)){const p=devtoolsPending.get(m.id);devtoolsPending.delete(m.id);m.error?p.reject(Error(m.error.message)):p.resolve(m.result)}});
+ await devtoolsCall("Runtime.enable");
+ console.log("WebView del Narrador conectado para calcular coordenadas de controles.");
+}
+function devtoolsCall(method,params={}){
+ return new Promise((resolve,reject)=>{const id=++devtoolsSeq,t=setTimeout(()=>{devtoolsPending.delete(id);reject(Error("Timeout DevTools "+method))},12000);devtoolsPending.set(id,{resolve:v=>{clearTimeout(t);resolve(v)},reject:e=>{clearTimeout(t);reject(e)}});devtoolsSocket.send(JSON.stringify({id,method,params}))});
+}
+async function webTapByText(re){
+ if(!devtoolsSocket||devtoolsSocket.readyState!==WebSocket.OPEN)return false;
+ const expression="(()=>{const re=new RegExp("+JSON.stringify(re.source)+","+JSON.stringify(re.flags)+");const es=[...document.querySelectorAll('button,a,[role=button],input[type=button],input[type=submit]')];const e=es.find(x=>re.test((x.innerText||x.value||x.getAttribute('aria-label')||'').trim()));if(!e)return null;e.scrollIntoView({block:'center',inline:'center',behavior:'instant'});const r=e.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2,d:devicePixelRatio,w:r.width,h:r.height,txt:(e.innerText||e.value||'').trim()}})()";
+ const result=await devtoolsCall("Runtime.evaluate",{expression,returnByValue:true});const p=result.result?.value;
+ if(!p||p.w<=0||p.h<=0)return false;
+ const size=adb("shell","wm","size").match(/(\\d+)x(\\d+)/),x=Math.round(p.x*p.d),y=Math.round(p.y*p.d);
+ if(!size||x<0||y<0||x>=Number(size[1])||y>=Number(size[2]))throw Error("Control WebView fuera de pantalla: "+JSON.stringify(p));
+ console.log("Toque Android real en botón WebView "+JSON.stringify(p));adb("shell","input","tap",String(x),String(y));await sleep(700);return true;
+}
+
 function uiDump(){
  const dumpPath="/sdcard/tigres-window.xml";
  let lastError=null;
@@ -108,6 +149,7 @@ async function tapNode(re,timeout=20000){
   const xml=uiDump();const node=findNode(xml,re);lastNode=node;
   if(!node){await sleep(400);continue;}
   const p=center(node.bounds);const b=node.bounds?.match(/\[(\d+),(\d+)\]\[(\d+),(\d+)\]/);
+  if(b&&b.slice(1).every(v=>Number(v)===0)){if(await webTapByText(re))return;await sleep(300);continue;}
   if(!p||!b)throw Error("Elemento sin bounds: "+JSON.stringify(node));
   const top=Number(b[2]),bottom=Number(b[4]);
   // UIAutomator puede devolver bounds invertidos o parcialmente fuera del
@@ -193,6 +235,7 @@ async function importSamePackage(){
 (async()=>{
  adb("push",fixturePath,"/sdcard/Download/"+fileName);
  assert.ok(adb("shell","pidof",pkg),"Narrador debe estar abierto.");
+ await connectNarradorDevTools();
  console.log("Importando paquete mediante el selector nativo Android...");
  await importSamePackage();
  screenshot("dist/narrador-android-e2e-antes-cierre.png");
@@ -204,4 +247,4 @@ async function importSamePackage(){
  await importSamePackage();
  screenshot("dist/narrador-android-e2e-despues-reapertura.png");
  console.log("OK Android UIAutomator: importación, cierre, reapertura y reimportación; una sola jugada visible.");
-})().catch(e=>{console.error(e);process.exitCode=1;});
+})().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>{try{devtoolsSocket?.close()}catch{}});
