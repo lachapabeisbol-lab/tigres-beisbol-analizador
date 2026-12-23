@@ -214,8 +214,10 @@ jobs:
         if: always() && (github.event_name == 'push' && contains(github.event.head_commit.message, '[android-e2e]')) || (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'reconstruccion-iscore-limpia')
         uses: actions/upload-artifact@v4
         with:
-          name: Narrador-Android-E2E-Evidencia
+          name: Game-Manager-Android-E2E-Evidencia
           path: |
+            dist/game-manager-android-*.png
+            dist/game-manager-android-result.json
             dist/pitcher-android-*.png
             dist/inning-android-*.png 
             dist/narrador-android-e2e-*.png
