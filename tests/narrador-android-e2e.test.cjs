@@ -57,17 +57,21 @@ async function connectNarradorDevTools(){
  const deadline=Date.now()+60000;let socketIds=[],diagnostics=[];
  while(Date.now()<deadline){
   const table=adb("shell","cat","/proc/net/unix");
-  socketIds=[...new Set([...table.matchAll(/webview_devtools_remote_(\\d+)/g)].map(m=>m[1]))];
+  socketIds=[...new Set([...table.matchAll(/webview_devtools_remote_(\d+)/g)].map(m=>m[1]))];
   if(socketIds.length)break;
   await sleep(500);
  }
  if(!socketIds.length)throw Error("Narrador no publicó su socket WebView DevTools.");
- // Evitar tcp:0: en este runner ADB intenta retirar un forward dinámico inexistente
- // (tcp:9225) y aborta. Limpiar forwards una vez y asignar puertos explícitos.
- try{adb("forward","--remove-all");}catch(e){console.warn("Limpieza de forwards ADB: "+e.message);}
+ // Elegir puertos libres sin ejecutar --remove sobre forwards inexistentes:
+ // algunos ADB devuelven error cuando el listener aún no está registrado.
+ const forwards=(()=>{try{return adb("forward","--list").split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean);}catch{return [];}})();
+ const usedPorts=new Set(forwards.map(x=>x.match(/tcp:(\\d+)/)?.[1]).filter(Boolean));
  let target=null,selectedSocket=null;
  for(let index=0;index<socketIds.length;index++){
-  const id=socketIds[index],port=9225+index;
+  const id=socketIds[index];
+  let port=9300+index;
+  while(usedPorts.has(String(port)))port++;
+  usedPorts.add(String(port));
   try{
    adb("forward","tcp:"+port,"localabstract:webview_devtools_remote_"+id);
    for(let attempt=0;attempt<20;attempt++){
