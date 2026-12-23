@@ -320,8 +320,10 @@
   .ia-score .ia-diamond .ia-contact-tools label{grid-template-columns:48px minmax(0,1fr);font-size:9px}
   .ia-score .ia-diamond .ia-contact-tools select{min-height:29px;font-size:10px}
   .ia-score .ia-diamond>button[data-base]{min-width:32px;min-height:30px;font-size:9px}
-  .ia-score .ia-diamond>#ia-third{left:14%;top:51%}
-  .ia-score .ia-diamond>#ia-first{right:14%;top:51%}
+  /* Mantener las bases por encima del panel Contacto/Fuerza para que reciban el toque. */
+  .ia-score .ia-diamond>#ia-third{left:14%;top:34%}
+  .ia-score .ia-diamond>#ia-first{right:14%;top:34%}
+  .ia-score .ia-diamond>#ia-second{left:calc(50% - 16px);top:12%}
   .ia-score .ia-actions button{min-height:56px;font-size:14px}
   .ia-score .ia-actions button[data-action="ball"],
   .ia-score .ia-actions button[data-action="strike"]{min-height:62px;font-size:17px}
