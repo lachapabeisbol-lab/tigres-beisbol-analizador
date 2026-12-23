@@ -37,7 +37,7 @@ concurrency:
 jobs:
   build:
     # En esta rama el push ya lanza el build completo; evitar duplicarlo por sincronización del PR.
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.ref != 'reconstruccion-iscore-limpia'
+    if: true # Ejecutar también en PR de reconstrucción para verificar el arreglo E2E.
     runs-on: ubuntu-22.04
     timeout-minutes: 45
     steps:
