@@ -54,29 +54,39 @@ const sleep = ms => new Promise(r=>setTimeout(r,ms));
 let devtoolsSocket, devtoolsSeq=0;
 const devtoolsPending=new Map();
 async function connectNarradorDevTools(){
- const deadline=Date.now()+60000;let socketIds=[],targets=[];
- while(Date.now()<deadline&&!socketIds.length){
+ const deadline=Date.now()+60000;let socketIds=[],diagnostics=[];
+ while(Date.now()<deadline){
   const table=adb("shell","cat","/proc/net/unix");
-  socketIds=[...new Set([...table.matchAll(/webview_devtools_remote_(\d+)/g)].map(m=>m[1]))];
-  if(!socketIds.length)await sleep(500);
+  socketIds=[...new Set([...table.matchAll(/webview_devtools_remote_(\\d+)/g)].map(m=>m[1]))];
+  if(socketIds.length)break;
+  await sleep(500);
  }
  if(!socketIds.length)throw Error("Narrador no publicó su socket WebView DevTools.");
- let target=null;
+ // No aceptar el primer WebView disponible: el Analizador permanece instalado
+ // y puede publicar un socket anterior. Buscar el título/URL del Narrador en TODOS
+ // los sockets antes de elegir, para no operar accidentalmente sobre el Analizador.
+ let target=null,selectedSocket=null;
  for(const id of socketIds){
-  try{adb("forward","--remove","tcp:9225")}catch{}
-  adb("forward","tcp:9225","localabstract:webview_devtools_remote_"+id);
-  for(let i=0;i<40&&!target;i++){
-   try{targets=await fetch("http://127.0.0.1:9225/json/list").then(r=>r.json());target=targets.find(t=>t.type==="page"&&t.webSocketDebuggerUrl&&/narrador/i.test((t.url||"")+" "+(t.title||"")))||targets.find(t=>t.type==="page"&&t.webSocketDebuggerUrl)}catch{}
-   if(!target)await sleep(250);
-  }
-  if(target)break;
+  try{
+   adb("forward","--remove","tcp:9225");
+   adb("forward","tcp:9225","localabstract:webview_devtools_remote_"+id);
+   for(let attempt=0;attempt<20;attempt++){
+    const targets=await fetch("http://127.0.0.1:9225/json/list").then(r=>r.json());
+    const pages=targets.filter(t=>t.type==="page"&&t.webSocketDebuggerUrl);
+    diagnostics.push({socket:id,pages:pages.map(t=>({title:t.title,url:t.url}))});
+    target=pages.find(t=>/narrador/i.test((t.url||"")+" "+(t.title||"")));
+    if(target){selectedSocket=id;break;}
+    await sleep(250);
+   }
+   if(target)break;
+  }catch(e){diagnostics.push({socket:id,error:String(e)});}
  }
- if(!target)throw Error("No apareció la página WebView del Narrador: "+JSON.stringify(targets.map(t=>({title:t.title,url:t.url}))));
+ if(!target)throw Error("No se encontró un WebView identificado como Narrador. Se rechazó conectar al Analizador. Diagnóstico: "+JSON.stringify(diagnostics));
  devtoolsSocket=new WebSocket(target.webSocketDebuggerUrl);
  await new Promise((resolve,reject)=>{devtoolsSocket.once("open",resolve);devtoolsSocket.once("error",reject)});
  devtoolsSocket.on("message",raw=>{let m;try{m=JSON.parse(raw)}catch{return}if(m.id&&devtoolsPending.has(m.id)){const p=devtoolsPending.get(m.id);devtoolsPending.delete(m.id);m.error?p.reject(Error(m.error.message)):p.resolve(m.result)}});
  await devtoolsCall("Runtime.enable");
- console.log("WebView del Narrador conectado para calcular coordenadas de controles.");
+ console.log("WebView correcto del Narrador conectado: "+JSON.stringify({socket:selectedSocket,title:target.title,url:target.url}));
 }
 function devtoolsCall(method,params={}){
  return new Promise((resolve,reject)=>{const id=++devtoolsSeq,t=setTimeout(()=>{devtoolsPending.delete(id);reject(Error("Timeout DevTools "+method))},12000);devtoolsPending.set(id,{resolve:v=>{clearTimeout(t);resolve(v)},reject:e=>{clearTimeout(t);reject(e)}});devtoolsSocket.send(JSON.stringify({id,method,params}))});
