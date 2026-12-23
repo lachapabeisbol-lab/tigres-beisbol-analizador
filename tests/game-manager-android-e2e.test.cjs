@@ -40,6 +40,7 @@ async function main(){
  await setValue("#gm-visitor","halcones");
  await setValue("#gm-local","tigres-marianao");
  await setValue("#gm-innings","5");
+ await setValue("#gm-variant","10-bd-ba");
  await setValue("#gm-name","Prueba Android Game Manager");
  await ev("document.querySelector('#gm-form').requestSubmit()");
  await waitFor("!!document.querySelector('#gm-lineup-wrap')&&!document.querySelector('#gm-lineup-wrap').hidden","alineación del visitante");
