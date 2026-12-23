@@ -61,7 +61,22 @@ const server=http.createServer((req,res)=>{
     await hit.tap();
     assert.equal(await hit.getAttribute("aria-pressed"),"true","HIT debe quedar seleccionada por toque");
     // Marcar el punto del batazo y su tipo/fuerza antes de registrar la jugada.
-    await page.locator("#ia-field").tap({position:{x:155,y:105}});
+    // Tocar el diamante con coordenadas táctiles reales de viewport, evitando overlays.
+    const fieldTap=await page.evaluate(()=>{
+      const field=document.querySelector("#ia-field");
+      if(!field)return null;
+      const r=field.getBoundingClientRect();
+      const blocked="button,[data-base],.ia-homeplate,.ia-contact-tools,#ia-runner-panel";
+      for(const fy of [.12,.18,.24,.30,.36,.42,.48,.54,.60,.66,.72,.78,.84,.90]){
+        for(const fx of [.08,.14,.20,.26,.32,.38,.44,.50,.56,.62,.68,.74,.80,.86,.92]){
+          const x=r.left+r.width*fx,y=r.top+r.height*fy,hit=document.elementFromPoint(x,y);
+          if(hit&&(hit===field||field.contains(hit))&&!hit.closest(blocked))return{x,y,fx,fy,tag:hit.tagName};
+        }
+      }
+      return null;
+    });
+    assert.ok(fieldTap,"Debe existir una zona táctil libre dentro del diamante.");
+    await page.touchscreen.tap(fieldTap.x,fieldTap.y);
     await page.locator("#ia-contact").selectOption("elevado");
     await page.locator("#ia-hardness").selectOption("dura");
     const selectedPoint=await page.evaluate(()=>JSON.parse(localStorage.getItem("tigres_iscore_analizador_prueba_v1_android-touch-e2e_android-touch-e2e-001")));
