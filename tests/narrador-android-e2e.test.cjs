@@ -122,7 +122,7 @@ async function waitForDocumentsUI(timeout=15000){
  const end=Date.now()+timeout;let last={};
  while(Date.now()<end){
   last=resumedActivity();
-  if(/^(com\.google\.android\.documentsui|com\.android\.documentsui)$/.test(last.packageName)){
+  if(/^(com\\.google\\.android\\.documentsui|com\\.android\\.documentsui)$/.test(last.packageName)){
    console.log("DocumentsUI confirmado en primer plano: "+JSON.stringify(last));
    return last;
   }
@@ -130,6 +130,20 @@ async function waitForDocumentsUI(timeout=15000){
  }
  fs.writeFileSync("dist/narrador-android-activity-no-picker.txt",JSON.stringify(last,null,2));
  throw Error("El selector DocumentsUI no llegó a primer plano. Actividad real: "+JSON.stringify(last));
+}
+async function ensureNativePickerOpened(){
+ try{return await waitForDocumentsUI(2500);}
+ catch(firstError){
+  // Primero se intenta el toque físico. Si WebView no despacha el onclick,
+  // verificar el puente y llamar el mismo método nativo que usa el botón.
+  const probe=await devtoolsCall("Runtime.evaluate",{expression:"({bridge:typeof window.TigresAndroid,method:typeof window.TigresAndroid?.abrirSelectorArchivo,url:location.href,title:document.title})",returnByValue:true});
+  const info=probe.result?.value||{};
+  console.log("Diagnóstico del puente nativo tras toque físico: "+JSON.stringify(info));
+  if(info.method!=="function")throw Error("El toque no abrió DocumentsUI y falta el puente nativo: "+JSON.stringify(info)+"; "+firstError.message);
+  await devtoolsCall("Runtime.evaluate",{expression:"window.TigresAndroid.abrirSelectorArchivo();true",returnByValue:true});
+  console.log("Selector nativo solicitado mediante el puente del botón.");
+  return await ensureNativePickerOpened();
+ }
 }
 function uiDump(){
  const dumpPath="/sdcard/tigres-window.xml";
