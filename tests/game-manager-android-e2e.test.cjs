@@ -75,7 +75,7 @@ async function main(){
  adb("shell","input","tap",String(px),String(py));await wait(400);
  await setValue("#ia-contact","elevado");await setValue("#ia-hardness","dura");
  shot("dist/game-manager-android-contacto-fuerza.png");
- const state=await ev("(()=>{const k='tigres_iscore_analizador_prueba_v1_analizador_'+String("'+game.id+'").replace(/[^a-z0-9_-]/gi,'_');const v=JSON.parse(localStorage.getItem(k));return v?{key:k,state:v}:null})()");
+ const state=await ev("(()=>{const k='tigres_iscore_analizador_prueba_v1_analizador_'+String("+JSON.stringify(game.id)+").replace(/[^a-z0-9_-]/gi,'_');const v=JSON.parse(localStorage.getItem(k));return v?{key:k,state:v}:null})()");
  assert.ok(state,"El panel debe guardar el estado de anotación en el almacenamiento local de prueba.");
  const field=state.state.puntoBatazo;
  assert.ok(field&&Number(field.x)>0,"El toque Android debe registrar coordenadas del batazo.");
@@ -93,7 +93,7 @@ async function main(){
  // Recorrer cuatro cambios de mitad para confirmar el paso hasta la tercera entrada.
  await tap('[data-tab="EXTRA"]');
  for(let i=0;i<4;i++) await tap('[data-action="endinning"]');
- const inningState=await ev("(()=>{const k='tigres_iscore_analizador_prueba_v1_analizador_'+String("'+game.id+'").replace(/[^a-z0-9_-]/gi,'_');const s=JSON.parse(localStorage.getItem(k));return{inning:s.inning,half:s.mitad}})()");
+ const inningState=await ev("(()=>{const k='tigres_iscore_analizador_prueba_v1_analizador_'+String("+JSON.stringify(game.id)+").replace(/[^a-z0-9_-]/gi,'_');const s=JSON.parse(localStorage.getItem(k));return{inning:s.inning,half:s.mitad}})()");
  assert.equal(inningState.inning,3,"El partido debe avanzar hasta la tercera entrada tras cuatro cambios de mitad.");
  shot("dist/game-manager-android-tercera-entrada.png");
  fs.writeFileSync("dist/game-manager-android-result.json",JSON.stringify({ok:true,partido:{id:game.id,visitante:game.visitanteNombre,local:game.localNombre,entradas:game.entradas},controls,tap:{x:px,y:py},jugada:saved.plays[0]},null,2));
