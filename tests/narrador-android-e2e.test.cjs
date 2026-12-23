@@ -57,32 +57,29 @@ async function connectNarradorDevTools(){
  const deadline=Date.now()+60000;let socketIds=[],diagnostics=[];
  while(Date.now()<deadline){
   const table=adb("shell","cat","/proc/net/unix");
-  socketIds=[...new Set([...table.matchAll(/webview_devtools_remote_(\d+)/g)].map(m=>m[1]))];
+  socketIds=[...new Set([...table.matchAll(/webview_devtools_remote_(\\d+)/g)].map(m=>m[1]))];
   if(socketIds.length)break;
   await sleep(500);
  }
  if(!socketIds.length)throw Error("Narrador no publicó su socket WebView DevTools.");
- // No aceptar el primer WebView disponible: el Analizador permanece instalado
- // y puede publicar un socket anterior. Buscar el título/URL del Narrador en TODOS
- // los sockets antes de elegir, para no operar accidentalmente sobre el Analizador.
+ // Evitar tcp:0: en este runner ADB intenta retirar un forward dinámico inexistente
+ // (tcp:9225) y aborta. Limpiar forwards una vez y asignar puertos explícitos.
+ try{adb("forward","--remove-all");}catch(e){console.warn("Limpieza de forwards ADB: "+e.message);}
  let target=null,selectedSocket=null;
- for(const id of socketIds){
+ for(let index=0;index<socketIds.length;index++){
+  const id=socketIds[index],port=9225+index;
   try{
-   // Pedir a ADB un puerto TCP libre evita colisiones y errores al retirar
-   // forwards antiguos que ya no existen entre dos procesos WebView.
-   const forwarded=adb("forward","tcp:0","localabstract:webview_devtools_remote_"+id);
-   const port=Number(forwarded);
-   if(!Number.isInteger(port)||port<1)throw Error("ADB no devolvió un puerto DevTools válido: "+forwarded);
+   adb("forward","tcp:"+port,"localabstract:webview_devtools_remote_"+id);
    for(let attempt=0;attempt<20;attempt++){
     const targets=await fetch("http://127.0.0.1:"+port+"/json/list").then(r=>r.json());
     const pages=targets.filter(t=>t.type==="page"&&t.webSocketDebuggerUrl);
-    diagnostics.push({socket:id,pages:pages.map(t=>({title:t.title,url:t.url}))});
+    diagnostics.push({socket:id,port,pages:pages.map(t=>({title:t.title,url:t.url}))});
     target=pages.find(t=>/narrador/i.test((t.url||"")+" "+(t.title||"")));
     if(target){selectedSocket=id;break;}
     await sleep(250);
    }
    if(target)break;
-  }catch(e){diagnostics.push({socket:id,error:String(e)});}
+  }catch(e){diagnostics.push({socket:id,port,error:String(e)});}
  }
  if(!target)throw Error("No se encontró un WebView identificado como Narrador. Se rechazó conectar al Analizador. Diagnóstico: "+JSON.stringify(diagnostics));
  devtoolsSocket=new WebSocket(target.webSocketDebuggerUrl);
