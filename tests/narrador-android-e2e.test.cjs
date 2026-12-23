@@ -93,15 +93,15 @@ async function webTapByText(re){
 
 function resumedActivity(){
  const out=adb("shell","dumpsys","activity","activities");
- const lines=out.split("\\n").filter(x=>/mResumedActivity|topResumedActivity|ResumedActivity|Hist #0/i.test(x));
- const match=out.match(/(?:mResumedActivity|topResumedActivity)\\s*[:=]\\s*ActivityRecord\\{[^}]*?\\s([\\w.]+)\\/([\\w.$]+)/);
- return {packageName:match?.[1]||"",component:match?.[0]||"",lines};
+ const lines=out.split(/\r?\n/).filter(x=>/mResumedActivity|topResumedActivity|ResumedActivity|Hist #0/i.test(x));
+ const match=out.match(/(?:mResumedActivity|topResumedActivity)\s*[:=]\s*ActivityRecord\{[^}]*?\s(?:u\d+\s+)?([\w.]+)\/([\w.$]+)/);
+ return {packageName:match?.[1]||"",component:match?match[1]+"/"+match[2]:"",lines};
 }
-async function waitForDocumentsUI(timeout=12000){
+async function waitForDocumentsUI(timeout=15000){
  const end=Date.now()+timeout;let last={};
  while(Date.now()<end){
   last=resumedActivity();
-  if(/^(com\\.google\\.android\\.documentsui|com\\.android\\.documentsui)$/.test(last.packageName)){
+  if(/^(com\.google\.android\.documentsui|com\.android\.documentsui)$/.test(last.packageName)){
    console.log("DocumentsUI confirmado en primer plano: "+JSON.stringify(last));
    return last;
   }
