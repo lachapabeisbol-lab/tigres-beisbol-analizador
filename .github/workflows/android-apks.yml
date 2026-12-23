@@ -1,4 +1,4 @@
-# [android-e2e] Revalidar APKs y flujo nativo tras fijar el WebView correcto del Narrador.
+# [build-apks] Compilación completa tras corregir detección WebView y puertos ADB del Narrador.
 name: Build APKs Tigres
 # Compilación solicitada para validar APKs independientes de la reconstrucción iScore.
 # Paneles completos de anotación · prueba 465
