@@ -1094,10 +1094,13 @@ document.querySelectorAll("[data-module]").forEach(boton => {
 
 mostrarModulo("equipos");
 
-if ("serviceWorker" in navigator) {
+// El APK Android carga recursos locales desde file:// y ya incluye los
+// archivos necesarios dentro del paquete. ServiceWorker no está permitido
+// para ese origen; mantenerlo habilitado genera un error de consola inocuo.
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./service-worker.js")
       .catch(error => console.error("Error offline:", error));
   });
-       }
+}
             
