@@ -110,7 +110,7 @@ async function waitForDocumentsUI(timeout=12000){
  fs.writeFileSync("dist/narrador-android-activity-no-picker.txt",JSON.stringify(last,null,2));
  throw Error("El selector DocumentsUI no llegó a primer plano. Actividad real: "+JSON.stringify(last));
 }
-async function uiDump(){
+function uiDump(){
  const dumpPath="/sdcard/tigres-window.xml";
  let lastError=null;
  // En algunos emuladores AOSP, uiautomator termina con código 137 DESPUÉS
