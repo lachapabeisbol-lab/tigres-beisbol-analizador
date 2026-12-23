@@ -8,6 +8,7 @@ name: Build APKs Tigres
 # Narrador independiente reutiliza la misma pantalla iScore y exporta su estado.
 # [android-e2e] Ejecutar instalación, reapertura y reimportación del mismo paquete en emulador.
 # Reintento E2E en rama de reconstrucción: activar el recorrido Android completo.
+# [android-e2e] validar el selector nativo después de corregir el cálculo de coordenadas del botón.
 # [android-e2e] Capturar jerarquía real de DocumentsUI para corregir navegación del selector.
 # [android-e2e] Reintento con runner Ubuntu 22.04 y configuración gráfica SwiftShader estable.
 
