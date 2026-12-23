@@ -6,23 +6,31 @@ const bytes=(...a)=>execFileSync("adb",a,{stdio:["ignore","pipe","pipe"],maxBuff
 const shot=p=>fs.writeFileSync(p,bytes("exec-out","screencap","-p"));
 let ws,seq=0;const pending=new Map(),runtimeErrors=[];
 async function connect(){
- const sockets=adb("shell","cat","/proc/net/unix"),ids=[...new Set([...sockets.matchAll(/webview_devtools_remote_(\\d+)/g)].map(x=>x[1]))];
- if(!ids.length)throw Error("No se encontró el WebView Android del Game Manager.");
- let target=null,lastTargets=[];
+ // Android puede publicar el socket DevTools unos segundos después de iniciar WebView.
+ // Esperar a que exista el socket en vez de fallar con una única lectura temprana.
+ const deadline=Date.now()+60000;
+ let ids=[],lastTargets=[],lastSocketTable="";
+ while(Date.now()<deadline&&!ids.length){
+  lastSocketTable=adb("shell","cat","/proc/net/unix");
+  ids=[...new Set([...lastSocketTable.matchAll(/webview_devtools_remote_(\d+)/g)].map(x=>x[1]))];
+  if(!ids.length)await wait(500);
+ }
+ if(!ids.length)throw Error("No apareció el socket DevTools del WebView tras 60s. Tabla /proc/net/unix: "+lastSocketTable.slice(-5000));
+ let target=null;
  for(const id of ids){
   try{adb("forward","--remove","tcp:9224")}catch{}
   adb("forward","tcp:9224","localabstract:webview_devtools_remote_"+id);
-  for(let i=0;i<20&&!target;i++){
+  for(let i=0;i<40&&!target;i++){
    try{
     lastTargets=await fetch("http://127.0.0.1:9224/json/list").then(r=>r.json());
-    target=lastTargets.find(x=>x.type==="page"&&x.webSocketDebuggerUrl&&/android-pitcher-test\\.html/i.test(x.url||""))
+    target=lastTargets.find(x=>x.type==="page"&&x.webSocketDebuggerUrl&&/android-pitcher-test\.html/i.test(x.url||""))
       ||lastTargets.find(x=>x.type==="page"&&x.webSocketDebuggerUrl&&/Game Manager Tigres/i.test(x.title||""));
    }catch{}
    if(!target)await wait(250);
   }
   if(target)break;
  }
- if(!target)throw Error("No se encontró la pestaña fixture Android; targets: "+JSON.stringify(lastTargets.map(x=>({title:x.title,url:x.url,type:x.type}))));
+ if(!target)throw Error("Socket DevTools encontrado, pero no apareció la pestaña fixture Android. IDs: "+ids.join(",")+"; targets: "+JSON.stringify(lastTargets.map(x=>({title:x.title,url:x.url,type:x.type}))));
  ws=new WebSocket(target.webSocketDebuggerUrl);await new Promise((a,b)=>{ws.once("open",a);ws.once("error",b)});
  ws.on("message",raw=>{let m;try{m=JSON.parse(raw)}catch{return}
   if(m.method==="Runtime.exceptionThrown"){const d=m.params?.exceptionDetails;runtimeErrors.push(d?.exception?.description||d?.text||"Excepción JavaScript");}
