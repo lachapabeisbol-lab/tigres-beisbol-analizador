@@ -68,10 +68,11 @@ async function connectNarradorDevTools(){
  let target=null,selectedSocket=null;
  for(const id of socketIds){
   try{
-   try { adb("forward","--remove","tcp:9225"); } catch (_) { /* Primer intento: aún no existe un forward que limpiar. */ }
-   adb("forward","tcp:9225","localabstract:webview_devtools_remote_"+id);
+   // Puerto exclusivo por proceso: evita borrar forwards inexistentes y colisiones ADB.
+   const port=9225+Number(id)%1000;
+   adb("forward","tcp:"+port,"localabstract:webview_devtools_remote_"+id);
    for(let attempt=0;attempt<20;attempt++){
-    const targets=await fetch("http://127.0.0.1:9225/json/list").then(r=>r.json());
+    const targets=await fetch("http://127.0.0.1:"+port+"/json/list").then(r=>r.json());
     const pages=targets.filter(t=>t.type==="page"&&t.webSocketDebuggerUrl);
     diagnostics.push({socket:id,pages:pages.map(t=>({title:t.title,url:t.url}))});
     target=pages.find(t=>/narrador/i.test((t.url||"")+" "+(t.title||"")));
