@@ -90,6 +90,7 @@ async function main(){
  assert.ok(game,"El Game Manager debe abrir el anotador con el partido creado.");
  assert.equal(game.visitanteNombre,"HALCONES");assert.match(game.localNombre,/TIGRES/i);assert.equal(game.entradas,7);
  shot("dist/game-manager-android-anotador.png");
+  await ev("document.querySelector('#ia-field')?.scrollIntoView({block:'center',inline:'center',behavior:'instant'})");await wait(350);
  const controls=await ev("(()=>{const f=document.querySelector('#ia-field'),c=document.querySelector('#ia-contact'),h=document.querySelector('#ia-hardness');if(!f||!c||!h)return null;const a=f.getBoundingClientRect(),b=c.getBoundingClientRect(),d=h.getBoundingClientRect();return{viewport:{w:innerWidth,h:innerHeight},field:{x:a.x,y:a.y,w:a.width,h:a.height},contact:{x:b.x,y:b.y,w:b.width,h:b.height},hardness:{x:d.x,y:d.y,w:d.width,h:d.height},visible:a.width>0&&a.height>0&&b.width>0&&d.width>0}})()");
  assert.ok(controls?.visible,"El terreno, Contacto y Fuerza deben estar visibles en Android.");
   const tapPoint=await ev("(()=>{const e=document.querySelector('#ia-field'),b=e.getBoundingClientRect();for(const fy of [.12,.18,.24,.30,.36,.42,.48,.54,.60,.66,.72,.78,.84])for(const fx of [.12,.18,.24,.30,.36,.42,.48,.54,.60,.66,.72,.78,.84,.90]){const x=b.left+b.width*fx,y=b.top+b.height*fy,h=document.elementFromPoint(x,y);if(h&&(h===e||e.contains(h))&&!h.closest?.('button,[data-base],.ia-homeplate,.ia-contact-tools'))return{x,y,d:devicePixelRatio,fx,fy,hit:h.tagName}}return null})()");
