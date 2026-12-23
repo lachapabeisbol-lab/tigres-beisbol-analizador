@@ -64,8 +64,8 @@ async function connectNarradorDevTools(){
  if(!socketIds.length)throw Error("Narrador no publicó su socket WebView DevTools.");
  // Elegir puertos libres sin ejecutar --remove sobre forwards inexistentes:
  // algunos ADB devuelven error cuando el listener aún no está registrado.
- const forwards=(()=>{try{return adb("forward","--list").split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean);}catch{return [];}})();
- const usedPorts=new Set(forwards.map(x=>x.match(/tcp:(\\d+)/)?.[1]).filter(Boolean));
+ const forwards=(()=>{try{return adb("forward","--list").split(/\r?\n/).map(x=>x.trim()).filter(Boolean);}catch{return [];}})();
+ const usedPorts=new Set(forwards.map(x=>x.match(/tcp:(\d+)/)?.[1]).filter(Boolean));
  let target=null,selectedSocket=null;
  for(let index=0;index<socketIds.length;index++){
   const id=socketIds[index];
