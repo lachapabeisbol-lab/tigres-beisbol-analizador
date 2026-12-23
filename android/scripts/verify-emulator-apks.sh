@@ -71,6 +71,7 @@ sleep 3
 # cuando se ejecuta junto con las pruebas WebView. Se mantiene en CI de navegador;
 # este emulador prioriza END GAME y persistencia tras force-stop; pitcher roster se valida aparte.
 echo "Prueba de lanzador fuera de alineación diferida: evitar presión de UIAutomator en el E2E de persistencia."
+stage "Prueba Android dedicada: Game Manager, terreno, contacto, fuerza y jugada" 240 node tests/game-manager-android-e2e.test.cjs
 stage "Prueba Android: END GAME, 40 jugadas, marcador 1-0 y reapertura" 420 node tests/end-game-android.test.cjs
 stage "Cerrar pantalla aislada del Analizador" 20 adb shell am force-stop com.tigresbeisbol.analizador.prueba213
 stage "Volver a abrir Analizador" 30 sh -c 'adb shell monkey -p com.tigresbeisbol.analizador.prueba213 -c android.intent.category.LAUNCHER 1'
