@@ -83,9 +83,10 @@ function devtoolsCall(method,params={}){
 }
 async function webTapByText(re, hierarchyXml=""){
  if(!devtoolsSocket||devtoolsSocket.readyState!==WebSocket.OPEN)return false;
- const expression="(()=>{const re=new RegExp("+JSON.stringify(re.source)+","+JSON.stringify(re.flags)+");const es=[...document.querySelectorAll('button,a,[role=button],input[type=button],input[type=submit]')];const e=es.find(x=>re.test((x.innerText||x.value||x.getAttribute('aria-label')||'').trim()));if(!e)return null;e.scrollIntoView({block:'center',inline:'center',behavior:'instant'});const r=e.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2,d:devicePixelRatio,w:r.width,h:r.height,txt:(e.innerText||e.value||'').trim()}})()";
+ const expression="(()=>{const re=new RegExp("+JSON.stringify(re.source)+","+JSON.stringify(re.flags)+");const es=[...document.querySelectorAll('button,a,[role=button],input[type=button],input[type=submit],[onclick]')];const text=x=>(x.innerText||x.textContent||x.value||x.getAttribute('aria-label')||x.title||'').trim();let e=es.find(x=>re.test(text(x)));if(!e&&re.test('Importar partido de Administración'))e=document.getElementById('importarPartido');if(!e)return{missing:true,url:location.href,title:document.title,buttons:es.map(x=>({id:x.id,text:text(x)})).slice(0,30)};e.scrollIntoView({block:'center',inline:'center',behavior:'instant'});const r=e.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2,d:devicePixelRatio,w:r.width,h:r.height,txt:text(e),id:e.id,url:location.href}})()";
  const result=await devtoolsCall("Runtime.evaluate",{expression,returnByValue:true});const p=result.result?.value;
- if(!p||p.w<=0||p.h<=0)return false;
+ if(!p||p.missing){console.log("No se encontró el control en el DOM del WebView: "+JSON.stringify(p));return false;}
+ if(p.w<=0||p.h<=0){console.log("El control WebView no tiene área visible: "+JSON.stringify(p));return false;}
  // getBoundingClientRect() is relative to the WebView viewport, not the full
  // Android display. Add the WebView's physical screen origin (status bar inset)
  // before sending the real ADB tap; otherwise taps land above the HTML control.
