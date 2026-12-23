@@ -68,7 +68,7 @@ async function connectNarradorDevTools(){
  let target=null,selectedSocket=null;
  for(const id of socketIds){
   try{
-   adb("forward","--remove","tcp:9225");
+   try { adb("forward","--remove","tcp:9225"); } catch (_) { /* Primer intento: aún no existe un forward que limpiar. */ }
    adb("forward","tcp:9225","localabstract:webview_devtools_remote_"+id);
    for(let attempt=0;attempt<20;attempt++){
     const targets=await fetch("http://127.0.0.1:9225/json/list").then(r=>r.json());
