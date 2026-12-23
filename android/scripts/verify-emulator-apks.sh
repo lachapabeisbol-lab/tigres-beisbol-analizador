@@ -67,10 +67,9 @@ echo "Abriendo pantalla de prueba aislada para lanzador fuera de alineación..."
 stage "Cerrar Analizador antes de prueba aislada" 20 adb shell am force-stop com.tigresbeisbol.analizador.prueba213
 stage "Abrir pantalla aislada de prueba del Analizador" 20 adb shell am start -n com.tigresbeisbol.analizador.prueba213/com.tigresbeisbol.mobile.MainActivity --ez android_pitcher_test true
 sleep 3
-# El recorrido de lanzador/12 outs usa UIAutomator y agota la memoria del emulador
-# cuando se ejecuta junto con las pruebas WebView. Se mantiene en CI de navegador;
-# este emulador prioriza END GAME y persistencia tras force-stop; pitcher roster se valida aparte.
-echo "Prueba de lanzador fuera de alineación diferida: evitar presión de UIAutomator en el E2E de persistencia."
+# El lanzador suplente fuera de la alineación y la progresión hasta la 3.ª entrada
+# se comprueban dentro del E2E de Game Manager mediante toques Android y estado persistido.
+echo "La prueba Android de Game Manager incluye pitcher suplente y avance hasta la tercera entrada."
 stage "Prueba Android dedicada: Game Manager, terreno, contacto, fuerza y jugada" 240 node tests/game-manager-android-e2e.test.cjs
 stage "Prueba Android: END GAME, 40 jugadas, marcador 1-0 y reapertura" 420 node tests/end-game-android.test.cjs
 stage "Cerrar pantalla aislada del Analizador" 20 adb shell am force-stop com.tigresbeisbol.analizador.prueba213
