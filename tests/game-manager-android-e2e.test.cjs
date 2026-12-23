@@ -67,8 +67,9 @@ async function main(){
  shot("dist/game-manager-android-anotador.png");
  const controls=await ev("(()=>{const f=document.querySelector('#ia-field'),c=document.querySelector('#ia-contact'),h=document.querySelector('#ia-hardness');if(!f||!c||!h)return null;const a=f.getBoundingClientRect(),b=c.getBoundingClientRect(),d=h.getBoundingClientRect();return{viewport:{w:innerWidth,h:innerHeight},field:{x:a.x,y:a.y,w:a.width,h:a.height},contact:{x:b.x,y:b.y,w:b.width,h:b.height},hardness:{x:d.x,y:d.y,w:d.width,h:d.height},visible:a.width>0&&a.height>0&&b.width>0&&d.width>0}})()");
  assert.ok(controls?.visible,"El terreno, Contacto y Fuerza deben estar visibles en Android.");
- const tapPoint=await ev("(()=>{const e=document.querySelector('#ia-field'),b=e.getBoundingClientRect();return{x:b.left+b.width*.72,y:b.top+b.height*.48,d:devicePixelRatio}})()");
+  const tapPoint=await ev("(()=>{const e=document.querySelector('#ia-field'),b=e.getBoundingClientRect();for(const fy of [.12,.18,.24,.30,.36,.42,.48,.54,.60,.66,.72,.78,.84])for(const fx of [.12,.18,.24,.30,.36,.42,.48,.54,.60,.66,.72,.78,.84,.90]){const x=b.left+b.width*fx,y=b.top+b.height*fy,h=document.elementFromPoint(x,y);if(h&&(h===e||e.contains(h))&&!h.closest?.('button,[data-base],.ia-homeplate,.ia-contact-tools'))return{x,y,d:devicePixelRatio,fx,fy,hit:h.tagName}}return null})()");
  const screen=adb("shell","wm","size").match(/(\d+)x(\d+)/),px=Math.round(tapPoint.x*tapPoint.d),py=Math.round(tapPoint.y*tapPoint.d);
+ assert.ok(tapPoint,"Debe encontrarse una zona libre del terreno, sin botones de bases ni paneles superpuestos.");
  assert.ok(screen&&px>=0&&py>=0&&px<+screen[1]&&py<+screen[2],"El punto táctil del campo debe quedar dentro de la pantalla Android.");
  adb("shell","input","tap",String(px),String(py));await wait(400);
  await setValue("#ia-contact","elevado");await setValue("#ia-hardness","dura");
@@ -87,6 +88,23 @@ async function main(){
  assert.equal(saved.point,null,"El siguiente turno debe limpiar el punto anterior.");
  assert.equal(saved.hardness,"","La fuerza debe limpiarse al cambiar de bateador.");
  shot("dist/game-manager-android-jugada-guardada.png");
+ // Verificar lanzador suplente fuera de la alineación: Tigres pasa a fildear.
+ await setValue("#ia-team","Rival");
+ await ev("document.querySelector('#ia-team').dispatchEvent(new Event('change',{bubbles:true}))");
+ await wait(300);
+ const reserveOption=await ev("(()=>{const s=document.querySelector('#ia-pitcher');return [...s.options].some(o=>o.value==='tg-reserva'&&o.textContent==='PITCHER-RESERVA')})()");
+ assert.equal(reserveOption,true,"El selector de pitcher debe incluir la nómina completa, incluso PITCHER-RESERVA fuera del lineup.");
+ await setValue("#ia-pitcher","tg-reserva");
+ await ev("document.querySelector('#ia-pitcher').dispatchEvent(new Event('change',{bubbles:true}))");
+ const reserveState=await ev("(()=>{const k=Object.keys(localStorage).find(k=>k.includes('android-game-manager-fixture'));return JSON.parse(localStorage.getItem(k))})()");
+ assert.equal(reserveState.pitcherId,"tg-reserva","Debe guardar el pitcher suplente seleccionado.");
+ shot("dist/game-manager-android-pitcher-reserva.png");
+ // Recorrer cuatro cambios de mitad para confirmar el paso hasta la tercera entrada.
+ await tap('[data-tab="EXTRA"]');
+ for(let i=0;i<4;i++) await tap('[data-action="endinning"]');
+ const inningState=await ev("(()=>{const k=Object.keys(localStorage).find(k=>k.includes('android-game-manager-fixture'));const s=JSON.parse(localStorage.getItem(k));return{inning:s.inning,half:s.mitad}})()");
+ assert.equal(inningState.inning,3,"El partido debe avanzar hasta la tercera entrada tras cuatro cambios de mitad.");
+ shot("dist/game-manager-android-tercera-entrada.png");
  fs.writeFileSync("dist/game-manager-android-result.json",JSON.stringify({ok:true,partido:{visitante:game.visitanteNombre,local:game.localNombre,entradas:game.entradas},controls,tap:{x:px,y:py},jugada:saved.plays[0]},null,2));
  console.log("OK ANDROID GAME MANAGER: creación de partido, alineaciones, apertura iScore, controles visibles, toque real del terreno, contacto/fuerza y persistencia de jugada.");
 }
