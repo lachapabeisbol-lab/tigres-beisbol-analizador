@@ -109,26 +109,19 @@ async function tapNode(re,timeout=20000){
   if(!node){await sleep(400);continue;}
   const p=center(node.bounds);const b=node.bounds?.match(/\[(\d+),(\d+)\]\[(\d+),(\d+)\]/);
   if(!p||!b)throw Error("Elemento sin bounds: "+JSON.stringify(node));
-  // En WebView, UIAutomator conserva el nodo accesible pero devuelve [0,0][0,0]
-  // cuando el summary está fuera del viewport. Hay que desplazar el WebView
-  // varias veces hasta que el summary tenga coordenadas reales; nunca tocar 0,0.
-  if(b.slice(1).every(v=>Number(v)===0)){
-   console.log("Control detectado fuera del viewport; desplazando WebView para hacerlo visible: "+re);
-   adb("shell","input","swipe","540","1120","540","520","500");
-   await sleep(700);continue;
-  }
   const top=Number(b[2]),bottom=Number(b[4]);
-  // El encabezado gráfico del Narrador desplaza el botón Importar fuera del
-  // área visible. UIAutomator aún puede devolver sus bounds; tocar ahí no
-  // activa el control. Desplazamos el WebView hasta que el botón quede visible.
-  if(bottom>1800||p[1]>1780){
-   console.log("Desplazando pantalla para hacer visible "+re+"; bounds="+node.bounds);
-   adb("shell","input","swipe","540","1160","540","650","450");
-   await sleep(600);continue;
-  }
-  if(top<75||p[1]<95){
-   adb("shell","input","swipe","540","500","540","1050","450");
-   await sleep(600);continue;
+  // UIAutomator puede devolver bounds invertidos o parcialmente fuera del
+  // WebView cuando un control está recortado. Usa los límites reales del
+  // WebView (por ejemplo [0,63][720,1155] en el AVD 720x1280), no umbrales
+  // de otro tamaño de pantalla. Nunca tocar coordenadas fuera del viewport.
+  const web=nodes(xml).find(n=>n.class==="android.webkit.WebView"&&/\[\d+,\d+\]\[\d+,\d+\]/.test(n.bounds||""));
+  const vb=web?.bounds?.match(/\[(\d+),(\d+)\]\[(\d+),(\d+)\]/);
+  const viewTop=vb?Number(vb[2]):63,viewBottom=vb?Number(vb[4]):1155;
+  if(b.slice(1).every(v=>Number(v)===0)||bottom<=top||top<viewTop+4||bottom>viewBottom-4||p[1]<viewTop||p[1]>viewBottom){
+   console.log("Control fuera del viewport real; desplazando para hacerlo visible: "+re+"; bounds="+node.bounds+"; viewport="+viewTop+".."+viewBottom);
+   const below=top>=viewBottom||bottom>viewBottom||bottom<=top&&top>viewBottom;
+   adb("shell","input","swipe","540",below?"1050":"500","540",below?"500":"1050","450");
+   await sleep(650);continue;
   }
   console.log("Tocando "+re+" en "+p.join(",")+"; bounds="+node.bounds);
   adb("shell","input","tap",String(p[0]),String(p[1]));
