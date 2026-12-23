@@ -108,7 +108,7 @@ public class MainActivity extends Activity {
     }
 
 
-    private class DescargasTigres {
+    public class DescargasTigres {
         // Abrir DocumentsUI directamente desde el botón visible del Narrador.
         // Esto evita depender de la cadena WebView <input type=file> -> WebChromeClient,
         // que no estaba llegando al selector nativo en algunos dispositivos.
