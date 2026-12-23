@@ -81,16 +81,22 @@ async function connectNarradorDevTools(){
 function devtoolsCall(method,params={}){
  return new Promise((resolve,reject)=>{const id=++devtoolsSeq,t=setTimeout(()=>{devtoolsPending.delete(id);reject(Error("Timeout DevTools "+method))},12000);devtoolsPending.set(id,{resolve:v=>{clearTimeout(t);resolve(v)},reject:e=>{clearTimeout(t);reject(e)}});devtoolsSocket.send(JSON.stringify({id,method,params}))});
 }
-async function webTapByText(re){
+async function webTapByText(re, hierarchyXml=""){
  if(!devtoolsSocket||devtoolsSocket.readyState!==WebSocket.OPEN)return false;
  const expression="(()=>{const re=new RegExp("+JSON.stringify(re.source)+","+JSON.stringify(re.flags)+");const es=[...document.querySelectorAll('button,a,[role=button],input[type=button],input[type=submit]')];const e=es.find(x=>re.test((x.innerText||x.value||x.getAttribute('aria-label')||'').trim()));if(!e)return null;e.scrollIntoView({block:'center',inline:'center',behavior:'instant'});const r=e.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2,d:devicePixelRatio,w:r.width,h:r.height,txt:(e.innerText||e.value||'').trim()}})()";
  const result=await devtoolsCall("Runtime.evaluate",{expression,returnByValue:true});const p=result.result?.value;
  if(!p||p.w<=0||p.h<=0)return false;
- const size=adb("shell","wm","size").match(/(\d+)x(\d+)/),x=Math.round(p.x*p.d),y=Math.round(p.y*p.d);
- if(!size||x<0||y<0||x>=Number(size[1])||y>=Number(size[2]))throw Error("Control WebView fuera de pantalla: "+JSON.stringify(p));
- console.log("Toque Android real en botón WebView "+JSON.stringify(p));adb("shell","input","tap",String(x),String(y));await sleep(700);return true;
+ // getBoundingClientRect() is relative to the WebView viewport, not the full
+ // Android display. Add the WebView's physical screen origin (status bar inset)
+ // before sending the real ADB tap; otherwise taps land above the HTML control.
+ const web=nodes(hierarchyXml).find(n=>n.class==="android.webkit.WebView"&&/\[\d+,\d+\]\[\d+,\d+\]/.test(n.bounds||""));
+ const vb=web?.bounds?.match(/\[(\d+),(\d+)\]\[(\d+),(\d+)\]/);
+ if(!vb)throw Error("No se pudo determinar el origen físico del WebView para el toque Android real.");
+ const left=Number(vb[1]),top=Number(vb[2]),right=Number(vb[3]),bottom=Number(vb[4]);
+ const size=adb("shell","wm","size").match(/(\d+)x(\d+)/),x=left+Math.round(p.x*p.d),y=top+Math.round(p.y*p.d);
+ if(!size||x<left||y<top||x>=right||y>=bottom||x>=Number(size[1])||y>=Number(size[2]))throw Error("Control WebView fuera de pantalla: "+JSON.stringify({p,webBounds:web.bounds,x,y}));
+ console.log("Toque Android real en botón WebView "+JSON.stringify({control:p.txt,viewport:p,webBounds:web.bounds,tap:{x,y}}));adb("shell","input","tap",String(x),String(y));await sleep(700);return true;
 }
-
 function resumedActivity(){
  const out=adb("shell","dumpsys","activity","activities");
  const lines=out.split(/\r?\n/).filter(x=>/mResumedActivity|topResumedActivity|ResumedActivity|Hist #0/i.test(x));
@@ -168,7 +174,7 @@ async function tapNode(re,timeout=20000){
   const xml=uiDump();const node=findNode(xml,re);lastNode=node;
   if(!node){await sleep(400);continue;}
   const p=center(node.bounds);const b=node.bounds?.match(/\[(\d+),(\d+)\]\[(\d+),(\d+)\]/);
-  if(b&&b.slice(1).every(v=>Number(v)===0)){if(await webTapByText(re))return;await sleep(300);continue;}
+  if(b&&b.slice(1).every(v=>Number(v)===0)){if(await webTapByText(re,xml))return;await sleep(300);continue;}
   if(!p||!b)throw Error("Elemento sin bounds: "+JSON.stringify(node));
   const top=Number(b[2]),bottom=Number(b[4]);
   // UIAutomator puede devolver bounds invertidos o parcialmente fuera del
