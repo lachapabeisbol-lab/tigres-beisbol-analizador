@@ -193,6 +193,16 @@ async function tapNode(re,timeout=20000){
 function escapeRe(s){return s.split(".").join("\\.");}
 function countText(xml,re){return nodes(xml).filter(n=>re.test(n.text||"")).length;}
 function screenshot(path){fs.writeFileSync(path,adbBytes("exec-out","screencap","-p"));}
+async function verifyPersistedPlay(){
+ const expression="(()=>{const key='tigres_iscore_analizador_prueba_v1_narrador_"+gameId+"';const raw=localStorage.getItem(key);if(!raw)return {key,exists:false,ids:[]};const state=JSON.parse(raw);return {key,exists:true,partidoId:state.partidoId,ids:(state.jugadas||[]).map(j=>j.id)}})()";
+ const result=await devtoolsCall("Runtime.evaluate",{expression,returnByValue:true});
+ const value=result.result?.value;
+ assert.ok(value?.exists,"La anotación debe persistir en localStorage: "+JSON.stringify(value));
+ assert.equal(value.partidoId,gameId,"La anotación persistida debe pertenecer al partido E2E.");
+ assert.equal(value.ids.filter(id=>id==="play-e2e-001").length,1,"Debe existir exactamente una copia persistida de play-e2e-001.");
+ console.log("Persistencia verificada: "+JSON.stringify(value));
+ return value;
+}
 async function importSamePackage(){
  await tapNode(/Importar partido de Administración/i);
  // No consultar la jerarquía de DocumentsUI hasta confirmar por dumpsys
@@ -260,6 +270,7 @@ async function importSamePackage(){
  await connectNarradorDevTools();
  console.log("Importando paquete mediante el selector nativo Android...");
  await importSamePackage();
+ await verifyPersistedPlay();
  screenshot("dist/narrador-android-e2e-antes-cierre.png");
  console.log("Cerrando Narrador...");
  adb("shell","am","force-stop",pkg); await sleep(1500);
@@ -268,6 +279,7 @@ async function importSamePackage(){
  await connectNarradorDevTools();
  console.log("Reabierto. Reimportando el mismo paquete JSON...");
  await importSamePackage();
+ await verifyPersistedPlay();
  screenshot("dist/narrador-android-e2e-despues-reapertura.png");
  console.log("OK Android UIAutomator: importación, cierre, reapertura y reimportación; una sola jugada visible.");
 })().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>{try{devtoolsSocket?.close()}catch{}});
