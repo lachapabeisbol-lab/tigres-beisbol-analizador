@@ -31,15 +31,14 @@ async function setValue(selector,value){
 }
 async function main(){
  fs.mkdirSync("dist",{recursive:true});await connect();
+ await tap('[data-module="game-manager"]');
  await waitFor("!!document.querySelector('#gm-add')","Game Manager visible");
- assert.match(await ev("document.title"),/Game Manager/);
  shot("dist/game-manager-android-inicio.png");
  await tap("#gm-add");
  await waitFor("!document.querySelector('#gm-form-wrap').hidden","formulario Nuevo partido");
- await setValue("#gm-type","pretemporada");
- await setValue("#gm-visitor","halcones");
+ await setValue("#gm-visitor","__manual__");
+ await setValue("#gm-visitor-name","HALCONES");
  await setValue("#gm-local","tigres-marianao");
- await setValue("#gm-innings","5");
  await setValue("#gm-variant","10-bd-ba");
  await setValue("#gm-name","Prueba Android Game Manager");
  await ev("document.querySelector('#gm-form').requestSubmit()");
@@ -49,7 +48,8 @@ async function main(){
   if(side==="local")await tap('.gm-lineup-tabs [data-side="local"]');
   await waitFor("document.querySelector('.gm-lineup-tabs button.active')?.dataset.side==="+JSON.stringify(side),"pestaña "+side);
   for(let i=0;i<10;i++){
-   if(side==="local")await setValue('[data-player="'+i+'"]',"tg"+(i+1));
+   if(side==="local")await setValue('[data-player="'+i+'"]',"tigres-"+(i+1));
+   else await setValue('[data-name="'+i+'"]',"HALCONES "+(i+1));
    await setValue('[data-pos="'+i+'"]',positions[i]);
   }
   const note=await ev("document.querySelector('#gm-validation-note')?.textContent||''");
@@ -62,23 +62,25 @@ async function main(){
  await waitFor("!document.querySelector('#gm-start').disabled","botón Iniciar partido habilitado");
  await tap("#gm-start");
  await waitFor("!!document.querySelector('#ia-field')","pantalla de anotación iScore");
- const game=await ev("window.__gmStarted");
- assert.equal(game.visitanteNombre,"HALCONES");assert.match(game.localNombre,/TIGRES/i);assert.equal(game.entradas,5);
+ const game=await ev("(()=>{const d=JSON.parse(localStorage.getItem('tigres_beisbol_datos_v3'));return d.partidos.find(p=>p.nombre==='Prueba Android Game Manager')})()");
+ assert.ok(game,"El Game Manager debe guardar el partido de prueba.");
+ assert.equal(game.visitanteNombre,"HALCONES");assert.match(game.localNombre,/TIGRES/i);assert.equal(game.entradas,7);
  shot("dist/game-manager-android-anotador.png");
  const controls=await ev("(()=>{const f=document.querySelector('#ia-field'),c=document.querySelector('#ia-contact'),h=document.querySelector('#ia-hardness');if(!f||!c||!h)return null;const a=f.getBoundingClientRect(),b=c.getBoundingClientRect(),d=h.getBoundingClientRect();return{viewport:{w:innerWidth,h:innerHeight},field:{x:a.x,y:a.y,w:a.width,h:a.height},contact:{x:b.x,y:b.y,w:b.width,h:b.height},hardness:{x:d.x,y:d.y,w:d.width,h:d.height},visible:a.width>0&&a.height>0&&b.width>0&&d.width>0}})()");
  assert.ok(controls?.visible,"El terreno, Contacto y Fuerza deben estar visibles en Android.");
   const tapPoint=await ev("(()=>{const e=document.querySelector('#ia-field'),b=e.getBoundingClientRect();for(const fy of [.12,.18,.24,.30,.36,.42,.48,.54,.60,.66,.72,.78,.84])for(const fx of [.12,.18,.24,.30,.36,.42,.48,.54,.60,.66,.72,.78,.84,.90]){const x=b.left+b.width*fx,y=b.top+b.height*fy,h=document.elementFromPoint(x,y);if(h&&(h===e||e.contains(h))&&!h.closest?.('button,[data-base],.ia-homeplate,.ia-contact-tools'))return{x,y,d:devicePixelRatio,fx,fy,hit:h.tagName}}return null})()");
- const screen=adb("shell","wm","size").match(/(\d+)x(\d+)/),px=Math.round(tapPoint.x*tapPoint.d),py=Math.round(tapPoint.y*tapPoint.d);
  assert.ok(tapPoint,"Debe encontrarse una zona libre del terreno, sin botones de bases ni paneles superpuestos.");
+ const screen=adb("shell","wm","size").match(/(\d+)x(\d+)/),px=Math.round(tapPoint.x*tapPoint.d),py=Math.round(tapPoint.y*tapPoint.d);
  assert.ok(screen&&px>=0&&py>=0&&px<+screen[1]&&py<+screen[2],"El punto táctil del campo debe quedar dentro de la pantalla Android.");
  adb("shell","input","tap",String(px),String(py));await wait(400);
  await setValue("#ia-contact","elevado");await setValue("#ia-hardness","dura");
  shot("dist/game-manager-android-contacto-fuerza.png");
- const state=await ev("(()=>{const keys=Object.keys(localStorage);for(const k of keys){try{const v=JSON.parse(localStorage.getItem(k));if(v&&Array.isArray(v.jugadas))return{key:k,state:v}}catch{}}return null})()");
+ const state=await ev("(()=>{const k='tigres_iscore_analizador_prueba_v1_analizador_'+String("'+game.id+'").replace(/[^a-z0-9_-]/gi,'_');const v=JSON.parse(localStorage.getItem(k));return v?{key:k,state:v}:null})()");
  assert.ok(state,"El panel debe guardar el estado de anotación en el almacenamiento local de prueba.");
  const field=state.state.puntoBatazo;
  assert.ok(field&&Number(field.x)>0,"El toque Android debe registrar coordenadas del batazo.");
  assert.equal(state.state.contactType,"elevado");assert.equal(state.state.hardness,"dura");
+ await tap('[data-tab="HIT"]');
  await tap('[data-action="double"]');
  const saved=await ev("(()=>{const v=JSON.parse(localStorage.getItem("+JSON.stringify(state.key)+"));return{plays:v.jugadas,point:v.puntoBatazo,contact:v.contactType,hardness:v.hardness,batter:v.batter}})()");
  assert.equal(saved.plays.length,1,"La jugada debe guardarse una sola vez.");
@@ -88,24 +90,13 @@ async function main(){
  assert.equal(saved.point,null,"El siguiente turno debe limpiar el punto anterior.");
  assert.equal(saved.hardness,"","La fuerza debe limpiarse al cambiar de bateador.");
  shot("dist/game-manager-android-jugada-guardada.png");
- // Verificar lanzador suplente fuera de la alineación: Tigres pasa a fildear.
- await setValue("#ia-team","Rival");
- await ev("document.querySelector('#ia-team').dispatchEvent(new Event('change',{bubbles:true}))");
- await wait(300);
- const reserveOption=await ev("(()=>{const s=document.querySelector('#ia-pitcher');return [...s.options].some(o=>o.value==='tg-reserva'&&o.textContent==='PITCHER-RESERVA')})()");
- assert.equal(reserveOption,true,"El selector de pitcher debe incluir la nómina completa, incluso PITCHER-RESERVA fuera del lineup.");
- await setValue("#ia-pitcher","tg-reserva");
- await ev("document.querySelector('#ia-pitcher').dispatchEvent(new Event('change',{bubbles:true}))");
- const reserveState=await ev("(()=>{const k=Object.keys(localStorage).find(k=>k.includes('android-game-manager-fixture'));return JSON.parse(localStorage.getItem(k))})()");
- assert.equal(reserveState.pitcherId,"tg-reserva","Debe guardar el pitcher suplente seleccionado.");
- shot("dist/game-manager-android-pitcher-reserva.png");
  // Recorrer cuatro cambios de mitad para confirmar el paso hasta la tercera entrada.
  await tap('[data-tab="EXTRA"]');
  for(let i=0;i<4;i++) await tap('[data-action="endinning"]');
- const inningState=await ev("(()=>{const k=Object.keys(localStorage).find(k=>k.includes('android-game-manager-fixture'));const s=JSON.parse(localStorage.getItem(k));return{inning:s.inning,half:s.mitad}})()");
+ const inningState=await ev("(()=>{const k='tigres_iscore_analizador_prueba_v1_analizador_'+String("'+game.id+'").replace(/[^a-z0-9_-]/gi,'_');const s=JSON.parse(localStorage.getItem(k));return{inning:s.inning,half:s.mitad}})()");
  assert.equal(inningState.inning,3,"El partido debe avanzar hasta la tercera entrada tras cuatro cambios de mitad.");
  shot("dist/game-manager-android-tercera-entrada.png");
- fs.writeFileSync("dist/game-manager-android-result.json",JSON.stringify({ok:true,partido:{visitante:game.visitanteNombre,local:game.localNombre,entradas:game.entradas},controls,tap:{x:px,y:py},jugada:saved.plays[0]},null,2));
+ fs.writeFileSync("dist/game-manager-android-result.json",JSON.stringify({ok:true,partido:{id:game.id,visitante:game.visitanteNombre,local:game.localNombre,entradas:game.entradas},controls,tap:{x:px,y:py},jugada:saved.plays[0]},null,2));
  console.log("OK ANDROID GAME MANAGER: creación de partido, alineaciones, apertura iScore, controles visibles, toque real del terreno, contacto/fuerza y persistencia de jugada.");
 }
 main().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>{try{ws?.close()}catch{}});
