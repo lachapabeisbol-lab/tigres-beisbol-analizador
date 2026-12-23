@@ -41,7 +41,26 @@ function mount(c,p,players,onBack,onValidate,options={}){
   <div class="ia-team-score"><small id="ia-home-label">LOCAL</small><strong id="ia-home">0</strong></div>
  </section>
  <div class="ia-game-meta"><span>ENTRADA <b id="ia-meta-inning">1</b></span><span id="ia-meta-half">ALTA</span><span>OUTS <b id="ia-meta-outs">0</b></span><span>B-S <b id="ia-meta-count">0-0</b></span></div>
- <div class="ia-diamond" aria-label="Diamante de anotación y ubicación del batazo"><svg id="ia-field" class="ia-field-map" viewBox="0 0 320 250" role="img" aria-label="Toca el terreno para marcar donde fue el batazo"><path d="M160 232 L22 95 Q160 -30 298 95 Z" fill="#27613a" stroke="#f3d5a0" stroke-width="3"/><path d="M160 212 L57 106 L160 22 L263 106 Z" fill="#b58a50" stroke="#fff" stroke-width="2"/><path d="M160 212 L160 22 M57 106 L263 106" stroke="#fff" stroke-width="2"/><circle id="ia-dot" cx="160" cy="105" r="7" fill="#ffd45d" stroke="#151515" stroke-width="2"/></svg><button data-base="third" id="ia-third">3B · Vacía</button><button data-base="second" id="ia-second">2B · Vacía</button><button data-base="first" id="ia-first">1B · Vacía</button><div class="ia-homeplate">HOME</div><div class="ia-contact-tools"><strong>UBICACIÓN DEL BATAZO</strong><label>Contacto<select id="ia-contact"><option value="linea">Línea</option><option value="rodado">Rodado</option><option value="elevado">Elevado</option><option value="toque">Toque</option></select></label><label>Fuerza<select id="ia-hardness"><option value="">Sin indicar</option><option value="suave">Suave</option><option value="dura">Dura</option></select></label><p id="ia-point" aria-live="polite">Toca el terreno para señalar el contacto.</p></div></div>
+ <div class="ia-diamond" aria-label="Diamante de anotación y ubicación del batazo"><svg id="ia-field" class="ia-field-map" viewBox="0 0 320 250" preserveAspectRatio="none" role="img" aria-label="Toca el terreno para marcar donde fue el batazo">
+ <defs>
+  <clipPath id="ia-outfield-clip"><path d="M160 238 L15 91 Q160 -28 305 91 Z"/></clipPath>
+  <clipPath id="ia-infield-clip"><path d="M160 216 L63 119 L160 35 L257 119 Z"/></clipPath>
+  <pattern id="ia-grass-stripes" width="28" height="28" patternUnits="userSpaceOnUse"><rect width="14" height="28" fill="#3d8b4c"/><rect x="14" width="14" height="28" fill="#2d773e"/></pattern>
+ </defs>
+ <path d="M160 238 L15 91 Q160 -28 305 91 Z" fill="#286d3c" stroke="#d9b17a" stroke-width="5"/>
+ <g clip-path="url(#ia-outfield-clip)"><rect x="0" y="0" width="320" height="250" fill="url(#ia-grass-stripes)"/></g>
+ <path d="M160 216 L63 119 L160 35 L257 119 Z" fill="#bd8751" stroke="#f4d5a3" stroke-width="2.5"/>
+ <path d="M160 216 L91 147 L160 80 L229 147 Z" fill="#3d8546" stroke="#f6e2bd" stroke-width="1.5"/>
+ <path d="M160 238 L15 91 M160 238 L305 91" stroke="#fff3d7" stroke-width="2"/>
+ <path d="M160 238 L160 35 M63 119 L257 119" stroke="#f7e4c1" stroke-width="1.2" opacity=".75"/>
+ <circle cx="160" cy="156" r="15" fill="#c58d56" stroke="#f2d3a0" stroke-width="1.5"/>
+ <circle cx="160" cy="156" r="5" fill="#e9c18b"/>
+ <path d="M153 230 L167 230 L167 237 L160 243 L153 237 Z" fill="#fff" stroke="#d7dce5" stroke-width="1"/>
+ <rect x="56" y="112" width="8" height="8" transform="rotate(45 60 116)" fill="#fff"/>
+ <rect x="156" y="31" width="8" height="8" transform="rotate(45 160 35)" fill="#fff"/>
+ <rect x="256" y="112" width="8" height="8" transform="rotate(45 260 116)" fill="#fff"/>
+ <circle id="ia-dot" cx="160" cy="105" r="7" fill="#ffe45c" stroke="#101827" stroke-width="2"/>
+</svg><button data-base="third" id="ia-third">3B · Vacía</button><button data-base="second" id="ia-second">2B · Vacía</button><button data-base="first" id="ia-first">1B · Vacía</button><div class="ia-homeplate">HOME</div><div class="ia-contact-tools"><strong>UBICACIÓN DEL BATAZO</strong><label>Contacto<select id="ia-contact"><option value="linea">Línea</option><option value="rodado">Rodado</option><option value="elevado">Elevado</option><option value="toque">Toque</option></select></label><label>Fuerza<select id="ia-hardness"><option value="">Sin indicar</option><option value="suave">Suave</option><option value="dura">Dura</option></select></label><p id="ia-point" aria-live="polite">Toca el terreno para señalar el contacto.</p></div></div>
  <div class="ia-on-deck"><small>◉ ON DECK</small><b id="ia-on-deck">Siguiente bateador</b></div>
  <section class="ia-player-strip">
   <div class="ia-player-card ia-pitcher-card"><small><b>P</b> PITCHING</small><select id="ia-pitcher"><option value="">Seleccionar lanzador</option>${tigresNames.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join("")}</select><span id="ia-pitch-count">0 Pitches</span></div>
