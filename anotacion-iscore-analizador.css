@@ -329,3 +329,10 @@
 @media(min-width:520px){
   .ia-score .ia-diamond{aspect-ratio:1.22/1}
 }
+
+/* SVG del terreno: orden real de trazado tras incorporar el campo completo. */
+.ia-score .ia-diamond .ia-field-map>path:nth-of-type(1){fill:#286d3c;stroke:#d9b17a;stroke-width:5;opacity:1}
+.ia-score .ia-diamond .ia-field-map>path:nth-of-type(2){fill:#bd8751;stroke:#f4d5a3;stroke-width:2.5;opacity:1}
+.ia-score .ia-diamond .ia-field-map>path:nth-of-type(3){fill:#3d8546;stroke:#f6e2bd;stroke-width:1.5;opacity:1}
+.ia-score .ia-diamond .ia-field-map>path:nth-of-type(4){fill:none;stroke:#fff3d7;stroke-width:2;opacity:1}
+.ia-score .ia-diamond .ia-field-map>path:nth-of-type(5){fill:none;stroke:#f7e4c1;stroke-width:1.2;opacity:.75}
