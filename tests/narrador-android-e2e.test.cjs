@@ -122,7 +122,7 @@ async function waitForDocumentsUI(timeout=15000){
  const end=Date.now()+timeout;let last={};
  while(Date.now()<end){
   last=resumedActivity();
-  if(/^(com\\.google\\.android\\.documentsui|com\\.android\\.documentsui)$/.test(last.packageName)){
+  if(/^(com\.google\.android\.documentsui|com\.android\.documentsui)$/.test(last.packageName)){
    console.log("DocumentsUI confirmado en primer plano: "+JSON.stringify(last));
    return last;
   }
@@ -142,7 +142,7 @@ async function ensureNativePickerOpened(){
   if(info.method!=="function")throw Error("El toque no abrió DocumentsUI y falta el puente nativo: "+JSON.stringify(info)+"; "+firstError.message);
   await devtoolsCall("Runtime.evaluate",{expression:"window.TigresAndroid.abrirSelectorArchivo();true",returnByValue:true});
   console.log("Selector nativo solicitado mediante el puente del botón.");
-  return await ensureNativePickerOpened();
+  return await waitForDocumentsUI(15000);
  }
 }
 function uiDump(){
@@ -242,7 +242,7 @@ async function importSamePackage(){
  await tapNode(/Importar partido de Administración/i);
  // No consultar la jerarquía de DocumentsUI hasta confirmar por dumpsys
  // que Android cambió realmente al selector de archivos.
- await waitForDocumentsUI(15000);
+ await ensureNativePickerOpened();
  const filenameRe=new RegExp(escapeRe(fileName));
  // DocumentsUI cambia el rótulo de navegación entre versiones de Android.
  // Primero detectamos si el archivo ya está visible; si no, abrimos las ubicaciones.
