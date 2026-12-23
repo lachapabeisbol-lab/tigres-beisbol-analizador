@@ -91,7 +91,26 @@ async function webTapByText(re){
  console.log("Toque Android real en botón WebView "+JSON.stringify(p));adb("shell","input","tap",String(x),String(y));await sleep(700);return true;
 }
 
-function uiDump(){
+function resumedActivity(){
+ const out=adb("shell","dumpsys","activity","activities");
+ const lines=out.split("\\n").filter(x=>/mResumedActivity|topResumedActivity|ResumedActivity|Hist #0/i.test(x));
+ const match=out.match(/(?:mResumedActivity|topResumedActivity)\\s*[:=]\\s*ActivityRecord\\{[^}]*?\\s([\\w.]+)\\/([\\w.$]+)/);
+ return {packageName:match?.[1]||"",component:match?.[0]||"",lines};
+}
+async function waitForDocumentsUI(timeout=12000){
+ const end=Date.now()+timeout;let last={};
+ while(Date.now()<end){
+  last=resumedActivity();
+  if(/^(com\\.google\\.android\\.documentsui|com\\.android\\.documentsui)$/.test(last.packageName)){
+   console.log("DocumentsUI confirmado en primer plano: "+JSON.stringify(last));
+   return last;
+  }
+  await sleep(300);
+ }
+ fs.writeFileSync("dist/narrador-android-activity-no-picker.txt",JSON.stringify(last,null,2));
+ throw Error("El selector DocumentsUI no llegó a primer plano. Actividad real: "+JSON.stringify(last));
+}
+async function uiDump(){
  const dumpPath="/sdcard/tigres-window.xml";
  let lastError=null;
  // En algunos emuladores AOSP, uiautomator termina con código 137 DESPUÉS
@@ -176,6 +195,9 @@ function countText(xml,re){return nodes(xml).filter(n=>re.test(n.text||"")).leng
 function screenshot(path){fs.writeFileSync(path,adbBytes("exec-out","screencap","-p"));}
 async function importSamePackage(){
  await tapNode(/Importar partido de Administración/i);
+ // No consultar la jerarquía de DocumentsUI hasta confirmar por dumpsys
+ // que Android cambió realmente al selector de archivos.
+ await waitForDocumentsUI(15000);
  const filenameRe=new RegExp(escapeRe(fileName));
  // DocumentsUI cambia el rótulo de navegación entre versiones de Android.
  // Primero detectamos si el archivo ya está visible; si no, abrimos las ubicaciones.
@@ -243,6 +265,7 @@ async function importSamePackage(){
  adb("shell","am","force-stop",pkg); await sleep(1500);
  adb("shell","monkey","-p",pkg,"-c","android.intent.category.LAUNCHER","1");
  await waitNode(/Importar partido de Administración/i,30000);
+ await connectNarradorDevTools();
  console.log("Reabierto. Reimportando el mismo paquete JSON...");
  await importSamePackage();
  screenshot("dist/narrador-android-e2e-despues-reapertura.png");
