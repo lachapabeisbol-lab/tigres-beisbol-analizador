@@ -68,9 +68,11 @@ async function connectNarradorDevTools(){
  let target=null,selectedSocket=null;
  for(const id of socketIds){
   try{
-   // Puerto exclusivo por proceso: evita borrar forwards inexistentes y colisiones ADB.
-   const port=9225+Number(id)%1000;
-   adb("forward","tcp:"+port,"localabstract:webview_devtools_remote_"+id);
+   // Pedir a ADB un puerto TCP libre evita colisiones y errores al retirar
+   // forwards antiguos que ya no existen entre dos procesos WebView.
+   const forwarded=adb("forward","tcp:0","localabstract:webview_devtools_remote_"+id);
+   const port=Number(forwarded);
+   if(!Number.isInteger(port)||port<1)throw Error("ADB no devolvió un puerto DevTools válido: "+forwarded);
    for(let attempt=0;attempt<20;attempt++){
     const targets=await fetch("http://127.0.0.1:"+port+"/json/list").then(r=>r.json());
     const pages=targets.filter(t=>t.type==="page"&&t.webSocketDebuggerUrl);
