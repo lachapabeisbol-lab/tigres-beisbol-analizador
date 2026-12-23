@@ -107,7 +107,7 @@ jobs:
           # Analizador: cartel oficial Tigres de Marianao BC enviado por el usuario.
           poster = Image.open("/tmp/tigres-analizador.png").convert("RGB")
           canvas = Image.new("RGB", (512, 512), (0, 0, 0))
-          fitted = ImageOps.contain(poster, (480, 480), Image.Resampling.LANCZOS)
+          fitted = ImageOps.contain(poster, (480, 480), getattr(Image, 'Resampling', Image).LANCZOS)
           canvas.paste(fitted, ((512-fitted.width)//2, (512-fitted.height)//2))
           out = Path("android/app/src/analizador/res/drawable-nodpi")
           out.mkdir(parents=True, exist_ok=True)
@@ -115,7 +115,7 @@ jobs:
 
           # Narrador: emblema de neón naranja.
           neon = Image.open("/tmp/tigres-narrador.png").convert("RGB")
-          neon_icon = ImageOps.fit(neon, (512, 512), method=Image.Resampling.LANCZOS)
+          neon_icon = ImageOps.fit(neon, (512, 512), method=getattr(Image, 'Resampling', Image).LANCZOS)
           out = Path("android/app/src/narrador/res/drawable-nodpi")
           out.mkdir(parents=True, exist_ok=True)
           neon_icon.save(out / "ic_tigres.png", optimize=True)
