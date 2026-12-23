@@ -5,6 +5,19 @@
 set -eu
 mkdir -p dist
 
+# Registrar la salida del sistema Android y la salud del proceso emulador durante el E2E.
+(adb logcat -b all -v threadtime 2>&1 | tee dist/android-emulator-live-logcat.txt) &
+ANDROID_LOGCAT_PID=$!
+(
+  while :; do
+    echo "===== $(date -u +%Y-%m-%dT%H:%M:%SZ) ====="
+    free -m
+    ps -eo pid,ppid,rss,stat,comm,args | grep -E '[e]mulator|[q]emu-system|[a]db' || true
+    sleep 3
+  done
+) > dist/android-emulator-host-watch.txt 2>&1 &
+HOST_WATCH_PID=$!
+
 capture_android_diagnostics() {
   result=$?
   trap - EXIT
@@ -15,6 +28,10 @@ capture_android_diagnostics() {
   timeout --foreground 15s adb shell dumpsys package com.tigresbeisbol.narrador.prueba213 > dist/narrador-package-dump.txt 2>&1 || echo "WARN dumpsys package no respondió en 15s" >&2
   timeout --foreground 10s adb shell pidof com.tigresbeisbol.analizador.prueba213 > dist/analizador-pid.txt 2>&1 || true
   timeout --foreground 10s adb shell pidof com.tigresbeisbol.narrador.prueba213 > dist/narrador-pid.txt 2>&1 || true
+  echo "===== PROCESOS DEL HOST AL FINAL =====" >> dist/android-emulator-host-watch.txt
+  free -m >> dist/android-emulator-host-watch.txt 2>&1 || true
+  ps -eo pid,ppid,rss,stat,comm,args | grep -E '[e]mulator|[q]emu-system|[a]db' >> dist/android-emulator-host-watch.txt 2>&1 || true
+  kill "$ANDROID_LOGCAT_PID" "$HOST_WATCH_PID" 2>/dev/null || true
   printf '%s\\n' "$result" > dist/android-test-exit-code.txt
   echo "FIN $(date -u +%Y-%m-%dT%H:%M:%SZ): diagnósticos finales" >&2
   exit "$result"
@@ -35,6 +52,10 @@ stage() {
     timeout --foreground 10s adb devices -l || true
     timeout --foreground 10s adb shell getprop sys.boot_completed || true
     timeout --foreground 15s sh -c 'adb shell dumpsys activity activities | tail -n 100' || true
+    echo "===== HOST: memoria y emulador ====="
+    free -m || true
+    ps -eo pid,ppid,rss,stat,comm,args | grep -E '[e]mulator|[q]emu-system|[a]db' || true
+    tail -n 80 dist/android-emulator-host-watch.txt 2>/dev/null || true
     echo "::endgroup::"
     return "$code"
   fi
