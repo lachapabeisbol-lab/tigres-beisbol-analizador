@@ -322,7 +322,7 @@ async function importSamePackage(){
    stateIds.filter(id=>id==="play-e2e-001").length===1;
   assert.ok(summaryOk,"El Narrador debe mostrar el rival y la nómina importada: "+JSON.stringify(lastImportCheck));
   assert.ok(stateOk,"El Narrador debe persistir una sola ficha del partido y exactamente una jugada play-e2e-001: "+JSON.stringify(lastImportCheck));
-  console.log("Importación confirmada en DOM y almacenamiento: "+JSON.stringify(lastImportCheck));
+  console.log("Importación confirmada en DOM y almacenamiento (texto normalizado y una sola jugada): "+JSON.stringify(lastImportCheck));
   return confirmedSummary;
 }
 (async()=>{
