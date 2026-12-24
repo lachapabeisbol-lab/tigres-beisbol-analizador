@@ -297,7 +297,7 @@ async function importSamePackage(){
   const importDeadline=Date.now()+30000;
   while(Date.now()<importDeadline){
    const result=await devtoolsCall("Runtime.evaluate",{
-    expression:"(()=>{const e=document.getElementById('datosPartido');const raw=localStorage.getItem("+JSON.stringify(storageKey)+");let state=null;try{state=raw?JSON.parse(raw):null}catch{}return {summary:e?e.innerText:'',state:state?{partidoId:state.partidoId,ids:(state.jugadas||[]).map(j=>j.id)}:null}})()",
+    expression:"(()=>{const e=document.getElementById('datosPartido');const raw=localStorage.getItem("+JSON.stringify(storageKey)+");let state=null;try{state=raw?JSON.parse(raw):null}catch{}let api=null;try{api=window.TigresAnotacionIScoreAnalizador?.read?.()||null}catch{}return {summary:e?e.innerText:'',storageKey:"+JSON.stringify(storageKey)+",storageKeys:Object.keys(localStorage),state:state?{partidoId:state.partidoId,ids:(state.jugadas||[]).map(j=>j.id)}:null,api:api?{partidoId:api.partidoId,ids:(api.jugadas||[]).map(j=>j.id)}:null}})()",
     returnByValue:true
    });
    const value=result.result?.value||{};
