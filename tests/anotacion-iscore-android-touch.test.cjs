@@ -192,7 +192,8 @@ const server=http.createServer((req,res)=>{
       return {diamond:rect(".ia-diamond"),contact:rect(".ia-contact-tools"),tabs:rect(".ia-tabs"),actions:rect("#ia-actions"),brand:rect(".ia-brandbar")};
     });
     assert.ok(visual.diamond&&visual.diamond.width>=350,"El diamante debe ocupar el ancho útil del teléfono.");
-    assert.ok(visual.contact&&visual.contact.x>=visual.diamond.x&&visual.contact.bottom<=visual.diamond.bottom,"El panel de ubicación debe quedar dentro del diamante.");
+    assert.ok(visual.contact&&visual.contact.x>=visual.diamond.x&&visual.contact.y>=visual.diamond.bottom-1,"El panel de ubicación debe quedar debajo del diamante, sin tapar el terreno.");
+    assert.ok(visual.contact.bottom<=visual.tabs.y+1,"El panel de ubicación debe quedar antes de las pestañas PITCH/HIT/EXTRA.");
     assert.ok(visual.tabs.y>=visual.diamond.bottom-2,"Las pestañas PITCH/HIT/EXTRA deben quedar debajo del terreno.");
     assert.ok(visual.actions.y>=visual.tabs.bottom-2,"Los botones de anotación deben quedar debajo de las pestañas.");
     console.log("ANDROID VISUAL LAYOUT:",JSON.stringify(visual));
