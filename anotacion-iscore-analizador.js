@@ -34,7 +34,7 @@ function mount(c,p,players,onBack,onValidate,options={}){
  state.substitutions=Array.isArray(state.substitutions)?state.substitutions:[];
  c.innerHTML=`<section class="ia-score" aria-label="Anotación iScore de prueba">
  <header class="ia-head"><div><small>TIGRES DE MARIANAO BC</small><h2>Anotación de partido</h2><p>${esc(p.fecha)} · ${esc(p.rival)}</p></div><span class="ia-test">COPIA DE PRUEBA</span></header>
- <div class="ia-brandbar" aria-label="Identidad Tigres de Marianao BC"><div class="ia-brand-wordmark"><strong>TIGRES</strong><span>de Marianao BC</span></div><div class="ia-brand-signature"><div class="ia-brand-mascot"><img src="${assetBase}tigres-neon-icon.webp" alt="Tigre neón"><b>TM</b></div><strong>By Ewy.D</strong></div></div>
+ <div class="ia-brandbar" aria-label="Identidad Tigres de Marianao BC"><div class="ia-brand-wordmark"><strong>TIGRES</strong><span>de Marianao BC</span></div><img class="ia-brand-center" src="${assetBase}tigres-icono-512(2).webp" alt="Emblema Tigres Analizador"><div class="ia-brand-signature"><div class="ia-brand-mascot"><img src="${assetBase}tigres-neon-icon.webp" alt="Tigre neón"><b>TM</b></div><strong>By Ewy.D</strong></div></div>
  <section class="ia-scoreboard">
   <div class="ia-team-score"><small id="ia-away-label">RIVAL</small><strong id="ia-away">0</strong></div>
   <div class="ia-center-score"><div class="ia-inning-line"><span id="ia-half">▲</span><b id="ia-inning">1</b><span>▼</span></div><div class="ia-count-line"><span data-counter="ball"><i></i><i></i><i></i><small>BALLS</small></span><span data-counter="strike"><i></i><i></i><small>STRIKES</small></span><span data-counter="outs"><i></i><i></i><small>OUTS</small></span></div><b class="ia-count-value" id="ia-count">0-0</b><b class="ia-outs-value" id="ia-outs">0 OUT</b></div>
@@ -76,6 +76,10 @@ function mount(c,p,players,onBack,onValidate,options={}){
  <div class="ia-bottom-actions"><button id="ia-undo">DESHACER</button><button id="ia-export">EXPORTAR COPIA JSON</button><button id="ia-validate" data-admin-only>VALIDAR JUGADAS PENDIENTES</button><button id="ia-back">VOLVER</button></div>
  <section class="ia-history" data-admin-only><h3>Revisión del director técnico</h3><ol id="ia-review-list"></ol></section><section class="ia-history"><h3>Secuencia de jugadas</h3><ol id="ia-history-list"></ol></section><p id="ia-feedback" aria-live="polite"></p>
  <p class="ia-warning">Las jugadas pendientes no modifican estadísticas oficiales.</p></details></section>`;
+
+ const setupTools=c.querySelector('details.ia-tools');
+ const playerStrip=c.querySelector('.ia-player-strip');
+ if(setupTools&&playerStrip)setupTools.querySelector('summary').after(playerStrip);
  function render(){
   if(state.gameEnded)$("#ia-feedback",c).textContent="PARTIDO FINALIZADO · "+(state.marcador.Tigres||0)+"–"+(state.marcador.Rival||0)+". La anotación quedó guardada.";
   if(state.team!==loadedRosterTeam){loadedRosterTeam=state.team;names=lineupFor(state.team);if(!names.length)names=state.team==="Tigres"?tigresNames:[{id:"rival-unknown",name:"Jugador rival por identificar"}];state.activePlayers=names.slice(0,10);fielders=fieldersFor(state.team);const savedOrder=Number(state.batterOrderByTeam?.[state.team]||0);state.batterId=state.activePlayers[savedOrder]?.id||state.activePlayers[0]?.id||"";}
