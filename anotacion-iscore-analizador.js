@@ -79,7 +79,7 @@ function mount(c,p,players,onBack,onValidate,options={}){
 
  const setupTools=c.querySelector('details.ia-tools');
  const playerStrip=c.querySelector('.ia-player-strip');
- if(setupTools&&playerStrip)setupTools.querySelector('summary').after(playerStrip);
+ if(setupTools&&playerStrip)setupTools.before(playerStrip);
  function render(){
   if(state.gameEnded)$("#ia-feedback",c).textContent="PARTIDO FINALIZADO · "+(state.marcador.Tigres||0)+"–"+(state.marcador.Rival||0)+". La anotación quedó guardada.";
   if(state.team!==loadedRosterTeam){loadedRosterTeam=state.team;names=lineupFor(state.team);if(!names.length)names=state.team==="Tigres"?tigresNames:[{id:"rival-unknown",name:"Jugador rival por identificar"}];state.activePlayers=names.slice(0,10);fielders=fieldersFor(state.team);const savedOrder=Number(state.batterOrderByTeam?.[state.team]||0);state.batterId=state.activePlayers[savedOrder]?.id||state.activePlayers[0]?.id||"";}
