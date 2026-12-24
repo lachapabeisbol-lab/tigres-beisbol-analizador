@@ -76,4 +76,5 @@ function mostrarCalendarioTorneo(c){
  c.querySelector("#calLista").onclick=lista;c.querySelector("#calPos").onclick=posiciones;lista();
 }
 window.mostrarCalendarioTorneo=mostrarCalendarioTorneo;
+window.TigresCalendarioTorneo={getPartidos:function(){init();return datos.calendarioTorneo.filter(p=>p&&p.local&&p.visitante&&!p.tipo);}};
 })();

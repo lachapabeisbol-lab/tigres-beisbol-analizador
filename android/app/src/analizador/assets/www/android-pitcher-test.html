@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prueba Android · Lanzador desde nómina</title><link rel="stylesheet" href="anotacion-iscore-analizador.css"></head>
+<body style="margin:0;padding:12px;background:#101010;color:#fff;font-family:Arial,sans-serif">
+<header style="padding:12px;background:#222;border-radius:12px;margin-bottom:12px"><h1 style="font-size:20px">PRUEBA ANDROID · LANZADOR</h1><p>Fixture aislado: 9 titulares de Tigres + 1 lanzador de nómina fuera de la alineación.</p><p id="pitcher-test-result" role="status">PENDIENTE: seleccionar lanzador no titular.</p></header>
+<div id="pitcher-test-panel"></div>
+<script src="motor-anotacion-juego-prueba.js"></script>
+<script src="anotacion-iscore-analizador.js"></script>
+<script>
+(function(){
+ const lineup=(prefix)=>Array.from({length:9},(_,i)=>({jugadorId:prefix+(i+1),nombre:(prefix==="T"?"Titular Tigres ":"Titular Varona ")+(i+1),posicion:String(i+1),orden:i+1}));
+ const players=Array.from({length:9},(_,i)=>({id:"T"+(i+1),nombre:"Titular Tigres "+(i+1)})).concat([{id:"PITCHER-RESERVA",nombre:"PITCHER FUERA DE ALINEACIÓN"}]);
+ const game={id:"android-pitcher-roster-fixture",fecha:"2026-12-21",visitanteNombre:"Varona",localNombre:"Tigres",rival:"Varona",alineaciones:{local:lineup("T"),visitante:lineup("V")}};
+ const panel=document.getElementById("pitcher-test-panel");
+ window.TigresAnotacionIScoreAnalizador.mount(panel,game,players,()=>{},()=>{},{role:"analizador",storageNamespace:"android-pitcher-fixture"});
+ const pitcher=document.getElementById("ia-pitcher");
+ const result=document.getElementById("pitcher-test-result");
+ pitcher.addEventListener("change",()=>{
+   const chosen=players.find(x=>x.id===pitcher.value);
+   if(chosen&&chosen.id==="PITCHER-RESERVA") result.textContent="SELECCIONADO: "+chosen.nombre+" · ID "+chosen.id;
+   else result.textContent="SELECCIÓN INCORRECTA: "+(chosen?.nombre||"vacío");
+ });
+})();
+</script></body></html>
