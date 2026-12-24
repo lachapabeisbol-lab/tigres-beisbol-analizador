@@ -90,3 +90,10 @@ assert.match(css,/\.ia-score \.ia-brand-center\{[\s\S]*?width:clamp\(190px,27vw,
 assert.match(css,/\.ia-score \.ia-diamond\{height:clamp\(560px,68vw,710px\)\}/,"El terreno debe ocupar el alto previsto en pantallas Android anchas.");
 
 console.log("OK: escala visual Android, controles táctiles del diamante y marcador reiniciado.");
+
+
+// La vista de anotación debe usar escala móvil hasta 759 px y ocultar el menú principal
+// mientras está activa, para que el terreno y los controles tengan espacio útil.
+assert.match(css,/@media\(max-width:759px\)[\s\S]*?\.ia-score \.ia-diamond\{height:clamp\(400px,112vw,540px\)\}/,"La pantalla Android debe mantener un diamante proporcionado en teléfonos grandes.");
+assert.match(css,/body:has\(#contenido \.ia-score\) \.modules\{display:none!important\}/,"El menú principal no debe quedar encima de la pantalla de anotación.");
+assert.match(css,/@media\(min-width:760px\)/,"La escala de tablet debe comenzar fuera del ancho de los teléfonos Android.");
