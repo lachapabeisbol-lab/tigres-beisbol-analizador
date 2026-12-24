@@ -187,6 +187,15 @@ const server=http.createServer((req,res)=>{
       actionWidths:[...document.querySelectorAll("#ia-actions button")].map(x=>Math.round(x.getBoundingClientRect().width)),
       touchTargets:[...document.querySelectorAll(".ia-tabs button,#ia-actions button,.ia-bottom-actions button")].map(x=>Math.round(x.getBoundingClientRect().height))
     }));
+    const visual=await page.evaluate(()=>{
+      const rect=s=>{const r=document.querySelector(s)?.getBoundingClientRect();return r?{x:Math.round(r.x),y:Math.round(r.y),width:Math.round(r.width),height:Math.round(r.height),bottom:Math.round(r.bottom)}:null;};
+      return {diamond:rect(".ia-diamond"),contact:rect(".ia-contact-tools"),tabs:rect(".ia-tabs"),actions:rect("#ia-actions"),brand:rect(".ia-brandbar")};
+    });
+    assert.ok(visual.diamond&&visual.diamond.width>=350,"El diamante debe ocupar el ancho útil del teléfono.");
+    assert.ok(visual.contact&&visual.contact.x>=visual.diamond.x&&visual.contact.bottom<=visual.diamond.bottom,"El panel de ubicación debe quedar dentro del diamante.");
+    assert.ok(visual.tabs.y>=visual.diamond.bottom-2,"Las pestañas PITCH/HIT/EXTRA deben quedar debajo del terreno.");
+    assert.ok(visual.actions.y>=visual.tabs.bottom-2,"Los botones de anotación deben quedar debajo de las pestañas.");
+    console.log("ANDROID VISUAL LAYOUT:",JSON.stringify(visual));
     assert.ok(layout.documentWidth<=layout.viewport+1,"La pantalla no debe desbordarse horizontalmente en 390 px");
     assert.ok(layout.touchTargets.every(h=>h>=36),"Los controles táctiles deben tener al menos 36 px de alto");
     assert.deepEqual(errors,[],"No deben aparecer errores JavaScript durante la interacción");
