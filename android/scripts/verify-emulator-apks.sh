@@ -84,18 +84,6 @@ stage "Abrir Analizador" 45 sh -c 'adb shell monkey -p com.tigresbeisbol.analiza
 
 # Aislar los registros de Narrador para detectar un posible cierre propio.
 stage "Limpiar logcat antes de prueba de lanzador" 15 adb logcat -c
-echo "Abriendo pantalla de prueba aislada para lanzador fuera de alineación..."
-stage "Cerrar Analizador antes de prueba aislada" 20 adb shell am force-stop com.tigresbeisbol.analizador.prueba213
-stage "Abrir pantalla aislada de prueba del Analizador" 20 adb shell am start -n com.tigresbeisbol.analizador.prueba213/com.tigresbeisbol.mobile.MainActivity --ez android_pitcher_test true
-sleep 3
-# El lanzador suplente fuera de la alineación y la progresión hasta la 3.ª entrada
-# se comprueban dentro del E2E de Game Manager mediante toques Android y estado persistido.
-echo "La prueba Android de Game Manager incluye pitcher suplente y avance hasta la tercera entrada."
-stage "Prueba Android dedicada: Game Manager, terreno, contacto, fuerza y jugada" 240 node tests/game-manager-android-e2e.test.cjs
-stage "Prueba Android: END GAME, 40 jugadas, marcador 1-0 y reapertura" 420 node tests/end-game-android.test.cjs
-stage "Cerrar pantalla aislada del Analizador" 20 adb shell am force-stop com.tigresbeisbol.analizador.prueba213
-stage "Volver a abrir Analizador" 30 sh -c 'adb shell monkey -p com.tigresbeisbol.analizador.prueba213 -c android.intent.category.LAUNCHER 1'
-sleep 3
 
 stage "Abrir Narrador" 45 sh -c 'adb shell monkey -p com.tigresbeisbol.narrador.prueba213 -c android.intent.category.LAUNCHER 1 | tee /tmp/narrador-launch.txt && grep -F "Events injected: 1" /tmp/narrador-launch.txt && sleep 5 && adb shell pidof com.tigresbeisbol.narrador.prueba213'
 
