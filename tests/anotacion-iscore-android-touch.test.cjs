@@ -59,6 +59,8 @@ const server=http.createServer((req,res)=>{
     console.log("PITCH COUNT VISIBILITY:",JSON.stringify(pitchCountDiag));
     assert.equal((await page.locator("#ia-pitch-count").textContent()).trim(),"1 Pitches","BALL debe sumar un lanzamiento en el contador del lanzador");
     assert.equal(await page.locator("#ia-pitch-count").isVisible(),true,"El contador de lanzamientos debe permanecer visible en Android");
+    assert.equal(await page.locator(".ia-player-strip").evaluate(el=>el.closest("details.ia-tools")===null),true,"El panel de jugadores debe quedar fuera de las herramientas plegables.");
+    assert.equal(await page.locator(".ia-player-strip").isVisible(),true,"El panel de lanzador y bateador debe permanecer visible en Android.");
 
     const hit=page.locator('[data-tab="HIT"]');
     await hit.tap();
