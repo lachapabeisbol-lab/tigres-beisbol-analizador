@@ -84,4 +84,9 @@ assert.match(css,/\.ia-contact-tools\{[\s\S]*?pointer-events:none/,"Los controle
 assert.match(css,/\.ia-contact-tools select\{[\s\S]*?pointer-events:auto/,"Los selectores de contacto y fuerza deben seguir siendo táctiles.");
 assert.match(css,/\.ia-diamond>button\[data-base\]\{z-index:8/,"Las bases deben quedar por encima del panel de controles.");
 assert.match(screen,/\$\("#ia-dot",c\)\.setAttribute\("cx",160\)/,"El marcador visual debe volver a su posición inicial al limpiar la ubicación.");
-console.log("OK: controles táctiles del diamante no bloquean las bases y el marcador se reinicia.");
+
+assert.match(css,/\.ia-score \.ia-brandbar\{[\s\S]*?min-height:clamp\(230px,29vw,310px\)/,"En pantallas Android anchas el encabezado debe recuperar la escala de la referencia.");
+assert.match(css,/\.ia-score \.ia-brand-center\{[\s\S]*?width:clamp\(190px,27vw,285px\)/,"El emblema central debe escalarse para la captura vertical de referencia.");
+assert.match(css,/\.ia-score \.ia-diamond\{height:clamp\(560px,68vw,710px\)\}/,"El terreno debe ocupar el alto previsto en pantallas Android anchas.");
+
+console.log("OK: escala visual Android, controles táctiles del diamante y marcador reiniciado.");
