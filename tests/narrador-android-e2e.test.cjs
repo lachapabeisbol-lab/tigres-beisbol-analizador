@@ -306,11 +306,11 @@ async function importSamePackage(){
   expression:"(()=>{const e=document.getElementById('datosPartido');return e?e.innerText:''})()",
   returnByValue:true
  });
- const summary=summaryResult.result?.value||"";
- assert.match(summary,/Tigres vs\\.? Varona/i,"El Narrador debe mostrar el rival del paquete importado.");
- assert.match(summary,/Jugadores disponibles:\\s*1/i,"El Narrador debe restaurar la nómina incluida en el paquete.");
- console.log("Paquete visible en Narrador: "+JSON.stringify(summary));
- return summary;
+ const confirmedSummary=summaryResult.result?.value||"";
+ assert.match(confirmedSummary,/Tigres vs\\.? Varona/i,"El Narrador debe mostrar el rival del paquete importado.");
+ assert.match(confirmedSummary,/Jugadores disponibles:\\s*1/i,"El Narrador debe restaurar la nómina incluida en el paquete.");
+ console.log("Paquete visible en Narrador: "+JSON.stringify(confirmedSummary));
+ return confirmedSummary;
 }
 (async()=>{
  adb("push",fixturePath,"/sdcard/Download/"+fileName);
