@@ -297,19 +297,20 @@ async function importSamePackage(){
   const importDeadline=Date.now()+30000;
   while(Date.now()<importDeadline){
    const result=await devtoolsCall("Runtime.evaluate",{
-    expression:"(()=>{const e=document.getElementById('datosPartido');const raw=localStorage.getItem("+JSON.stringify(storageKey)+");let state=null,api=null,apiError='';try{state=raw?JSON.parse(raw):null}catch(err){apiError='JSON localStorage: '+err.message}try{api=window.TigresAnotacionIScoreAnalizador?.exportAll?.()?.[storageKey]||null}catch(err){apiError+=' exportForGame: '+err.message}state=state||api;return {summary:e?e.innerText:'',storageKey:"+JSON.stringify(storageKey)+",storageKeys:Object.keys(localStorage).filter(k=>k.includes('tigres_iscore')),state:state?{partidoId:state.partidoId,ids:(state.jugadas||[]).map(j=>j.id)}:null,rawExists:!!raw,apiAvailable:typeof window.TigresAnotacionIScoreAnalizador?.exportForGame==='function',apiError}})()",
+    expression:"(()=>{const e=document.getElementById('datosPartido');const prefix='tigres_iscore_analizador_prueba_v1_narrador_';const entries=Object.keys(localStorage).filter(k=>k.startsWith(prefix)).map(key=>{let state=null,error='';try{state=JSON.parse(localStorage.getItem(key)||'null')}catch(err){error=err.message}return {key,state,error}});const read=window.TigresAnotacionIScoreAnalizador?.read?.()||null;return {summary:e?e.innerText:'',entries:entries.map(x=>({key:x.key,partidoId:x.state?.partidoId,ids:(x.state?.jugadas||[]).map(j=>j.id),error:x.error})),readState:read?{partidoId:read.partidoId,ids:(read.jugadas||[]).map(j=>j.id)}:null,storageKeys:Object.keys(localStorage).filter(k=>k.includes('tigres_iscore')),apiAvailable:typeof window.TigresAnotacionIScoreAnalizador?.exportAll==='function'}})()",
 
     returnByValue:true
    });
    const value=result.result?.value||{};
    confirmedSummary=value.summary||"";
-   persisted=value.state||null;
+   const matching=(value.entries||[]).filter(x=>x.partidoId===gameId);
+   persisted=matching.length===1?matching[0]:null;
    const summaryOk=normalizeText(confirmedSummary).includes("tigres vs varona") &&
     normalizeText(confirmedSummary).includes("jugadores disponibles 1");
    const ids=persisted?.ids||[];
    const stateOk=persisted?.partidoId===gameId &&
     ids.filter(id=>id==="play-e2e-001").length===1;
-   lastImportCheck={summary:confirmedSummary,persisted,storageKeys:value.storageKeys,rawExists:value.rawExists,apiAvailable:value.apiAvailable,apiError:value.apiError};
+   lastImportCheck={summary:confirmedSummary,persisted,matchingCount:matching.length,readState:value.readState,storageKeys:value.storageKeys,apiAvailable:value.apiAvailable};
    if(summaryOk&&stateOk)break;
    await sleep(300);
   }
@@ -317,9 +318,10 @@ async function importSamePackage(){
    normalizeText(confirmedSummary).includes("jugadores disponibles 1");
   const stateIds=persisted?.ids||[];
   const stateOk=persisted?.partidoId===gameId &&
+   lastImportCheck.matchingCount===1 &&
    stateIds.filter(id=>id==="play-e2e-001").length===1;
   assert.ok(summaryOk,"El Narrador debe mostrar el rival y la nómina importada: "+JSON.stringify(lastImportCheck));
-  assert.ok(stateOk,"El Narrador debe persistir exactamente una jugada play-e2e-001 para el partido E2E: "+JSON.stringify(lastImportCheck));
+  assert.ok(stateOk,"El Narrador debe persistir una sola ficha del partido y exactamente una jugada play-e2e-001: "+JSON.stringify(lastImportCheck));
   console.log("Importación confirmada en DOM y almacenamiento: "+JSON.stringify(lastImportCheck));
   return confirmedSummary;
 }
