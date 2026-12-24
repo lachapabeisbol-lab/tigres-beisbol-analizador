@@ -55,6 +55,8 @@ const server=http.createServer((req,res)=>{
     assert.equal(await pitch.getAttribute("aria-pressed"),"true","PITCH debe quedar seleccionada por toque");
     await page.locator('[data-action="ball"]').tap();
     assert.equal(await page.locator("#ia-count").innerText(),"1-0","BALL debe actualizar el conteo");
+    const pitchCountDiag=await page.locator("#ia-pitch-count").evaluate(el=>({rect:el.getBoundingClientRect().toJSON(),display:getComputedStyle(el).display,visibility:getComputedStyle(el).visibility,opacity:getComputedStyle(el).opacity,parent:el.parentElement?.getBoundingClientRect().toJSON(),grandparent:el.parentElement?.parentElement?.getBoundingClientRect().toJSON(),ancestors:(()=>{const a=[];for(let n=el;n&&a.length<7;n=n.parentElement)a.push({tag:n.tagName,className:n.className,display:getComputedStyle(n).display,visibility:getComputedStyle(n).visibility,rect:n.getBoundingClientRect().toJSON()});return a;})()}));
+    console.log("PITCH COUNT VISIBILITY:",JSON.stringify(pitchCountDiag));
     assert.equal((await page.locator("#ia-pitch-count").textContent()).trim(),"1 Pitches","BALL debe sumar un lanzamiento en el contador del lanzador");
     assert.equal(await page.locator("#ia-pitch-count").isVisible(),true,"El contador de lanzamientos debe permanecer visible en Android");
 
