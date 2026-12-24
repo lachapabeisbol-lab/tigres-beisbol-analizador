@@ -295,11 +295,25 @@ async function importSamePackage(){
      returnByValue:true
     });
     summary=result.result?.value||"";
-    if(summary.toLowerCase().includes("tigres vs")&&summary.toLowerCase().includes("varona"))break;
+    const normalizedSummary=summary.normalize("NFKD")
+     .replace(/[\\u0300-\\u036f]/g,"")
+     .replace(/[\\u200B-\\u200D\\uFEFF]/g,"")
+     .replace(/[^\\p{L}\\p{N}]+/gu," ")
+     .trim().toLowerCase();
+    // Android/WebView puede insertar espacios Unicode o caracteres invisibles.
+    if(normalizedSummary.includes("tigres vs varona") &&
+       normalizedSummary.includes("jugadores disponibles 1"))break;
    }catch(error){summaryError=error;}
    await sleep(300);
   }
-  if(!(summary.toLowerCase().includes("tigres vs")&&summary.toLowerCase().includes("varona")))throw Error("El archivo fue seleccionado, pero el Narrador no confirmó la ficha importada en su DOM. Último contenido: "+JSON.stringify(summary)+"; "+(summaryError?.message||"sin error DevTools"));
+  const normalizedSummary=summary.normalize("NFKD")
+   .replace(/[\\u0300-\\u036f]/g,"")
+   .replace(/[\\u200B-\\u200D\\uFEFF]/g,"")
+   .replace(/[^\\p{L}\\p{N}]+/gu," ")
+   .trim().toLowerCase();
+  if(!normalizedSummary.includes("tigres vs varona") ||
+     !normalizedSummary.includes("jugadores disponibles 1"))
+   throw Error("El archivo fue seleccionado, pero el Narrador no confirmó la ficha importada en su DOM. Texto normalizado: "+JSON.stringify(normalizedSummary)+"; texto original: "+JSON.stringify(summary)+"; "+(summaryError?.message||"sin error DevTools"));
  // Esta fase verifica la importación del paquete; no debe depender de abrir
  // paneles secundarios de anotación que no forman parte del selector de archivos.
  const summaryResult=await devtoolsCall("Runtime.evaluate",{
@@ -307,8 +321,13 @@ async function importSamePackage(){
   returnByValue:true
  });
  const confirmedSummary=summaryResult.result?.value||"";
- assert.ok(confirmedSummary.toLowerCase().includes("tigres vs")&&confirmedSummary.toLowerCase().includes("varona"),"El Narrador debe mostrar el rival del paquete importado: "+JSON.stringify(confirmedSummary));
- assert.match(confirmedSummary,/Jugadores disponibles:\s*1/i,"El Narrador debe restaurar la nómina incluida en el paquete.");
+ const confirmedNormalized=confirmedSummary.normalize("NFKD")
+  .replace(/[\\u0300-\\u036f]/g,"")
+  .replace(/[\\u200B-\\u200D\\uFEFF]/g,"")
+  .replace(/[^\\p{L}\\p{N}]+/gu," ")
+  .trim().toLowerCase();
+ assert.ok(confirmedNormalized.includes("tigres vs varona"),"El Narrador debe mostrar el rival del paquete importado: "+JSON.stringify(confirmedSummary));
+ assert.ok(confirmedNormalized.includes("jugadores disponibles 1"),"El Narrador debe restaurar la nómina incluida en el paquete: "+JSON.stringify(confirmedSummary));
  console.log("Paquete visible en Narrador: "+JSON.stringify(confirmedSummary));
  return confirmedSummary;
 }
