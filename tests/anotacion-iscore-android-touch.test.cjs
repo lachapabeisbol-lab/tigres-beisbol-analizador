@@ -55,7 +55,8 @@ const server=http.createServer((req,res)=>{
     assert.equal(await pitch.getAttribute("aria-pressed"),"true","PITCH debe quedar seleccionada por toque");
     await page.locator('[data-action="ball"]').tap();
     assert.equal(await page.locator("#ia-count").innerText(),"1-0","BALL debe actualizar el conteo");
-    assert.match(await page.locator("#ia-pitch-count").innerText(),/1 Pitches/,"BALL debe sumar un lanzamiento");
+    assert.equal((await page.locator("#ia-pitch-count").textContent()).trim(),"1 Pitches","BALL debe sumar un lanzamiento en el contador del lanzador");
+    assert.equal(await page.locator("#ia-pitch-count").isVisible(),true,"El contador de lanzamientos debe permanecer visible en Android");
 
     const hit=page.locator('[data-tab="HIT"]');
     await hit.tap();
