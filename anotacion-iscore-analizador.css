@@ -605,3 +605,38 @@ body:has(#contenido .ia-score) .ia-score{
  .ia-score .ia-diamond>button[data-base]{min-width:32px;min-height:30px;font-size:9px}
  .ia-score .ia-actions{padding-inline:7px}
 }
+
+
+/* RECONSTRUCCION ANDROID v3 — el panel de contacto queda FUERA del terreno.
+   El diamante permanece totalmente libre para tocar bases y marcar el punto del batazo. */
+body:has(#contenido .ia-score) .ia-score .ia-diamond{order:3;flex:none}
+body:has(#contenido .ia-score) .ia-score .ia-contact-tools{
+  order:4;position:relative;inset:auto;align-self:flex-end;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:6px 9px;width:min(calc(100% - 18px),440px);
+  margin:7px 9px 8px;padding:8px 10px;
+  background:rgba(5,15,29,.98);border:1px solid #d9a34d;border-radius:9px;
+  box-shadow:0 2px 8px #0008;pointer-events:auto;
+}
+body:has(#contenido .ia-score) .ia-contact-tools>strong,
+body:has(#contenido .ia-score) .ia-contact-tools>#ia-point{grid-column:1/-1}
+body:has(#contenido .ia-score) .ia-contact-tools>strong{font-size:12px;line-height:1.15}
+body:has(#contenido .ia-score) .ia-contact-tools label{
+  display:grid;grid-template-columns:56px minmax(0,1fr);
+  align-items:center;gap:4px;font-size:10px;min-width:0
+}
+body:has(#contenido .ia-score) .ia-contact-tools select{
+  width:100%;min-width:0;min-height:34px;padding:4px 6px;font-size:11px;
+  pointer-events:auto;touch-action:manipulation
+}
+body:has(#contenido .ia-score) .ia-contact-tools #ia-point{margin:0;font-size:10px;line-height:1.2}
+body:has(#contenido .ia-score) .ia-tabs{order:5}
+body:has(#contenido .ia-score) .ia-actions{order:6}
+body:has(#contenido .ia-score) .ia-runner-panel{order:7}
+body:has(#contenido .ia-score) .ia-score>details.ia-tools{order:8}
+body:has(#contenido .ia-score) .ia-finalize-bar{order:9}
+@media(max-width:390px){
+  body:has(#contenido .ia-score) .ia-score .ia-contact-tools{width:calc(100% - 14px);margin:6px 7px 8px;padding:7px}
+  body:has(#contenido .ia-score) .ia-contact-tools label{grid-template-columns:49px minmax(0,1fr);gap:3px}
+  body:has(#contenido .ia-score) .ia-contact-tools select{min-height:32px;font-size:10px}
+}
