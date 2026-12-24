@@ -408,3 +408,54 @@
  .ia-score .ia-diamond .ia-contact-tools label{grid-template-columns:48px minmax(0,1fr);gap:4px}
  .ia-score .ia-actions{padding-inline:10px}
 }
+
+
+/* Ajuste de escala: la referencia del usuario es una pantalla vertical de 1024 px,
+   no una vista de escritorio con el encabezado comprimido a 104 px. */
+@media (min-width:520px){
+  .ia-score .ia-brandbar{
+    grid-template-columns:minmax(0,1fr) minmax(190px,300px) minmax(0,1fr);
+    min-height:clamp(230px,29vw,310px);
+    padding:16px clamp(18px,4vw,44px) 20px;
+    gap:clamp(12px,2vw,26px);
+  }
+  .ia-score .ia-brand-wordmark strong{font-size:clamp(42px,6.2vw,68px);line-height:.98}
+  .ia-score .ia-brand-wordmark span{font-size:clamp(19px,2.7vw,30px)}
+  .ia-score .ia-brand-center{
+    width:clamp(190px,27vw,285px);
+    height:clamp(190px,27vw,285px);
+  }
+  .ia-score .ia-brand-mascot{width:clamp(150px,23vw,235px);height:clamp(120px,19vw,195px)}
+  .ia-score .ia-brand-mascot img{width:100%;height:100%;object-fit:contain}
+  .ia-score .ia-brand-mascot b{font-size:clamp(35px,5vw,58px)}
+  .ia-score .ia-brand-signature>strong{font-size:clamp(18px,2.5vw,28px)}
+  .ia-score .ia-diamond{height:clamp(560px,68vw,710px)}
+  .ia-score .ia-diamond .ia-contact-tools{
+    right:clamp(12px,2vw,22px);bottom:clamp(10px,1.5vw,18px);
+    width:clamp(230px,28vw,290px);padding:clamp(10px,1.4vw,15px);
+  }
+  .ia-score .ia-diamond .ia-contact-tools strong{font-size:clamp(14px,1.5vw,18px)}
+  .ia-score .ia-diamond .ia-contact-tools label{grid-template-columns:78px minmax(0,1fr);font-size:clamp(13px,1.35vw,16px)}
+  .ia-score .ia-diamond .ia-contact-tools select{min-height:42px;font-size:clamp(13px,1.3vw,16px)}
+  .ia-score .ia-diamond .ia-contact-tools #ia-point{font-size:clamp(12px,1.15vw,14px)}
+  .ia-score .ia-tabs button{height:58px;min-height:58px;font-size:clamp(17px,1.8vw,21px)}
+  .ia-score .ia-actions{padding:14px 26px 8px;gap:12px}
+  .ia-score .ia-actions button{min-height:76px;font-size:clamp(20px,2.2vw,25px)}
+  .ia-score .ia-actions button[data-action="ball"],
+  .ia-score .ia-actions button[data-action="strike"]{min-height:84px;font-size:clamp(24px,2.7vw,30px)}
+  .ia-score .ia-actions button[data-action="foul"],
+  .ia-score .ia-actions button[data-action="out"]{min-height:76px}
+}
+@media (max-width:519px){
+  .ia-score .ia-brandbar{
+    min-height:clamp(112px,30vw,145px);
+    grid-template-columns:minmax(0,1fr) clamp(70px,20vw,92px) minmax(0,1fr);
+    padding:7px 9px 10px;
+  }
+  .ia-score .ia-brand-center{width:clamp(70px,20vw,92px);height:clamp(70px,20vw,92px)}
+  .ia-score .ia-brand-mascot{width:clamp(55px,15vw,72px);height:clamp(48px,13vw,64px)}
+  .ia-score .ia-brand-mascot img{width:100%;height:100%;object-fit:contain}
+  .ia-score .ia-brand-wordmark strong{font-size:clamp(20px,6vw,29px)}
+  .ia-score .ia-brand-wordmark span{font-size:clamp(10px,2.9vw,14px)}
+  .ia-score .ia-diamond{height:clamp(430px,148vw,620px)}
+}
