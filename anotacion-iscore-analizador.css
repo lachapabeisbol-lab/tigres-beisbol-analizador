@@ -328,7 +328,7 @@
   .ia-score .ia-actions button[data-action="ball"],
   .ia-score .ia-actions button[data-action="strike"]{min-height:62px;font-size:17px}
 }
-@media(min-width:520px){
+@media(min-width:760px){
   .ia-score .ia-diamond{aspect-ratio:1.22/1}
 }
 
@@ -412,7 +412,7 @@
 
 /* Ajuste de escala: la referencia del usuario es una pantalla vertical de 1024 px,
    no una vista de escritorio con el encabezado comprimido a 104 px. */
-@media (min-width:520px){
+@media (min-width:760px){
   .ia-score .ia-brandbar{
     grid-template-columns:minmax(0,1fr) minmax(190px,300px) minmax(0,1fr);
     min-height:clamp(230px,29vw,310px);
@@ -479,3 +479,14 @@
   position:relative;
   z-index:2;
 }
+
+
+/* Android en teléfonos grandes: evitar que el breakpoint de tablet agrande el encabezado.
+   La navegación principal se oculta mientras el anotador está abierto para liberar el terreno. */
+@media(max-width:759px){
+  .ia-score .ia-brandbar{min-height:clamp(112px,27vw,145px)}
+  .ia-score .ia-diamond{height:clamp(400px,112vw,540px)}
+  .ia-score .ia-diamond .ia-contact-tools{width:min(49%,230px)}
+}
+body:has(#contenido .ia-score) .modules{display:none!important}
+body:has(#contenido .ia-score) #contenido{margin-top:0!important;padding-top:0!important}
