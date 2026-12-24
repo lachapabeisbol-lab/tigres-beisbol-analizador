@@ -288,10 +288,11 @@ async function importSamePackage(){
   // y restaure la anotación. Confirmamos DOM + almacenamiento persistido, no
   // solamente que Android haya devuelto el URI del archivo.
   const storageKey="tigres_iscore_analizador_prueba_v1_narrador_"+gameId;
-  const normalizeText=value=>String(value||"").normalize("NFKD")
-   .replace(/\\p{M}/gu,"")
-   .replace(/[\\u200B-\\u200D\\uFEFF]/g,"")
-   .toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu," ").trim();
+  // Normalización compatible con Node/Chromium: quitar diacríticos y
+  // puntuación sin usar escapes Unicode doblemente escritos.
+  const normalizeText=value=>String(value||"").normalize("NFD")
+   .replace(/[\u0300-\u036f]/g,"")
+   .toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
   let confirmedSummary="",persisted=null,lastImportCheck=null;
   const importDeadline=Date.now()+30000;
   while(Date.now()<importDeadline){
