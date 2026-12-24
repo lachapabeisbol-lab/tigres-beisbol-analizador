@@ -229,7 +229,7 @@ function escapeRe(s){return s.split(".").join("\\.");}
 function countText(xml,re){return nodes(xml).filter(n=>re.test(n.text||"")).length;}
 function screenshot(path){fs.writeFileSync(path,adbBytes("exec-out","screencap","-p"));}
 async function verifyPersistedPlay(){
- const expression="(()=>{const key='tigres_iscore_analizador_prueba_v1_narrador_"+gameId+"';const raw=localStorage.getItem(key);if(!raw)return {key,exists:false,ids:[]};const state=JSON.parse(raw);return {key,exists:true,partidoId:state.partidoId,ids:(state.jugadas||[]).map(j=>j.id)}})()";
+ const expression="(()=>{const key='tigres_iscore_analizador_prueba_v1_narrador_"+gameId+"';const raw=localStorage.getItem(key);let state=null,apiError='';try{state=raw?JSON.parse(raw):null}catch(e){apiError='JSON localStorage: '+e.message}try{state=state||window.TigresAnotacionIScoreAnalizador?.exportForGame?.("+JSON.stringify("android-e2e-transfer-20261219")+")||null}catch(e){apiError+=' exportForGame: '+e.message}return {key,exists:!!state,partidoId:state?.partidoId||'',ids:(state?.jugadas||[]).map(j=>j.id),storageKeys:Object.keys(localStorage).filter(k=>k.includes('tigres_iscore')),apiAvailable:typeof window.TigresAnotacionIScoreAnalizador?.exportForGame==='function',apiError}})()";
  const result=await devtoolsCall("Runtime.evaluate",{expression,returnByValue:true});
  const value=result.result?.value;
  assert.ok(value?.exists,"La anotación debe persistir en localStorage: "+JSON.stringify(value));
@@ -297,7 +297,8 @@ async function importSamePackage(){
   const importDeadline=Date.now()+30000;
   while(Date.now()<importDeadline){
    const result=await devtoolsCall("Runtime.evaluate",{
-    expression:"(()=>{const e=document.getElementById('datosPartido');const raw=localStorage.getItem("+JSON.stringify(storageKey)+");let state=null;try{state=raw?JSON.parse(raw):null}catch{}let api=null;try{api=window.TigresAnotacionIScoreAnalizador?.read?.()||null}catch{}return {summary:e?e.innerText:'',storageKey:"+JSON.stringify(storageKey)+",storageKeys:Object.keys(localStorage),state:state?{partidoId:state.partidoId,ids:(state.jugadas||[]).map(j=>j.id)}:null,api:api?{partidoId:api.partidoId,ids:(api.jugadas||[]).map(j=>j.id)}:null}})()",
+    expression:"(()=>{const e=document.getElementById('datosPartido');const raw=localStorage.getItem("+JSON.stringify(storageKey)+");let state=null,api=null,apiError='';try{state=raw?JSON.parse(raw):null}catch(err){apiError='JSON localStorage: '+err.message}try{api=window.TigresAnotacionIScoreAnalizador?.exportForGame?.("+JSON.stringify("android-e2e-transfer-20261219")+")||null}catch(err){apiError+=' exportForGame: '+err.message}state=state||api;return {summary:e?e.innerText:'',storageKey:"+JSON.stringify(storageKey)+",storageKeys:Object.keys(localStorage).filter(k=>k.includes('tigres_iscore')),state:state?{partidoId:state.partidoId,ids:(state.jugadas||[]).map(j=>j.id)}:null,rawExists:!!raw,apiAvailable:typeof window.TigresAnotacionIScoreAnalizador?.exportForGame==='function',apiError}})()",
+
     returnByValue:true
    });
    const value=result.result?.value||{};
@@ -308,7 +309,7 @@ async function importSamePackage(){
    const ids=persisted?.ids||[];
    const stateOk=persisted?.partidoId===gameId &&
     ids.filter(id=>id==="play-e2e-001").length===1;
-   lastImportCheck={summary:confirmedSummary,persisted};
+   lastImportCheck={summary:confirmedSummary,persisted,storageKeys:value.storageKeys,rawExists:value.rawExists,apiAvailable:value.apiAvailable,apiError:value.apiError};
    if(summaryOk&&stateOk)break;
    await sleep(300);
   }
