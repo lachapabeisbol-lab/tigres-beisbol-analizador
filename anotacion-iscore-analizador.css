@@ -490,3 +490,44 @@
 }
 body:has(#contenido .ia-score) .modules{display:none!important}
 body:has(#contenido .ia-score) #contenido{margin-top:0!important;padding-top:0!important}
+
+
+/* AJUSTE FINAL ANDROID · priorizar el terreno y despejar la navegación del módulo. */
+body:has(.ia-score) .modules{display:none!important}
+body:has(.ia-score) #contenido{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+body:has(.ia-score) .ia-score{width:100%;max-width:560px;margin:0 auto;padding:6px 0 16px;overflow:visible}
+.ia-score .ia-brandbar{min-height:clamp(88px,24vw,112px);margin:0;padding:5px 10px 8px}
+.ia-score .ia-brand-center{width:clamp(66px,18vw,86px);height:clamp(66px,18vw,86px)}
+.ia-score .ia-player-strip{order:2;margin:0 8px 7px;gap:7px}
+.ia-score .ia-player-card{min-height:58px;padding:6px 8px}
+.ia-score .ia-diamond{
+  order:3;width:100%;max-width:560px;height:clamp(430px,116vw,520px);
+  margin:0 auto 0;border:0;border-radius:0;overflow:hidden;
+}
+.ia-score .ia-diamond:before{inset:9% 3% 1%}
+.ia-score .ia-diamond .ia-contact-tools{
+  right:8px;bottom:8px;width:min(43%,210px);padding:7px;gap:4px;
+  display:grid;grid-template-columns:1fr;z-index:6;
+}
+.ia-score .ia-diamond .ia-contact-tools strong{font-size:clamp(10px,2.5vw,13px)}
+.ia-score .ia-diamond .ia-contact-tools label{
+  display:grid;grid-template-columns:minmax(48px,.72fr) minmax(0,1fr);
+  align-items:center;gap:5px;font-size:clamp(9px,2.3vw,11px)
+}
+.ia-score .ia-diamond .ia-contact-tools select{min-height:32px;padding:4px;font-size:11px}
+.ia-score .ia-diamond .ia-contact-tools #ia-point{font-size:9px;line-height:1.2}
+.ia-score .ia-diamond>#ia-third{left:12%;top:40%}
+.ia-score .ia-diamond>#ia-second{left:calc(50% - 19px);top:13%}
+.ia-score .ia-diamond>#ia-first{right:12%;top:40%}
+.ia-score .ia-tabs{order:5;margin:0}
+.ia-score .ia-tabs button{height:52px;min-height:52px;font-size:15px}
+.ia-score .ia-actions{order:6;padding:9px 12px 4px;gap:8px}
+.ia-score .ia-actions button{min-height:62px}
+.ia-score .ia-actions button[data-action="ball"],.ia-score .ia-actions button[data-action="strike"]{min-height:70px}
+@media(max-width:390px){
+  .ia-score .ia-diamond{height:clamp(420px,120vw,490px)}
+  .ia-score .ia-diamond .ia-contact-tools{width:45%;right:5px;bottom:6px;padding:6px}
+  .ia-score .ia-diamond .ia-contact-tools label{grid-template-columns:43px minmax(0,1fr);gap:3px}
+  .ia-score .ia-diamond .ia-contact-tools select{min-height:30px;font-size:10px}
+  .ia-score .ia-actions{padding-inline:8px}
+}
