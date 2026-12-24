@@ -295,11 +295,11 @@ async function importSamePackage(){
      returnByValue:true
     });
     summary=result.result?.value||"";
-    if(/Tigres vs\\.? Varona/i.test(summary))break;
+    if(/Tigres vs\.? Varona/i.test(summary))break;
    }catch(error){summaryError=error;}
    await sleep(300);
   }
-  if(!/Tigres vs\\.? Varona/i.test(summary))throw Error("El archivo fue seleccionado, pero el Narrador no confirmó la ficha importada en su DOM. Último contenido: "+JSON.stringify(summary)+"; "+(summaryError?.message||"sin error DevTools"));
+  if(!/Tigres vs\.? Varona/i.test(summary))throw Error("El archivo fue seleccionado, pero el Narrador no confirmó la ficha importada en su DOM. Último contenido: "+JSON.stringify(summary)+"; "+(summaryError?.message||"sin error DevTools"));
  // Esta fase verifica la importación del paquete; no debe depender de abrir
  // paneles secundarios de anotación que no forman parte del selector de archivos.
  const summaryResult=await devtoolsCall("Runtime.evaluate",{
@@ -307,8 +307,8 @@ async function importSamePackage(){
   returnByValue:true
  });
  const confirmedSummary=summaryResult.result?.value||"";
- assert.match(confirmedSummary,/Tigres vs\\.? Varona/i,"El Narrador debe mostrar el rival del paquete importado.");
- assert.match(confirmedSummary,/Jugadores disponibles:\\s*1/i,"El Narrador debe restaurar la nómina incluida en el paquete.");
+ assert.match(confirmedSummary,/Tigres vs\.? Varona/i,"El Narrador debe mostrar el rival del paquete importado.");
+ assert.match(confirmedSummary,/Jugadores disponibles:\s*1/i,"El Narrador debe restaurar la nómina incluida en el paquete.");
  console.log("Paquete visible en Narrador: "+JSON.stringify(confirmedSummary));
  return confirmedSummary;
 }
