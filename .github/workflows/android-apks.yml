@@ -236,7 +236,7 @@ jobs:
           retention-days: 14
 
       - name: Empaquetar los dos instaladores en ZIP
-        if: inputs.build_apks == true || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[build-apks]') || contains(github.event.head_commit.message, '[android-e2e]')))
+        if: inputs.build_apks == true || (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'reconstruccion-iscore-limpia') || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[build-apks]') || contains(github.event.head_commit.message, '[android-e2e]')))
         run: |
           cd dist
           rm -f Tigres-Instaladores-Prueba-vp0.0.10-vp0.1.2.zip
@@ -245,7 +245,7 @@ jobs:
           sha256sum Tigres-Instaladores-Prueba-vp0.0.10-vp0.1.2.zip | tee SHA256SUMS-ZIP.txt
 
       - name: Guardar instaladores y diagnósticos como artefacto de revisión
-        if: always() && (inputs.build_apks == true || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[build-apks]') || contains(github.event.head_commit.message, '[android-e2e]'))))
+        if: always() && (inputs.build_apks == true || (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'reconstruccion-iscore-limpia') || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[build-apks]') || contains(github.event.head_commit.message, '[android-e2e]'))))
         uses: actions/upload-artifact@v4
         with:
           name: Tigres-Instaladores-Prueba-vp0.0.10-vp0.1.2
