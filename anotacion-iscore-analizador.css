@@ -459,3 +459,23 @@
   .ia-score .ia-brand-wordmark span{font-size:clamp(10px,2.9vw,14px)}
   .ia-score .ia-diamond{height:clamp(430px,148vw,620px)}
 }
+
+
+/* El contador de lanzamientos debe permanecer visible en el panel del lanzador
+   durante la anotación táctil en Android, incluso con los estilos compactos. */
+.ia-score .ia-player-strip,
+.ia-score .ia-pitcher-card{
+  visibility:visible!important;
+  opacity:1!important;
+}
+.ia-score .ia-pitcher-card #ia-pitch-count{
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+  min-height:14px;
+  line-height:1.35;
+  color:#dce7f7!important;
+  font-size:11px!important;
+  position:relative;
+  z-index:2;
+}
