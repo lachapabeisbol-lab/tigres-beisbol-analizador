@@ -284,52 +284,42 @@ async function importSamePackage(){
   else throw Error("DocumentsUI no mostró Downloads/Descargas. XML: "+current.slice(0,8000));
  }
  await tapExactFileText(filenameRe,15000);
-  // La jerarquía nativa no expone de forma fiable el texto HTML del WebView.
-  // Confirmar la importación leyendo el DOM real del Narrador.
-  let summary="",summaryError=null;
-  const summaryDeadline=Date.now()+30000;
-  while(Date.now()<summaryDeadline){
-   try{
-    const result=await devtoolsCall("Runtime.evaluate",{
-     expression:"(()=>{const e=document.getElementById('datosPartido');return e?e.innerText:''})()",
-     returnByValue:true
-    });
-    summary=result.result?.value||"";
-    const normalizedSummary=summary.normalize("NFKD")
-     .replace(/[\\u0300-\\u036f]/g,"")
-     .replace(/[\\u200B-\\u200D\\uFEFF]/g,"")
-     .replace(/[^\p{L}\p{N}]+/gu," ")
-     .trim().toLowerCase();
-    // Android/WebView puede insertar espacios Unicode o caracteres invisibles.
-    if(normalizedSummary.includes("tigres vs varona") &&
-       normalizedSummary.includes("jugadores disponibles 1"))break;
-   }catch(error){summaryError=error;}
+  // La selección nativa termina antes de que el WebView complete el FileReader
+  // y restaure la anotación. Confirmamos DOM + almacenamiento persistido, no
+  // solamente que Android haya devuelto el URI del archivo.
+  const storageKey="tigres_iscore_analizador_prueba_v1_narrador_"+gameId;
+  const normalizeText=value=>String(value||"").normalize("NFKD")
+   .replace(/\\p{M}/gu,"")
+   .replace(/[\\u200B-\\u200D\\uFEFF]/g,"")
+   .toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu," ").trim();
+  let confirmedSummary="",persisted=null,lastImportCheck=null;
+  const importDeadline=Date.now()+30000;
+  while(Date.now()<importDeadline){
+   const result=await devtoolsCall("Runtime.evaluate",{
+    expression:"(()=>{const e=document.getElementById('datosPartido');const raw=localStorage.getItem("+JSON.stringify(storageKey)+");let state=null;try{state=raw?JSON.parse(raw):null}catch{}return {summary:e?e.innerText:'',state:state?{partidoId:state.partidoId,ids:(state.jugadas||[]).map(j=>j.id)}:null}})()",
+    returnByValue:true
+   });
+   const value=result.result?.value||{};
+   confirmedSummary=value.summary||"";
+   persisted=value.state||null;
+   const summaryOk=normalizeText(confirmedSummary).includes("tigres vs varona") &&
+    normalizeText(confirmedSummary).includes("jugadores disponibles 1");
+   const ids=persisted?.ids||[];
+   const stateOk=persisted?.partidoId===gameId &&
+    ids.filter(id=>id==="play-e2e-001").length===1;
+   lastImportCheck={summary:confirmedSummary,persisted};
+   if(summaryOk&&stateOk)break;
    await sleep(300);
   }
-  const normalizedSummary=summary.normalize("NFKD")
-   .replace(/[\\u0300-\\u036f]/g,"")
-   .replace(/[\\u200B-\\u200D\\uFEFF]/g,"")
-   .replace(/[^\p{L}\p{N}]+/gu," ")
-   .trim().toLowerCase();
-  if(!normalizedSummary.includes("tigres vs varona") ||
-     !normalizedSummary.includes("jugadores disponibles 1"))
-   throw Error("El archivo fue seleccionado, pero el Narrador no confirmó la ficha importada en su DOM. Texto normalizado: "+JSON.stringify(normalizedSummary)+"; texto original: "+JSON.stringify(summary)+"; "+(summaryError?.message||"sin error DevTools"));
- // Esta fase verifica la importación del paquete; no debe depender de abrir
- // paneles secundarios de anotación que no forman parte del selector de archivos.
- const summaryResult=await devtoolsCall("Runtime.evaluate",{
-  expression:"(()=>{const e=document.getElementById('datosPartido');return e?e.innerText:''})()",
-  returnByValue:true
- });
- const confirmedSummary=summaryResult.result?.value||"";
- const confirmedNormalized=confirmedSummary.normalize("NFKD")
-  .replace(/[\\u0300-\\u036f]/g,"")
-  .replace(/[\\u200B-\\u200D\\uFEFF]/g,"")
-  .replace(/[^\p{L}\p{N}]+/gu," ")
-  .trim().toLowerCase();
- assert.ok(confirmedNormalized.includes("tigres vs varona"),"El Narrador debe mostrar el rival del paquete importado: "+JSON.stringify(confirmedSummary));
- assert.ok(confirmedNormalized.includes("jugadores disponibles 1"),"El Narrador debe restaurar la nómina incluida en el paquete: "+JSON.stringify(confirmedSummary));
- console.log("Paquete visible en Narrador: "+JSON.stringify(confirmedSummary));
- return confirmedSummary;
+  const summaryOk=normalizeText(confirmedSummary).includes("tigres vs varona") &&
+   normalizeText(confirmedSummary).includes("jugadores disponibles 1");
+  const stateIds=persisted?.ids||[];
+  const stateOk=persisted?.partidoId===gameId &&
+   stateIds.filter(id=>id==="play-e2e-001").length===1;
+  assert.ok(summaryOk,"El Narrador debe mostrar el rival y la nómina importada: "+JSON.stringify(lastImportCheck));
+  assert.ok(stateOk,"El Narrador debe persistir exactamente una jugada play-e2e-001 para el partido E2E: "+JSON.stringify(lastImportCheck));
+  console.log("Importación confirmada en DOM y almacenamiento: "+JSON.stringify(lastImportCheck));
+  return confirmedSummary;
 }
 (async()=>{
  adb("push",fixturePath,"/sdcard/Download/"+fileName);
