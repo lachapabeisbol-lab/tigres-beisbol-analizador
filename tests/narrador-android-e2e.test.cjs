@@ -284,7 +284,22 @@ async function importSamePackage(){
   else throw Error("DocumentsUI no mostró Downloads/Descargas. XML: "+current.slice(0,8000));
  }
  await tapExactFileText(filenameRe,15000);
- await waitNode(/Tigres vs\\.? Varona/i,30000);
+  // La jerarquía nativa no expone de forma fiable el texto HTML del WebView.
+  // Confirmar la importación leyendo el DOM real del Narrador.
+  let summary="",summaryError=null;
+  const summaryDeadline=Date.now()+30000;
+  while(Date.now()<summaryDeadline){
+   try{
+    const result=await devtoolsCall("Runtime.evaluate",{
+     expression:"(()=>{const e=document.getElementById('datosPartido');return e?e.innerText:''})()",
+     returnByValue:true
+    });
+    summary=result.result?.value||"";
+    if(/Tigres vs\\.? Varona/i.test(summary))break;
+   }catch(error){summaryError=error;}
+   await sleep(300);
+  }
+  if(!/Tigres vs\\.? Varona/i.test(summary))throw Error("El archivo fue seleccionado, pero el Narrador no confirmó la ficha importada en su DOM. Último contenido: "+JSON.stringify(summary)+"; "+(summaryError?.message||"sin error DevTools"));
  // Esta fase verifica la importación del paquete; no debe depender de abrir
  // paneles secundarios de anotación que no forman parte del selector de archivos.
  const summaryResult=await devtoolsCall("Runtime.evaluate",{
