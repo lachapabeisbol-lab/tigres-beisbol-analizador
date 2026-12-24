@@ -298,7 +298,7 @@ async function importSamePackage(){
     const normalizedSummary=summary.normalize("NFKD")
      .replace(/[\\u0300-\\u036f]/g,"")
      .replace(/[\\u200B-\\u200D\\uFEFF]/g,"")
-     .replace(/[^\\p{L}\\p{N}]+/gu," ")
+     .replace(/[^\p{L}\p{N}]+/gu," ")
      .trim().toLowerCase();
     // Android/WebView puede insertar espacios Unicode o caracteres invisibles.
     if(normalizedSummary.includes("tigres vs varona") &&
@@ -309,7 +309,7 @@ async function importSamePackage(){
   const normalizedSummary=summary.normalize("NFKD")
    .replace(/[\\u0300-\\u036f]/g,"")
    .replace(/[\\u200B-\\u200D\\uFEFF]/g,"")
-   .replace(/[^\\p{L}\\p{N}]+/gu," ")
+   .replace(/[^\p{L}\p{N}]+/gu," ")
    .trim().toLowerCase();
   if(!normalizedSummary.includes("tigres vs varona") ||
      !normalizedSummary.includes("jugadores disponibles 1"))
@@ -324,7 +324,7 @@ async function importSamePackage(){
  const confirmedNormalized=confirmedSummary.normalize("NFKD")
   .replace(/[\\u0300-\\u036f]/g,"")
   .replace(/[\\u200B-\\u200D\\uFEFF]/g,"")
-  .replace(/[^\\p{L}\\p{N}]+/gu," ")
+  .replace(/[^\p{L}\p{N}]+/gu," ")
   .trim().toLowerCase();
  assert.ok(confirmedNormalized.includes("tigres vs varona"),"El Narrador debe mostrar el rival del paquete importado: "+JSON.stringify(confirmedSummary));
  assert.ok(confirmedNormalized.includes("jugadores disponibles 1"),"El Narrador debe restaurar la nómina incluida en el paquete: "+JSON.stringify(confirmedSummary));
