@@ -76,6 +76,10 @@ function mount(c,p,players,onBack,onValidate,options={}){
  <div class="ia-bottom-actions"><button id="ia-undo">DESHACER</button><button id="ia-export">EXPORTAR COPIA JSON</button><button id="ia-validate" data-admin-only>VALIDAR JUGADAS PENDIENTES</button><button id="ia-back">VOLVER</button></div>
  <section class="ia-history" data-admin-only><h3>Revisión del director técnico</h3><ol id="ia-review-list"></ol></section><section class="ia-history"><h3>Secuencia de jugadas</h3><ol id="ia-history-list"></ol></section><p id="ia-feedback" aria-live="polite"></p>
  <p class="ia-warning">Las jugadas pendientes no modifican estadísticas oficiales.</p></details></section>`;
+
+ const setupTools=c.querySelector('details.ia-tools');
+ const playerStrip=c.querySelector('.ia-player-strip');
+ if(setupTools&&playerStrip)setupTools.querySelector('summary').after(playerStrip);
  function render(){
   if(state.gameEnded)$("#ia-feedback",c).textContent="PARTIDO FINALIZADO · "+(state.marcador.Tigres||0)+"–"+(state.marcador.Rival||0)+". La anotación quedó guardada.";
   if(state.team!==loadedRosterTeam){loadedRosterTeam=state.team;names=lineupFor(state.team);if(!names.length)names=state.team==="Tigres"?tigresNames:[{id:"rival-unknown",name:"Jugador rival por identificar"}];state.activePlayers=names.slice(0,10);fielders=fieldersFor(state.team);const savedOrder=Number(state.batterOrderByTeam?.[state.team]||0);state.batterId=state.activePlayers[savedOrder]?.id||state.activePlayers[0]?.id||"";}
