@@ -767,3 +767,61 @@ body:has(#contenido .ia-score) .ia-player-card select{
     min-height:29px!important;font-size:10px!important;
   }
 }
+
+
+/* FIX ANDROID v7 — selectores independientes del contenedor anfitrión.
+   La prueba E2E monta iScore en un host distinto de #contenido; por eso los
+   selectores body:has(#contenido...) no alcanzaban la cabecera ni el panel. */
+@media(max-width:600px){
+ .ia-score{overflow:visible!important;gap:0!important}
+ .ia-score>.ia-brandbar{
+  order:1!important;min-height:58px!important;height:58px!important;max-height:58px!important;
+  grid-template-columns:minmax(0,1fr) 46px minmax(0,1fr)!important;
+  gap:3px!important;padding:2px 7px!important;overflow:hidden!important
+ }
+ .ia-score>.ia-brandbar .ia-brand-center{
+  width:44px!important;height:44px!important;max-width:44px!important;max-height:44px!important
+ }
+ .ia-score>.ia-brandbar .ia-brand-wordmark strong{font-size:clamp(14px,4vw,18px)!important;line-height:1!important}
+ .ia-score>.ia-brandbar .ia-brand-wordmark span{font-size:8px!important;line-height:1.1!important}
+ .ia-score>.ia-brandbar .ia-brand-mascot{width:20px!important;height:20px!important}
+ .ia-score>.ia-brandbar .ia-brand-signature>strong{font-size:8px!important}
+ .ia-score>.ia-player-strip{
+  order:2!important;gap:5px!important;margin:4px 7px 3px!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important
+ }
+ .ia-score>.ia-player-strip .ia-player-card{min-height:43px!important;padding:4px 6px!important;min-width:0!important;overflow:hidden!important}
+ .ia-score>.ia-player-strip .ia-player-card small,
+ .ia-score>.ia-player-strip .ia-player-card span{font-size:9px!important;line-height:1.1!important}
+ .ia-score>.ia-player-strip .ia-player-card select{
+  width:100%!important;min-width:0!important;min-height:25px!important;
+  font-size:10px!important;padding:2px 4px!important
+ }
+ .ia-score>.ia-diamond{
+  order:3!important;flex:none!important;width:100%!important;max-width:none!important;
+  height:clamp(390px,112vw,470px)!important;margin:0!important
+ }
+ .ia-score>.ia-contact-tools{
+  order:4!important;position:relative!important;inset:auto!important;
+  z-index:9!important;align-self:flex-end!important;
+  width:min(48%,205px)!important;max-width:205px!important;
+  margin:-148px 8px 8px auto!important;padding:7px!important;
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:4px!important;
+  background:rgba(5,15,29,.96)!important;border:1px solid #d9a34d!important;
+  border-radius:9px!important;box-shadow:0 2px 8px #0008!important
+ }
+ .ia-score>.ia-contact-tools>strong,.ia-score>.ia-contact-tools>#ia-point{grid-column:1!important}
+ .ia-score>.ia-contact-tools>strong{font-size:10px!important;line-height:1.15!important}
+ .ia-score>.ia-contact-tools label{
+  display:grid!important;grid-template-columns:48px minmax(0,1fr)!important;
+  align-items:center!important;gap:3px!important;font-size:9px!important;min-width:0!important
+ }
+ .ia-score>.ia-contact-tools select{width:100%!important;min-width:0!important;min-height:29px!important;font-size:10px!important}
+ .ia-score>.ia-contact-tools #ia-point{margin:0!important;font-size:9px!important;line-height:1.15!important}
+ .ia-score>.ia-on-deck{order:5!important}
+ .ia-score>.ia-tabs{order:6!important}
+ .ia-score>.ia-actions{order:7!important}
+ .ia-score>.ia-runner-panel{order:8!important}
+ .ia-score>details.ia-tools{order:9!important}
+ .ia-score>.ia-finalize-bar{order:10!important}
+}
