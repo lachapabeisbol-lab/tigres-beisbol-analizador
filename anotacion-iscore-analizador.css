@@ -707,3 +707,63 @@ body:has(#contenido .ia-score) .ia-player-card select{
   body:has(#contenido .ia-score) .ia-score>.ia-brandbar .ia-brand-wordmark strong{font-size:16px!important}
   body:has(#contenido .ia-score) .ia-player-card select{font-size:10px!important}
 }
+
+
+/* RECONSTRUCCION ANDROID v6 — recuperar la composición compacta de la referencia.
+   Cabecera y tarjetas reducidas; el panel Contacto/Fuerza se ancla abajo a la derecha
+   del terreno, sin interceptar los controles de bases ni el punto de contacto. */
+@media(max-width:600px){
+  body:has(#contenido .ia-score) .ia-score>.ia-brandbar{
+    min-height:58px!important;height:58px!important;max-height:58px!important;
+    grid-template-columns:minmax(0,1fr) 46px minmax(0,1fr)!important;
+    gap:3px!important;padding:2px 7px!important;
+  }
+  body:has(#contenido .ia-score) .ia-score>.ia-brandbar .ia-brand-center{
+    width:44px!important;height:44px!important;max-width:44px!important;max-height:44px!important;
+  }
+  body:has(#contenido .ia-score) .ia-score>.ia-brandbar .ia-brand-wordmark strong{
+    font-size:clamp(14px,4vw,18px)!important;
+  }
+  body:has(#contenido .ia-score) .ia-score>.ia-brandbar .ia-brand-wordmark span{
+    font-size:8px!important;
+  }
+  body:has(#contenido .ia-score) .ia-score>.ia-brandbar .ia-brand-mascot{
+    width:20px!important;height:20px!important;
+  }
+  body:has(#contenido .ia-score) .ia-score>.ia-brandbar .ia-brand-signature>strong{
+    font-size:8px!important;
+  }
+  body:has(#contenido .ia-score) .ia-player-strip{
+    gap:5px!important;margin:4px 7px 3px!important;
+  }
+  body:has(#contenido .ia-score) .ia-player-card{
+    min-height:43px!important;padding:4px 6px!important;
+  }
+  body:has(#contenido .ia-score) .ia-player-card small,
+  body:has(#contenido .ia-score) .ia-player-card span{
+    font-size:9px!important;line-height:1.1!important;
+  }
+  body:has(#contenido .ia-score) .ia-player-card select{
+    min-height:25px!important;font-size:10px!important;padding:2px 4px!important;
+  }
+  body:has(#contenido .ia-score) .ia-score>.ia-diamond{
+    height:clamp(390px,112vw,470px)!important;min-height:0!important;
+  }
+  body:has(#contenido .ia-score) .ia-score>.ia-contact-tools{
+    position:relative!important;z-index:9!important;
+    align-self:flex-end!important;width:min(48%,205px)!important;
+    margin:-150px 8px 8px auto!important;padding:7px!important;
+    grid-template-columns:minmax(0,1fr)!important;gap:4px!important;
+    background:rgba(5,15,29,.94)!important;
+  }
+  body:has(#contenido .ia-score) .ia-score>.ia-contact-tools>strong,
+  body:has(#contenido .ia-score) .ia-score>.ia-contact-tools>#ia-point{
+    grid-column:1!important;
+  }
+  body:has(#contenido .ia-score) .ia-score>.ia-contact-tools label{
+    grid-template-columns:48px minmax(0,1fr)!important;font-size:9px!important;
+  }
+  body:has(#contenido .ia-score) .ia-score>.ia-contact-tools select{
+    min-height:29px!important;font-size:10px!important;
+  }
+}
