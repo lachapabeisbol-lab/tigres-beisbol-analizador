@@ -191,8 +191,9 @@ const server=http.createServer((req,res)=>{
       const rect=s=>{const r=document.querySelector(s)?.getBoundingClientRect();return r?{x:Math.round(r.x),y:Math.round(r.y),width:Math.round(r.width),height:Math.round(r.height),bottom:Math.round(r.bottom)}:null;};
       return {diamond:rect(".ia-diamond"),contact:rect(".ia-contact-tools"),tabs:rect(".ia-tabs"),actions:rect("#ia-actions"),brand:rect(".ia-brandbar")};
     });
-    assert.ok(visual.diamond&&visual.diamond.width>=350,"El diamante debe ocupar el ancho útil del teléfono.");
+    assert.ok(visual.diamond&&visual.diamond.width>=270&&visual.diamond.width<=340,"En Android el terreno debe quedar reducido, sin ocupar todo el ancho.");
     assert.ok(visual.contact&&visual.contact.x>=visual.diamond.x+visual.diamond.width*.48,"El panel Contacto/Fuerza debe quedar anclado en la mitad derecha del diamante.");
+    assert.ok(visual.contact.width<=140,"El recuadro Contacto/Fuerza debe ser compacto en Android.");
     assert.ok(visual.contact.y>=visual.diamond.bottom-165&&visual.contact.bottom<=visual.diamond.bottom+8,"El panel Contacto/Fuerza debe ocupar solamente la franja inferior derecha del diamante.");
     const baseRects=await page.locator(".ia-diamond>[data-base]").evaluateAll(nodes=>nodes.map(el=>{const r=el.getBoundingClientRect();return{x:r.x,y:r.y,right:r.right,bottom:r.bottom};}));
     assert.ok(baseRects.every(b=>b.right<=visual.contact.x||b.x>=visual.contact.x+visual.contact.width||b.bottom<=visual.contact.y||b.y>=visual.contact.bottom),"El panel Contacto/Fuerza no debe cubrir visualmente ninguna base.");
@@ -200,6 +201,8 @@ const server=http.createServer((req,res)=>{
     assert.ok(visual.tabs.y>=visual.diamond.bottom-2,"Las pestañas PITCH/HIT/EXTRA deben quedar debajo del terreno.");
     assert.ok(visual.actions.y>=visual.tabs.bottom-2,"Los botones de anotación deben quedar debajo de las pestañas.");
     console.log("ANDROID VISUAL LAYOUT:",JSON.stringify(visual));
+    assert.ok(layout.tabWidths.length===3&&layout.tabWidths.every(w=>w>=90),"PITCH, HIT y EXTRA deben ocupar tres espacios táctiles visibles y completos.");
+    assert.ok(layout.touchTargets.slice(0,3).every(h=>h>=44),"Las pestañas PITCH, HIT y EXTRA deben conservar altura táctil suficiente.");
     assert.ok(layout.documentWidth<=layout.viewport+1,"La pantalla no debe desbordarse horizontalmente en 390 px");
     assert.ok(layout.touchTargets.every(h=>h>=36),"Los controles táctiles deben tener al menos 36 px de alto");
     assert.deepEqual(errors,[],"No deben aparecer errores JavaScript durante la interacción");
