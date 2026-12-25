@@ -192,7 +192,10 @@ const server=http.createServer((req,res)=>{
       return {diamond:rect(".ia-diamond"),contact:rect(".ia-contact-tools"),tabs:rect(".ia-tabs"),actions:rect("#ia-actions"),brand:rect(".ia-brandbar")};
     });
     assert.ok(visual.diamond&&visual.diamond.width>=350,"El diamante debe ocupar el ancho útil del teléfono.");
-    assert.ok(visual.contact&&visual.contact.x>=visual.diamond.x&&visual.contact.y>=visual.diamond.bottom-1,"El panel de ubicación debe quedar debajo del diamante, sin tapar el terreno.");
+    assert.ok(visual.contact&&visual.contact.x>=visual.diamond.x+visual.diamond.width*.48,"El panel Contacto/Fuerza debe quedar anclado en la mitad derecha del diamante.");
+    assert.ok(visual.contact.y>=visual.diamond.bottom-165&&visual.contact.bottom<=visual.diamond.bottom+8,"El panel Contacto/Fuerza debe ocupar solamente la franja inferior derecha del diamante.");
+    const baseRects=await page.locator(".ia-diamond>[data-base]").evaluateAll(nodes=>nodes.map(el=>{const r=el.getBoundingClientRect();return{x:r.x,y:r.y,right:r.right,bottom:r.bottom};}));
+    assert.ok(baseRects.every(b=>b.right<=visual.contact.x||b.x>=visual.contact.x+visual.contact.width||b.bottom<=visual.contact.y||b.y>=visual.contact.bottom),"El panel Contacto/Fuerza no debe cubrir visualmente ninguna base.");
     assert.ok(visual.contact.bottom<=visual.tabs.y+1,"El panel de ubicación debe quedar antes de las pestañas PITCH/HIT/EXTRA.");
     assert.ok(visual.tabs.y>=visual.diamond.bottom-2,"Las pestañas PITCH/HIT/EXTRA deben quedar debajo del terreno.");
     assert.ok(visual.actions.y>=visual.tabs.bottom-2,"Los botones de anotación deben quedar debajo de las pestañas.");
