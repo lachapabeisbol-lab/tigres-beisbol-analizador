@@ -857,3 +857,53 @@ body:has(#contenido .ia-score) .ia-player-card select{
  .ia-score>.ia-contact-tools>strong{font-size:9px!important}
  .ia-score>.ia-contact-tools #ia-point{font-size:8px!important;line-height:1.05!important}
 }
+
+
+/* AJUSTE ANDROID v10 — terreno más compacto y pestañas completamente visibles. */
+@media(max-width:600px){
+ .ia-score .ia-diamond{
+  width:min(84vw,320px)!important;
+  height:220px!important;
+  max-width:320px!important;
+  max-height:220px!important;
+  margin:8px auto 10px!important;
+  transform:none!important;
+  position:relative!important;
+ }
+ .ia-score>.ia-contact-tools{
+  width:min(36%,136px)!important;
+  max-width:136px!important;
+  margin:-74px 6px 6px auto!important;
+  padding:4px!important;
+  gap:2px!important;
+  border-radius:8px!important;
+ }
+ .ia-score>.ia-contact-tools label{
+  grid-template-columns:38px minmax(0,1fr)!important;
+  gap:2px!important;
+  font-size:8px!important;
+ }
+ .ia-score>.ia-contact-tools select{
+  min-height:23px!important;height:23px!important;
+  padding:1px 3px!important;font-size:9px!important;
+ }
+ .ia-score>.ia-contact-tools>strong{font-size:9px!important}
+ .ia-score>.ia-contact-tools #ia-point{font-size:8px!important;line-height:1.05!important}
+ .ia-score>.ia-tabs{
+  position:relative!important;z-index:30!important;
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:2px!important;margin:0 -10px!important;
+  min-height:48px!important;overflow:visible!important;
+ }
+ .ia-score>.ia-tabs button{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:100%!important;min-width:0!important;height:48px!important;min-height:48px!important;
+  padding:4px 2px!important;font-size:12px!important;line-height:1.1!important;
+  white-space:nowrap!important;overflow:visible!important;
+ }
+ .ia-score>.ia-actions{position:relative!important;z-index:2!important}
+}
+@media(max-width:390px){
+ .ia-score .ia-diamond{width:min(82vw,300px)!important;height:205px!important}
+ .ia-score>.ia-contact-tools{width:min(35%,128px)!important;max-width:128px!important}
+}
