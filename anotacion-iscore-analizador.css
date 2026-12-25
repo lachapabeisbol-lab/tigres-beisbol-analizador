@@ -1018,3 +1018,55 @@ body:has(#contenido .ia-score) .ia-player-card select{
   .ia-score>.ia-contact-tools{width:min(38vw,132px)!important;max-width:132px!important;margin-top:-87px!important}
   .ia-score>.ia-tabs button{font-size:11px!important}
 }
+
+
+/* FIX ANDROID v12 — liberar las almohadillas y compactar el selector.
+   El panel queda en el cuadrante inferior derecho sin tapar las bases. */
+@media (max-width:600px){
+  .ia-score>.ia-diamond{
+    margin-top:-4px!important;
+    height:188px!important;
+    min-height:188px!important;
+    max-height:188px!important;
+  }
+  .ia-score>#ia-first{
+    top:34%!important;
+    right:7%!important;
+  }
+  .ia-score>#ia-third{
+    top:34%!important;
+    left:7%!important;
+  }
+  .ia-score>.ia-contact-tools{
+    width:min(35vw,128px)!important;
+    max-width:128px!important;
+    margin:-76px 7px 3px auto!important;
+    padding:4px!important;
+    gap:2px!important;
+    border-radius:7px!important;
+  }
+  .ia-score>.ia-contact-tools>strong{
+    font-size:8px!important;
+    line-height:1.05!important;
+  }
+  .ia-score>.ia-contact-tools label{
+    grid-template-columns:34px minmax(0,1fr)!important;
+    gap:2px!important;
+    font-size:8px!important;
+    line-height:1!important;
+  }
+  .ia-score>.ia-contact-tools select{
+    height:21px!important;
+    min-height:21px!important;
+    padding:0 2px!important;
+    font-size:8px!important;
+  }
+  .ia-score>.ia-contact-tools #ia-point{
+    font-size:7px!important;
+    line-height:1.05!important;
+    margin:0!important;
+  }
+  .ia-score>.ia-tabs{
+    margin-top:0!important;
+  }
+}
