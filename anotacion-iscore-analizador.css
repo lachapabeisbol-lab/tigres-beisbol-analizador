@@ -1070,3 +1070,22 @@ body:has(#contenido .ia-score) .ia-player-card select{
     margin-top:0!important;
   }
 }
+
+
+/* FIX ANDROID v13 — despejar el cuadrante inferior derecho para Contacto/Fuerza.
+   Las almohadillas de primera y tercera quedan en la franja superior del terreno;
+   el panel compacto ocupa la franja inferior derecha sin cubrir ninguna base. */
+@media (max-width:600px){
+  .ia-score>.ia-diamond>#ia-third{
+    top:12%!important;
+    left:7%!important;
+  }
+  .ia-score>.ia-diamond>#ia-first{
+    top:12%!important;
+    right:7%!important;
+  }
+  .ia-score>.ia-diamond>#ia-second{
+    top:7%!important;
+    left:calc(50% - 17px)!important;
+  }
+}
