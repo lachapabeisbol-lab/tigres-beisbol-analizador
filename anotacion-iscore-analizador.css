@@ -839,3 +839,21 @@ body:has(#contenido .ia-score) .ia-player-card select{
  .ia-score>.ia-diamond>button[data-base]{position:absolute!important;z-index:12!important;pointer-events:auto!important;touch-action:manipulation!important}
  .ia-score>.ia-diamond .ia-field-map{pointer-events:auto!important;touch-action:manipulation!important}
 }
+
+
+/* FIX ANDROID v9 — bajar y compactar Contacto/Fuerza para liberar la base
+   derecha. Mantiene el panel dentro de la franja inferior del terreno. */
+@media(max-width:600px){
+ .ia-score>.ia-contact-tools{
+  width:min(42%,170px)!important;max-width:170px!important;
+  margin:-90px 8px 8px auto!important;padding:5px!important;gap:3px!important;
+ }
+ .ia-score>.ia-contact-tools label{
+  grid-template-columns:42px minmax(0,1fr)!important;gap:2px!important;font-size:8px!important;
+ }
+ .ia-score>.ia-contact-tools select{
+  min-height:25px!important;height:25px!important;padding:1px 3px!important;font-size:9px!important;
+ }
+ .ia-score>.ia-contact-tools>strong{font-size:9px!important}
+ .ia-score>.ia-contact-tools #ia-point{font-size:8px!important;line-height:1.05!important}
+}
