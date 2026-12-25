@@ -84,20 +84,20 @@ jobs:
           node tests/android-empaquetado-prueba.test.cjs
 
       - name: Configurar Java 17
-        if: inputs.build_apks == true || (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'reconstruccion-iscore-limpia') || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[build-apks]') || contains(github.event.head_commit.message, '[android-e2e]')))
+        if: inputs.build_apks == true || (github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'reconstruccion-iscore-limpia' || github.event.pull_request.head.ref == 'fix/pantalla-anotacion-referencia-android')) || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[build-apks]') || contains(github.event.head_commit.message, '[android-e2e]')))
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
 
       - name: Instalar Gradle
-        if: inputs.build_apks == true || (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'reconstruccion-iscore-limpia') || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[build-apks]') || contains(github.event.head_commit.message, '[android-e2e]')))
+        if: inputs.build_apks == true || (github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'reconstruccion-iscore-limpia' || github.event.pull_request.head.ref == 'fix/pantalla-anotacion-referencia-android')) || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[build-apks]') || contains(github.event.head_commit.message, '[android-e2e]')))
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
 
       - name: Preparar iconos oficiales de cada aplicación
-        if: inputs.build_apks == true || (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'reconstruccion-iscore-limpia') || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[build-apks]') || contains(github.event.head_commit.message, '[android-e2e]')))
+        if: inputs.build_apks == true || (github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'reconstruccion-iscore-limpia' || github.event.pull_request.head.ref == 'fix/pantalla-anotacion-referencia-android')) || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[build-apks]') || contains(github.event.head_commit.message, '[android-e2e]')))
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq webp python3-pil
@@ -139,19 +139,19 @@ jobs:
           cp -a assets narrador android/app/src/narrador/assets/www/
 
       - name: Compilar instaladores independientes
-        if: inputs.build_apks == true || (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'reconstruccion-iscore-limpia') || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[build-apks]') || contains(github.event.head_commit.message, '[android-e2e]')))
+        if: inputs.build_apks == true || (github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'reconstruccion-iscore-limpia' || github.event.pull_request.head.ref == 'fix/pantalla-anotacion-referencia-android')) || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[build-apks]') || contains(github.event.head_commit.message, '[android-e2e]')))
         working-directory: android
         run: gradle --no-daemon assembleAnalizadorDebug assembleNarradorDebug
 
       - name: Preparar nombres de APK
-        if: inputs.build_apks == true || (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'reconstruccion-iscore-limpia') || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[build-apks]') || contains(github.event.head_commit.message, '[android-e2e]')))
+        if: inputs.build_apks == true || (github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'reconstruccion-iscore-limpia' || github.event.pull_request.head.ref == 'fix/pantalla-anotacion-referencia-android')) || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[build-apks]') || contains(github.event.head_commit.message, '[android-e2e]')))
         run: |
           mkdir -p dist
           cp android/app/build/outputs/apk/analizador/debug/app-analizador-debug.apk dist/Tigres-Analizador-vp0.0.10-debug.apk
           cp android/app/build/outputs/apk/narrador/debug/app-narrador-debug.apk dist/Tigres-Narrador-vp0.1.2-debug.apk
 
       - name: Verificar firma, integridad e identificadores de los APK
-        if: inputs.build_apks == true || (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'reconstruccion-iscore-limpia') || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[build-apks]') || contains(github.event.head_commit.message, '[android-e2e]')))
+        if: inputs.build_apks == true || (github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'reconstruccion-iscore-limpia' || github.event.pull_request.head.ref == 'fix/pantalla-anotacion-referencia-android')) || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[build-apks]') || contains(github.event.head_commit.message, '[android-e2e]')))
         run: |
           set -euo pipefail
           ANALYZER="dist/Tigres-Analizador-vp0.0.10-debug.apk"
@@ -192,12 +192,12 @@ jobs:
           fi
 
       - name: Preparar cliente DevTools para interacción real con WebView Android
-        if: inputs.build_apks == true || (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'reconstruccion-iscore-limpia') || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[build-apks]') || contains(github.event.head_commit.message, '[android-e2e]')))
+        if: inputs.build_apks == true || (github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'reconstruccion-iscore-limpia' || github.event.pull_request.head.ref == 'fix/pantalla-anotacion-referencia-android')) || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[build-apks]') || contains(github.event.head_commit.message, '[android-e2e]')))
         run: npm install --no-save --no-package-lock ws@8
 
       - name: Instalar y abrir ambas aplicaciones en emulador Android
         timeout-minutes: 30
-        if: inputs.build_apks == true || (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'reconstruccion-iscore-limpia') || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[build-apks]') || contains(github.event.head_commit.message, '[android-e2e]')))
+        if: inputs.build_apks == true || (github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'reconstruccion-iscore-limpia' || github.event.pull_request.head.ref == 'fix/pantalla-anotacion-referencia-android')) || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[build-apks]') || contains(github.event.head_commit.message, '[android-e2e]')))
         uses: reactivecircus/android-emulator-runner@v2
         env:
           ANDROID_I_WANT_MY_TCG: "yes"
@@ -215,7 +215,7 @@ jobs:
           script: sh android/scripts/verify-emulator-apks.sh
 
       - name: Guardar evidencia visual del recorrido E2E Android
-        if: always() && (github.event_name == 'push' && contains(github.event.head_commit.message, '[android-e2e]')) || (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'reconstruccion-iscore-limpia')
+        if: always() && (github.event_name == 'push' && contains(github.event.head_commit.message, '[android-e2e]')) || (github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'reconstruccion-iscore-limpia' || github.event.pull_request.head.ref == 'fix/pantalla-anotacion-referencia-android'))
         uses: actions/upload-artifact@v4
         with:
           name: Game-Manager-Android-E2E-Evidencia
@@ -236,7 +236,7 @@ jobs:
           retention-days: 14
 
       - name: Empaquetar los dos instaladores en ZIP
-        if: inputs.build_apks == true || (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'reconstruccion-iscore-limpia') || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[build-apks]') || contains(github.event.head_commit.message, '[android-e2e]')))
+        if: inputs.build_apks == true || (github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'reconstruccion-iscore-limpia' || github.event.pull_request.head.ref == 'fix/pantalla-anotacion-referencia-android')) || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[build-apks]') || contains(github.event.head_commit.message, '[android-e2e]')))
         run: |
           cd dist
           rm -f Tigres-Instaladores-Prueba-vp0.0.10-vp0.1.2.zip
@@ -245,7 +245,7 @@ jobs:
           sha256sum Tigres-Instaladores-Prueba-vp0.0.10-vp0.1.2.zip | tee SHA256SUMS-ZIP.txt
 
       - name: Guardar instaladores y diagnósticos como artefacto de revisión
-        if: always() && (inputs.build_apks == true || (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'reconstruccion-iscore-limpia') || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[build-apks]') || contains(github.event.head_commit.message, '[android-e2e]'))))
+        if: always() && (inputs.build_apks == true || (github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'reconstruccion-iscore-limpia' || github.event.pull_request.head.ref == 'fix/pantalla-anotacion-referencia-android')) || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[build-apks]') || contains(github.event.head_commit.message, '[android-e2e]'))))
         uses: actions/upload-artifact@v4
         with:
           name: Tigres-Instaladores-Prueba-vp0.0.10-vp0.1.2
