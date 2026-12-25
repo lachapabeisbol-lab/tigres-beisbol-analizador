@@ -825,3 +825,17 @@ body:has(#contenido .ia-score) .ia-player-card select{
  .ia-score>details.ia-tools{order:9!important}
  .ia-score>.ia-finalize-bar{order:10!important}
 }
+
+
+/* FIX ANDROID v8 — el panel es transparente a los toques del terreno.
+   Solo los dos selectores deben capturar interacción; bases y punto de batazo
+   reciben los eventos aunque visualmente queden detrás del panel. */
+@media(max-width:600px){
+ .ia-score>.ia-contact-tools{pointer-events:none!important}
+ .ia-score>.ia-contact-tools select{pointer-events:auto!important;touch-action:manipulation!important}
+ .ia-score>.ia-contact-tools label{pointer-events:none!important}
+ .ia-score>.ia-contact-tools strong,
+ .ia-score>.ia-contact-tools #ia-point{pointer-events:none!important}
+ .ia-score>.ia-diamond>button[data-base]{position:absolute!important;z-index:12!important;pointer-events:auto!important;touch-action:manipulation!important}
+ .ia-score>.ia-diamond .ia-field-map{pointer-events:none!important}
+}
