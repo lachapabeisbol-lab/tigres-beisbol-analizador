@@ -837,5 +837,5 @@ body:has(#contenido .ia-score) .ia-player-card select{
  .ia-score>.ia-contact-tools strong,
  .ia-score>.ia-contact-tools #ia-point{pointer-events:none!important}
  .ia-score>.ia-diamond>button[data-base]{position:absolute!important;z-index:12!important;pointer-events:auto!important;touch-action:manipulation!important}
- .ia-score>.ia-diamond .ia-field-map{pointer-events:none!important}
+ .ia-score>.ia-diamond .ia-field-map{pointer-events:auto!important;touch-action:manipulation!important}
 }
