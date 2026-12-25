@@ -97,7 +97,7 @@ function mount(c,p,players,onBack,onValidate,options={}){
   const pitcherSelect=$("#ia-pitcher",c);
   const currentPitcher=state.pitcherId||pitcherSelect.value||"";
   const pitcherRoster=fieldingSide==="Tigres"&&tigresNames.length?tigresNames:fieldingRoster;
-  pitcherSelect.innerHTML='<option value="">Seleccionar lanzador de la nómina</option>'+pitcherRoster.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join("");
+  pitcherSelect.innerHTML='<option value="">Elegir lanzador</option>'+pitcherRoster.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join("");
   pitcherSelect.value=pitcherRoster.some(x=>x.id===currentPitcher)?currentPitcher:"";
   $("#ia-pitch-count",c).textContent=Number(state.pitchCount||0)+" Pitches";
   $("#ia-contact",c).value=state.contactType||"linea";
