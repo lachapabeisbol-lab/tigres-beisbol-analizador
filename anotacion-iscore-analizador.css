@@ -668,3 +668,42 @@ body:has(#contenido .ia-score) .ia-finalize-bar{order:9}
  .ia-score>.ia-contact-tools label{grid-template-columns:49px minmax(0,1fr)!important;gap:3px!important}
  .ia-score>.ia-contact-tools select{min-height:32px!important;font-size:10px!important}
 }
+
+/* FIX ANDROID v5 — compactar cabecera real y evitar recorte del selector de lanzador. */
+body:has(#contenido .ia-score) .ia-score>.ia-brandbar{
+  min-height:72px!important;height:72px!important;max-height:72px!important;
+  grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr)!important;
+  align-items:center!important;gap:5px!important;padding:4px 8px!important;
+  overflow:hidden!important;
+}
+body:has(#contenido .ia-score) .ia-score>.ia-brandbar .ia-brand-center{
+  width:54px!important;height:54px!important;max-width:54px!important;max-height:54px!important;
+  object-fit:contain!important;
+}
+body:has(#contenido .ia-score) .ia-score>.ia-brandbar .ia-brand-wordmark strong{
+  font-size:clamp(17px,4.8vw,22px)!important;line-height:1!important;
+}
+body:has(#contenido .ia-score) .ia-score>.ia-brandbar .ia-brand-wordmark span{
+  font-size:9px!important;line-height:1.1!important;
+}
+body:has(#contenido .ia-score) .ia-score>.ia-brandbar .ia-brand-mascot{width:25px!important;height:25px!important}
+body:has(#contenido .ia-score) .ia-score>.ia-brandbar .ia-brand-signature>strong{
+  font-size:9px!important;white-space:nowrap!important;
+}
+body:has(#contenido .ia-score) .ia-player-strip{min-width:0!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+body:has(#contenido .ia-score) .ia-player-card{min-width:0!important;overflow:hidden!important}
+body:has(#contenido .ia-score) .ia-player-card select{
+  display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;
+  box-sizing:border-box!important;font-size:11px!important;text-overflow:ellipsis!important;
+}
+@media(max-width:390px){
+  body:has(#contenido .ia-score) .ia-score>.ia-brandbar{
+    min-height:66px!important;height:66px!important;max-height:66px!important;
+    grid-template-columns:minmax(0,1fr) 50px minmax(0,1fr)!important;padding:3px 6px!important;
+  }
+  body:has(#contenido .ia-score) .ia-score>.ia-brandbar .ia-brand-center{
+    width:48px!important;height:48px!important;max-width:48px!important;max-height:48px!important;
+  }
+  body:has(#contenido .ia-score) .ia-score>.ia-brandbar .ia-brand-wordmark strong{font-size:16px!important}
+  body:has(#contenido .ia-score) .ia-player-card select{font-size:10px!important}
+}
