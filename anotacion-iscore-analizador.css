@@ -1096,7 +1096,7 @@ body:has(#contenido .ia-score) .ia-player-card select{
 @media (max-width:600px){
   .ia-score{
     display:grid!important;
-    grid-template-columns:minmax(0,1.42fr) minmax(116px,.78fr)!important;
+    grid-template-columns:minmax(270px,300px) minmax(0,1fr)!important;
     grid-template-rows:auto auto auto auto auto auto!important;
     align-content:start!important;
     align-items:stretch!important;
