@@ -1,3 +1,4 @@
+# [build-apks] Build and Android emulator verification for the reference iScore layout.
 # [build-apks] Compilación completa tras corregir detección WebView y puertos ADB del Narrador.
 name: Build APKs Tigres
 # Compilación solicitada para validar APKs independientes de la reconstrucción iScore.
