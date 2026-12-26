@@ -22,7 +22,7 @@ on:
         type: boolean
         default: false
   push:
-    branches: [funcion-nueva-anotacion-prueba, reconstruccion-iscore-analizador, reconstruccion-iscore-limpia, fix/pantalla-anotacion-referencia-android]
+    branches: [funcion-nueva-anotacion-prueba, reconstruccion-iscore-analizador, reconstruccion-iscore-limpia, fix/pantalla-anotacion-referencia-android, fix/iscore-diseno-referencia-20261226]
   pull_request:
     branches: [main]
 
