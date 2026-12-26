@@ -1281,3 +1281,39 @@ body:has(#contenido .ia-score) .ia-player-card select{
  .ia-score>.ia-actions button[data-action="ball"],.ia-score>.ia-actions button[data-action="strike"]{min-height:66px!important;font-size:18px!important}
  .ia-score>details.ia-tools{margin:8px!important}
 }
+
+
+/* En el formato de referencia, el terreno y el panel de ubicación comparten fila. */
+@media(min-width:601px){
+ .ia-score{
+  display:grid!important;
+  grid-template-columns:minmax(0,1.7fr) minmax(185px,.9fr)!important;
+  grid-auto-flow:row!important;
+  align-content:start!important;
+ }
+ .ia-score>.ia-brandbar,
+ .ia-score>.ia-player-strip,
+ .ia-score>.ia-on-deck,
+ .ia-score>.ia-tabs,
+ .ia-score>.ia-actions,
+ .ia-score>.ia-runner-panel,
+ .ia-score>details.ia-tools,
+ .ia-score>.ia-finalize-bar{
+  grid-column:1 / -1!important;
+ }
+ .ia-score>.ia-diamond{
+  grid-column:1!important;grid-row:3!important;
+  width:100%!important;min-width:0!important;
+  height:390px!important;min-height:390px!important;max-height:390px!important;
+  margin:8px 0!important;
+ }
+ .ia-score>.ia-contact-tools{
+  grid-column:2!important;grid-row:3!important;
+  align-self:center!important;justify-self:stretch!important;
+  width:calc(100% - 12px)!important;max-width:none!important;
+  margin:8px 8px 8px 4px!important;
+ }
+}
+@media(max-width:600px){
+ .ia-score{display:flex!important}
+}
