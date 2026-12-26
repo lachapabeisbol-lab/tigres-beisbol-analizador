@@ -1117,8 +1117,19 @@ body:has(#contenido .ia-score) .ia-player-card select{
     align-items:center!important;border-radius:10px!important;
   }
   .ia-score>.ia-scoreboard,.ia-score>.ia-game-meta,
-  .ia-score>.ia-player-strip,.ia-score>.ia-on-deck{
+  .ia-score>.ia-on-deck{
     display:none!important;
+  }
+  /* Mantener el panel del lanzador: contiene el contador de lanzamientos. */
+  .ia-score>.ia-player-strip{
+    grid-column:1/-1!important;grid-row:5!important;
+    order:6!important;display:block!important;
+    position:relative!important;visibility:visible!important;opacity:1!important;
+    width:100%!important;min-width:0!important;
+  }
+  .ia-score .ia-pitcher-card,
+  .ia-score .ia-pitcher-card #ia-pitch-count{
+    display:block!important;visibility:visible!important;opacity:1!important;
   }
   .ia-score>.ia-diamond{
     grid-column:1!important;grid-row:2!important;
@@ -1215,9 +1226,9 @@ body:has(#contenido .ia-score) .ia-player-card select{
   .ia-score>.ia-runner-panel,.ia-score>.ia-tools,.ia-score>.ia-finalize-bar{
     grid-column:1/-1!important;order:6!important;
   }
-  .ia-score>.ia-finalize-bar{grid-row:7!important}
-  .ia-score>.ia-runner-panel{grid-row:6!important}
-  .ia-score>details.ia-tools{grid-row:5!important}
+  .ia-score>.ia-finalize-bar{grid-row:8!important}
+  .ia-score>.ia-runner-panel{grid-row:7!important}
+  .ia-score>details.ia-tools{grid-row:6!important}
 }
 @media(max-width:390px){
   .ia-score{
