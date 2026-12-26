@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Prueba Android · Game Manager Tigres</title>
+<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="game-manager.css"><link rel="stylesheet" href="anotacion-iscore-analizador.css">
+<style>html,body{margin:0;min-height:100%;background:#101820;color:#fff;font-family:Arial,sans-serif}body{padding:8px;box-sizing:border-box}#app{width:100%;max-width:760px;margin:0 auto}#gm-test-status{padding:10px;border:1px solid #d88b37;border-radius:9px;margin:8px 0;color:#ffd17a;font-weight:800}</style></head>
+<!-- [android-e2e] Fixture Android: 10 titulares y PITCHER-RESERVA fuera del lineup. -->
+<body><header><h1 style="font-size:19px;color:#f4d18d">TIGRES DE MARIANAO BC · PRUEBA ANDROID</h1><div id="gm-test-status">PENDIENTE · crear partido y abrir anotador</div></header><main id="app"></main>
+<script src="game-manager.js"></script><script src="game-manager-extension.js"></script><script src="motor-anotacion-juego-prueba.js"></script><script src="anotacion-iscore-analizador.js"></script>
+<script>
+(function(){
+ window.__gmErrors=[];
+ window.addEventListener("error",e=>{const msg=String(e.message||e.error||"Error JavaScript");window.__gmErrors.push(msg);window.__gmLastError=msg;document.querySelector("#gm-test-status").textContent="ERROR JAVASCRIPT · "+msg;});
+ window.addEventListener("unhandledrejection",e=>{const msg=String(e.reason?.stack||e.reason||"Promesa rechazada");window.__gmErrors.push(msg);window.__gmLastError=msg;document.querySelector("#gm-test-status").textContent="ERROR PROMESA · "+msg;});
+ const teams=[{id:"tigres-marianao",nombre:"TIGRES DE MARIANAO BC"},{id:"halcones",nombre:"HALCONES"}];
+ const players=[...Array.from({length:10},(_,i)=>({id:"tg"+(i+1),nombre:"Tigre "+(i+1),equipoId:"tigres-marianao"})),{id:"tg-reserva",nombre:"PITCHER-RESERVA",equipoId:"tigres-marianao"},...Array.from({length:10},(_,i)=>({id:"ha"+(i+1),nombre:"Halcon "+(i+1),equipoId:"halcones"}))];
+ window.__partidos=[];window.__gameManagerTestPlayers=players;
+ function openScoring(game){
+   const status=document.querySelector("#gm-test-status");
+   status.textContent="ABRIENDO · montando pantalla iScore...";
+   window.__gmScoringOpened=false;window.__gmOpenError=null;
+   try{
+     const host=document.querySelector("#app");
+     host.innerHTML='<div id="gm-score-test"></div>';
+     const api=window.TigresAnotacionIScoreAnalizador;
+     if(!api||typeof api.mount!=="function")throw new Error("No está disponible TigresAnotacionIScoreAnalizador.mount");
+     api.mount(document.querySelector("#gm-score-test"),game,players,()=>{},()=>true,{role:"analizador",storageNamespace:"android-game-manager-fixture"});
+     if(!document.querySelector("#ia-field"))throw new Error("El montaje terminó sin crear #ia-field");
+     status.textContent="OK · Game Manager abrió el anotador Android";
+     window.__gmScoringOpened=true;
+   }catch(error){
+     window.__gmOpenError=String(error?.stack||error);
+     status.textContent="ERROR AL ABRIR iScore · "+String(error?.message||error);
+     throw error;
+   }
+ }
+ window.TigresGameManager.mount(document.querySelector("#app"),{
+   equipos:teams,jugadores:players,partidos:window.__partidos,calendario:[],
+   nuevoId:()=>"gm-android-fixture-"+(window.__partidos.length+1),
+   crearPartido:p=>{window.__gmCreated=p;window.__partidos.push(p);return true;},
+   eliminarPartido:p=>{const i=window.__partidos.indexOf(p);if(i<0)return false;window.__partidos.splice(i,1);return true;},
+   guardarPartido:()=>true,comenzarPartido:p=>{window.__gmStarted=p;return true;},
+   abrirAnotacion:openScoring,finalizarPartido:()=>true
+ });
+})();
+</script></body></html>

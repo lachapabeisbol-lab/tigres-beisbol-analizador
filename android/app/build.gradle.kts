@@ -7,8 +7,8 @@ android {
     defaultConfig {
         minSdk = 23
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = 4
+        versionName = "1.0.3"
     }
 
     flavorDimensions += "app"
@@ -16,22 +16,25 @@ android {
         create("analizador") {
             dimension = "app"
             applicationId = "com.tigresbeisbol.analizador"
-            resValue("string", "app_name", "Tigres Analizador Prueba")
-            buildConfigField("String", "START_URL", "\"https://lachapabeisbol-lab.github.io/tigres-beisbol-analizador/\"")
+            versionCode = 10
+            versionName = "vp0.0.10"
+            resValue("string", "app_name", "Tigres Analizador Prueba vp0.0.10")
+            buildConfigField("String", "START_URL", "\"file:///android_asset/www/index.html\"")
         }
         create("narrador") {
             dimension = "app"
-            applicationId = "com.tigresbeisbol.narrador.prueba"
-            resValue("string", "app_name", "Tigres Narrador PRUEBA")
-            buildConfigField("String", "START_URL", "\"https://lachapabeisbol-lab.github.io/tigres-beisbol-analizador/narrador/\"")
+            applicationId = "com.tigresbeisbol.narrador"
+            versionCode = 12
+            versionName = "vp0.1.2"
+            resValue("string", "app_name", "Tigres Narrador PRUEBA vp0.1.2")
+            buildConfigField("String", "START_URL", "\"file:///android_asset/www/narrador/index.html\"")
         }
     }
 
     buildTypes {
         getByName("debug") {
-            // Los APK de prueba se instalan en paralelo sin sustituir ni chocar
-            // con las aplicaciones estables que el usuario ya tiene instaladas.
-            applicationIdSuffix = ".prueba"
+            // Identificadores exclusivos: no sustituyen instalaciones anteriores.
+            applicationIdSuffix = ".prueba213"
         }
     }
 

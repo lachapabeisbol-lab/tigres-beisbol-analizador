@@ -1,42 +1,109 @@
+# [build-apks] Compilación completa tras corregir detección WebView y puertos ADB del Narrador.
 name: Build APKs Tigres
+# Compilación solicitada para validar APKs independientes de la reconstrucción iScore.
+# Paneles completos de anotación · prueba 465
+# [build-apks] Lanzamiento explícito de compilación completa y validación Android en push.
+# Panel nuevo iScore: validación de ambas interfaces actualizada.
+# APK de prueba incluye pantalla iScore, revisión DT y controles de sustitución.
+# Validación de instalación en emulador API 34.
+# Narrador independiente reutiliza la misma pantalla iScore y exporta su estado.
+# [android-e2e] Ejecutar instalación, reapertura y reimportación del mismo paquete en emulador.
+# Reintento E2E en rama de reconstrucción: activar el recorrido Android completo.
+# [android-e2e] validar el selector nativo después de corregir el cálculo de coordenadas del botón.
+# [android-e2e] Capturar jerarquía real de DocumentsUI para corregir navegación del selector.
+# [android-e2e] Reintento con runner Ubuntu 22.04 y configuración gráfica SwiftShader estable.
 
 on:
   workflow_dispatch:
+    inputs:
+      build_apks:
+        description: "Compilar instaladores de prueba (desmarcado = solo pruebas)"
+        required: false
+        type: boolean
+        default: false
   push:
+    branches: [funcion-nueva-anotacion-prueba, reconstruccion-iscore-analizador, reconstruccion-iscore-limpia, fix/pantalla-anotacion-referencia-android]
+  pull_request:
     branches: [main]
-    paths:
-      - "android/**"
-      - ".github/workflows/android-apks.yml"
 
 permissions:
   contents: write
 
+# Evita emuladores duplicados para el mismo branch cuando push y PR disparan el workflow.
+concurrency:
+  group: android-apks-${{ github.event_name }}-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # En esta rama el push ya lanza el build completo; evitar duplicarlo por sincronización del PR.
+    if: true # Ejecutar también en PR de reconstrucción para verificar el arreglo E2E.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
     steps:
       - name: Obtener código
         uses: actions/checkout@v4
 
+      - name: Verificar sintaxis e interpretación de batazos
+        run: |
+          node --check app.js && node --check game-manager.js && node --check game-manager-extension.js && node tests/game-manager.test.cjs
+          node --check anotacion-iscore-analizador.js
+          node tests/anotacion-iscore-analizador-ui.test.cjs
+          node tests/iscore-correcciones-prueba.test.cjs
+          node tests/panel-anotacion-montaje.test.cjs
+          node tests/panel-anotacion-gc.test.cjs
+          node --check narrador/app.js
+          node tests/narrador-iscore-integration.test.cjs
+          node tests/narrador-jugada-simple.test.cjs
+          node --check narraciones-admin.js
+          node --check integracion-excel.js
+          node --check motor-anotacion-compartido.js
+          node --check motor-estadisticas.js
+          node --check mapas-partido.js
+          node --check interaccion-terreno.js
+          node --check partido-portatil.js
+          node --check panel-anotacion-juego-prueba.js
+          node tests/panel-anotacion-juego-prueba.test.cjs
+          node --check motor-anotacion-juego-prueba.js
+          node tests/motor-anotacion-juego-prueba.test.cjs
+          node tests/iscore-corredores-sustituciones.test.cjs
+          node tests/anotacion-iscore-roundtrip.test.cjs
+          node tests/revision-dt-transferencia.test.cjs
+          node tests/partido-portatil.test.cjs
+          node tests/panel-completo.test.cjs
+          node --check marcador-en-vivo.js
+          node --check motor-estado-partido.js
+          node tests/motor-estado-partido.test.cjs
+          node tests/marcador-en-vivo.test.cjs
+          node tests/mapas-partido.test.cjs
+          node tests/interaccion-terreno.test.cjs
+          node tests/integracion-excel.test.cjs
+          node tests/motor-anotacion.test.cjs
+          node tests/flujo-narrador-analizador.test.cjs
+          node tests/integracion-narrador.test.cjs
+          node tests/android-empaquetado-prueba.test.cjs
+
       - name: Configurar Java 17
+        if: inputs.build_apks == true || (github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'reconstruccion-iscore-limpia' || github.event.pull_request.head.ref == 'fix/pantalla-anotacion-referencia-android')) || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[build-apks]') || contains(github.event.head_commit.message, '[android-e2e]'))) || github.ref_name == 'fix/pantalla-anotacion-referencia-android'
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
 
       - name: Instalar Gradle
+        if: inputs.build_apks == true || (github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'reconstruccion-iscore-limpia' || github.event.pull_request.head.ref == 'fix/pantalla-anotacion-referencia-android')) || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[build-apks]') || contains(github.event.head_commit.message, '[android-e2e]'))) || github.ref_name == 'fix/pantalla-anotacion-referencia-android'
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
 
       - name: Preparar iconos oficiales de cada aplicación
+        if: inputs.build_apks == true || (github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'reconstruccion-iscore-limpia' || github.event.pull_request.head.ref == 'fix/pantalla-anotacion-referencia-android')) || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[build-apks]') || contains(github.event.head_commit.message, '[android-e2e]'))) || github.ref_name == 'fix/pantalla-anotacion-referencia-android'
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq webp
+          sudo apt-get install -y -qq webp python3-pil
           dwebp "assets/tigres-presentacion(2).webp" -o /tmp/tigres-analizador.png
           base64 -d android/tigres-neon-icon.webp.b64 > /tmp/tigres-neon-icon.webp
           dwebp /tmp/tigres-neon-icon.webp -o /tmp/tigres-narrador.png
-          python3 -m pip install --quiet --break-system-packages Pillow
           python3 - <<'PY'
           from PIL import Image, ImageOps
           from pathlib import Path
@@ -44,7 +111,7 @@ jobs:
           # Analizador: cartel oficial Tigres de Marianao BC enviado por el usuario.
           poster = Image.open("/tmp/tigres-analizador.png").convert("RGB")
           canvas = Image.new("RGB", (512, 512), (0, 0, 0))
-          fitted = ImageOps.contain(poster, (480, 480), Image.Resampling.LANCZOS)
+          fitted = ImageOps.contain(poster, (480, 480), getattr(Image, 'Resampling', Image).LANCZOS)
           canvas.paste(fitted, ((512-fitted.width)//2, (512-fitted.height)//2))
           out = Path("android/app/src/analizador/res/drawable-nodpi")
           out.mkdir(parents=True, exist_ok=True)
@@ -52,7 +119,7 @@ jobs:
 
           # Narrador: emblema de neón naranja.
           neon = Image.open("/tmp/tigres-narrador.png").convert("RGB")
-          neon_icon = ImageOps.fit(neon, (512, 512), method=Image.Resampling.LANCZOS)
+          neon_icon = ImageOps.fit(neon, (512, 512), method=getattr(Image, 'Resampling', Image).LANCZOS)
           out = Path("android/app/src/narrador/res/drawable-nodpi")
           out.mkdir(parents=True, exist_ok=True)
           neon_icon.save(out / "ic_tigres.png", optimize=True)
@@ -60,28 +127,139 @@ jobs:
           rm -f android/app/src/analizador/res/drawable/ic_tigres.xml
           rm -f android/app/src/narrador/res/drawable/ic_tigres.xml
 
+          # Empaquetar una copia independiente de cada PWA dentro de su APK.
+          # Así la APK de prueba no depende de Pages ni de una actualización de la app principal.
+          mkdir -p android/app/src/analizador/assets/www
+          cp index.html app.js styles.css integracion-excel.js mapas-partido.js interaccion-terreno.js partido-portatil.js panel-anotacion-juego-prueba.js modelo-jugadas-iscore.js motor-anotacion-juego-prueba.js panel-anotacion-juego-prueba.css anotacion-iscore-analizador.js anotacion-iscore-analizador.css game-manager.js game-manager-extension.js game-manager.css motor-estado-partido.js motor-anotacion-compartido.js motor-estadisticas.js manual-anotacion.js marcador-en-vivo.js narraciones-admin.js reglamento-interno.js reglas-mlb.js buscador-jugadores-grupo.js calendario-torneo.js lector-pdf.js service-worker.js manifest.json android/app/src/analizador/assets/www/
+          cp android-pitcher-test.html android/app/src/analizador/assets/www/
+          cp -a assets android/app/src/analizador/assets/www/
+
+          mkdir -p android/app/src/narrador/assets/www
+          cp styles.css panel-anotacion-juego-prueba.css panel-anotacion-juego-prueba.js anotacion-iscore-analizador.js anotacion-iscore-analizador.css modelo-jugadas-iscore.js motor-anotacion-juego-prueba.js integracion-excel.js mapas-partido.js interaccion-terreno.js partido-portatil.js motor-estado-partido.js motor-anotacion-compartido.js manual-anotacion.js android/app/src/narrador/assets/www/
+          cp -a assets narrador android/app/src/narrador/assets/www/
+
       - name: Compilar instaladores independientes
+        if: inputs.build_apks == true || (github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'reconstruccion-iscore-limpia' || github.event.pull_request.head.ref == 'fix/pantalla-anotacion-referencia-android')) || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[build-apks]') || contains(github.event.head_commit.message, '[android-e2e]'))) || github.ref_name == 'fix/pantalla-anotacion-referencia-android'
         working-directory: android
         run: gradle --no-daemon assembleAnalizadorDebug assembleNarradorDebug
 
       - name: Preparar nombres de APK
+        if: inputs.build_apks == true || (github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'reconstruccion-iscore-limpia' || github.event.pull_request.head.ref == 'fix/pantalla-anotacion-referencia-android')) || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[build-apks]') || contains(github.event.head_commit.message, '[android-e2e]'))) || github.ref_name == 'fix/pantalla-anotacion-referencia-android'
         run: |
           mkdir -p dist
-          cp android/app/build/outputs/apk/analizador/debug/app-analizador-debug.apk dist/Tigres-Analizador-debug.apk
-          cp android/app/build/outputs/apk/narrador/debug/app-narrador-debug.apk dist/Tigres-Narrador-debug.apk
+          cp android/app/build/outputs/apk/analizador/debug/app-analizador-debug.apk dist/Tigres-Analizador-vp0.0.10-debug.apk
+          cp android/app/build/outputs/apk/narrador/debug/app-narrador-debug.apk dist/Tigres-Narrador-vp0.1.2-debug.apk
+
+      - name: Verificar firma, integridad e identificadores de los APK
+        if: inputs.build_apks == true || (github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'reconstruccion-iscore-limpia' || github.event.pull_request.head.ref == 'fix/pantalla-anotacion-referencia-android')) || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[build-apks]') || contains(github.event.head_commit.message, '[android-e2e]'))) || github.ref_name == 'fix/pantalla-anotacion-referencia-android'
+        run: |
+          set -euo pipefail
+          ANALYZER="dist/Tigres-Analizador-vp0.0.10-debug.apk"
+          NARRATOR="dist/Tigres-Narrador-vp0.1.2-debug.apk"
+          test -s "$ANALYZER"
+          test -s "$NARRATOR"
+          unzip -t "$ANALYZER"
+          unzip -t "$NARRATOR"
+          BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n1)"
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$ANALYZER"
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$NARRATOR"
+          "$BUILD_TOOLS/zipalign" -c -v 4 "$ANALYZER"
+          "$BUILD_TOOLS/zipalign" -c -v 4 "$NARRATOR"
+          "$BUILD_TOOLS/aapt" dump badging "$ANALYZER" | grep -F "package: name='com.tigresbeisbol.analizador.prueba213' versionCode='10' versionName='vp0.0.10'"
+          "$BUILD_TOOLS/aapt" dump badging "$NARRATOR" | grep -F "package: name='com.tigresbeisbol.narrador.prueba213' versionCode='12' versionName='vp0.1.2'"
+          sha256sum "$ANALYZER" "$NARRATOR" | tee dist/SHA256SUMS.txt
+
+      - name: Habilitar permisos de aceleración KVM
+        run: |
+          set -euo pipefail
+          echo "CPU virtualización disponible:"
+          grep -m1 -Eo 'vmx|svm' /proc/cpuinfo || true
+          if [ -e /dev/kvm ]; then
+            echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+            sudo udevadm control --reload-rules
+            sudo udevadm trigger --name-match=kvm
+            sudo chmod 0666 /dev/kvm
+          fi
+          if [ -r /dev/kvm ] && [ -w /dev/kvm ]; then
+            echo "KVM_DISPONIBLE=true" >> "$GITHUB_ENV"
+            echo "KVM disponible y accesible: el emulador podrá usar aceleración por hardware."
+            echo "### Android Emulator: KVM disponible" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "KVM_DISPONIBLE=false" >> "$GITHUB_ENV"
+            echo "ANDROID_I_WANT_MY_TCG=yes" >> "$GITHUB_ENV"
+            echo "::warning::El runner no ofrece /dev/kvm accesible; Android tendrá que intentar el modo TCG por software."
+            echo "### Android Emulator: KVM no disponible; se habilita fallback TCG" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Preparar cliente DevTools para interacción real con WebView Android
+        if: inputs.build_apks == true || (github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'reconstruccion-iscore-limpia' || github.event.pull_request.head.ref == 'fix/pantalla-anotacion-referencia-android')) || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[build-apks]') || contains(github.event.head_commit.message, '[android-e2e]'))) || github.ref_name == 'fix/pantalla-anotacion-referencia-android'
+        run: npm install --no-save --no-package-lock ws@8
+
+      - name: Instalar y abrir ambas aplicaciones en emulador Android
+        timeout-minutes: 30
+        if: inputs.build_apks == true || (github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'reconstruccion-iscore-limpia' || github.event.pull_request.head.ref == 'fix/pantalla-anotacion-referencia-android')) || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[build-apks]') || contains(github.event.head_commit.message, '[android-e2e]'))) || github.ref_name == 'fix/pantalla-anotacion-referencia-android'
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          ANDROID_I_WANT_MY_TCG: "yes"
+        with:
+          api-level: 34
+          # Imagen AOSP sin proveedor Google Play: evita que el proceso persistente
+          # de Google Fonts mate el WebView de Narrador durante la prueba offline.
+          target: default
+          arch: x86_64
+          profile: pixel_2
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -wipe-data -memory 2048 -cores 2 -skin 720x1280 -dpi-device 320 -camera-back none -camera-front none
+          disable-animations: true
+          emulator-boot-timeout: 300
+          disable-linux-hw-accel: auto
+          script: sh android/scripts/verify-emulator-apks.sh
+
+      - name: Guardar evidencia visual del recorrido E2E Android
+        if: always() && ((github.event_name == 'push' && contains(github.event.head_commit.message, '[android-e2e]')) || (github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'reconstruccion-iscore-limpia' || github.event.pull_request.head.ref == 'fix/pantalla-anotacion-referencia-android')) || github.ref_name == 'fix/pantalla-anotacion-referencia-android')
+        uses: actions/upload-artifact@v4
+        with:
+          name: Game-Manager-Android-E2E-Evidencia
+          path: |
+            dist/game-manager-android-*.png
+            dist/game-manager-android-result.json
+            dist/pitcher-android-*.png
+            dist/inning-android-*.png 
+            dist/narrador-android-e2e-*.png
+            dist/narrador-android-picker-*.xml
+            dist/paquete-e2e-narrador.json
+            dist/android-emulator-logcat.txt
+            dist/android-emulator-live-logcat.txt
+            dist/android-emulator-host-watch.txt
+            dist/android-activity-dump.txt
+            dist/narrador-package-dump.txt
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Empaquetar los dos instaladores en ZIP
+        if: inputs.build_apks == true || (github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'reconstruccion-iscore-limpia' || github.event.pull_request.head.ref == 'fix/pantalla-anotacion-referencia-android')) || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[build-apks]') || contains(github.event.head_commit.message, '[android-e2e]'))) || github.ref_name == 'fix/pantalla-anotacion-referencia-android'
         run: |
           cd dist
-          zip Tigres-Instaladores-Prueba.zip Tigres-Analizador-debug.apk Tigres-Narrador-debug.apk
+          rm -f Tigres-Instaladores-Prueba-vp0.0.10-vp0.1.2.zip
+          zip Tigres-Instaladores-Prueba-vp0.0.10-vp0.1.2.zip Tigres-Analizador-vp0.0.10-debug.apk Tigres-Narrador-vp0.1.2-debug.apk
+          unzip -t Tigres-Instaladores-Prueba-vp0.0.10-vp0.1.2.zip
+          sha256sum Tigres-Instaladores-Prueba-vp0.0.10-vp0.1.2.zip | tee SHA256SUMS-ZIP.txt
+
+      - name: Guardar instaladores y diagnósticos como artefacto de revisión
+        if: always() && (inputs.build_apks == true || (github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'reconstruccion-iscore-limpia' || github.event.pull_request.head.ref == 'fix/pantalla-anotacion-referencia-android')) || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[build-apks]') || contains(github.event.head_commit.message, '[android-e2e]'))) || github.ref_name == 'fix/pantalla-anotacion-referencia-android')
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tigres-Instaladores-Prueba-vp0.0.10-vp0.1.2
+          path: dist/*
+          retention-days: 14
 
       - name: Publicar instaladores
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[build-apks]')
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apks-prueba-${{ github.run_number }}
           name: Instaladores Tigres - prueba ${{ github.run_number }}
           prerelease: true
           files: |
-            dist/Tigres-Analizador-debug.apk
-            dist/Tigres-Narrador-debug.apk
-            dist/Tigres-Instaladores-Prueba.zip
+            dist/Tigres-Analizador-vp0.0.10-debug.apk
+            dist/Tigres-Narrador-vp0.1.2-debug.apk
+            dist/Tigres-Instaladores-Prueba-vp0.0.10-vp0.1.2.zip
