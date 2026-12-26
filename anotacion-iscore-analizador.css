@@ -1232,7 +1232,7 @@ body:has(#contenido .ia-score) .ia-player-card select{
 }
 @media(max-width:390px){
   .ia-score{
-    grid-template-columns:minmax(0,1.35fr) minmax(108px,.8fr)!important;
+    grid-template-columns:minmax(270px,270px) minmax(0,1fr)!important;
     gap:0 5px!important;padding:7px!important;
   }
   .ia-score>.ia-contact-tools{padding:6px 5px!important;gap:5px!important}
