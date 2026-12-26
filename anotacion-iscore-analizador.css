@@ -1241,3 +1241,32 @@ body:has(#contenido .ia-score) .ia-player-card select{
   .ia-score>.ia-contact-tools select{height:32px!important;min-height:32px!important;font-size:11px!important}
   .ia-score>.ia-tabs button{font-size:12px!important}
 }
+
+
+/* Ajuste de altura del panel Contacto/Fuerza para el recorrido Android de 390px. */
+@media(max-width:390px){
+  .ia-score>.ia-contact-tools{
+    padding:4px 3px!important;
+    gap:3px!important;
+    align-content:end!important;
+  }
+  .ia-score>.ia-contact-tools>strong{
+    font-size:8px!important;
+    line-height:1!important;
+  }
+  .ia-score>.ia-contact-tools label{
+    gap:2px!important;
+    font-size:8px!important;
+    line-height:1!important;
+  }
+  .ia-score>.ia-contact-tools select{
+    height:26px!important;
+    min-height:26px!important;
+    padding:2px 3px!important;
+    font-size:10px!important;
+  }
+  .ia-score>.ia-contact-tools #ia-point{
+    font-size:8px!important;
+    line-height:1!important;
+  }
+}
