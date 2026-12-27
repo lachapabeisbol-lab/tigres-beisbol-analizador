@@ -74,8 +74,8 @@ else
   echo "::error::BOOT_TIMEOUT: comprobación de arranque agotó 150s (código $code)."
   exit 124
 fi
-stage "Instalar APK Analizador" 120 adb install -r dist/Tigres-Analizador-vp0.0.10-debug.apk
-stage "Instalar APK Narrador" 120 adb install -r dist/Tigres-Narrador-vp0.1.2-debug.apk
+stage "Instalar APK Analizador extraído del ZIP verificado" 120 adb install -r dist/zip-roundtrip/Tigres-Analizador-vp0.0.10-debug.apk
+stage "Instalar APK Narrador extraído del ZIP verificado" 120 adb install -r dist/zip-roundtrip/Tigres-Narrador-vp0.1.2-debug.apk
 
 stage "Comprobar paquete Analizador instalado" 20 sh -c 'adb shell pm list packages | grep -F com.tigresbeisbol.analizador.prueba213'
 stage "Comprobar paquete Narrador instalado" 20 sh -c 'adb shell pm list packages | grep -F com.tigresbeisbol.narrador.prueba213'
