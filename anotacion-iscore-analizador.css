@@ -1227,3 +1227,147 @@ body:has(#contenido .ia-score) .ia-player-card select{
   .ia-score>.ia-contact-tools select{height:32px!important;min-height:32px!important;font-size:11px!important}
   .ia-score>.ia-tabs button{font-size:12px!important}
 }
+
+
+/* RECONSTRUCCION iSCORE ANDROID — referencia completa enviada por el usuario.
+   Terreno a la izquierda; pizarra y panel de contacto apilados a la derecha.
+   La pizarra permanece visible y no comparte espacio con la cabecera. */
+@media (max-width:600px){
+  .ia-score{
+    display:grid!important;
+    grid-template-columns:minmax(0,1.65fr) minmax(116px,1fr)!important;
+    grid-template-rows:auto minmax(210px,auto) auto auto auto auto auto auto!important;
+    align-content:start!important;
+    align-items:stretch!important;
+    gap:7px!important;
+    width:100%!important;
+    max-width:480px!important;
+    min-width:0!important;
+    padding:8px 9px 18px!important;
+    overflow:visible!important;
+    box-sizing:border-box!important;
+  }
+  .ia-score>.ia-brandbar{
+    grid-column:1/-1!important;grid-row:1!important;order:1!important;
+    width:100%!important;height:58px!important;min-height:58px!important;
+    margin:0!important;padding:3px 8px!important;
+    display:grid!important;grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr)!important;
+  }
+  .ia-score>.ia-game-meta,.ia-score>.ia-on-deck{display:none!important}
+  /* Diamante principal: columna izquierda, completo y táctil. */
+  .ia-score>.ia-diamond{
+    grid-column:1!important;grid-row:2!important;order:2!important;
+    align-self:stretch!important;justify-self:stretch!important;
+    display:block!important;position:relative!important;
+    width:100%!important;height:auto!important;min-width:0!important;min-height:0!important;
+    max-width:none!important;max-height:none!important;aspect-ratio:1/1!important;
+    margin:0!important;padding:0!important;transform:none!important;overflow:hidden!important;
+    box-sizing:border-box!important;border:3px solid #24583c!important;border-radius:10px!important;
+    background:#173d26!important;
+  }
+  .ia-score>.ia-diamond>.ia-field-map{
+    display:block!important;position:absolute!important;inset:0!important;
+    width:100%!important;height:100%!important;max-width:none!important;margin:0!important;
+    object-fit:fill!important;pointer-events:auto!important;touch-action:manipulation!important;
+  }
+  .ia-score>.ia-diamond:before{inset:12%!important}
+  .ia-score>.ia-diamond:after{display:none!important}
+  .ia-score>.ia-diamond button{
+    position:absolute!important;display:grid!important;place-items:center!important;
+    width:27px!important;height:27px!important;min-height:27px!important;
+    padding:0!important;font-size:9px!important;line-height:1!important;
+    border:2px solid #f2f4f6!important;border-radius:4px!important;
+    z-index:12!important;transform:none!important;pointer-events:auto!important;
+    touch-action:manipulation!important;
+  }
+  .ia-score>.ia-diamond #ia-third{top:48%!important;left:8%!important}
+  .ia-score>.ia-diamond #ia-second{top:8%!important;left:calc(50% - 13px)!important}
+  .ia-score>.ia-diamond #ia-first{top:48%!important;right:8%!important}
+  .ia-score>.ia-diamond .ia-homeplate{
+    bottom:5%!important;left:calc(50% - 14px)!important;
+    width:28px!important;height:28px!important;font-size:12px!important;
+  }
+  /* Pizarra completa en la parte superior derecha del diamante. */
+  .ia-score>.ia-scoreboard{
+    grid-column:2!important;grid-row:2!important;order:3!important;
+    align-self:start!important;justify-self:stretch!important;
+    display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    gap:2px!important;width:100%!important;min-width:0!important;
+    min-height:84px!important;height:auto!important;margin:0!important;
+    padding:5px 3px!important;box-sizing:border-box!important;
+    background:#101a2d!important;border:1px solid #43516a!important;
+    border-radius:8px!important;text-align:center!important;
+  }
+  .ia-score>.ia-scoreboard>div{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;min-width:0!important}
+  .ia-score>.ia-scoreboard .ia-team-score strong{font-size:clamp(17px,5vw,25px)!important;line-height:1!important}
+  .ia-score>.ia-scoreboard .ia-team-score small{font-size:7px!important;letter-spacing:.2px!important}
+  .ia-score>.ia-scoreboard .ia-center-score{grid-column:1/-1!important;grid-row:2!important;display:flex!important;flex-direction:row!important;justify-content:space-around!important;gap:3px!important}
+  .ia-score>.ia-scoreboard .ia-inning-line{display:none!important}
+  .ia-score>.ia-scoreboard .ia-count-line{display:flex!important;justify-content:center!important;gap:5px!important}
+  .ia-score>.ia-scoreboard .ia-count-line span{display:grid!important;grid-template-columns:repeat(3,5px)!important;gap:2px!important;justify-items:center!important}
+  .ia-score>.ia-scoreboard .ia-count-line i{display:block!important;width:5px!important;height:5px!important;border-radius:50%!important}
+  .ia-score>.ia-scoreboard .ia-count-line small{font-size:6px!important;letter-spacing:0!important}
+  .ia-score>.ia-scoreboard .ia-count-value,.ia-score>.ia-scoreboard .ia-outs-value{display:block!important;font-size:8px!important;line-height:1!important}
+  .ia-score>.ia-contact-tools{
+    grid-column:2!important;grid-row:2!important;order:4!important;
+    align-self:end!important;justify-self:stretch!important;
+    position:relative!important;inset:auto!important;z-index:10!important;
+    display:flex!important;flex-direction:column!important;justify-content:flex-end!important;
+    width:100%!important;max-width:none!important;min-width:0!important;
+    height:auto!important;min-height:0!important;max-height:none!important;
+    margin:0!important;padding:6px 5px!important;gap:5px!important;
+    box-sizing:border-box!important;border:1px solid #40536f!important;
+    border-radius:9px!important;background:#0c172a!important;box-shadow:none!important;
+    pointer-events:none!important;
+  }
+  .ia-score>.ia-contact-tools>strong{font-size:9px!important;line-height:1.15!important;color:#f2d08f!important}
+  .ia-score>.ia-contact-tools label{
+    display:flex!important;flex-direction:column!important;align-items:stretch!important;
+    min-width:0!important;gap:3px!important;font-size:9px!important;line-height:1.1!important;
+    color:#f0d09b!important;pointer-events:none!important;
+  }
+  .ia-score>.ia-contact-tools select{
+    display:block!important;width:100%!important;min-width:0!important;
+    height:30px!important;min-height:30px!important;padding:3px 4px!important;
+    font-size:10px!important;border-radius:6px!important;
+    pointer-events:auto!important;touch-action:manipulation!important;
+  }
+  .ia-score>.ia-contact-tools #ia-point{margin:0!important;font-size:8px!important;line-height:1.15!important;color:#b8c5d9!important}
+  .ia-score>.ia-tabs{
+    grid-column:1/-1!important;grid-row:3!important;order:5!important;
+    display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    width:100%!important;height:50px!important;min-height:50px!important;
+    margin:0!important;padding:0!important;gap:3px!important;
+    background:#17243a!important;border-radius:8px!important;overflow:visible!important;
+  }
+  .ia-score>.ia-tabs button{
+    display:flex!important;align-items:center!important;justify-content:center!important;
+    width:100%!important;min-width:0!important;height:48px!important;min-height:48px!important;
+    padding:3px 1px!important;font-size:13px!important;line-height:1!important;
+    white-space:nowrap!important;border:0!important;border-bottom:3px solid transparent!important;
+    border-radius:6px 6px 0 0!important;background:transparent!important;color:#aebbd0!important;
+  }
+  .ia-score>.ia-tabs button.active{background:#1b2b43!important;color:#fff!important;border-bottom-color:#6f9ce0!important}
+  .ia-score>.ia-actions{
+    grid-column:1/-1!important;grid-row:4!important;order:6!important;
+    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:9px!important;margin:0!important;padding:3px 0!important;
+  }
+  .ia-score>.ia-actions button{min-width:0!important;min-height:60px!important;padding:8px 4px!important;font-size:16px!important;border-radius:10px!important}
+  .ia-score>.ia-actions button[data-action="ball"],.ia-score>.ia-actions button[data-action="strike"]{min-height:76px!important;font-size:19px!important}
+  .ia-score>.ia-player-strip{
+    grid-column:1/-1!important;grid-row:5!important;order:7!important;
+    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    width:100%!important;min-width:0!important;visibility:visible!important;opacity:1!important;
+  }
+  .ia-score .ia-pitcher-card,.ia-score .ia-pitcher-card #ia-pitch-count{display:block!important;visibility:visible!important;opacity:1!important}
+  .ia-score>details.ia-tools{grid-column:1/-1!important;grid-row:6!important;order:8!important}
+  .ia-score>.ia-runner-panel{grid-column:1/-1!important;grid-row:7!important;order:9!important}
+  .ia-score>.ia-finalize-bar{grid-column:1/-1!important;grid-row:8!important;order:10!important}
+}
+@media(max-width:380px){
+ .ia-score{grid-template-columns:minmax(0,1.62fr) minmax(112px,1fr)!important;gap:6px!important;padding:7px!important}
+ .ia-score>.ia-contact-tools{padding:5px 4px!important;gap:4px!important}
+ .ia-score>.ia-contact-tools select{height:27px!important;min-height:27px!important;font-size:9px!important}
+ .ia-score>.ia-scoreboard{padding:4px 2px!important}
+}
