@@ -235,13 +235,31 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-      - name: Empaquetar los dos instaladores en ZIP
+      - name: Empaquetar y verificar los APK extraídos del ZIP
         if: inputs.build_apks == true || (github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'reconstruccion-iscore-limpia' || github.event.pull_request.head.ref == 'fix/pantalla-anotacion-referencia-android')) || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[build-apks]') || contains(github.event.head_commit.message, '[android-e2e]'))) || github.ref_name == 'fix/pantalla-anotacion-referencia-android'
         run: |
+          set -euo pipefail
           cd dist
+          ANALYZER="Tigres-Analizador-vp0.0.10-debug.apk"
+          NARRATOR="Tigres-Narrador-vp0.1.2-debug.apk"
+          sha256sum "$ANALYZER" "$NARRATOR" | tee APK-SHA256SUMS.txt
           rm -f Tigres-Instaladores-Prueba-vp0.0.10-vp0.1.2.zip
-          zip Tigres-Instaladores-Prueba-vp0.0.10-vp0.1.2.zip Tigres-Analizador-vp0.0.10-debug.apk Tigres-Narrador-vp0.1.2-debug.apk
+          # Guardar los APK sin volver a comprimirlos dentro del ZIP exterior.
+          zip -0 Tigres-Instaladores-Prueba-vp0.0.10-vp0.1.2.zip "$ANALYZER" "$NARRATOR"
           unzip -t Tigres-Instaladores-Prueba-vp0.0.10-vp0.1.2.zip
+          rm -rf zip-roundtrip
+          mkdir -p zip-roundtrip
+          unzip -oq Tigres-Instaladores-Prueba-vp0.0.10-vp0.1.2.zip -d zip-roundtrip
+          cmp "$ANALYZER" "zip-roundtrip/$ANALYZER"
+          cmp "$NARRATOR" "zip-roundtrip/$NARRATOR"
+          BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n1)"
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "zip-roundtrip/$ANALYZER" | tee zip-roundtrip/analizador-apksigner.txt
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "zip-roundtrip/$NARRATOR" | tee zip-roundtrip/narrador-apksigner.txt
+          grep -F "Verified using v2 scheme (APK Signature Scheme v2): true" zip-roundtrip/analizador-apksigner.txt
+          grep -F "Verified using v2 scheme (APK Signature Scheme v2): true" zip-roundtrip/narrador-apksigner.txt
+          "$BUILD_TOOLS/zipalign" -c -v 4 "zip-roundtrip/$ANALYZER"
+          "$BUILD_TOOLS/zipalign" -c -v 4 "zip-roundtrip/$NARRATOR"
+          sha256sum -c APK-SHA256SUMS.txt
           sha256sum Tigres-Instaladores-Prueba-vp0.0.10-vp0.1.2.zip | tee SHA256SUMS-ZIP.txt
 
       - name: Guardar instaladores y diagnósticos como artefacto de revisión
