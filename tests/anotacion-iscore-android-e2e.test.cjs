@@ -42,6 +42,8 @@ async function main(){
  assert.ok(q?.diamond?.visible&&q.diamond.width>=150,"El terreno no está visible o quedó demasiado pequeño: "+JSON.stringify(q?.diamond));
  assert.ok(q.diamondSquareRatio<0.15,"El terreno perdió su proporción cuadrada: "+q.diamondSquareRatio);
  assert.ok(q.board?.visible&&q.contact?.visible,"La pizarra o el panel Contacto/Fuerza no están visibles.");
+ assert.ok(q.diamond.x<q.side.x,"El terreno debe quedar a la izquierda de la columna lateral.");
+ assert.ok(q.board.y<q.contact.y,"La pizarra debe quedar encima del panel Contacto/Fuerza.");
  assert.equal(q.overlapBoardContact,false,"La pizarra y el panel Contacto/Fuerza se superponen.");
  assert.ok(q.inning?.visible&&q.inning.height>0&&q.inningStyle.display!=="none","El número de entrada no está visible.");
  assert.ok(q.contactSelect?.visible&&q.hardnessSelect?.visible,"Los selectores de contacto y fuerza no están visibles.");
