@@ -82,6 +82,8 @@ stage "Comprobar paquete Narrador instalado" 20 sh -c 'adb shell pm list package
 
 stage "Abrir Analizador" 45 sh -c 'adb shell monkey -p com.tigresbeisbol.analizador.prueba213 -c android.intent.category.LAUNCHER 1 | tee /tmp/analizador-launch.txt && grep -F "Events injected: 1" /tmp/analizador-launch.txt && sleep 5 && adb shell pidof com.tigresbeisbol.analizador.prueba213'
 
+stage "E2E Android: revisar pantalla iScore, pizarra y controles" 90 node tests/anotacion-iscore-android-e2e.test.cjs
+
 # Aislar los registros de Narrador para detectar un posible cierre propio.
 stage "Limpiar logcat antes de prueba de lanzador" 15 adb logcat -c
 
