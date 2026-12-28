@@ -97,3 +97,13 @@ console.log("OK: escala visual Android, controles táctiles del diamante y marca
 assert.match(css,/@media\(max-width:759px\)[\s\S]*?\.ia-score \.ia-diamond\{height:clamp\(400px,112vw,540px\)\}/,"La pantalla Android debe mantener un diamante proporcionado en teléfonos grandes.");
 assert.match(css,/body:has\(#contenido \.ia-score\) \.modules\{display:none!important\}/,"El menú principal no debe quedar encima de la pantalla de anotación.");
 assert.match(css,/@media\(min-width:760px\)/,"La escala de tablet debe comenzar fuera del ancho de los teléfonos Android.");
+
+
+// La pizarra y Contacto/Fuerza deben formar una sola columna lateral: no pueden
+// compartir la misma celda del grid porque eso provoca solapamiento en Android.
+assert.match(screen,/<div class="ia-side-panel">[\\s\\S]*?<section class="ia-scoreboard">[\\s\\S]*?<div class="ia-contact-tools">[\\s\\S]*?<\\/div><\\/div>/,"La pizarra y el panel de contacto deben quedar agrupados en la columna lateral.");
+assert.match(css,/\.ia-score>\.ia-side-panel\{[\\s\\S]*?display:flex!important;flex-direction:column!important/,"La columna lateral debe apilar la pizarra y los controles verticalmente.");
+assert.match(css,/\.ia-side-panel>\.ia-scoreboard[\\s\\S]*?\.ia-inning-line\{[\\s\\S]*?display:flex!important/,"La entrada debe permanecer visible dentro de la pizarra Android.");
+assert.match(css,/\.ia-side-panel>\.ia-contact-tools\{[\\s\\S]*?pointer-events:auto!important/,"El panel de contacto debe aceptar interacción táctil.");
+assert.match(css,/\.ia-side-panel>\.ia-contact-tools label\{[\\s\\S]*?pointer-events:auto!important/,"Las etiquetas del panel no deben bloquear los selectores.");
+console.log("OK: pizarra y panel lateral sin solapamiento; entrada visible y controles táctiles habilitados.");
