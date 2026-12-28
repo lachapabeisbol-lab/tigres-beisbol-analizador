@@ -1630,3 +1630,9 @@ body:has(#contenido .ia-score) .ia-player-card select{
  .ia-score>.ia-tabs{flex-basis:48px!important;height:48px!important;min-height:48px!important}
  .ia-score>.ia-tabs button{height:46px!important;min-height:46px!important}
 }
+
+
+/* Android v9 — despejar por completo la tercera base manteniendo Contacto/Fuerza dentro del diamante. */
+@media(max-width:600px){
+  .ia-score>.ia-diamond>.ia-contact-tools{right:3px!important;bottom:0!important}
+}
