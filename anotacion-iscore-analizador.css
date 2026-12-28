@@ -1447,3 +1447,47 @@ body:has(#contenido .ia-score) .ia-player-card select{
   .ia-score>.ia-side-panel>.ia-contact-tools{padding:6px 5px!important;gap:5px!important}
   .ia-score>.ia-side-panel>.ia-contact-tools select{height:30px!important;min-height:30px!important;font-size:9px!important}
 }
+
+
+/* Android final: marcador arriba; diamante compacto y panel táctil integrado. */
+@media(max-width:600px){
+  .ia-score{display:flex!important;flex-direction:column!important;gap:8px!important}
+  .ia-score>.ia-scoreboard{
+    order:1!important;display:grid!important;grid-template-columns:1fr 1.1fr 1fr!important;
+    width:100%!important;min-height:76px!important;height:auto!important;
+    margin:0!important;padding:7px 8px!important;border-radius:9px!important;
+  }
+  .ia-score>.ia-diamond{
+    order:2!important;position:relative!important;display:block!important;
+    width:min(100%,340px)!important;min-width:270px!important;max-width:340px!important;
+    height:310px!important;min-height:310px!important;max-height:310px!important;
+    aspect-ratio:auto!important;margin:0 auto!important;padding:0!important;
+    overflow:hidden!important;border:2px solid #315b43!important;border-radius:13px!important;
+    box-sizing:border-box!important;isolation:isolate!important;
+  }
+  .ia-score>.ia-diamond>.ia-field-map{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
+  .ia-score>.ia-diamond>.ia-contact-tools{
+    position:absolute!important;right:6px!important;bottom:6px!important;left:auto!important;top:auto!important;
+    z-index:5!important;display:flex!important;flex-direction:column!important;
+    width:120px!important;max-width:42%!important;min-width:0!important;height:auto!important;
+    margin:0!important;padding:6px!important;gap:5px!important;
+    background:rgba(8,18,34,.96)!important;border:1px solid #d9a34d!important;
+    border-radius:9px!important;box-sizing:border-box!important;
+    pointer-events:auto!important;
+  }
+  .ia-score>.ia-diamond>.ia-contact-tools>strong{font-size:9px!important;line-height:1.15!important}
+  .ia-score>.ia-diamond>.ia-contact-tools label{display:flex!important;flex-direction:column!important;gap:3px!important;font-size:9px!important;pointer-events:auto!important}
+  .ia-score>.ia-diamond>.ia-contact-tools select{width:100%!important;height:29px!important;min-height:29px!important;padding:2px 4px!important;font-size:9px!important;pointer-events:auto!important;touch-action:manipulation!important}
+  .ia-score>.ia-diamond>.ia-contact-tools #ia-point{font-size:8px!important;line-height:1.1!important;margin:0!important}
+  .ia-score>.ia-game-meta{display:none!important}
+  .ia-score>.ia-tabs{order:3!important;grid-row:auto!important;width:100%!important;margin:0!important}
+  .ia-score>.ia-actions{order:4!important;grid-row:auto!important;width:100%!important}
+  .ia-score>.ia-player-strip{order:5!important;grid-row:auto!important;width:100%!important}
+  .ia-score>details.ia-tools{order:6!important;grid-row:auto!important;width:100%!important}
+  .ia-score>.ia-runner-panel{order:7!important;grid-row:auto!important;width:100%!important}
+  .ia-score>.ia-finalize-bar{order:8!important;grid-row:auto!important;width:100%!important}
+}
+@media(max-width:390px){
+ .ia-score>.ia-diamond{width:min(100%,340px)!important;min-width:270px!important;height:300px!important;min-height:300px!important;max-height:300px!important}
+ .ia-score>.ia-diamond>.ia-contact-tools{width:116px!important;padding:5px!important;gap:4px!important}
+}
