@@ -22,7 +22,7 @@ const server=http.createServer((req,res)=>{
   const address=server.address();
   const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
   try{
-    const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});
+    const context=await browser.newContext({viewport:{width:390,height:512},deviceScaleFactor:2,isMobile:true,hasTouch:true});
     const page=await context.newPage();
     const errors=[];
     page.on("pageerror",e=>errors.push(e.message));
@@ -189,7 +189,7 @@ const server=http.createServer((req,res)=>{
     }));
     const visual=await page.evaluate(()=>{
       const rect=s=>{const r=document.querySelector(s)?.getBoundingClientRect();return r?{x:Math.round(r.x),y:Math.round(r.y),width:Math.round(r.width),height:Math.round(r.height),bottom:Math.round(r.bottom)}:null;};
-      return {diamond:rect(".ia-diamond"),contact:rect(".ia-contact-tools"),tabs:rect(".ia-tabs"),actions:rect("#ia-actions"),brand:rect(".ia-brandbar")};
+      return {diamond:rect(".ia-diamond"),contact:rect(".ia-contact-tools"),tabs:rect(".ia-tabs"),actions:rect("#ia-actions"),brand:rect(".ia-brandbar"),board:rect(".ia-scoreboard")};
     });
     assert.ok(visual.diamond&&visual.diamond.width>=270&&visual.diamond.width<=340,"En Android el terreno debe quedar reducido, sin ocupar todo el ancho.");
     assert.ok(visual.contact&&visual.contact.x>=visual.diamond.x+visual.diamond.width*.48,"El panel Contacto/Fuerza debe quedar anclado en la mitad derecha del diamante.");
@@ -200,6 +200,9 @@ const server=http.createServer((req,res)=>{
     assert.ok(visual.contact.bottom<=visual.tabs.y+1,"El panel de ubicación debe quedar antes de las pestañas PITCH/HIT/EXTRA.");
     assert.ok(visual.tabs.y>=visual.diamond.bottom-2,"Las pestañas PITCH/HIT/EXTRA deben quedar debajo del terreno.");
     assert.ok(visual.actions.y>=visual.tabs.bottom-2,"Los botones de anotación deben quedar debajo de las pestañas.");
+    assert.ok(visual.brand&&visual.brand.height<=60,"La cabecera debe mantenerse compacta en la primera vista Android.");
+    assert.ok(visual.board&&visual.board.height<=82,"La pizarra debe dejar espacio útil al terreno.");
+    assert.ok(visual.tabs.bottom<=512,"Las pestañas PITCH/HIT/EXTRA deben quedar visibles sin desplazamiento en la primera pantalla Android.");
     console.log("ANDROID VISUAL LAYOUT:",JSON.stringify(visual));
     assert.ok(layout.tabWidths.length===3&&layout.tabWidths.every(w=>w>=90),"PITCH, HIT y EXTRA deben ocupar tres espacios táctiles visibles y completos.");
     assert.ok(layout.touchTargets.slice(0,3).every(h=>h>=44),"Las pestañas PITCH, HIT y EXTRA deben conservar altura táctil suficiente.");
