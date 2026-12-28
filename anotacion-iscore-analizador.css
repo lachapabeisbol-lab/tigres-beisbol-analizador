@@ -1524,3 +1524,23 @@ body:has(#contenido .ia-score) .ia-player-card select{
   .ia-score>.ia-scoreboard .ia-count-value,
   .ia-score>.ia-scoreboard .ia-outs-value{display:block!important;font-size:8px!important;line-height:1!important}
 }
+
+/* Separar los tres indicadores del conteo en la pizarra Android. */
+@media(max-width:600px){
+  .ia-score>.ia-scoreboard .ia-count-line{
+    display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    align-items:start!important;justify-items:center!important;
+    width:100%!important;max-width:210px!important;gap:4px!important;
+  }
+  .ia-score>.ia-scoreboard .ia-count-line span{
+    display:grid!important;grid-template-columns:repeat(3,5px)!important;
+    grid-template-rows:auto auto!important;justify-content:center!important;
+    align-items:center!important;column-gap:2px!important;row-gap:2px!important;
+    min-width:0!important;width:100%!important;
+  }
+  .ia-score>.ia-scoreboard .ia-count-line span small{
+    grid-column:1/-1!important;display:block!important;
+    white-space:nowrap!important;text-align:center!important;
+    font-size:6px!important;line-height:1!important;letter-spacing:0!important;
+  }
+}
