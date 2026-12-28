@@ -1505,3 +1505,22 @@ body:has(#contenido .ia-score) .ia-player-card select{
   .ia-score>.ia-diamond>.ia-contact-tools{gap:2px!important;padding:3px!important}
   .ia-score>.ia-diamond>.ia-contact-tools select{height:23px!important;min-height:23px!important}
 }
+
+/* Restaurar el número de entrada en la pizarra compacta Android. */
+@media(max-width:600px){
+  .ia-score>.ia-scoreboard .ia-center-score{
+    grid-column:1/-1!important;grid-row:2!important;
+    display:flex!important;flex-direction:column!important;
+    align-items:center!important;justify-content:center!important;
+    gap:3px!important;min-width:0!important;
+  }
+  .ia-score>.ia-scoreboard .ia-inning-line{
+    display:flex!important;align-items:center!important;
+    justify-content:center!important;gap:5px!important;
+    min-height:14px!important;font-size:10px!important;line-height:1!important;
+  }
+  .ia-score>.ia-scoreboard .ia-inning-line b{display:inline!important;font-size:14px!important;line-height:1!important}
+  .ia-score>.ia-scoreboard .ia-count-line{display:flex!important;gap:5px!important}
+  .ia-score>.ia-scoreboard .ia-count-value,
+  .ia-score>.ia-scoreboard .ia-outs-value{display:block!important;font-size:8px!important;line-height:1!important}
+}
