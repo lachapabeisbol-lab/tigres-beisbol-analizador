@@ -225,6 +225,8 @@ jobs:
             dist/pitcher-android-*.png
             dist/inning-android-*.png 
             dist/narrador-android-e2e-*.png
+            dist/analizador-iscore-android-layout.png
+            dist/analizador-iscore-android-layout.json
             dist/narrador-android-picker-*.xml
             dist/paquete-e2e-narrador.json
             dist/android-emulator-logcat.txt
