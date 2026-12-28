@@ -41,8 +41,9 @@ function mount(c,p,players,onBack,onValidate,options={}){
   <div class="ia-team-score"><small id="ia-home-label">LOCAL</small><strong id="ia-home">0</strong></div>
  </section>
  <div class="ia-game-meta"><span>ENTRADA <b id="ia-meta-inning">1</b></span><span id="ia-meta-half">ALTA</span><span>OUTS <b id="ia-meta-outs">0</b></span><span>B-S <b id="ia-meta-count">0-0</b></span></div>
- <div class="ia-contact-tools"><strong>UBICACIÓN DEL BATAZO</strong><label>Contacto<select id="ia-contact"><option value="linea">Línea</option><option value="rodado">Rodado</option><option value="elevado">Elevado</option><option value="toque">Toque</option></select></label><label>Fuerza<select id="ia-hardness"><option value="">Sin indicar</option><option value="suave">Suave</option><option value="dura">Dura</option></select></label><p id="ia-point" aria-live="polite">Toca el terreno para señalar el contacto.</p></div>
+ 
  <div class="ia-diamond" aria-label="Diamante de anotación y ubicación del batazo">
+ <div class="ia-contact-tools"><strong>UBICACIÓN DEL BATAZO</strong><label>Contacto<select id="ia-contact"><option value="linea">Línea</option><option value="rodado">Rodado</option><option value="elevado">Elevado</option><option value="toque">Toque</option></select></label><label>Fuerza<select id="ia-hardness"><option value="">Sin indicar</option><option value="suave">Suave</option><option value="dura">Dura</option></select></label><p id="ia-point" aria-live="polite">Toca el terreno para señalar el contacto.</p></div>
  <svg id="ia-field" class="ia-field-map" viewBox="0 0 320 250" preserveAspectRatio="none" role="img" aria-label="Toca el terreno para marcar donde fue el batazo">
  <defs>
   <clipPath id="ia-outfield-clip"><path d="M160 238 L15 91 Q160 -28 305 91 Z"/></clipPath>
