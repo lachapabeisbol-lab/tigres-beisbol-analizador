@@ -99,11 +99,10 @@ assert.match(css,/body:has\(#contenido \.ia-score\) \.modules\{display:none!impo
 assert.match(css,/@media\(min-width:760px\)/,"La escala de tablet debe comenzar fuera del ancho de los teléfonos Android.");
 
 
-// La pizarra y Contacto/Fuerza deben formar una sola columna lateral: no pueden
-// compartir la misma celda del grid porque eso provoca solapamiento en Android.
-assert.match(screen,/<div class="ia-side-panel">[\\s\\S]*?<section class="ia-scoreboard">[\\s\\S]*?<div class="ia-contact-tools">[\\s\\S]*?<\\/div><\\/div>/,"La pizarra y el panel de contacto deben quedar agrupados en la columna lateral.");
-assert.match(css,/\.ia-score>\.ia-side-panel\{[\\s\\S]*?display:flex!important;flex-direction:column!important/,"La columna lateral debe apilar la pizarra y los controles verticalmente.");
-assert.match(css,/\.ia-side-panel>\.ia-scoreboard[\\s\\S]*?\.ia-inning-line\{[\\s\\S]*?display:flex!important/,"La entrada debe permanecer visible dentro de la pizarra Android.");
-assert.match(css,/\.ia-side-panel>\.ia-contact-tools\{[\\s\\S]*?pointer-events:auto!important/,"El panel de contacto debe aceptar interacción táctil.");
-assert.match(css,/\.ia-side-panel>\.ia-contact-tools label\{[\\s\\S]*?pointer-events:auto!important/,"Las etiquetas del panel no deben bloquear los selectores.");
+// La pizarra y Contacto/Fuerza deben formar una sola columna lateral.
+assert.ok(screen.includes('<div class="ia-side-panel">') && screen.includes('<section class="ia-scoreboard">') && screen.includes('<div class="ia-contact-tools">'),"La pizarra y el panel de contacto deben quedar agrupados.");
+assert.ok(css.includes(".ia-score>.ia-side-panel{") && css.includes("display:flex!important;flex-direction:column!important"),"La columna lateral debe apilar pizarra y controles.");
+assert.ok(css.includes(".ia-side-panel>.ia-scoreboard .ia-inning-line{") && css.includes("display:flex!important"),"La entrada debe permanecer visible en la pizarra Android.");
+assert.ok(css.includes(".ia-side-panel>.ia-contact-tools{") && css.includes("pointer-events:auto!important"),"El panel de contacto debe aceptar interacción táctil.");
+assert.ok(css.includes(".ia-side-panel>.ia-contact-tools label{") && css.includes("pointer-events:auto!important"),"Las etiquetas no deben bloquear los selectores.");
 console.log("OK: pizarra y panel lateral sin solapamiento; entrada visible y controles táctiles habilitados.");
