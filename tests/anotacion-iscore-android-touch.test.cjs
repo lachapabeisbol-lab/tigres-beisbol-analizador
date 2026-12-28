@@ -180,7 +180,7 @@ const server=http.createServer((req,res)=>{
     const finalizedNarrador=await page.evaluate(()=>JSON.parse(localStorage.getItem("tigres_iscore_analizador_prueba_v1_narrador_android-touch-narrador-final")));
     assert.equal(finalizedNarrador.gameEnded,true,"El Narrador debe guardar el cierre en su propio namespace.");
 
-    const layout=await page.evaluate(()=>({
+    // Volver al inicio antes de medir la primera vista, tras las interacciones de prueba.\n    await page.evaluate(()=>window.scrollTo(0,0));\n    await page.waitForTimeout(100);\n    const layout=await page.evaluate(()=>({
       viewport:window.innerWidth,
       documentWidth:document.documentElement.scrollWidth,
       tabWidths:[...document.querySelectorAll(".ia-tabs button")].map(x=>Math.round(x.getBoundingClientRect().width)),
