@@ -35,16 +35,15 @@ function mount(c,p,players,onBack,onValidate,options={}){
  c.innerHTML=`<section class="ia-score" aria-label="Anotación iScore de prueba">
  <header class="ia-head"><div><small>TIGRES DE MARIANAO BC</small><h2>Anotación de partido</h2><p>${esc(p.fecha)} · ${esc(p.rival)}</p></div><span class="ia-test">COPIA DE PRUEBA</span></header>
  <div class="ia-brandbar" aria-label="Identidad Tigres de Marianao BC"><div class="ia-brand-wordmark"><strong>TIGRES</strong><span>de Marianao BC</span></div><img class="ia-brand-center" src="${assetBase}tigres-icono-512(2).webp" alt="Emblema Tigres Analizador"><div class="ia-brand-signature"><div class="ia-brand-mascot"><img src="${assetBase}tigres-neon-icon.webp" alt="Tigre neón"><b>TM</b></div><strong>By Ewy.D</strong></div></div>
- <div class="ia-side-panel">
  <section class="ia-scoreboard">
   <div class="ia-team-score"><small id="ia-away-label">RIVAL</small><strong id="ia-away">0</strong></div>
   <div class="ia-center-score"><div class="ia-inning-line"><span id="ia-half">▲</span><b id="ia-inning">1</b><span>▼</span></div><div class="ia-count-line"><span data-counter="ball"><i></i><i></i><i></i><small>BALLS</small></span><span data-counter="strike"><i></i><i></i><small>STRIKES</small></span><span data-counter="outs"><i></i><i></i><small>OUTS</small></span></div><b class="ia-count-value" id="ia-count">0-0</b><b class="ia-outs-value" id="ia-outs">0 OUT</b></div>
   <div class="ia-team-score"><small id="ia-home-label">LOCAL</small><strong id="ia-home">0</strong></div>
  </section>
- <div class="ia-contact-tools"><strong>UBICACIÓN DEL BATAZO</strong><label>Contacto<select id="ia-contact"><option value="linea">Línea</option><option value="rodado">Rodado</option><option value="elevado">Elevado</option><option value="toque">Toque</option></select></label><label>Fuerza<select id="ia-hardness"><option value="">Sin indicar</option><option value="suave">Suave</option><option value="dura">Dura</option></select></label><p id="ia-point" aria-live="polite">Toca el terreno para señalar el contacto.</p></div>
- </div>
  <div class="ia-game-meta"><span>ENTRADA <b id="ia-meta-inning">1</b></span><span id="ia-meta-half">ALTA</span><span>OUTS <b id="ia-meta-outs">0</b></span><span>B-S <b id="ia-meta-count">0-0</b></span></div>
- <div class="ia-diamond" aria-label="Diamante de anotación y ubicación del batazo"><svg id="ia-field" class="ia-field-map" viewBox="0 0 320 250" preserveAspectRatio="none" role="img" aria-label="Toca el terreno para marcar donde fue el batazo">
+ <div class="ia-contact-tools"><strong>UBICACIÓN DEL BATAZO</strong><label>Contacto<select id="ia-contact"><option value="linea">Línea</option><option value="rodado">Rodado</option><option value="elevado">Elevado</option><option value="toque">Toque</option></select></label><label>Fuerza<select id="ia-hardness"><option value="">Sin indicar</option><option value="suave">Suave</option><option value="dura">Dura</option></select></label><p id="ia-point" aria-live="polite">Toca el terreno para señalar el contacto.</p></div>
+ <div class="ia-diamond" aria-label="Diamante de anotación y ubicación del batazo">
+ <svg id="ia-field" class="ia-field-map" viewBox="0 0 320 250" preserveAspectRatio="none" role="img" aria-label="Toca el terreno para marcar donde fue el batazo">
  <defs>
   <clipPath id="ia-outfield-clip"><path d="M160 238 L15 91 Q160 -28 305 91 Z"/></clipPath>
   <clipPath id="ia-infield-clip"><path d="M160 216 L63 119 L160 35 L257 119 Z"/></clipPath>
