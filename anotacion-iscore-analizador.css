@@ -1624,3 +1624,9 @@ body:has(#contenido .ia-score) .ia-player-card select{
   .ia-score>.ia-tabs{flex-basis:42px!important;height:42px!important;min-height:42px!important}
   .ia-score>.ia-tabs button{height:40px!important;min-height:40px!important}
 }
+
+/* Android v8 — mantener altura táctil real de las pestañas principales. */
+@media(max-width:600px){
+ .ia-score>.ia-tabs{flex-basis:48px!important;height:48px!important;min-height:48px!important}
+ .ia-score>.ia-tabs button{height:46px!important;min-height:46px!important}
+}
