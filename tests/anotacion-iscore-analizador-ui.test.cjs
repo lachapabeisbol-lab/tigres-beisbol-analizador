@@ -99,10 +99,9 @@ assert.match(css,/body:has\(#contenido \.ia-score\) \.modules\{display:none!impo
 assert.match(css,/@media\(min-width:760px\)/,"La escala de tablet debe comenzar fuera del ancho de los teléfonos Android.");
 
 
-// La pizarra y Contacto/Fuerza deben formar una sola columna lateral.
-assert.ok(screen.includes('<div class="ia-side-panel">') && screen.includes('<section class="ia-scoreboard">') && screen.includes('<div class="ia-contact-tools">'),"La pizarra y el panel de contacto deben quedar agrupados.");
-assert.ok(css.includes(".ia-score>.ia-side-panel{") && css.includes("display:flex!important;flex-direction:column!important"),"La columna lateral debe apilar pizarra y controles.");
-assert.ok(css.includes(".ia-side-panel>.ia-scoreboard .ia-inning-line{") && css.includes("display:flex!important"),"La entrada debe permanecer visible en la pizarra Android.");
-assert.ok(css.includes(".ia-side-panel>.ia-contact-tools{") && css.includes("pointer-events:auto!important"),"El panel de contacto debe aceptar interacción táctil.");
-assert.ok(css.includes(".ia-side-panel>.ia-contact-tools label{") && css.includes("pointer-events:auto!important"),"Las etiquetas no deben bloquear los selectores.");
-console.log("OK: pizarra y panel lateral sin solapamiento; entrada visible y controles táctiles habilitados.");
+// La pizarra debe quedar arriba y Contacto/Fuerza integrado en la esquina inferior derecha del terreno.
+assert.ok(screen.includes('<section class="ia-scoreboard">') && screen.includes('<div class="ia-diamond"') && screen.indexOf('<section class="ia-scoreboard">')<screen.indexOf('<div class="ia-diamond"'),"La pizarra debe aparecer antes del terreno.");
+assert.ok(screen.includes('<div class="ia-diamond"') && screen.indexOf('<div class="ia-contact-tools">')>screen.indexOf('<div class="ia-diamond"') && screen.indexOf('<div class="ia-contact-tools">')<screen.indexOf('<svg id="ia-field"'),"Contacto/Fuerza debe estar integrado dentro del diamante.");
+assert.ok(css.includes(".ia-score>.ia-diamond>.ia-contact-tools{") && css.includes("position:absolute!important") && css.includes("pointer-events:auto!important"),"El panel táctil debe quedar anclado dentro del diamante.");
+assert.ok(css.includes(".ia-score>.ia-scoreboard{") && css.includes("order:1!important"),"La pizarra debe quedar encima del terreno.");
+console.log("OK: pizarra superior, terreno compacto y panel Contacto/Fuerza integrado y táctil.");
