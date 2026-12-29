@@ -1646,14 +1646,14 @@ body:has(#contenido .ia-score) .ia-player-card select{
   .ia-score>.ia-brandbar .ia-brand-wordmark span,.ia-score>.ia-brandbar .ia-brand-signature>strong{font-size:7px!important}
   .ia-score>.ia-scoreboard{min-height:60px!important;padding:3px 5px!important}
   .ia-score>.ia-scoreboard .ia-team-score strong{font-size:18px!important}
-  .ia-score>.ia-diamond{flex-basis:180px!important;height:180px!important;min-height:180px!important;max-height:180px!important}
+  .ia-score>.ia-diamond{flex:0 0 220px!important;width:220px!important;min-width:220px!important;max-width:220px!important;height:220px!important;min-height:220px!important;max-height:220px!important;margin-left:auto!important;margin-right:auto!important}
   .ia-score>.ia-diamond>.ia-contact-tools{width:100px!important;max-width:40%!important;padding:3px!important;gap:2px!important}
   .ia-score>.ia-diamond>.ia-contact-tools select{height:20px!important;min-height:20px!important;font-size:7px!important}
   .ia-score>.ia-tabs{flex-basis:46px!important;height:46px!important;min-height:46px!important}
   .ia-score>.ia-tabs button{height:46px!important;min-height:46px!important}
 }
 @media(max-width:390px){
-  .ia-score>.ia-diamond{flex-basis:180px!important;height:180px!important;min-height:180px!important;max-height:180px!important}
+  .ia-score>.ia-diamond{flex:0 0 220px!important;width:220px!important;min-width:220px!important;max-width:220px!important;height:220px!important;min-height:220px!important;max-height:220px!important;margin-left:auto!important;margin-right:auto!important}
 }
 
 /* Android v11 — reducir botones de acción sin perder área táctil mínima de 44 px. */
