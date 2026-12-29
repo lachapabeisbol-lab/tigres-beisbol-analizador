@@ -1655,3 +1655,11 @@ body:has(#contenido .ia-score) .ia-player-card select{
 @media(max-width:390px){
   .ia-score>.ia-diamond{flex-basis:180px!important;height:180px!important;min-height:180px!important;max-height:180px!important}
 }
+
+/* Android v11 — reducir botones de acción sin perder área táctil mínima de 44 px. */
+@media(max-width:600px){
+ .ia-score>.ia-actions{gap:4px!important;padding:4px 0 2px!important}
+ .ia-score>.ia-actions button{height:44px!important;min-height:44px!important;padding:3px 4px!important;font-size:12px!important;letter-spacing:0!important}
+ .ia-score>.ia-actions button[data-action="ball"],
+ .ia-score>.ia-actions button[data-action="strike"]{height:48px!important;min-height:48px!important;font-size:15px!important}
+}
