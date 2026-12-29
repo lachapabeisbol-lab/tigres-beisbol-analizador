@@ -53,6 +53,8 @@ async function main(){
  assert.equal(q.contactStyle.pointerEvents,"auto","El panel Contacto/Fuerza no acepta interacción táctil.");
  assert.equal(q.labelStyle.pointerEvents,"auto","Las etiquetas del panel bloquean los controles táctiles.");
  assert.ok(q.tabs?.visible&&q.actions?.visible&&q.ball?.visible&&q.strike?.visible,"Las pestañas o botones BALL/STRIKE no están presentes.");
+ assert.ok(q.tabs.bottom<=q.viewport.height-60,"Las pestañas deben quedar completamente dentro del área visible segura de Android: "+JSON.stringify(q.tabs));
+ assert.ok(q.ball.bottom<=q.viewport.height-60&&q.strike.bottom<=q.viewport.height-60,"BALL y STRIKE deben quedar completamente visibles sin desplazamiento inicial: "+JSON.stringify({ball:q.ball,strike:q.strike,viewport:q.viewport}));
  execFileSync("adb",["shell","screencap","-p","/sdcard/analizador-iscore-android-layout.png"]);
  execFileSync("adb",["pull","/sdcard/analizador-iscore-android-layout.png","dist/analizador-iscore-android-layout.png"]);
  console.log("OK Android iScore visual: "+JSON.stringify(q));
