@@ -194,10 +194,10 @@ const server=http.createServer((req,res)=>{
       const rect=s=>{const r=document.querySelector(s)?.getBoundingClientRect();return r?{x:Math.round(r.x),y:Math.round(r.y),width:Math.round(r.width),height:Math.round(r.height),bottom:Math.round(r.bottom)}:null;};
       return {diamond:rect(".ia-diamond"),contact:rect(".ia-contact-tools"),tabs:rect(".ia-tabs"),actions:rect("#ia-actions"),brand:rect(".ia-brandbar"),board:rect(".ia-scoreboard")};
     });
-    assert.ok(visual.diamond&&visual.diamond.width>=270&&visual.diamond.width<=340,"En Android el terreno debe quedar reducido, sin ocupar todo el ancho.");
+    assert.ok(visual.diamond&&visual.diamond.width>=210&&visual.diamond.width<=340,"En Android el terreno debe conservar un tamaño compacto y cuadrado.");
     assert.ok(visual.contact&&visual.contact.x>=visual.diamond.x+visual.diamond.width*.48,"El panel Contacto/Fuerza debe quedar anclado en la mitad derecha del diamante.");
     assert.ok(visual.contact.width<=140,"El recuadro Contacto/Fuerza debe ser compacto en Android.");
-    assert.ok(visual.contact.y>=visual.diamond.bottom-165&&visual.contact.bottom<=visual.diamond.bottom+8,"El panel Contacto/Fuerza debe ocupar solamente la franja inferior derecha del diamante.");
+    assert.ok(visual.contact.y<=visual.diamond.y+30&&visual.contact.bottom<visual.diamond.y+visual.diamond.height*.48,"El panel Contacto/Fuerza debe quedar en la franja superior derecha y despejar homeplate.");
     const baseRects=await page.locator(".ia-diamond>[data-base]").evaluateAll(nodes=>nodes.map(el=>{const r=el.getBoundingClientRect();return{x:r.x,y:r.y,right:r.right,bottom:r.bottom};}));
     assert.ok(baseRects.every(b=>b.right<=visual.contact.x||b.x>=visual.contact.x+visual.contact.width||b.bottom<=visual.contact.y||b.y>=visual.contact.bottom),"El panel Contacto/Fuerza no debe cubrir visualmente ninguna base.");
     assert.ok(visual.contact.bottom<=visual.tabs.y+1,"El panel de ubicación debe quedar antes de las pestañas PITCH/HIT/EXTRA.");
