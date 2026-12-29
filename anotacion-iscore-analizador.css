@@ -1636,3 +1636,22 @@ body:has(#contenido .ia-score) .ia-player-card select{
 @media(max-width:600px){
   .ia-score>.ia-diamond>.ia-contact-tools{right:3px!important;bottom:0!important}
 }
+
+/* Android v10 — compactar cabecera y terreno para que las acciones aparezcan en la primera vista. */
+@media(max-width:600px){
+  .ia-score{gap:3px!important;padding-top:3px!important;padding-bottom:5px!important}
+  .ia-score>.ia-brandbar{flex-basis:40px!important;height:40px!important;min-height:40px!important;max-height:40px!important;padding:1px 5px!important}
+  .ia-score>.ia-brandbar .ia-brand-center{width:32px!important;height:32px!important;max-width:32px!important;max-height:32px!important}
+  .ia-score>.ia-brandbar .ia-brand-wordmark strong{font-size:14px!important}
+  .ia-score>.ia-brandbar .ia-brand-wordmark span,.ia-score>.ia-brandbar .ia-brand-signature>strong{font-size:7px!important}
+  .ia-score>.ia-scoreboard{min-height:60px!important;padding:3px 5px!important}
+  .ia-score>.ia-scoreboard .ia-team-score strong{font-size:18px!important}
+  .ia-score>.ia-diamond{flex-basis:180px!important;height:180px!important;min-height:180px!important;max-height:180px!important}
+  .ia-score>.ia-diamond>.ia-contact-tools{width:100px!important;max-width:40%!important;padding:3px!important;gap:2px!important}
+  .ia-score>.ia-diamond>.ia-contact-tools select{height:20px!important;min-height:20px!important;font-size:7px!important}
+  .ia-score>.ia-tabs{flex-basis:46px!important;height:46px!important;min-height:46px!important}
+  .ia-score>.ia-tabs button{height:46px!important;min-height:46px!important}
+}
+@media(max-width:390px){
+  .ia-score>.ia-diamond{flex-basis:180px!important;height:180px!important;min-height:180px!important;max-height:180px!important}
+}
