@@ -43,7 +43,7 @@ async function main(){
  assert.ok(q.diamondSquareRatio<0.15,"El terreno perdió su proporción cuadrada: "+q.diamondSquareRatio);
  assert.ok(q.board?.visible&&q.contact?.visible,"La pizarra o el panel Contacto/Fuerza no están visibles.");
  assert.equal(q.contactInsideDiamond,true,"Contacto/Fuerza debe permanecer dentro del terreno.");
- assert.ok(q.contact.x>=q.diamond.x+q.diamond.width*.48&&q.contact.y>=q.diamond.y+q.diamond.height*.45&&q.contact.right<=q.diamond.right+1&&q.contact.bottom<=q.diamond.bottom+1,"Contacto/Fuerza debe quedar compacto en la esquina inferior derecha del terreno.");
+ assert.ok(q.contact.x>=q.diamond.x+q.diamond.width*.48&&q.contact.y<=q.diamond.y+q.diamond.height*.30&&q.contact.right<=q.diamond.right+1&&q.contact.bottom<=q.diamond.y+q.diamond.height*.48,"Contacto/Fuerza debe quedar compacto en la franja superior derecha del terreno, despejando las bases.");
  assert.ok(q.contact.width<=140,"El panel Contacto/Fuerza debe conservar tamaño compacto.");
  assert.ok(q.bases.length===3&&q.bases.every(b=>b.right<=q.contact.x||b.x>=q.contact.right||b.bottom<=q.contact.y||b.y>=q.contact.bottom),"Contacto/Fuerza no debe cubrir ninguna de las tres bases.");
  assert.ok(q.board.y<q.contact.y,"La pizarra debe quedar encima del panel Contacto/Fuerza.");
