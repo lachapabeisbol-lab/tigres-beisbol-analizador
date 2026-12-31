@@ -1703,3 +1703,20 @@ body:has(#contenido .ia-score) .ia-player-card select{
   }
   .ia-score>.ia-diamond>.ia-contact-tools #ia-point{display:none!important}
 }
+
+/* Android v15 — ampliar moderadamente el área del terreno sin alterar controles ni lógica. */
+@media(max-width:600px){
+  .ia-score>.ia-diamond{
+    flex:0 0 258px!important;
+    width:258px!important;min-width:258px!important;max-width:258px!important;
+    height:258px!important;min-height:258px!important;max-height:258px!important;
+    margin-left:auto!important;margin-right:auto!important;
+  }
+}
+@media(max-width:390px){
+  .ia-score>.ia-diamond{
+    flex-basis:246px!important;
+    width:246px!important;min-width:246px!important;max-width:246px!important;
+    height:246px!important;min-height:246px!important;max-height:246px!important;
+  }
+}
