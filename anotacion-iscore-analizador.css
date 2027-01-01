@@ -1720,3 +1720,37 @@ body:has(#contenido .ia-score) .ia-player-card select{
     height:246px!important;min-height:246px!important;max-height:246px!important;
   }
 }
+
+
+/* AJUSTE ANDROID v15 — ampliar moderadamente el terreno en móviles.
+   Conserva el SVG interactivo, los puntos táctiles y la secuencia de paneles. */
+@media (max-width:600px){
+  .ia-score>.ia-diamond{
+    width:min(90vw,350px)!important;
+    max-width:350px!important;
+    height:clamp(218px,58vw,250px)!important;
+    min-height:218px!important;
+    max-height:250px!important;
+    margin:2px auto 0!important;
+  }
+  .ia-score>.ia-diamond>.ia-field-map{
+    width:100%!important;
+    height:100%!important;
+  }
+  .ia-score>.ia-contact-tools{
+    margin-top:calc(-1 * clamp(88px,24vw,104px))!important;
+    width:min(36vw,132px)!important;
+    max-width:132px!important;
+  }
+}
+@media (max-width:390px){
+  .ia-score>.ia-diamond{
+    width:min(88vw,330px)!important;
+    height:218px!important;
+    min-height:218px!important;
+    max-height:218px!important;
+  }
+  .ia-score>.ia-contact-tools{
+    margin-top:-88px!important;
+  }
+}
