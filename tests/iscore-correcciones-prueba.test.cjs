@@ -1,0 +1,17 @@
+"use strict";
+const fs=require("node:fs"),assert=require("node:assert/strict");
+const screen=fs.readFileSync("anotacion-iscore-analizador.js","utf8");
+const app=fs.readFileSync("app.js","utf8");
+assert.match(screen,/map\(x=>\(\{id:String\(x\.id\),name:/,"Los IDs de la nómina deben normalizarse como texto al entrar en los selectores HTML.");
+assert.match(app,/const jugadorPorId=id=>datos\.jugadores\.find\(j=>String\(j\.id\)===String\(id\)\)/,"El Analizador debe resolver IDs string del WebView contra IDs numéricos o string de la base real.");
+assert.match(app,/const pitcherId=jugadorPorId\(accion\.pitcherId\)\?\.id/,"Las estadísticas de pitcheo deben usar el ID real del lanzador seleccionado en cada jugada.");
+assert.match(app,/const batterId=jugadorPorId\(accion\.batterId\)\?\.id/,"La estadística del bateador debe usar el ID real del jugador.");
+assert.match(screen,/window\.TigresAndroid&&typeof window\.TigresAndroid\.guardarArchivo===\"function\"/,"Android debe exportar el JSON mediante el puente nativo de Descargas.");
+assert.match(screen,/guardarArchivo\(nombre,\"application\/json\",base64\)/,"El puente nativo debe recibir nombre, MIME y contenido JSON.");
+assert.match(screen,/setTimeout\(\(\)=>\{link\.remove\(\);URL\.revokeObjectURL\(url\);\},1500\)/,"En navegador, el enlace Blob debe permanecer vivo hasta que el gestor de descargas lo consuma.");
+assert.match(screen,/const pendientes=state\.jugadas\.filter\(j=>!j\.validado\)/,"La validación masiva debe tomar todas las jugadas pendientes.");
+assert.match(screen,/for\(const key of \[\"ca\",\"ci\",\"cl\",\"cs\"\]\)/,"La validación masiva debe leer todos los ajustes del DT.");
+assert.match(screen,/pendientes\.forEach\(j=>\{/,"La validación masiva debe revisar todas las jugadas antes de iniciar.");
+assert.match(screen,/onValidate\(j,state\.substitutions\|\|\[\]\)/,"Cada jugada debe pasar al Analizador/estadísticas desde el botón masivo.");
+assert.match(screen,/VALIDACIÓN COMPLETA:/,"La interfaz debe confirmar el resultado de la validación en un solo toque.");
+console.log("OK: IDs de lanzador/bateador, exportación Android/Blob y validación masiva en un toque.");

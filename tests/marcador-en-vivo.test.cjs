@@ -1,0 +1,16 @@
+const assert=require("node:assert/strict");
+require("../marcador-en-vivo.js");
+const api=globalThis.TigresMarcadorVivo;
+assert.ok(api,"módulo disponible");
+const base=api.normalizar({});
+assert.deepEqual(base,{inning:1,half:"Tigres batea",outs:0,balls:0,strikes:0,bases:{first:"",second:"",third:""}});
+const sample={inning:5,half:"Rival batea",outs:2,balls:3,strikes:2,bases:{first:"Jugador A",second:"",third:"Jugador C"}};
+const html=api.render(sample);
+assert.match(html,/Jugador A/);
+assert.match(html,/Jugador C/);
+assert.match(html,/Rival batea/);
+const values={inning:"7",half:"Tigres batea",outs:"3",balls:"2",strikes:"1",first:"Corredor 1",second:"Corredor 2",third:""};
+const container={querySelector(sel){const key=sel.match(/data-live="([^"]+)"/)[1];return {value:values[key]};}};
+const read=api.read(container,sample);
+assert.deepEqual(read,{inning:7,half:"Tigres batea",outs:3,balls:2,strikes:1,bases:{first:"Corredor 1",second:"Corredor 2",third:""}});
+console.log("Marcador en vivo: pruebas correctas");

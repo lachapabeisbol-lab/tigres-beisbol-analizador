@@ -1,0 +1,83 @@
+name: Verificación aislada iScore [android-e2e]
+on:
+  push:
+    branches:
+      - reconstruccion-iscore-analizador
+      - reconstruccion-iscore-limpia
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Revisar sintaxis
+        run: |
+          node --check app.js
+          node --check game-manager.js
+          node --check game-manager-extension.js
+          node --check anotacion-iscore-analizador.js
+          node --check narrador/app.js
+          node --check motor-anotacion-juego-prueba.js
+          node --check modelo-jugadas-iscore.js
+      - name: Probar Game Manager y pestañas iScore
+        run: |
+          node tests/game-manager.test.cjs
+          node tests/anotacion-iscore-analizador-ui.test.cjs
+          node tests/anotacion-iscore-persistencia.test.cjs
+          node tests/iscore-correcciones-prueba.test.cjs
+          node tests/iscore-corredores-sustituciones.test.cjs
+          node tests/motor-anotacion-juego-prueba.test.cjs
+          node tests/game-manager-anotacion-mvp.test.cjs
+          node tests/narrador-iscore-integration.test.cjs
+          node tests/panel-anotacion-juego-prueba.test.cjs
+      - name: Preparar navegador para prueba táctil Android
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Ejecutar Game Manager en navegador móvil y capturar Nuevo juego
+        run: node tests/game-manager-browser.test.cjs
+      - name: Guardar captura real de Game Manager
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Game-Manager-Nuevo-Juego
+          path: artifacts/game-manager-nuevo-juego-390x844.png
+          if-no-files-found: ignore
+      - name: Guardar capturas de alineaciones visitante y local
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Game-Manager-Alineaciones
+          path: artifacts/game-manager-alineacion-*-390x844.png
+          if-no-files-found: ignore
+      - name: Ejecutar recorrido táctil iScore en viewport Android
+        run: node tests/anotacion-iscore-android-touch.test.cjs
+      - name: Guardar captura de la prueba Android
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: iScore-Android-Touch-Test
+          path: artifacts/iscore-*.png
+          if-no-files-found: ignore
+      - name: Probar recuperación completa y reapertura en Narrador
+        run: node tests/respaldo-iscore.test.cjs
+      - name: Probar recorrido e integraciones
+        run: |
+          node tests/anotacion-iscore-roundtrip.test.cjs
+          node tests/flujo-narrador-analizador.test.cjs
+          node tests/integracion-narrador.test.cjs
+          node tests/revision-dt-transferencia.test.cjs
+          node tests/panel-anotacion-montaje.test.cjs
+          node tests/panel-anotacion-gc.test.cjs
+          node tests/panel-completo.test.cjs
+          node tests/motor-anotacion.test.cjs
+          node tests/partido-portatil.test.cjs
+          node tests/android-empaquetado-prueba.test.cjs

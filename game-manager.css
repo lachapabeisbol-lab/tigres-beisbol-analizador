@@ -1,0 +1,89 @@
+.gm-shell{color:#fff}.gm-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.gm-head h2{margin:4px 0;color:#f3c56a;font-size:25px}.gm-head p{margin:3px 0;color:#aaa;font-size:12px}.gm-kicker{font-size:10px;font-weight:900;letter-spacing:1.6px;color:#f07818}.gm-add{min-height:44px!important;background:#f07818!important;color:#17100a!important;border:1px solid #ffc56a!important;font-weight:900!important;white-space:nowrap}.gm-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:14px 0}.gm-tabs button{min-height:38px!important;padding:6px 3px!important;font-size:11px!important;background:#252525!important;border-color:#555!important}.gm-tabs button.active{background:#f07818!important;color:#16100a!important;border-color:#ffd17a!important}.gm-list{display:grid;gap:10px}.gm-game{background:linear-gradient(145deg,#242424,#171717);border:1px solid #484848;border-left:4px solid #f07818;border-radius:12px;padding:12px}.gm-game-top,.gm-game-bottom{display:flex;justify-content:space-between;align-items:center;gap:8px}.gm-game-top time,.gm-game-bottom{font-size:11px;color:#aaa}.gm-status{font-size:9px;font-weight:900;letter-spacing:1px;padding:5px 7px;border-radius:20px;background:#343434;color:#ddd}.gm-programado{color:#ffd17a;background:#3a2a16}.gm-en_curso{color:#a5e8b4;background:#173422}.gm-finalizado{color:#bbb;background:#333}.gm-match{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;text-align:center;padding:17px 2px}.gm-match div{min-width:0}.gm-match b{display:block;font-size:15px;overflow-wrap:anywhere}.gm-match small{display:block;margin-top:4px;color:#f07818;font-size:9px;font-weight:800;letter-spacing:1px}.gm-match>strong{font-size:12px;color:#777}.gm-game-bottom{border-top:1px solid #383838;padding-top:9px}.gm-score{font-size:16px;font-weight:900;color:#f3c56a}.gm-empty{text-align:center;padding:35px 12px;border:1px dashed #555;border-radius:12px;color:#aaa}.gm-empty span{display:block;font-size:32px;margin-bottom:8px}.gm-empty b,.gm-empty small{display:block}.gm-empty small{margin-top:6px}.gm-form-wrap{margin-top:18px;padding:14px;background:#191919;border:1px solid #f07818;border-radius:12px}.gm-form-wrap[hidden]{display:none}.gm-form-title{display:flex;justify-content:space-between;align-items:center}.gm-form-title h3{margin:4px 0 12px;color:#f3c56a}.gm-close{font-size:25px!important;min-width:40px;background:#333!important;border-color:#555!important}.gm-teams{display:grid;grid-template-columns:1fr 28px 1fr;gap:7px;align-items:center}.gm-teams label>span{display:block;min-height:29px;font-size:10px;line-height:1.4;font-weight:900;color:#f3c56a}.gm-vs{text-align:center;color:#f07818;font-weight:900;font-size:12px}.gm-field{display:grid;gap:6px;margin:12px 0;color:#e8c77e;font-size:12px;font-weight:700}.gm-fields-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.gm-check{display:flex;align-items:flex-start;gap:9px;color:#eee;font-size:12px;line-height:1.45}.gm-check input{flex:0 0 18px;width:18px!important;min-height:18px!important;accent-color:#f07818}.gm-note{font-size:11px;line-height:1.5;color:#aaa;background:#242424;padding:10px;border-radius:8px}.gm-form-actions{display:grid;grid-template-columns:1fr 1.7fr;gap:8px;margin-top:14px}.gm-primary{background:#f07818!important;color:#16100a!important;border-color:#ffd17a!important}.gm-secondary{background:#292929!important;border-color:#555!important}@media(max-width:420px){.gm-head{align-items:flex-start;flex-direction:column}.gm-add{width:100%}.gm-tabs button{font-size:10px!important}.gm-match b{font-size:13px}.gm-teams{grid-template-columns:1fr 22px 1fr}.gm-teams label>span{font-size:9px}.gm-form-actions{grid-template-columns:1fr 1.5fr}}
+.gm-open-lineup{width:100%;margin-top:10px;background:#30251a!important;border:1px solid #b86b27!important;color:#ffd17a!important}
+.gm-lineup-wrap{margin-top:16px;padding:13px;background:#171717;border:1px solid #f07818;border-radius:12px}.gm-lineup-wrap[hidden]{display:none}
+.gm-progress{display:flex;gap:8px;margin:8px 0 12px}.gm-progress span{flex:1;padding:8px;border-radius:8px;background:#292929;text-align:center;font-size:11px;color:#bbb}.gm-progress .done{background:#173422;color:#a5e8b4}
+.gm-lineup-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px}.gm-lineup-tabs button{font-size:11px!important;min-height:40px!important;background:#292929!important}.gm-lineup-tabs button.active{background:#f07818!important;color:#17100a!important}
+.gm-lineup-help{font-size:11px;line-height:1.5;color:#ccc;background:#242424;padding:9px;border-radius:8px}.gm-lineup-head,.gm-lineup-row{display:grid;grid-template-columns:28px minmax(0,1fr) 64px;gap:6px;align-items:center}.gm-lineup-head{font-size:9px;color:#f3c56a;font-weight:900;padding:7px 0}.gm-lineup-row{padding:5px 0;border-top:1px solid #383838}.gm-lineup-row>b{color:#f3c56a;font-size:12px}.gm-player-cell{min-width:0}.gm-player-cell input,.gm-player-cell select,.gm-lineup-row>select{width:100%;min-width:0;min-height:38px!important;font-size:11px!important;padding:5px!important}.gm-player-cell small{display:block;color:#aaa;font-size:9px}.gm-lineup-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px}.gm-lineup-actions button,.gm-start-wrap button{font-size:11px!important}.gm-validation-note{min-height:20px;padding:8px 2px;color:#ffd17a;font-size:11px}.gm-start-wrap{border-top:1px solid #444;margin-top:8px;padding-top:10px}.gm-start-wrap p{font-size:11px;color:#ccc}.gm-start-wrap button{width:100%}.gm-start-wrap button:disabled,.gm-lineup-actions button:disabled{opacity:.4}
+@media(max-width:380px){.gm-lineup-head,.gm-lineup-row{grid-template-columns:24px minmax(0,1fr) 54px;gap:4px}.gm-player-cell input,.gm-player-cell select,.gm-lineup-row>select{font-size:10px!important}}
+
+/* [build-apks] instalador de prueba con flujo de alineaciones obligatorio */
+
+
+/* Game Manager · identidad y jerarquía de la pantalla previa al anotador */
+.gm-shell{max-width:920px;margin:0 auto;padding:clamp(10px,2vw,20px);background:linear-gradient(160deg,rgba(22,29,39,.96),rgba(12,15,20,.98));border:1px solid rgba(221,166,83,.24);border-radius:18px;box-shadow:0 16px 42px rgba(0,0,0,.24)}
+.gm-brandbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 4px 14px;border-bottom:1px solid rgba(226,174,95,.22)}
+.gm-brand-left{display:flex;flex-direction:column;line-height:1.02}
+.gm-brand-overline{font-size:10px;letter-spacing:3px;font-weight:800;color:#e7b65f}
+.gm-brand-left strong{font-size:clamp(18px,4vw,27px);letter-spacing:1px;color:#fff;text-shadow:0 2px 12px rgba(235,164,64,.18)}
+.gm-brand-left small{margin-top:6px;font-size:9px;letter-spacing:2px;font-weight:800;color:#d7dce5}
+.gm-brand-right{display:flex;align-items:center;gap:8px;color:#e9bd70;font-size:11px;font-weight:800;white-space:nowrap}
+.gm-brand-right img{width:clamp(42px,10vw,64px);height:clamp(42px,10vw,64px);object-fit:contain;filter:drop-shadow(0 0 8px rgba(42,193,255,.3))}
+.gm-intro{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 2px 12px}
+.gm-intro h1{margin:4px 0;color:#f4d18d;font-size:clamp(25px,5vw,34px);line-height:1.05}
+.gm-intro p{max-width:560px;margin:7px 0 0;color:#b9c1cc;font-size:12px;line-height:1.55}
+.gm-step{flex:0 0 auto;display:grid;justify-items:center;gap:3px;padding:10px 13px;border:1px solid rgba(240,120,24,.45);border-radius:12px;background:linear-gradient(145deg,rgba(240,120,24,.16),rgba(240,120,24,.04))}
+.gm-step span{font-size:23px;line-height:1;color:#ffc36a;font-weight:900}
+.gm-step b{font-size:9px;letter-spacing:1px;color:#fff}
+.gm-step small{font-size:8px;color:#c4a77b}
+.gm-head{padding:12px 13px;margin:8px 0 12px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);border-radius:12px}
+.gm-head h2{font-size:18px;color:#f4d18d}
+.gm-add{box-shadow:0 5px 16px rgba(240,120,24,.2)}
+.gm-tabs{margin-top:12px}
+.gm-form-wrap,.gm-lineup-wrap{box-shadow:0 12px 28px rgba(0,0,0,.2)}
+.gm-form-wrap{scroll-margin-top:12px}
+.gm-game{border-left-width:4px}
+@media(max-width:420px){.gm-shell{padding:10px;border-radius:13px}.gm-brandbar{padding-bottom:10px}.gm-brand-right{gap:4px;font-size:10px}.gm-intro{align-items:flex-start;padding-top:15px}.gm-intro p{font-size:11px}.gm-step{padding:8px}.gm-head{flex-direction:row;align-items:center}.gm-add{width:auto;min-width:116px;font-size:11px!important}.gm-head h2{font-size:16px}}
+@media(max-width:350px){.gm-step{display:none}.gm-brand-left small{letter-spacing:1px}}
+
+
+/* Correcciones visuales verificadas en viewport móvil: logo y selectores contenidos. */
+.gm-brand-right img{display:block;width:clamp(48px,12vw,64px);height:clamp(48px,12vw,64px);flex:0 0 auto;object-fit:contain}
+.gm-teams{grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr)}
+.gm-teams>label{display:block;min-width:0;width:100%}
+.gm-teams>label select,.gm-teams>label input{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+.gm-teams>label select{padding-left:7px;padding-right:22px;font-size:12px}
+@media(max-width:420px){
+ .gm-brandbar{gap:8px}
+ .gm-brand-left{min-width:0}
+ .gm-brand-left strong{font-size:clamp(16px,4.5vw,21px)}
+ .gm-brand-right img{width:48px;height:48px}
+ .gm-teams{grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr);gap:5px}
+ .gm-teams>label select{font-size:11px;padding:8px 18px 8px 6px}
+}
+
+/* Ajuste integral del formulario móvil: ningún descendiente puede ampliar el panel. */
+.gm-shell,.gm-shell *{box-sizing:border-box;min-width:0}
+.gm-shell{width:100%;max-width:920px;overflow-x:clip}
+.gm-form-wrap,.gm-form-wrap form,.gm-form-wrap label{width:100%;max-width:100%}
+.gm-form-wrap form{display:grid;gap:0}
+.gm-teams,.gm-fields-two{width:100%;grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr)}
+.gm-fields-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.gm-teams select,.gm-teams input,.gm-field input,.gm-field select{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+.gm-form-actions{width:100%;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}
+.gm-brand-right{flex:0 0 auto}
+.gm-brand-right img{display:block;width:52px;height:52px;max-width:18vw;object-fit:contain;flex:0 0 auto}
+@media(max-width:420px){.gm-shell{padding:8px}.gm-form-wrap{padding:10px}.gm-teams{grid-template-columns:minmax(0,1fr) 16px minmax(0,1fr);gap:4px}.gm-teams label>span{font-size:9px}.gm-teams select{font-size:11px;padding:8px 16px 8px 5px}.gm-fields-two{gap:7px}.gm-form-actions{gap:6px}.gm-form-actions button{font-size:11px!important;padding-left:5px!important;padding-right:5px!important}}
+
+/* Pulido móvil: respetar el atributo hidden y unificar controles nativos. */
+.gm-shell [hidden]{display:none!important}
+.gm-shell button{font:inherit;border:1px solid #666;border-radius:8px;background:#292929;color:#fff;padding:9px 12px;min-height:40px;box-shadow:none}
+.gm-shell button:focus-visible,.gm-shell input:focus-visible,.gm-shell select:focus-visible{outline:2px solid #ffd17a;outline-offset:2px}
+.gm-shell .gm-add,.gm-shell .gm-primary{background:#f07818!important;color:#17100a!important;border:1px solid #ffd17a!important;font-weight:900}
+.gm-shell .gm-secondary,.gm-shell .gm-close{background:#292929!important;color:#fff!important;border:1px solid #777!important}
+.gm-shell .gm-tabs button{background:#252525!important;color:#f3f3f3!important;border:1px solid #555!important}
+.gm-shell .gm-tabs button.active{background:#f07818!important;color:#17100a!important;border-color:#ffd17a!important}
+.gm-shell .gm-lineup-tabs button{background:#292929!important;color:#fff!important}
+.gm-shell .gm-lineup-tabs button.active{background:#f07818!important;color:#17100a!important}
+.gm-shell input:not([type="checkbox"]),.gm-shell select{background:#101820;color:#fff;border:1px solid #68717d;border-radius:7px}
+.gm-shell select{ text-overflow:ellipsis }
+@media(max-width:420px){
+ .gm-shell .gm-teams>label>span{min-height:32px;display:flex;align-items:flex-end}
+ .gm-shell .gm-teams>label select{font-size:10px;padding-left:5px;padding-right:14px}
+ .gm-shell .gm-vs{align-self:end;padding-bottom:13px}
+ .gm-shell .gm-form-actions button{line-height:1.25}
+}
+
+.gm-game-type{display:inline-flex;align-items:center;margin:4px 0 0;padding:4px 8px;border:1px solid #555;border-radius:20px;color:#f3c56a;font-size:9px;font-weight:900;letter-spacing:.8px}
+.gm-delete-test{margin-top:8px!important;background:#3a2525!important;border-color:#875252!important;color:#ffd0d0!important;font-size:11px!important}
+.gm-rescheduled{display:block;margin-top:7px;color:#ffd17a;font-size:10px}
+#gm-calendar-fields[hidden],#gm-manual-fields[hidden]{display:none}
