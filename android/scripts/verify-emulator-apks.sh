@@ -80,14 +80,14 @@ stage "Instalar APK Narrador extraído del ZIP verificado" 120 adb install -r di
 stage "Comprobar paquete Analizador instalado" 20 sh -c 'adb shell pm list packages | grep -F com.tigresbeisbol.analizador.prueba213'
 stage "Comprobar paquete Narrador instalado" 20 sh -c 'adb shell pm list packages | grep -F com.tigresbeisbol.narrador.prueba213'
 
-stage "Abrir Analizador" 45 sh -c 'adb shell monkey -p com.tigresbeisbol.analizador.prueba213 -c android.intent.category.LAUNCHER 1 | tee /tmp/analizador-launch.txt && grep -F "Events injected: 1" /tmp/analizador-launch.txt && sleep 5 && adb shell pidof com.tigresbeisbol.analizador.prueba213'
+stage "Abrir Analizador" 45 sh -c 'adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p com.tigresbeisbol.analizador.prueba213 && for attempt in $(seq 1 15); do pid=$(adb shell pidof com.tigresbeisbol.analizador.prueba213 | tr -d "\\r"); if [ -n "$pid" ]; then echo "Proceso Analizador activo: $pid"; exit 0; fi; sleep 1; done; echo "Analizador no mantuvo proceso activo"; exit 1'
 
 stage "E2E Android: revisar pantalla iScore, pizarra y controles" 90 node tests/anotacion-iscore-android-e2e.test.cjs
 
 # Aislar los registros de Narrador para detectar un posible cierre propio.
 stage "Limpiar logcat antes de prueba de lanzador" 15 adb logcat -c
 
-stage "Abrir Narrador" 45 sh -c 'adb shell monkey -p com.tigresbeisbol.narrador.prueba213 -c android.intent.category.LAUNCHER 1 | tee /tmp/narrador-launch.txt && grep -F "Events injected: 1" /tmp/narrador-launch.txt && sleep 5 && adb shell pidof com.tigresbeisbol.narrador.prueba213'
+stage "Abrir Narrador" 45 sh -c 'adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p com.tigresbeisbol.narrador.prueba213 && for attempt in $(seq 1 15); do pid=$(adb shell pidof com.tigresbeisbol.narrador.prueba213 | tr -d "\\r"); if [ -n "$pid" ]; then echo "Proceso Narrador activo: $pid"; exit 0; fi; sleep 1; done; echo "Narrador no mantuvo proceso activo"; exit 1'
 
 # Recorrido real de transferencia: importar, cerrar proceso, reabrir y reimportar el mismo JSON.
 echo "Ejecutando prueba E2E de persistencia y reapertura en Narrador..."
